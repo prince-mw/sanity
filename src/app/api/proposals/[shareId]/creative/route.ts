@@ -35,7 +35,7 @@ async function store(kind: 'image' | 'file', d: { type: string; bytes: Buffer },
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ shareId: string }> }) {
   const { shareId } = await params
-  let b: { creative?: Partial<Creative> & { logo?: string; ownFile?: string }; screen?: { siteId?: unknown; face?: unknown; own?: Creative['own']; ownFile?: string; fit?: unknown; reset?: unknown }; by?: { name?: unknown; email?: unknown } }
+  let b: { creative?: Partial<Creative> & { logo?: string; ownFile?: string; photoFile?: string }; screen?: { siteId?: unknown; face?: unknown; own?: Creative['own']; ownFile?: string; fit?: unknown; reset?: unknown }; by?: { name?: unknown; email?: unknown } }
   try { b = await req.json() } catch { return NextResponse.json({ error: 'Bad request' }, { status: 400 }) }
   const doc = await getProposalByShareId(shareId)
   if (!doc) return NextResponse.json({ error: 'Not found' }, { status: 404 })
@@ -61,7 +61,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ sha
       return NextResponse.json({ ok: true, creative: next })
     }
     const prev = (cur.screens ?? []).find(x => x.siteId === siteId)
-    const faceJson = typeof sc.face === 'string' && parseFace(sc.face) ? sc.face.slice(0, 4000) : prev?.faceJson ?? null
+    const faceJson = typeof sc.face === 'string' && sc.face.length <= 40_000 && parseFace(sc.face) ? sc.face : prev?.faceJson ?? null
     let own: Creative['own'] = null
     try {
       const file = dataUrl(sc.ownFile, /^data:((?:image\/(?:png|jpeg|webp))|(?:video\/(?:mp4|webm|quicktime)));base64,([A-Za-z0-9+/=]+)$/)
@@ -89,12 +89,20 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ sha
     accent: typeof c.accent === 'string' && /^#[0-9a-f]{6}$/i.test(c.accent) ? c.accent : '#1B1E2B',
     template: c.template === 'split' || c.template === 'poster' ? c.template : 'band',
     logoUrl: isUrl(c.logoUrl) ? c.logoUrl : null,
+    // stock photos come from Pexels (the picker), anything else must be ours; credit kept for the attribution line
+    photoUrl: isUrl(c.photoUrl) && /^https:\/\/(images\.pexels\.com|cdn\.sanity\.io)\//.test(c.photoUrl) ? c.photoUrl : null,
+    photoCredit: c.photoCredit && typeof c.photoCredit.name === 'string' && isUrl(c.photoCredit.url) ? { name: c.photoCredit.name.slice(0, 80), url: c.photoCredit.url.slice(0, 300) } : null,
     own: null,
     fit: c.fit === 'fill' ? 'fill' : 'letterbox',
     by: staff ? 'staff' : 'client', byName: staff ? (grant?.name ?? doc.creator.name ?? '') : (by?.name || by?.email || ''), at: new Date().toISOString(),
     screens: doc.creative?.screens ?? [],
   }
   try {
+    const photo = dataUrl(c.photoFile, /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/)
+    if (photo) {
+      if (photo.bytes.length > MAX_IMAGE) return NextResponse.json({ error: 'Please use a photo under 6 MB.' }, { status: 413 })
+      out.photoUrl = await store('image', photo, `proposal-${shareId}-photo`, c.photoFile as string); out.photoCredit = null
+    }
     const logo = dataUrl(c.logo, /^data:(image\/(?:png|jpeg|webp|svg\+xml));base64,([A-Za-z0-9+/=]+)$/)
     if (logo) {
       if (logo.bytes.length > MAX_LOGO) return NextResponse.json({ error: 'Please use a logo under 2 MB.' }, { status: 413 })

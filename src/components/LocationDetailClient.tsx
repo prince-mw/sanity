@@ -405,7 +405,7 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
                       <h3 className="text-xl font-bold text-gray-900 mb-2">{city.city}</h3>
                       {city.description && <p className="text-gray-600 text-sm mb-4">{city.description}</p>}
                       {city.billboards && city.billboards !== '0' && (
-                        <div className="text-sm font-semibold text-mw-blue-600">{city.billboards} {L.billboards}</div>
+                        <div className="text-sm font-semibold text-mw-blue-600">{city.billboards} {String(city.billboards) === '1' ? L.billboards.replace(/^billboards$/i, 'billboard') : L.billboards}</div>
                       )}
                     </div>
                   </Link>

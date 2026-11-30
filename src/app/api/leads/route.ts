@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { writeClient } from '@/sanity/lib/client'
 import { createLead, attachToLead, crmConfigured, getLeadOwner } from '@/lib/zoho-crm'
@@ -44,13 +45,14 @@ export async function POST(req: NextRequest) {
   if (str(b.website)) return NextResponse.json({ ok: true }) // honeypot filled: pretend success, store nothing
   if (typeof b.startedAt === 'number' && Date.now() - b.startedAt < 2500) return NextResponse.json({ ok: true })
 
-  // Proposal registration: one person, one lead; staff get a tester grant and no lead.
+  // Proposal registration: one person, one lead. A company address makes no lead, but it is only typed,
+  // not verified, so it gets an ordinary grant: its own proposals, never everyone's.
   if (purpose === 'proposal') {
     if (!company || !country) return NextResponse.json({ error: 'Please add your company and country.' }, { status: 400 })
     if (!(b.consent === true || b.consent === 'on' || b.consent === 'true')) return NextResponse.json({ error: 'Please tick the consent box.' }, { status: 400 })
     const g = await readProposalGrant()
     if (g?.tester) return NextResponse.json({ ok: true, owner: null, leadId: null, tester: true })
-    if (isStaffEmail(email)) { const res = NextResponse.json({ ok: true, owner: null, leadId: null, tester: true }); res.cookies.set(proposalCookie(testerProposalGrant(email))); return res }
+    if (isStaffEmail(email)) { const res = NextResponse.json({ ok: true, owner: null, leadId: null, tester: true }); res.cookies.set(proposalCookie(g && g.email === email ? { ...g, at: Date.now() } : { ...testerProposalGrant(email), name, company, country, tester: false })); return res }
     if (g && g.email === email) { const res = NextResponse.json({ ok: true, owner: g.owner, leadId: g.leadId }); res.cookies.set(proposalCookie({ ...g, at: Date.now() })); return res }
   }
 
@@ -90,6 +92,7 @@ export async function POST(req: NextRequest) {
         mockupUrl = asset.url
       }
       const doc = await writeClient.create({
+        _id: `leadSubmission.${randomUUID()}`, // the dot keeps it private (the dataset is readable without a token)
         _type: 'leadSubmission', submittedAt: new Date().toISOString(), purpose, name, email, company, country, message,
         siteId, siteName, pageUrl: pageUrl || undefined, utm, mockup: mockupAsset,
       })

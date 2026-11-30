@@ -18,7 +18,9 @@ import type { Face } from '@/lib/mockup/compose'
 import { aspectFromSize, faceAspect, composeOnSite, drawCreative, drawOwnCreative, loadImage, mediaSize, sampleAccent, wordmark, type Media, type Template } from '@/lib/mockup/compose'
 import { creativeSpec, fitReport, isDigitalSite, specSentence, templatePng, type Fit } from '@/lib/mockup/spec'
 import { LeadForm, type LeadResult } from '../forms/LeadForm'
-import { CornerEditor } from './CornerEditor'
+import { CornerEditor, ScreenPicker } from './CornerEditor'
+import { parseFace } from '@/lib/mockup/screens'
+import { rememberFace, rememberedFace } from '@/lib/mockup/placing'
 
 type StockPhoto = { id: number; src: string; thumb: string; alt: string; credit: string; creditUrl: string }
 
@@ -34,19 +36,25 @@ export function AdMockup({ site, content }: { site: PublicSite; content: Pick<Si
   // the visitor may nudge the corners for their own mock-up
   const [faceOverride, setFaceOverride] = useState<Face | null>(null)
   const [adjusting, setAdjusting] = useState(false)
-  const face = faceOverride ?? initialFace
   const [logo, setLogo] = useState<HTMLImageElement | null>(null)
   const [brand, setBrand] = useState('')
   const [logoName, setLogoName] = useState<string | null>(null)
   const [tagline, setTagline] = useState('')
   const [industry, setIndustry] = useState('')
   const [template, setTemplate] = useState<Template>('band')
-  const [accent, setAccent] = useState('#1B1E2B')
+  const [accent, setAccent] = useState('#2563eb')
   const [customAccent, setCustomAccent] = useState(false)
   const [photos, setPhotos] = useState<StockPhoto[]>([])
   const [photoId, setPhotoId] = useState<number | null>(null)
   const [photoImg, setPhotoImg] = useState<HTMLImageElement | null>(null)
   const [siteImg, setSiteImg] = useState<HTMLImageElement | null>(null)
+  // Always on this site's own photo (Rif, 30 Nov 2026). Nobody has marked this screen yet? The visitor taps its
+  // four corners and only then does the ad appear: never standing over whatever is in the middle of the photo.
+  const listedAspect = aspectFromSize(site.size, /unipole|portrait|panel|kiosk/i.test(`${site.displayFormat} ${site.format}`) ? 0.6 : 2)
+  const face = faceOverride ?? initialFace
+  useEffect(() => { const f = parseFace(rememberedFace(site.id)); if (f) setFaceOverride(f as Face) }, [site.id])
+  useEffect(() => { if (!faceOverride) return; const t = setTimeout(() => rememberFace(site.id, faceOverride), 400); return () => clearTimeout(t) }, [faceOverride, site.id])
+  const [zoom, setZoom] = useState(1)
   const [searching, setSearching] = useState(false)
   const [preview, setPreview] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -60,6 +68,7 @@ export function AdMockup({ site, content }: { site: PublicSite; content: Pick<Si
   const [clip, setClip] = useState<string | null>(null) // data URL of the recorded clip
   const [recording, setRecording] = useState(false)
   const liveRef = useRef<HTMLCanvasElement | null>(null)
+  const savingRef = useRef(false)
   const isVideo = !!own && 'videoWidth' in own // duck-typed: HTMLVideoElement does not exist during the server render
   const videoOk = isDigitalSite(site) // a printed board takes an image only
   // One mock-up per person: 'loading' → 'none' (not registered) | 'this' (this site unlocked) | 'other' (used on another site)
@@ -76,8 +85,8 @@ export function AdMockup({ site, content }: { site: PublicSite; content: Pick<Si
   const creativeRef = useRef<HTMLCanvasElement | null>(null)
 
   // The creative takes the shape of the face in the photo, so it fills it exactly; the site's size is the fallback.
-  const aspect = useMemo(() => siteImg && faceCorners ? faceAspect(faceCorners, siteImg.width, siteImg.height)
-    : aspectFromSize(site.size, /unipole|portrait|panel|kiosk/i.test(`${site.displayFormat} ${site.format}`) ? 0.6 : 2), [site, siteImg, faceCorners])
+  const aspect = useMemo(() => siteImg && face ? faceAspect(face, siteImg.width, siteImg.height) : listedAspect, [siteImg, face, listedAspect])
+  const shape = siteImg && siteImg.height > 0 ? siteImg.width / siteImg.height : 1.5
   const ready = mode === 'own' ? !!own : (!!tagline.trim() || !!logo || !!brand.trim())
   // What to upload: exact when the record has a resolution, else from the board size, else measured from the photo
   const spec = useMemo(() => creativeSpec({ resolution: site.specs?.resolution, size: site.size, face, photoW: siteImg?.width, photoH: siteImg?.height,
@@ -153,7 +162,7 @@ export function AdMockup({ site, content }: { site: PublicSite; content: Pick<Si
 
   // Render whenever an input changes
   const render = useCallback(() => {
-    if (!ready) { setPreview(null); cleanRef.current = null; return }
+    if (!ready || !siteImg || !face) { setPreview(null); cleanRef.current = null; return }
     try {
       const W = 1200, H = Math.round(1200 / aspect)
       const creative = creativeRef.current ?? (creativeRef.current = document.createElement('canvas'))
@@ -167,18 +176,20 @@ export function AdMockup({ site, content }: { site: PublicSite; content: Pick<Si
         const mark = logo ?? (brand.trim() ? wordmark(brand, template === 'poster' && photoImg ? '#ffffff' : dark ? '#ffffff' : '#111111') : null)
         drawCreative(creative, { width: W, height: Math.max(300, Math.min(H, 2000)), photo: photoImg, logo: mark, tagline: tagline.trim() || ' ', accent, template })
       }
-      let out: HTMLCanvasElement
-      if (siteImg && face) out = composeOnSite(siteImg, creative, face)
-      else { out = document.createElement('canvas'); out.width = creative.width; out.height = creative.height; out.getContext('2d')!.drawImage(creative, 0, 0) }
-      cleanRef.current = out.toDataURL('image/png')
+      // zoomed in to place the points: drawn larger so the edges stay crisp (never what is sent)
+      const out = composeOnSite(siteImg, creative, face, adjusting ? Math.min(2560, 1600 * Math.max(1, zoom)) : 1600)
+      cleanRef.current = null
+      if (!adjusting) cleanRef.current = out.toDataURL('image/png')
       setPreview(out.toDataURL('image/jpeg', 0.9))
       setError(null)
     } catch (e) {
       setError('Your browser could not build the preview. Try Chrome or Safari on a laptop.')
       console.error(e)
     }
-  }, [ready, aspect, photoImg, logo, brand, tagline, accent, template, siteImg, face, mode, own, ownTick, fit, spec])
-  useEffect(() => { const t = setTimeout(render, 150); return () => clearTimeout(t) }, [render])
+  }, [ready, aspect, photoImg, logo, brand, tagline, accent, template, siteImg, face, mode, own, ownTick, fit, spec, adjusting, zoom])
+  // while a point is dragged the ad follows at a steady pace, instead of waiting for the drag to stop
+  const drawnAt = useRef(0)
+  useEffect(() => { const t = setTimeout(() => { drawnAt.current = Date.now(); render() }, adjusting ? Math.max(0, 70 - (Date.now() - drawnAt.current)) : 150); return () => clearTimeout(t) }, [render, adjusting])
 
   // A video creative: the moving preview, drawn frame by frame onto the live canvas (about 15 fps)
   const live = isVideo && unlocked && !adjusting && !!siteImg && !!face
@@ -191,11 +202,11 @@ export function AdMockup({ site, content }: { site: PublicSite; content: Pick<Si
     const tick = (t: number) => {
       if (stop) return
       raf = requestAnimationFrame(tick)
-      if (t - last < 66 || v.readyState < 2) return
+      if (t - last < (savingRef.current ? 33 : 66) || v.readyState < 2) return
       last = t
       try {
         drawOwnCreative(creative, { width: spec.width, height: spec.height, media: v, fit })
-        const out = composeOnSite(siteImg, creative, face, 1000)
+        const out = composeOnSite(siteImg, creative, face, savingRef.current ? 1600 : 1000)
         const c = liveRef.current; if (!c) return
         if (c.width !== out.width || c.height !== out.height) { c.width = out.width; c.height = out.height }
         c.getContext('2d')!.drawImage(out, 0, 0)
@@ -229,6 +240,31 @@ export function AdMockup({ site, content }: { site: PublicSite; content: Pick<Si
     setAccess({ state: 'this', siteName: site.name, owner: r.owner ?? null, tester: !!r.tester })
     if (!r.tester) setThanks({ owner: r.owner ?? null })
   }
+  const saveFile = (href: string, name: string) => { const a = document.createElement('a'); a.href = href; a.download = name; a.click() }
+  // One full play of the video at full quality, saved to this device (the short clip above is the one that is sent)
+  const [saving, setSaving] = useState<number | null>(null)
+  const [playing, setPlaying] = useState(true)
+  const saveVideo = async () => {
+    const c = liveRef.current; if (!c || saving !== null || recording || !isVideo) return
+    const v = own as HTMLVideoElement
+    const mime = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m))
+    if (!mime) { setError('Your browser cannot record the video. Try Chrome or Safari on a laptop.'); return }
+    setSaving(0)
+    v.pause(); v.loop = false; savingRef.current = true
+    await new Promise<void>(res => { v.onseeked = () => { v.onseeked = null; res() }; setTimeout(res, 2000); v.currentTime = 0 })
+    const rec = new MediaRecorder(c.captureStream(30), { mimeType: mime, videoBitsPerSecond: 12_000_000 }), chunks: Blob[] = []
+    rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data) }
+    const stopped = new Promise<void>(res => { rec.onstop = () => res() })
+    const prog = setInterval(() => setSaving(Math.round(100 * v.currentTime / (v.duration || 1))), 250)
+    rec.start(500)
+    await v.play().catch(() => undefined)
+    await new Promise<void>(res => { v.addEventListener('ended', () => res(), { once: true }); setTimeout(res, ((v.duration || CLIP_S) + 4) * 1000) })
+    rec.stop(); await stopped; clearInterval(prog); savingRef.current = false
+    v.loop = true; v.play().catch(() => undefined); setPlaying(true); setSaving(null)
+    const url = URL.createObjectURL(new Blob(chunks, { type: mime.split(';')[0] }))
+    saveFile(url, `${site.slug}-mockup.${mime.includes('mp4') ? 'mp4' : 'webm'}`)
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  }
   const sendUpdate = async () => {
     if (!cleanRef.current) return
     setSent('sending')
@@ -240,17 +276,78 @@ export function AdMockup({ site, content }: { site: PublicSite; content: Pick<Si
   const input = 'mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none'
   const chip = (on: boolean) => `mw-tap rounded-full border px-4 py-1.5 text-sm font-semibold ${on ? 'border-[#2563eb] bg-[#2563eb] text-white' : 'border-gray-200 bg-white text-gray-700'}`
 
+  // The photo stays within the window: while placing the ad there is room for its buttons underneath.
+  const stage = { maxWidth: `min(100%, calc(${unlocked && (adjusting || !face) ? 58 : 72}vh * ${shape.toFixed(4)}))` }
+  const picking = unlocked && !face && !!site.photos[0] && !!siteImg
+  const editing = !!(unlocked && adjusting && face && preview && site.photos[0])
+
   return (
-    <div className="grid gap-8 lg:grid-cols-12">
-      {/* Controls */}
-      <div className="lg:col-span-5 space-y-5">
+    <div className="space-y-5">
+      {/* The billboard first, across the whole width; the form underneath */}
+      <div className={`relative overflow-hidden rounded-2xl bg-gray-100 ring-1 ring-gray-200 ${unlocked ? '' : 'min-h-[340px]'}`}>
+        {siteImg && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={siteImg.src} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-2xl" />
+        )}
+          {!unlocked && access.state !== 'loading' && (
+          // the default look, before anything is typed too: the site behind glass until they register
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/70 p-6 text-center backdrop-blur-md">
+            <Lock className="mb-3 h-8 w-8 text-[#2563eb]" aria-hidden="true" />
+            {access.state === 'other' ? (
+              <>
+                <p className="max-w-sm text-sm font-semibold text-gray-900">You've already made a mock-up for {access.siteName}.</p>
+                <p className="mt-1 max-w-sm text-sm text-gray-600">Want to see your ad on {site.name} too? {access.owner?.name ? <>{access.owner.name} can do that for you{access.owner.email ? <>: <a className="underline" href={`mailto:${access.owner.email}`}>{access.owner.email}</a></> : '.'}</> : 'Our team can do that for you.'}</p>
+              </>
+            ) : (
+              <>
+                <p className="max-w-sm text-sm font-semibold text-gray-900">Your ad is ready to see on {site.name}.</p>
+                <p className="mt-1 max-w-sm text-sm text-gray-600">Register once and we'll show it here, email it to you, and put you in touch with the person who can book this site.</p>
+                <button type="button" onClick={() => setFormOpen(true)} className="mw-tap mt-4 inline-flex items-center gap-2 rounded-lg bg-[#2563eb] px-5 py-2.5 font-semibold text-white hover:bg-[#1d4ed8]">Show my mock-up</button>
+              </>
+            )}
+          </div>
+        )}
+        {picking ? (
+          <ScreenPicker photo={site.photos[0]} kind={isDigitalSite(site) ? 'led' : 'print'} ratio={listedAspect} alt={site.name} stage={stage} onPick={f => { setFaceOverride(f); setAdjusting(true) }} />
+        ) : live ? (
+          <canvas ref={liveRef} className="relative mx-auto block h-auto w-full" style={stage} aria-label={`Moving preview of your video on ${site.name}`} />
+        ) : editing ? (
+          // the points sit on the mock-up itself; dragging re-renders it live
+          <CornerEditor photo={site.photos[0]} face={face!} onChange={setFaceOverride} onZoom={setZoom} onDone={() => setAdjusting(false)} stage={stage}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={preview!} alt={`Preview of your ad on ${site.name}`} className="block h-auto w-full" draggable={false} />
+          </CornerEditor>
+        ) : preview || siteImg ? (
+          <div className="relative mx-auto" style={{ ...stage, aspectRatio: `${shape}` }}>
+            {/* the site's own photo stands here until there is an ad to put on it */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={preview ?? siteImg!.src} alt={preview ? `Preview of your ad on ${site.name}` : site.name} className={`block h-full w-full ${unlocked ? '' : 'blur-xl'}`} />
+            {unlocked && !preview && (
+              <p className="absolute inset-x-0 bottom-0 bg-black/65 px-4 py-3 text-center text-sm font-semibold text-white">{mode === 'own' ? 'Screen placed. Upload your image or video below to see it here.' : 'Screen placed. Type a tagline or add your logo below to see your ad here.'}</p>
+            )}
+          </div>
+        ) : (
+          <div className="flex aspect-[3/2] items-center justify-center p-6 text-gray-500" style={{ maxHeight: '72vh', width: '100%' }}><ImageIcon className="h-10 w-10 text-gray-300" aria-hidden="true" /></div>
+        )}
+      </div>
+
+      {unlocked && preview && !editing && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <button type="button" onClick={() => setAdjusting(true)} className="mw-tap inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-700 hover:border-[#2563eb]"><Move className="h-4 w-4" aria-hidden="true" /> Adjust the fit</button>
+          <p className="text-xs text-gray-500">A preview of how your creative would look on this site. Final artwork is produced to the site’s specifications.</p>
+        </div>
+      )}
+
+      {/* The ad */}
+      <div className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+        <div className="mb-5 max-w-lg">
         <div className="grid grid-cols-2 gap-2 rounded-xl bg-gray-100 p-1" role="tablist" aria-label="How to make the ad">
           <button type="button" role="tab" aria-selected={mode === 'make'} onClick={() => setMode('make')} className={`mw-tap inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold ${mode === 'make' ? 'bg-white text-[#2563eb] shadow' : 'text-gray-600'}`}><Wand2 className="h-4 w-4" aria-hidden="true" /> Make an ad</button>
-          <button type="button" role="tab" aria-selected={mode === 'own'} onClick={() => setMode('own')} className={`mw-tap inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold ${mode === 'own' ? 'bg-white text-[#2563eb] shadow' : 'text-gray-600'}`}><Film className="h-4 w-4" aria-hidden="true" /> Use my own creative</button>
+          <button type="button" role="tab" aria-selected={mode === 'own'} onClick={() => setMode('own')} className={`mw-tap inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold ${mode === 'own' ? 'bg-white text-[#2563eb] shadow' : 'text-gray-600'}`}><Film className="h-4 w-4 flex-shrink-0" aria-hidden="true" /> <span>Use my own<span className="hidden sm:inline"> creative</span></span></button>
         </div>
-
+        </div>
         {mode === 'own' && (
-          <div className="space-y-4">
+          <div className="grid items-start gap-5 lg:grid-cols-2">
             <div className="rounded-xl border border-mw-blue-100 bg-mw-blue-50/60 p-4">
               <p className="flex items-start gap-2 text-sm text-gray-800"><Ruler className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#2563eb]" aria-hidden="true" /><span>{videoOk ? specSentence(spec, site.name) : specSentence(spec, site.name).replace('an image or video', 'an image').replace('Upload an image or video', 'Upload an image')}</span></p>
               <button type="button" onClick={downloadTemplate} className="mw-tap mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#2563eb] hover:underline"><Download className="h-4 w-4" aria-hidden="true" /> Download a blank template ({spec.width} × {spec.height} px)</button>
@@ -271,34 +368,30 @@ export function AdMockup({ site, content }: { site: PublicSite; content: Pick<Si
                 )}
               </div>
             )}
-            <p className="text-xs text-gray-500">Stays on your device until you send it.</p>
           </div>
         )}
 
-        {mode === 'make' && (<>
+        {mode === 'make' && (
+          <div className="grid items-start gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
         <label className="block">
           <span className="text-sm font-semibold text-gray-700">Your tagline</span>
           <input value={tagline} onChange={e => setTagline(e.target.value.slice(0, 60))} placeholder="e.g. Fresh coffee, 2 minutes from here" className={input} />
           <span className="mt-1 block text-xs text-gray-500">{60 - tagline.length} characters left</span>
         </label>
-
         <div>
           <span className="text-sm font-semibold text-gray-700">Your logo</span>
-          <label className="mt-1 flex cursor-pointer items-center gap-3 rounded-lg border-2 border-dashed border-gray-300 px-4 py-4 hover:border-mw-blue-400">
+          <label className="mt-1 flex cursor-pointer items-center gap-3 rounded-lg border-2 border-dashed border-gray-300 min-h-[46px] px-4 py-2 hover:border-mw-blue-400">
             <Upload className="h-5 w-5 flex-shrink-0 text-[#2563eb]" aria-hidden="true" />
-            <span className="text-sm text-gray-700">{logoName ? logoName : 'Upload a PNG, SVG or JPG (under 2 MB)'}</span>
+            <span className="text-sm text-gray-700">{logoName ? logoName : 'PNG, SVG or JPG, under 2 MB'}</span>
             <input type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp" className="sr-only" onChange={e => onLogo(e.target.files?.[0])} />
           </label>
           <p className="mt-1 text-xs text-gray-500">Stays on your device until you download.</p>
-          {!logo && (
-            <label className="mt-3 block">
-              <span className="text-sm font-semibold text-gray-700">No logo? Type your brand name</span>
-              <input value={brand} onChange={e => setBrand(e.target.value.slice(0, 30))} placeholder="e.g. Jaosamut" className={input} />
-              <span className="mt-1 block text-xs text-gray-500">We'll set it as a wordmark where the logo would go.</span>
-            </label>
-          )}
         </div>
-
+        <label className="block">
+          <span className="text-sm font-semibold text-gray-700">{logo ? 'Your brand name' : 'No logo? Type your brand name'}</span>
+          <input value={brand} onChange={e => setBrand(e.target.value.slice(0, 30))} disabled={!!logo} placeholder="e.g. Jaosamut" className={`${input} disabled:bg-gray-50 disabled:text-gray-400`} />
+          <span className="mt-1 block text-xs text-gray-500">{logo ? 'Your logo is used instead.' : 'We\'ll set it as a wordmark where the logo would go.'}</span>
+        </label>
         <div>
           <span className="text-sm font-semibold text-gray-700">Background photo <span className="font-normal text-gray-400">(optional)</span></span>
           <div className="mt-1 flex gap-2">
@@ -331,78 +424,25 @@ export function AdMockup({ site, content }: { site: PublicSite; content: Pick<Si
             <p className="mt-1 text-xs text-gray-500">Photo by {photos.find(p => p.id === photoId)?.credit} on <a className="underline" href={photos.find(p => p.id === photoId)?.creditUrl} target="_blank" rel="noopener">Pexels</a></p>
           )}
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-sm font-semibold text-gray-700">Layout</span>
-          {TEMPLATES.map(t => <button key={t.id} type="button" aria-pressed={template === t.id} onClick={() => setTemplate(t.id)} className={chip(template === t.id)}>{t.label}</button>)}
+        <div>
+          <span className="text-sm font-semibold text-gray-700">Layout</span>
+          <div className="mt-1 flex min-h-[46px] flex-wrap items-center gap-2">
+            {TEMPLATES.map(t => <button key={t.id} type="button" aria-pressed={template === t.id} onClick={() => setTemplate(t.id)} className={chip(template === t.id)}>{t.label}</button>)}
+          </div>
         </div>
-
-        <label className="flex items-center gap-3">
-          <Palette className="h-5 w-5 text-[#2563eb]" aria-hidden="true" />
-          <span className="text-sm font-semibold text-gray-700">Colour</span>
-          <input type="color" value={accent} onChange={e => { setAccent(e.target.value); setCustomAccent(true) }} className="mw-tap h-10 w-14 cursor-pointer rounded border border-gray-300 bg-white p-1" aria-label="Accent colour" />
-          <span className="text-xs text-gray-500">{customAccent ? 'Your pick' : logo ? 'Taken from your logo' : 'Default'}</span>
+        <label className="block">
+          <span className="flex items-center gap-2 text-sm font-semibold text-gray-700"><Palette className="h-4 w-4 text-[#2563eb]" aria-hidden="true" /> Colour</span>
+          <span className="mt-1 flex min-h-[46px] items-center gap-3">
+            <input type="color" value={accent} onChange={e => { setAccent(e.target.value); setCustomAccent(true) }} className="mw-tap h-11 w-14 cursor-pointer rounded border border-gray-300 bg-white p-1" aria-label="Accent colour" />
+            <span className="text-xs text-gray-500">{customAccent ? 'Your pick' : logo ? 'Taken from your logo' : 'Default'}</span>
+          </span>
         </label>
-        </>)}
-        {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
-      </div>
-
-      {/* Preview */}
-      <div className="lg:col-span-7">
-        <div className="relative overflow-hidden rounded-2xl bg-gray-100 ring-1 ring-gray-200" style={unlocked && adjusting && face ? undefined : { aspectRatio: siteImg && faceCorners ? `${siteImg.width} / ${siteImg.height}` : `${aspect}` }}>
-          {preview && !unlocked && access.state !== 'loading' && (
-            // the ad is drawn but hidden until they register (or they used their one mock-up elsewhere)
-            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/70 p-6 text-center backdrop-blur-md">
-              <Lock className="mb-3 h-8 w-8 text-[#2563eb]" aria-hidden="true" />
-              {access.state === 'other' ? (
-                <>
-                  <p className="max-w-sm text-sm font-semibold text-gray-900">You've already made a mock-up for {access.siteName}.</p>
-                  <p className="mt-1 max-w-sm text-sm text-gray-600">Want to see your ad on {site.name} too? {access.owner?.name ? <>{access.owner.name} can do that for you{access.owner.email ? <>: <a className="underline" href={`mailto:${access.owner.email}`}>{access.owner.email}</a></> : '.'}</> : 'Our team can do that for you.'}</p>
-                </>
-              ) : (
-                <>
-                  <p className="max-w-sm text-sm font-semibold text-gray-900">Your ad is ready to see on {site.name}.</p>
-                  <p className="mt-1 max-w-sm text-sm text-gray-600">Register once and we'll show it here, email it to you, and put you in touch with the person who can book this site.</p>
-                  <button type="button" onClick={() => setFormOpen(true)} className="mw-tap mt-4 inline-flex items-center gap-2 rounded-lg bg-[#2563eb] px-5 py-2.5 font-semibold text-white hover:bg-[#1d4ed8]">Show my mock-up</button>
-                </>
-              )}
-            </div>
-          )}
-          {live ? (
-            <canvas ref={liveRef} className="block h-auto w-full" aria-label={`Moving preview of your video on ${site.name}`} />
-          ) : preview && unlocked && adjusting && face && site.photos[0] ? (
-            // the points sit on the mock-up itself; dragging re-renders it live
-            <CornerEditor photo={site.photos[0]} face={face} onChange={setFaceOverride}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={preview} alt={`Preview of your ad on ${site.name}`} className="block h-auto w-full" draggable={false} />
-            </CornerEditor>
-          ) : preview ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt={`Preview of your ad on ${site.name}`} className={`h-full w-full object-contain ${unlocked ? '' : 'blur-xl scale-105'}`} />
-          ) : (
-            <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-gray-500">
-              <ImageIcon className="mb-3 h-10 w-10 text-gray-300" aria-hidden="true" />
-              <p className="text-sm">{mode === 'own' ? `Upload your image or video to see it on ${site.name}.` : `Type a tagline or add your logo to see your ad on ${site.name}.`}</p>
-            </div>
-          )}
-        </div>
-        {/* The fit: the one control that makes or breaks the mock-up, so it is the main action under the preview */}
-        {unlocked && face && site.photos[0] && (
-          <div className="mt-4">
-            <button type="button" onClick={() => setAdjusting(a => !a)} aria-expanded={adjusting}
-              className={`mw-tap flex w-full items-center gap-3 rounded-xl px-5 py-4 text-left text-white shadow-lg transition-colors ${adjusting ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-[#2563eb] hover:bg-[#1d4ed8]'}`}>
-              <span className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-white/15">{adjusting ? <Check className="h-5 w-5" aria-hidden="true" /> : <Move className="h-5 w-5" aria-hidden="true" />}</span>
-              <span className="flex-1">
-                <span className="block text-base font-bold">{adjusting ? 'Looks right — preview without the points' : 'Fit the ad to the screen'}</span>
-                <span className="block text-sm text-white/80">{adjusting ? 'Press when the ad sits exactly on the screen.' : 'Shows the corner points on your mock-up; drag them and the ad follows.'}</span>
-              </span>
-            </button>
           </div>
         )}
-        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-gray-500">{face ? 'A preview of how your creative would look on this site. Final artwork is produced to the site’s specifications.' : 'Shown as a flat creative: the screen in this photo has not been located yet.'}</p>
-        </div>
-        {unlocked && isVideo && (
+        {error && <p className="mt-4 text-sm text-red-600" role="alert">{error}</p>}
+      </div>
+
+        {unlocked && isVideo && preview && !adjusting && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button type="button" onClick={recordClip} disabled={recording || !live} className="mw-tap inline-flex items-center gap-2 rounded-lg bg-[#1B1E2B] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
               {recording ? <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Film className="h-4 w-4" aria-hidden="true" />} {recording ? `Recording ${CLIP_S} seconds…` : clip ? 'Record the clip again' : `Record a ${CLIP_S}-second clip`}
@@ -411,17 +451,23 @@ export function AdMockup({ site, content }: { site: PublicSite; content: Pick<Si
             <span className="text-xs text-gray-500">{clip ? 'The clip goes with “Send to our team”.' : 'Record once; the clip is attached when you send.'}</span>
           </div>
         )}
-        {unlocked && preview && (
+        {unlocked && preview && !adjusting && (
+          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={() => cleanRef.current && saveFile(cleanRef.current, `${site.slug}-mockup.png`)} className="mw-tap inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:border-[#2563eb]"><Download className="h-4 w-4" aria-hidden="true" /> Save still (PNG)</button>
+            {live && <button type="button" onClick={saveVideo} disabled={saving !== null || recording} className="mw-tap inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:border-[#2563eb] disabled:opacity-50"><Film className="h-4 w-4" aria-hidden="true" /> {saving !== null ? `Recording ${saving}%` : 'Save video'}</button>}
+            {live && <button type="button" onClick={() => { const v = own as HTMLVideoElement; if (v.paused) { v.play().catch(() => undefined); setPlaying(true) } else { v.pause(); setPlaying(false) } }} disabled={saving !== null} className="mw-tap inline-flex items-center rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:border-[#2563eb] disabled:opacity-50">{playing ? 'Pause' : 'Play'}</button>}
+          </div>
           <button type="button" onClick={sendUpdate} disabled={sent === 'sending'} aria-live="polite"
-            className="mw-tap mt-3 flex w-full items-center gap-3 rounded-xl border-2 border-[#2563eb] bg-white px-5 py-4 text-left text-[#2563eb] transition-colors hover:bg-mw-blue-50 disabled:opacity-60">
+            className="mw-tap flex w-full flex-1 basis-80 items-center gap-3 rounded-xl border-2 border-[#2563eb] bg-white px-5 py-4 text-left text-[#2563eb] transition-colors hover:bg-mw-blue-50 disabled:opacity-60">
             <span className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-mw-blue-50"><Send className="h-5 w-5" aria-hidden="true" /></span>
             <span className="flex-1">
               <span className="block text-base font-bold">{sent === 'sending' ? 'Sending…' : sent === 'done' ? 'Sent — check your inbox' : sent === 'failed' ? 'Could not send — try again' : 'Send to our team'}</span>
-              <span className="block text-sm text-[#2563eb]/70">{sent === 'done' ? 'You can keep editing and send a new version any time.' : 'We email you this exact version, with the details of the person who books this site.'}</span>
+              <span className="block text-sm text-gray-600">{sent === 'done' ? 'You can keep editing and send a new version any time.' : 'We email you this exact version, with the details of the person who books this site.'}</span>
             </span>
           </button>
+          </div>
         )}
-      </div>
 
       <LeadForm open={formOpen} onClose={() => setFormOpen(false)} onSuccess={registered} closeOnSuccess purpose="mockup" siteId={site.id} siteName={site.name}
         onAlreadyUsed={info => setAccess({ state: 'other', siteName: info.siteName, owner: info.owner ?? null })}
@@ -436,7 +482,7 @@ export function AdMockup({ site, content }: { site: PublicSite; content: Pick<Si
             <h2 id="mockup-thanks-title" className="text-xl font-bold text-[#2563eb]">Your mock-up is unlocked</h2>
             <p className="mt-2 text-gray-700">See your ad on {site.name} below. Change the words, logo, photo or layout as often as you like.</p>
             <ol className="mt-4 space-y-3 text-sm text-gray-700">
-              <li className="flex gap-3"><span className="inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#2563eb] text-xs font-bold text-white">1</span><span>Use <strong>Fit the ad to the screen</strong> if the ad isn't sitting exactly on the screen.</span></li>
+              <li className="flex gap-3"><span className="inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#2563eb] text-xs font-bold text-white">1</span><span>Use <strong>Adjust the fit</strong> if the ad isn't sitting exactly on the screen.</span></li>
               <li className="flex gap-3"><span className="inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#2563eb] text-xs font-bold text-white">2</span><span>When you're happy, press <strong>Send to our team</strong>: we email you that version{thanks.owner?.name ? <> together with the details of <strong>{thanks.owner.name}</strong>, who books this site</> : <> with the details of the person who books this site</>}.</span></li>
             </ol>
             <button type="button" onClick={() => setThanks(null)} className="mw-tap mt-5 w-full rounded-lg bg-[#2563eb] px-4 py-2.5 font-semibold text-white hover:bg-[#1d4ed8]">Show me my ad</button>

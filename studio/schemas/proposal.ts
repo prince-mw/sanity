@@ -60,6 +60,8 @@ export default defineType({
       { name: 'mode', type: 'string', description: 'make | own' },
       { name: 'brand', type: 'string' }, { name: 'tagline', type: 'string' }, { name: 'accent', type: 'string' }, { name: 'template', type: 'string', description: 'band | split | poster' },
       { name: 'logoUrl', type: 'url' },
+      { name: 'photoUrl', type: 'url', description: 'Background photo of our layout: Pexels stock or their own upload' },
+      { name: 'photoCredit', type: 'object', fields: [{ name: 'name', type: 'string' }, { name: 'url', type: 'url' }] },
       { name: 'own', type: 'object', fields: [
         { name: 'url', type: 'url' }, { name: 'kind', type: 'string', description: 'image | video' }, { name: 'width', type: 'number' }, { name: 'height', type: 'number' }, { name: 'name', type: 'string' },
       ] },

@@ -2,6 +2,9 @@
 // server-only modules here.
 import type { PublicSite } from '@/lib/inventory/types'
 
+import type { SixPoints } from '../mockup/panels'
+import type { Stroke } from '../mockup/placing'
+
 export type Objective = 'launch' | 'awareness' | 'footfall' | 'event'
 export type ProposalStatus = 'draft' | 'sent' | 'approved' | 'changes-requested'
 export type VersionSource = 'claude' | 'rules' | 'manual' | 'shortlist' | 'client'
@@ -35,6 +38,9 @@ export type Creative = {
   mode: 'make' | 'own'
   brand: string; tagline: string; accent: string; template: 'band' | 'split' | 'poster'
   logoUrl: string | null
+  /** Background photo for our layout: a Pexels stock photo (with its credit) or one they uploaded. */
+  photoUrl?: string | null
+  photoCredit?: { name: string; url: string } | null
   own: { url: string; kind: 'image' | 'video'; width: number; height: number; name: string } | null
   fit: 'letterbox' | 'fill'
   by: 'staff' | 'client'; byName: string; at: string
@@ -56,7 +62,7 @@ export type ScreenOverride = {
 }
 
 /** The billboard face on a site's first photo, for the mock-up (from siteContent, or a screen's own fit). */
-export type SiteFace = { corners: [number, number][]; edges: [number, number][] | null; kind: 'led' | 'print' | null; seam?: [number, number][] | null }
+export type SiteFace = { corners: [number, number][]; edges: [number, number][] | null; kind: 'led' | 'print' | null; seam?: [number, number][] | null; front?: Stroke[] | null } & SixPoints
 
 /** Someone other than the creator who acted on the proposal (approved, added, requested): the second lead. */
 export type Participant = { name: string; email: string; at: string; action: string }

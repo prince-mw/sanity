@@ -128,7 +128,8 @@ export async function createProposal(input: {
     creative: null, owner: ownerForCountry(input.brief.countrySlug), approvedAt: null, createdAt: now, updatedAt: now,
   }
   if (fileStore()) { const d = { ...doc, _id: `proposal-${doc.shareId}` } as ProposalDoc; await fileWrite(d); return { doc: norm(d) as ProposalDoc, editToken } }
-  const created = await writeClient.create(doc)
+  // The dataset is readable without a token, except documents whose id has a dot: the dot keeps names and emails private.
+  const created = await writeClient.create({ ...doc, _id: `proposal.${doc.shareId}` })
   return { doc: norm({ ...doc, _id: created._id } as ProposalDoc) as ProposalDoc, editToken }
 }
 

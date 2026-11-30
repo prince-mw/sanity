@@ -5,6 +5,8 @@
 // without the watermark, only after the lead form succeeds.
 
 import { squareToQuad, project, type Quad } from './homography'
+import { sixMapper, startingCorners, type Mapper, type SixPoints } from './panels'
+import type { Stroke } from './placing'
 
 export type Template = 'band' | 'split' | 'poster'
 
@@ -192,10 +194,11 @@ export type Face = {
   corners: Quad                       // TL, TR, BR, BL as fractions of the photo
   edges?: [number, number][] | null   // optional midpoints of the top, right, bottom, left edges (fractions) for curved screens
   kind?: 'led' | 'print'              // emissive screen or printed surface; decides glow vs. shading
-  seam?: [number, number][] | null    // six-point mode: midpoints of the top and bottom edges where two panels meet (bent screens)
-}
+  seam?: [number, number][] | null    // older six-point form: two flat panels meeting at a seam (panels.ts has the newer one)
+  front?: Stroke[] | null             // brushed areas of the photo that stand in front of the screen
+} & SixPoints
 
-const MESH = 24 // cells per side: fine enough that each cell's affine mapping is invisible
+const MESH = 48 // cells per side: fine enough that each cell's affine mapping is invisible
 
 let glCache: { canvas: HTMLCanvasElement; gl: WebGLRenderingContext; prog: WebGLProgram; vbuf: WebGLBuffer; ibuf: WebGLBuffer; tex: WebGLTexture; light: WebGLTexture } | null = null
 
@@ -228,38 +231,51 @@ function glSetup() {
  * so curved LED screens are followed. Pure maths, used by the renderer and the
  * marking tool's overlay alike.
  */
-export function facePoint(face: Face, u: number, v: number, W: number, H: number): [number, number] {
+export const facePoint = (face: Face, u: number, v: number, W: number, H: number): [number, number] => faceMapper(face, W, H)(u, v)
+
+/** The same as a function to call many times: the face's own sums are done once. */
+export function faceMapper(face: Face, W: number, H: number): Mapper {
+  if (face.mids?.length === 2) return sixMapper(face, W, H)
   const quad = face.corners.map(([x, y]) => [x * W, y * H]) as Quad
   // six points: two flat panels meeting at a seam; the left half of the creative goes on the left panel
   if (face.seam && face.seam.length === 2) {
     const [tm, bm] = face.seam.map(([x, y]) => [x * W, y * H]) as [number, number][]
     const [tl, tr, br, bl] = quad
     const left: Quad = [tl, tm, bm, bl], right: Quad = [tm, tr, br, bm]
-    return u < 0.5 ? project(squareToQuad(left), u * 2, v) : project(squareToQuad(right), (u - 0.5) * 2, v)
+    const HL = squareToQuad(left), HR = squareToQuad(right)
+    return (u, v) => u < 0.5 ? project(HL, u * 2, v) : project(HR, (u - 0.5) * 2, v)
   }
   const Hm = squareToQuad(quad)
-  const [bx, by] = project(Hm, u, v)
-  if (!face.edges || face.edges.length !== 4) return [bx, by]
+  const edges = face.edges
+  if (!edges || edges.length !== 4) return (u, v) => project(Hm, u, v)
   // bulge of each edge = given midpoint − straight (perspective) midpoint
   const mids: [number, number][] = [[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]]
-  let ox = 0, oy = 0
-  face.edges.forEach((m, k) => {
-    if (!m) return
+  const bulge = edges.map((m, k) => {
+    if (!m) return [0, 0]
     const [sx, sy] = project(Hm, mids[k][0], mids[k][1])
-    const dx = m[0] * W - sx, dy = m[1] * H - sy
+    return [m[0] * W - sx, m[1] * H - sy]
+  })
+  return (u, v) => {
+    const [bx, by] = project(Hm, u, v)
+    let ox = 0, oy = 0
+    bulge.forEach(([dx, dy], k) => {
     const along = k % 2 === 0 ? 4 * u * (1 - u) : 4 * v * (1 - v)       // 0 at the ends, 1 at the middle of the edge
     const across = k === 0 ? 1 - v : k === 1 ? u : k === 2 ? v : 1 - u  // fades towards the opposite edge
     ox += dx * along * across; oy += dy * along * across
-  })
-  return [bx + ox, by + oy]
+    })
+    return [bx + ox, by + oy]
+  }
 }
+
+/** A face for a photo nobody has marked yet: the points start in the middle, in the site's own shape. */
+export const startingFace = (ratio: number, photo: { width: number; height: number }, kind: 'led' | 'print'): Face => ({ corners: startingCorners(ratio, photo.width, photo.height) as Quad, edges: null, kind })
 
 /** Mesh vertices (clip xy + uv) and triangle indices for the face. */
 function faceMesh(face: Face, W: number, H: number) {
-  const verts: number[] = [], idx: number[] = []
+  const verts: number[] = [], idx: number[] = [], at = faceMapper(face, W, H)
   for (let j = 0; j <= MESH; j++) for (let i = 0; i <= MESH; i++) {
     const u = i / MESH, v = j / MESH
-    const [x, y] = facePoint(face, u, v, W, H)
+    const [x, y] = at(u, v)
     verts.push((x / W) * 2 - 1, 1 - (y / H) * 2, u, v)
   }
   for (let j = 0; j < MESH; j++) for (let i = 0; i < MESH; i++) {
@@ -277,7 +293,7 @@ function faceMesh(face: Face, W: number, H: number) {
 const lightCache = new Map<string, { data: Uint8Array; size: number }>()
 function lightingMap(photo: HTMLImageElement, face: Face, W: number, H: number, n = 32): { data: Uint8Array; size: number } {
   // the same photo + face + size always gives the same map; a video preview asks for it every frame
-  const key = `${photo.src}|${W}x${H}|${n}|${JSON.stringify([face.corners, face.edges ?? null, face.seam ?? null])}`
+  const key = `${photo.src}|${W}x${H}|${n}|${JSON.stringify({ ...face, front: null })}`
   const hit = lightCache.get(key); if (hit) return hit
   if (lightCache.size > 12) lightCache.clear()
   const out = lightingMapRaw(photo, face, W, H, n); lightCache.set(key, out); return out
@@ -286,9 +302,9 @@ function lightingMapRaw(photo: HTMLImageElement, face: Face, W: number, H: numbe
   const c = document.createElement('canvas'); c.width = W; c.height = H
   const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(photo, 0, 0, W, H)
   const px = g.getImageData(0, 0, W, H).data
-  const lum = new Float32Array(n * n)
+  const lum = new Float32Array(n * n), at = faceMapper(face, W, H)
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const [x, y] = facePoint(face, (i + 0.5) / n, (j + 0.5) / n, W, H)
+    const [x, y] = at((i + 0.5) / n, (j + 0.5) / n)
     const xi = Math.min(W - 1, Math.max(0, Math.round(x))), yi = Math.min(H - 1, Math.max(0, Math.round(y)))
     const o = (yi * W + xi) * 4
     lum[j * n + i] = 0.299 * px[o] + 0.587 * px[o + 1] + 0.114 * px[o + 2]
@@ -326,7 +342,8 @@ const isLed = (face: Face) => (face.kind ?? 'led') === 'led'
  */
 export function composeOnSite(photo: HTMLImageElement, creative: HTMLCanvasElement, faceIn: Face | Quad, maxWidth = 1600): HTMLCanvasElement {
   const face: Face = Array.isArray(faceIn) ? { corners: faceIn as Quad } : faceIn
-  const scale = Math.min(1, maxWidth / photo.width)
+  // a small photo is drawn a little larger, so the ad's words stay crisp on it
+  const scale = Math.min(maxWidth / photo.width, Math.max(1, Math.min(maxWidth, 1280) / photo.width))
   const W = Math.round(photo.width * scale), H = Math.round(photo.height * scale)
   const out = document.createElement('canvas'); out.width = W; out.height = H
   const g = out.getContext('2d')!
@@ -377,16 +394,41 @@ export function composeOnSite(photo: HTMLImageElement, creative: HTMLCanvasEleme
   g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.18
   for (let y = 0; y < H; y += grain.height) for (let x = 0; x < W; x += grain.width) g.drawImage(grain, x, y)
   g.restore()
+
+  // 5. people and things in front of the screen, brushed back from the photo
+  if (face.front?.length) g.drawImage(frontLayer(photo, face.front, W, H), 0, 0)
   return out
+}
+
+let frontCache: { key: string; photo: HTMLImageElement; canvas: HTMLCanvasElement } | null = null
+/** The photo, cut to the brushed areas (soft edge). Kept between frames, so a video costs nothing extra. */
+function frontLayer(photo: HTMLImageElement, strokes: Stroke[], W: number, H: number): HTMLCanvasElement {
+  const key = `${W}x${H}|${JSON.stringify(strokes)}`
+  if (frontCache && frontCache.key === key && frontCache.photo === photo) return frontCache.canvas
+  const hard = document.createElement('canvas'); hard.width = W; hard.height = H
+  const h = hard.getContext('2d')!; h.lineCap = 'round'; h.lineJoin = 'round'
+  for (const s of strokes) {
+    h.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over'
+    h.lineWidth = Math.max(2, s.r * 2 * W); h.beginPath()
+    s.p.forEach(([x, y], i) => (i ? h.lineTo(x * W, y * H) : h.moveTo(x * W, y * H)))
+    if (s.p.length === 1) h.lineTo(s.p[0][0] * W + 0.1, s.p[0][1] * H)
+    h.stroke()
+  }
+  const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H
+  const g = canvas.getContext('2d')!
+  g.filter = `blur(${Math.max(0.8, W / 1200).toFixed(1)}px)`; g.drawImage(hard, 0, 0); g.filter = 'none'
+  g.globalCompositeOperation = 'source-in'; g.drawImage(photo, 0, 0, W, H)
+  frontCache = { key, photo, canvas }
+  return canvas
 }
 
 /** Points around the face (follows curved edges), for clipping and overlays. */
 export function faceOutline(face: Face, W: number, H: number, n = 24): [number, number][] {
-  const pts: [number, number][] = []
-  for (let i = 0; i < n; i++) pts.push(facePoint(face, i / n, 0, W, H))
-  for (let i = 0; i < n; i++) pts.push(facePoint(face, 1, i / n, W, H))
-  for (let i = 0; i < n; i++) pts.push(facePoint(face, 1 - i / n, 1, W, H))
-  for (let i = 0; i < n; i++) pts.push(facePoint(face, 0, 1 - i / n, W, H))
+  const pts: [number, number][] = [], at = faceMapper(face, W, H)
+  for (let i = 0; i < n; i++) pts.push(at(i / n, 0))
+  for (let i = 0; i < n; i++) pts.push(at(1, i / n))
+  for (let i = 0; i < n; i++) pts.push(at(1 - i / n, 1))
+  for (let i = 0; i < n; i++) pts.push(at(0, 1 - i / n))
   return pts
 }
 
@@ -419,6 +461,12 @@ export function faceAspect(faceIn: Face | Quad, photoW: number, photoH: number):
   // a bent screen's width is the two panels added up, not the straight line across
   const w = seam && seam.length === 2 ? (d(tl, seam[0]) + d(seam[0], tr) + d(bl, seam[1]) + d(seam[1], br)) / 2 : (d(tl, tr) + d(bl, br)) / 2
   const h = (d(tl, bl) + d(tr, br)) / 2
+  if (!Array.isArray(faceIn) && faceIn.mids?.length === 2 && h > 0) {
+    // a bent or curved screen: its width is measured along the edges as they run
+    const at = faceMapper(faceIn, photoW, photoH)
+    const along = (v: number) => { let s = 0, p = at(0, v); for (let i = 1; i <= 48; i++) { const q = at(i / 48, v); s += Math.hypot(q[0] - p[0], q[1] - p[1]); p = q } return s }
+    return Math.max(0.2, Math.min(6, (along(0) + along(1)) / 2 / h))
+  }
   return h > 0 ? Math.max(0.3, Math.min(5, w / h)) : 2
 }
 

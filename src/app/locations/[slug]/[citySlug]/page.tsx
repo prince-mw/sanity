@@ -102,7 +102,10 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
   const cityTemplated = !(cityData as { hideDefaultHero?: boolean }).hideDefaultHero
   const standIn = inventory.length > 0 && cityTemplated ? generatedCityGuide(slug, citySlug, placeName, inventory) : null
   if (standIn) {
-    if (!cityData.faqs?.length) cityData.faqs = generatedCityFaqs(slug, citySlug, placeName, inventory)
+    const ownFaqs = generatedCityFaqs(slug, citySlug, placeName, inventory)
+    // A count written by hand goes stale ("71 sites" beside 847): the "how many" answer is always the inventory's.
+    const howMany = ownFaqs.find(f => /^how many/i.test(f.question))
+    cityData.faqs = cityData.faqs?.length ? cityData.faqs.map(f => howMany && /^how many\b.*\b(screens?|sites?|billboards?)\b/i.test(f.question) ? { ...f, answer: howMany.answer } : f) : ownFaqs
     if (!cityData.mediaTypes?.length) cityData.mediaTypes = generatedMediaTypes(inventory)
     if (!cityData.highVisibilityBillboards?.length) cityData.highVisibilityBillboards = generatedBillboards(inventory) as typeof cityData.highVisibilityBillboards
   }
@@ -130,7 +133,10 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
   const countrySections = standIn ? (((await getLocationBySlug(slug, isPreview)) as { sections?: TemplateSection[] } | null)?.sections ?? []) : []
   const borrowed = countrySections.filter(s => ['logoCarousel', 'successStories', 'ctaBanner'].includes(s._type) && !ownSections.some(o => o._type === s._type))
     .map(s => s._type === 'ctaBanner' ? { ...s, heading: `Ready to plan your ${cityName} campaign?`, subheading: `Tell us your dates and audience, and we will come back with availability across the ${inventory.length.toLocaleString('en-US')} ${inventory.length === 1 ? 'site' : 'sites'} in ${cityName}.` } : s)
-  const citySections = [...ownSections, ...borrowed]
+  // The same for the closing banner's "all 71 Kuala Lumpur sites".
+  const counted = standIn ? ownSections.map(s => s._type === 'ctaBanner' && typeof s.subheading === 'string'
+    ? { ...s, subheading: s.subheading.replace(/\ball \d[\d,]*\+?(?= (?:[\w-]+ ){0,4}(?:sites|screens|billboards)\b)/i, `all ${inventory.length.toLocaleString('en-US')}`) } : s) : ownSections
+  const citySections = [...counted, ...borrowed]
   const handWritten = CITY_GUIDE_DRAFTS[`${slug}/${citySlug}`] ?? null
   const writtenTopics = !handWritten && standIn ? guideFromDraft(standIn, cityName) : cityGuideFor(slug, citySlug, cityName, citySections)
   // No written guide and no CMS text (most places the inventory makes): a guide from the data.
