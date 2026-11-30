@@ -19,14 +19,13 @@ const level = (r: InventoryRecord, n: number) =>
   (r as unknown as Record<string, string | null | undefined>)[`adminLevel${n}Name`]?.trim() || null
 
 /**
- * Placeholder records the inventory team creates while testing. Sandeep, 13 Nov
- * 2026: staging is all test data. Patterns from the hygiene scan of 14 Nov
+ * Placeholder records the inventory team creates while testing. Patterns from the hygiene scan of 14 Nov
  * (mw-inventory-hygiene/REPORT.md): "TEST - …", "DisplayInventory1016b34",
  * "Import Classic…/Import Digital 2026-09-30…", "QA THIS IS MY DATA 23",
  * "FLEET CLASSIC CHECK", "Classic Check 7508", "test123", "… qa …", "digital invnetory", "single board", and names ending in a random hex code ("Kelantan Rive1d562").
  * Keep this pattern the same as the scan's (skills/inventory-hygiene/scripts/scan.py).
  */
-export const TEST_NAME = /^\s*(test(\b|\d)|displayinventory[0-9a-f]+\s*$|import (classic|digital)\b|qa\b|sample\b|dummy\b|.*\bcheck\b\s*\d*\s*$|.*\b(qa|invnetory)\b|single board\b|tes[a-z]\s*-|trasntic\b|.*\buat\d*\b|.*[a-z](?=[0-9a-f]*\d)[0-9a-f]{5,6}\s*$)/i
+export const TEST_NAME = /^\s*(test(\b|\d)|displayinventory[0-9a-f]+\s*$|import (classic|digital)\b|qa\b|sample\b|dummy\b|.*\bcheck\b\s*\d*\s*$|.*\b(qa|invnetory)\b|single board\b|tes[a-z]\s*-|trasntic\b|.*\buat\d*\b|.*\btest\s*$|.*[a-z](?=[0-9a-f]*\d)[0-9a-f]{5,6}\s*$)/i
 export const isTestRecord = (r: InventoryRecord) => TEST_NAME.test(r.name ?? '')
 
 /**
@@ -151,8 +150,6 @@ export function toPublicSite(r: InventoryRecord, levels: LevelMap): PublicSite |
     addressFromMap: where.fromMap,
     lat: point?.lat ?? null, lng: point?.lng ?? null,
     photos,
-    // Street View only when there's no photo and the pin is trusted (no-pin sites have no point).
-    streetView: !photos.length && point && r.streetView?.panoId ? { panoId: r.streetView.panoId, heading: r.streetView.lat != null && r.streetView.lng != null ? bearing({ lat: r.streetView.lat, lng: r.streetView.lng }, point) : 0, date: r.streetView.date ?? null } : null,
     audience: r.audience ?? null,
     specs: specsOf(r) ?? null,
     sample: !!r.sample,
@@ -192,7 +189,24 @@ export type PlaceSource = 'point' | 'stored' | 'no-point'
  * that's wrong, so the stored levels stay. No resolved point: stored levels.
  * Never drops a site.
  */
-export function trustedLevels(r: InventoryRecord, address?: AddressRules | null): { record: InventoryRecord; source: PlaceSource } {
+/**
+ * One spelling per state. The API changed its own between pulls ("Pulau Pinang" became "Penang",
+ * "Trengganu" became "Terengganu", Nov 2026); two spellings of one state must not count as a
+ * disagreement. The spellings are the ones the address rules already list.
+ */
+export function oneStateName(r: InventoryRecord, rules?: AddressRules | null): InventoryRecord {
+  if (!rules) return r
+  const canon = (n: string | null | undefined) => {
+    const t = n?.trim().toLowerCase()
+    return t ? Object.entries(rules.states).find(([k, names]) => k.toLowerCase() === t || names.includes(t))?.[0] ?? n : n
+  }
+  const s = canon(r.adminLevel1Name), p = canon(r.resolved?.adminLevel1Name)
+  if (s === r.adminLevel1Name && p === r.resolved?.adminLevel1Name) return r
+  return { ...r, adminLevel1Name: s, resolved: r.resolved ? { ...r.resolved, adminLevel1Name: p } : r.resolved }
+}
+
+export function trustedLevels(r0: InventoryRecord, address?: AddressRules | null): { record: InventoryRecord; source: PlaceSource } {
+  const r = oneStateName(r0, address)
   const p = r.resolved
   if (!p?.adminLevel1Name) return { record: r, source: 'no-point' }
   // A point in another country (or the sea) is a broken pin: keep the stored place.
@@ -228,16 +242,17 @@ export const HOLD_REASONS = {
   'no-tiebreak': 'Stored state and map point disagree, and there is no address to decide',
   'single-signal': 'Only the stored state: the pin is a shared default and there is no address',
   'three-way': 'Stored state, map point and address all disagree',
-  'indoor-no-photo': 'Indoor site with no photo (Street View can only stand in outdoors)',
+  'missing-photo': 'No photo',
 } as const
 
 /**
- * Indoor sites need a real photo to show (Rif, 14 Nov 2026): Street View can
- * stand in for an outdoor face, never for a screen inside a mall or station.
- * They wait on the staff dashboard for onboarding to add one.
+ * A site needs a photo to be on the website, indoor or outdoor (Rif, 30 Nov 2026:
+ * Street View cancelled; "anything without a photo don't pull"). It stays in the
+ * staff dashboard so onboarding can add one. A video or an empty link is not a photo:
+ * the same test toPublicSite uses for what it shows.
  */
 export const needsPhoto = (r: InventoryRecord) =>
-  !isOutdoorRecord(r) && !(r.medias ?? []).some(m => m.url) && !r.thumbnailUrl
+  !(r.medias ?? []).some(isImage) && !r.thumbnailUrlOriginal?.trim() && !r.thumbnailUrl?.trim()
 export type HoldReason = keyof typeof HOLD_REASONS
 
 /**
@@ -252,7 +267,8 @@ export type HoldReason = keyof typeof HOLD_REASONS
  * Malaysia, 14 Nov: 6,761 of 7,047 real sites show (146 without a pin), 286 held.
  * A place staff corrected skips this (see source.ts).
  */
-export function placementOf(r: InventoryRecord, address: AddressRules | null, defaultPin: boolean): { record: InventoryRecord; display: Display; reason: HoldReason | null; source: PlaceSource } {
+export function placementOf(r0: InventoryRecord, address: AddressRules | null, defaultPin: boolean): { record: InventoryRecord; display: Display; reason: HoldReason | null; source: PlaceSource } {
+  const r = oneStateName(r0, address)
   const S = r.adminLevel1Name?.trim() || null
   const res = r.resolved
   const inCountry = !res?.adminLevel0Name || !r.adminLevel0Name || res.adminLevel0Name.trim() === r.adminLevel0Name.trim()
@@ -267,12 +283,6 @@ export function placementOf(r: InventoryRecord, address: AddressRules | null, de
   return { record: r, display: 'hold', reason, source: P ? 'point' : 'stored' }
 }
 
-/** Compass bearing in degrees from `a` to `b` (0 = north), to point the Street View camera at the site. */
-export function bearing(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
-  const r = Math.PI / 180, dl = (b.lng - a.lng) * r
-  const y = Math.sin(dl) * Math.cos(b.lat * r), x = Math.cos(a.lat * r) * Math.sin(b.lat * r) - Math.sin(a.lat * r) * Math.cos(b.lat * r) * Math.cos(dl)
-  return Math.round(((Math.atan2(y, x) / r) + 360) % 360)
-}
 
 /** A big city from the country guide: its own page instead of (part of) its state. */
 export type BigCity = { name: string; lat: number; lng: number; state: string | null }

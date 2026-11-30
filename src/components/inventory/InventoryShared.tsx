@@ -9,7 +9,6 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { PublicSite } from '@/lib/inventory/types'
 import { BrandMap, type MapPin } from './BrandMap'
-import { StreetViewImage, StreetViewNote, streetViewEnabled } from './StreetView'
 import { AddToProposalButton } from '../proposal/AddToProposalButton'
 
 export const MY_CONTACT_FORM =
@@ -41,8 +40,6 @@ function Photo({ site, className = '', sizes = '100vw', priority = false }: { si
     <div className={`relative overflow-hidden bg-gray-100 ${className}`}>
       {src ? (
         <Image src={src} alt={`${site.name} — ${site.displayFormat ?? site.format ?? 'outdoor advertising'} in ${site.areaName}, ${site.cityName}`} fill sizes={sizes} priority={priority} className="object-cover" />
-      ) : site.streetView ? (
-        <StreetViewImage sv={site.streetView} hint alt={`Street View near ${site.name}, ${site.areaName}`} fallback={<div className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">Photo coming soon</div>} />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">Photo coming soon</div>
       )}
@@ -193,8 +190,6 @@ export function SiteGrid({ sites, hasPage, mapTitle, renderAction, filters = tru
       <div className="flex flex-col gap-6">
         {map && <BrandMap pins={pins} activeId={active} onPinClick={pick} title={mapTitle}
           className={`${view === 'map' ? 'h-[70vh]' : 'h-64 sm:h-80'} ${mapHeight}`} />}
-        {/* Explained once, only on a page of cards that has Street View in it. */}
-        {streetViewEnabled && cards.some(s => !s.photos.length && s.streetView) && <StreetViewNote className={view === 'map' ? 'hidden lg:flex' : ''} />}
         {cards.some(s => s.addressFromMap) && <OsmCredit className={view === 'map' ? 'hidden lg:block -mb-3' : '-mb-3'} lead="Some addresses are looked up from the site's map point." />}
         <div ref={gridRef} className={`${view === 'map' ? 'hidden lg:grid' : 'grid'} scroll-mt-28 sm:grid-cols-2 lg:grid-cols-3 gap-5`}>
           {cards.map(s => (

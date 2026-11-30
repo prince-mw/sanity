@@ -27,6 +27,8 @@ frontend:
         - echo "NEXT_PUBLIC_SANITY_DATASET=$NEXT_PUBLIC_SANITY_DATASET" >> .env.production
         # Inventory pages preview (sample data) on the staging branch only — no effect on main/production.
         - if [ "$AWS_BRANCH" = "staging" ]; then echo "INVENTORY_PREVIEW=1" >> .env.production; fi
+        # Inventory pull, staging branch only (scripts/inventory-amplify.sh).
+        - bash scripts/inventory-amplify.sh
         - npm run build
   artifacts:
     baseDirectory: .next
@@ -36,3 +38,4 @@ frontend:
     paths:
       - node_modules/**/*
       - .next/cache/**/*
+      - .inventory/**/*

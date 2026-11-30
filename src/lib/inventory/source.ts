@@ -20,8 +20,8 @@ const liveSnapshot = () => { const i = snapshotIndex(); return !!i && !i.staging
 
 /**
  * True while the pages show anything other than live inventory: the built-in
- * sample, or the staging API (Sandeep, 13 Nov 2026: staging holds test
- * inventory only). Such pages carry noindex and SAMPLE tags.
+ * sample, or the staging API (a separate environment, not in
+ * sync with production: Sandeep, 16 Nov 2026). Such pages carry noindex and SAMPLE tags.
  */
 export const usingSample = () => !liveSnapshot()
 
@@ -137,7 +137,9 @@ export async function areasFor(countrySlug: string, citySlug: string): Promise<A
  * estimate (Rif, 11 Nov 2026).
  */
 export async function indicativeInvestment(countrySlug: string, ids: string[], weeks: number | null): Promise<{ currency: string; low: number; high: number; priced: number } | null> {
-  const want = new Set(ids)
+  // Only sites the website shows: a saved proposal must not price one that was taken off (no photo, held, hidden).
+  const shown = new Set((await sitesFor(countrySlug)).map(s => s.id))
+  const want = new Set(ids.filter(id => shown.has(id)))
   const rows = records(countrySlug).rows.filter(r => want.has(r.id) && isPublishable(r))
   const months = Math.max(0.25, (weeks ?? 4) / 4.33)
   let sum = 0, priced = 0, currency = 'MYR'

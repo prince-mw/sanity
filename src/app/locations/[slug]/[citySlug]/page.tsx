@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       canonical: `https://www.movingwalls.com/locations/${slug}/${citySlug}`,
       languages: LOCATION_LANGUAGE_GROUPS[`${slug}/${citySlug}`] ?? undefined,
     },
-    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
+    robots: seo?.noIndex || process.env.INVENTORY_PREVIEW === '1' ? { index: false, follow: false } : undefined,
   }
 }
 

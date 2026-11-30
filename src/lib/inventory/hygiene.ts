@@ -12,7 +12,7 @@ export type Issue = { code: string; label: string; severity: Severity; fix: Corr
 
 export const ISSUE_TYPES: Record<string, { label: string; severity: Severity; fix: CorrectionField | null; onboarding: boolean }> = {
   'held': { label: 'Held from the website: location not confirmed', severity: 'blocking', fix: 'state', onboarding: true },
-  'indoor-no-photo': { label: 'Held from the website: indoor site with no photo', severity: 'blocking', fix: null, onboarding: true },
+  'missing-photo': { label: 'Held from the website: no photo', severity: 'blocking', fix: null, onboarding: true },
   'no-pin': { label: 'Shown without a map pin (pin wrong or a shared default)', severity: 'high', fix: 'point', onboarding: true },
   'state-auto': { label: 'Stored state was wrong (placed by its map point)', severity: 'info', fix: 'state', onboarding: true },
   'border': { label: 'Address names another state (check)', severity: 'medium', fix: 'state', onboarding: false },
@@ -21,7 +21,6 @@ export const ISSUE_TYPES: Record<string, { label: string; severity: Severity; fi
   'size-wrong': { label: 'Impossible size (hidden on the website)', severity: 'high', fix: 'size', onboarding: true },
   'no-size': { label: 'No size', severity: 'medium', fix: 'size', onboarding: true },
   'no-facing': { label: 'Outdoor site without a facing direction', severity: 'medium', fix: 'facing', onboarding: true },
-  'no-photo': { label: 'No photo', severity: 'medium', fix: null, onboarding: true },
   'no-address': { label: 'No address', severity: 'medium', fix: 'address', onboarding: true },
   'address-from-pin': { label: 'Address from map pin (OpenStreetMap): please confirm', severity: 'info', fix: 'address', onboarding: true },
   'long-name': { label: 'Name reads like a direction (over 60 characters)', severity: 'medium', fix: 'name', onboarding: true },
@@ -40,7 +39,7 @@ export function issuesOf(raw: InventoryRecord, shown: InventoryRecord, source: P
   const out: Issue[] = []
   const stored = raw.adminLevel1Name?.trim() || null
   const point = raw.resolved?.adminLevel1Name ?? null
-  if (display === 'hold' && hold === 'indoor-no-photo') out.push(issue('indoor-no-photo'))
+  if (display === 'hold' && hold === 'missing-photo') out.push(issue('missing-photo'))
   else if (display === 'hold') out.push({ ...issue('held'), label: `Held from the website: ${HOLD_REASONS[hold ?? 'three-way'].toLowerCase()}` })
   else if (display === 'no-pin') out.push(issue('no-pin'))
   else if (!raw.geoms?.length) out.push(issue('no-point'))
@@ -54,7 +53,6 @@ export function issuesOf(raw: InventoryRecord, shown: InventoryRecord, source: P
   if (!p) out.push(issue('no-size'))
   else if (!plausibleSize(shown, p.physicalWidth!, p.physicalHeight!)) out.push(issue('size-wrong'))
   if (isOutdoor(shown) && !shown.panels?.[0]?.cardinalDirection) out.push(issue('no-facing'))
-  if (!(shown.medias?.length || shown.thumbnailUrl) && hold !== 'indoor-no-photo') out.push(issue('no-photo'))
   // A street-less API address: the website shows OpenStreetMap's for the pin (normalize.ts addressOf) until onboarding confirms one.
   if (weakAddress(shown.address)) out.push(issue(shown.mapAddress?.trim() && shown.geoms?.length ? 'address-from-pin' : 'no-address'))
   if ((shown.name ?? '').trim().length > 60) out.push(issue('long-name'))

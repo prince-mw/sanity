@@ -49,8 +49,8 @@ export async function staffSites(country: string): Promise<{ sites: StaffSite[];
     const applied = list.length ? applyCorrections(raw, list) : raw
     const locked = (applied as { placeLocked?: boolean }).placeLocked
     const where = locked ? { record: applied, source: 'staff' as const, display: 'show' as Display, reason: null as HoldReason | null } : placementOf(applied, address, pins.has(applied.geoms?.[0] ?? '') && isOutdoorRecord(applied))
-    // Indoor with no photo: held until onboarding adds one (same rule as source.ts).
-    const placed = needsPhoto(applied) ? { ...where, display: 'hold' as Display, reason: 'indoor-no-photo' as HoldReason } : where
+    // No photo: held until onboarding adds one (same rule as source.ts).
+    const placed = needsPhoto(applied) ? { ...where, display: 'hold' as Display, reason: 'missing-photo' as HoldReason } : where
     const statuses = list.map(c => statusOf(c, raw))
     const p = pages.get(raw.id)
     return {
