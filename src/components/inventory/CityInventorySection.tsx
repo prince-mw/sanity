@@ -50,7 +50,7 @@ export function CityInventorySection({ cityName, citySlug, countrySlug, countryN
       )}
       <section className="bg-gray-50 mw-section">
         <div className="mw-container">
-          <SgSectionHeading title={`Every advertising site in ${cityName}`} intro={`${sites.length} sites across ${areaCount} areas. Filter on the left; open Details for a site's audience and screen specifications.`} />
+          <SgSectionHeading title={`Every advertising site in ${cityName}`} intro={`${sites.length.toLocaleString('en-US')} ${sites.length === 1 ? 'site' : 'sites'} across ${areaCount} ${areaCount === 1 ? 'area' : 'areas'}. Filter on the left; open Details for a site's audience and screen specifications.`} />
           <SiteFinder sites={sites} hasPage={s => paged.has(s.id)} mapTitle={`Map of advertising sites in ${cityName}`} insights={insights} />
         </div>
       </section>

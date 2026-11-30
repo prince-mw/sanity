@@ -331,7 +331,7 @@ export default function Header({ sanityMenuData, blogLanguageGroups, showProposa
       <nav className="mw-container">
         <div className="flex items-center justify-between h-14 lg:h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center">
+          <Link href="/" className="flex flex-shrink-0 items-center">
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -349,7 +349,9 @@ export default function Header({ sanityMenuData, blogLanguageGroups, showProposa
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center space-x-8">
+          {/* 1024-1279px: tighter, so the logo never shrinks and no button wraps (30 Nov 2026; checked by
+              header-check.mjs in every language). Instant proposal joins where there is room for it. */}
+          <div className="hidden lg:flex items-center space-x-2 whitespace-nowrap min-[1180px]:space-x-5 xl:space-x-8">
             {navLinks.map((link, index) => (
               <motion.div
                 key={link.name}
@@ -392,7 +394,7 @@ export default function Header({ sanityMenuData, blogLanguageGroups, showProposa
               <button
                 onClick={() => setIsLanguageOpen(!isLanguageOpen)}
                 onBlur={() => setTimeout(() => setIsLanguageOpen(false), 150)}
-                className="flex items-center gap-2 px-3 py-2 text-mw-gray-600 hover:text-mw-blue-600 transition-colors duration-200 text-sm font-medium rounded-lg hover:bg-mw-gray-50"
+                className="flex items-center gap-2 px-1 py-2 xl:px-3 text-mw-gray-600 hover:text-mw-blue-600 transition-colors duration-200 text-sm font-medium rounded-lg hover:bg-mw-gray-50"
                 aria-label={t('nav.selectLanguage')}
                 suppressHydrationWarning
               >
@@ -459,7 +461,7 @@ export default function Header({ sanityMenuData, blogLanguageGroups, showProposa
             </motion.button>
 
             {showProposal && (
-              <Link href="/proposals/new" className="px-5 py-2 rounded-lg text-sm font-semibold transition-colors duration-200 inline-block border-2 border-mw-blue-600 text-mw-blue-600 hover:bg-mw-blue-50">
+              <Link href="/proposals/new" className="px-3 py-2 xl:px-5 rounded-lg text-sm font-semibold transition-colors duration-200 inline-block border-2 border-mw-blue-600 text-mw-blue-600 hover:bg-mw-blue-50">
                 Instant proposal
               </Link>
             )}
@@ -473,14 +475,14 @@ export default function Header({ sanityMenuData, blogLanguageGroups, showProposa
                 {currentPageFormUrl ? (
                   <button
                     onClick={() => openZohoPopup(currentPageFormUrl)}
-                    className="px-6 py-2 rounded-lg text-sm font-medium transition-colors duration-200 inline-block bg-mw-blue-600 hover:bg-mw-blue-700 text-white"
+                    className="px-4 py-2 xl:px-6 rounded-lg text-sm font-medium transition-colors duration-200 inline-block bg-mw-blue-600 hover:bg-mw-blue-700 text-white"
                   >
                     {resolveLocaleValue(ctaButton?.text, locale) || t('nav.getStarted')}
                   </button>
                 ) : (
                   <CTAButton
                     href={ctaHref}
-                    className={`px-6 py-2 rounded-lg text-sm font-medium transition-colors duration-200 inline-block ${
+                    className={`px-4 py-2 xl:px-6 rounded-lg text-sm font-medium transition-colors duration-200 inline-block ${
                       ctaButton?.style === 'secondary'
                         ? 'bg-gray-200 hover:bg-gray-300 text-gray-900'
                         : ctaButton?.style === 'outline'
