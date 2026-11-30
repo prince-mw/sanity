@@ -12,7 +12,7 @@
 // A slot with no data hides; templateReport() lists what is missing.
 
 import type { PublicSite } from '@/lib/inventory/types'
-import { COUNTRY_GUIDE_DRAFTS } from '@/data/country-guide-drafts'
+import { COUNTRY_GUIDE_DRAFTS, type GuideDraft } from '@/data/country-guide-drafts'
 import { CITY_GUIDE_DRAFTS } from '@/data/city-guide-drafts'
 
 export type TemplateSection = { _type: string; _key: string; heading?: string; content?: unknown; [k: string]: unknown }
@@ -52,6 +52,11 @@ export function cityGuideFor(countrySlug: string, citySlug: string, cityName: st
     const cms: [TopicId, unknown[] | null][] = [['digital', blocksOf(sections.find(s => s._type === 'twoColumn'))], ['audiences', blocksOf(sections.find(s => s._type === 'textBlock'))]]
     return cms.filter(([, b]) => !!b).map(([id, b]) => ({ id, heading: CITY_TOPIC_HEADINGS[id](cityName), blocks: b, paragraphs: null, source: 'cms' as const }))
   }
+  return guideFromDraft(d, cityName)
+}
+
+/** The five topics of a city's guide, written or generated (generatedGuide.ts). */
+export function guideFromDraft(d: GuideDraft, cityName: string): GuideTopic[] {
   const written: Partial<Record<TopicId, string[] | undefined>> = { digital: d.digital, audiences: d.audiences.intro, people: d.people?.intro, formats: d.formats.intro, seasons: d.seasons }
   return CITY_TOPIC_ORDER.filter(id => written[id]?.length).map(id => ({ id, heading: CITY_TOPIC_HEADINGS[id](cityName), blocks: null, paragraphs: written[id]!, source: 'draft' as const }))
 }
@@ -155,7 +160,7 @@ const figure = (s: string | null | undefined) => { const n = Number(String(s ?? 
 
 export type CityStat = { slug: string; name: string; sites: number; impressions: number; lat: number | null; lng: number | null }
 export type FormatStat = { name: string; sites: number }
-export type MarketData = { sites: number; cities: CityStat[]; formats: FormatStat[]; impressions: number }
+export type MarketData = { sites: number; cities: CityStat[]; formats: FormatStat[]; impressions: number; /** Digital screens among the sites. */ digital?: number }
 
 /** Counts for the visuals. `by` picks the places: a country's cities, or a city's areas. */
 export function marketData(sites: PublicSite[], by: 'city' | 'area' = 'city'): MarketData {
@@ -173,7 +178,7 @@ export function marketData(sites: PublicSite[], by: 'city' | 'area' = 'city'): M
   const fm = new Map<string, number>()
   for (const s of sites) { const f = s.displayFormat ?? s.format ?? 'Other'; fm.set(f, (fm.get(f) ?? 0) + 1) }
   const formats = Array.from(fm.entries()).map(([name, n]) => ({ name, sites: n })).sort((a, b) => b.sites - a.sites || a.name.localeCompare(b.name))
-  return { sites: sites.length, cities, formats, impressions: cities.reduce((n, c) => n + c.impressions, 0) }
+  return { sites: sites.length, cities, formats, impressions: cities.reduce((n, c) => n + c.impressions, 0), digital: sites.filter(s => /digital|led/i.test(`${s.format ?? ''} ${s.displayFormat ?? ''}`)).length }
 }
 
 // ── The completeness report ──────────────────────────────────────────────────

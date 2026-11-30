@@ -1,6 +1,7 @@
 // Inventory pages: turning API records into what a page may show, and the
 // rules for which places get a page of their own. Pure — no fetching.
 
+import { isTestReference } from '../../data/test-records'
 import type { InventoryRecord, LevelMap, PublicSite, PriceQuote } from './types'
 
 export const slugify = (s: string) =>
@@ -25,8 +26,8 @@ const level = (r: InventoryRecord, n: number) =>
  * "FLEET CLASSIC CHECK", "Classic Check 7508", "test123", "… qa …", "digital invnetory", "single board", and names ending in a random hex code ("Kelantan Rive1d562").
  * Keep this pattern the same as the scan's (skills/inventory-hygiene/scripts/scan.py).
  */
-export const TEST_NAME = /^\s*(test(\b|\d)|displayinventory[0-9a-f]+\s*$|import (classic|digital)\b|qa\b|sample\b|dummy\b|.*\bcheck\b\s*\d*\s*$|.*\b(qa|invnetory)\b|single board\b|tes[a-z]\s*-|trasntic\b|.*\buat\d*\b|.*\btest\s*$|.*[a-z](?=[0-9a-f]*\d)[0-9a-f]{5,6}\s*$)/i
-export const isTestRecord = (r: InventoryRecord) => TEST_NAME.test(r.name ?? '')
+export const TEST_NAME = /^\s*(test(\b|\d)|displayinventory[0-9a-f]+\s*$|import (classic|digital)\b|qa\b|sample\b|dummy\b|.*\bcheck\b\s*\d*\s*$|.*\b(qa|invnetory)\b|single board\b|tes[a-z]\s*-|trasntic\b|.*\buat\d*\b|.*\btest\b|.*(\b|_)testing([\d_]|\b(?!.*\b(mall|plaza|park|centre|center|tower|station)\b))|test(inventory|july)|.*[a-z](?=[0-9a-f]*\d)[0-9a-f]{5,6}\s*$)/i
+export const isTestRecord = (r: InventoryRecord) => TEST_NAME.test(r.name ?? '') || isTestReference(r.referenceId)
 
 /**
  * Only active, public, unarchived sites ever reach the website (Sandeep, 13 Nov

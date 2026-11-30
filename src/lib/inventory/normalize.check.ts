@@ -100,6 +100,9 @@ check(bar('Kedah', 'Selangor', 'Balok, Pahang').reason === 'three-way', 'all thr
 const pen = placementOf({ ...api, adminLevel1Name: 'Penang', address: null, geoms: ['POINT(100.3 5.4)'], resolved: { adminLevel0Name: api.adminLevel0Name, adminLevel1Name: 'Pulau Pinang' } }, PLACE_PLANS.malaysia!.address!, false)
 check(pen.display === 'show' && pen.record.adminLevel1Name === 'Pulau Pinang', 'Penang and Pulau Pinang are one state')
 check(isTestRecord({ ...api, name: '50OSL - Screen B TEST' }), 'a name ending in TEST is a test record')
+check(isTestRecord({ ...api, name: 'testing in production' }) && isTestRecord({ ...api, name: 'A13 Test Classic' }), 'the word test or testing anywhere is a test record')
+check(isTestRecord({ ...api, name: 'Eric Dunn', referenceId: 'MYS-JUM-C-00000-11910' }) && isTestRecord({ ...api, name: 'Nova Billboard', referenceId: 'MYS-OUT-C-00000-15986' }), 'invented people and companies are test records, by reference')
+check(!isTestRecord({ ...api, name: 'Spectacular Gantry', referenceId: 'MYS-LIB-C-00000-11942' }) && !isTestRecord({ ...api, name: 'Ampang Point', referenceId: 'MYS-ERA-D-00000-12271' }), 'real sites beside them are not')
 check(!isTestRecord({ ...api, name: 'Jalan Protest Corner' }), 'a word containing test is not')
 
 // Photos (Rif, 30 Nov 2026): no photo, not on the website, indoor or outdoor.

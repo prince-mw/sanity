@@ -30,8 +30,9 @@ export function OsmCredit({ className = '', lead = 'Address from the map point.'
   return <p className={`text-xs text-gray-500 ${className}`}>{lead} © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener nofollow" className="underline hover:text-gray-700">OpenStreetMap contributors</a></p>
 }
 
-export function SampleTag({ className = '' }: { className?: string }) {
-  return <span className={`inline-block rounded-lg bg-amber-400 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-amber-950 ${className}`}>Sample</span>
+/** Retired (Rif, 30 Nov 2026: "I already know it is the staging API and everybody knows it"). Test data still carries noindex. */
+export function SampleTag(_props: { className?: string }) { // eslint-disable-line @typescript-eslint/no-unused-vars
+  return null
 }
 
 function Photo({ site, className = '', sizes = '100vw', priority = false }: { site: PublicSite; className?: string; sizes?: string; priority?: boolean }) {

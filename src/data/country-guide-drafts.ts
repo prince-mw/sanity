@@ -9,7 +9,7 @@
 // numbers come from the inventory, never from here.
 
 export type GuideCity = { name: string; lat: number; lng: number; body: string; bestFor: string[] }
-export type GuideFormat = { name: string; job: string }
+export type GuideFormat = { name: string; job: string; /** Counted sites, when the guide is generated from them. */ sites?: number }
 export type GuideMoment = { name: string; months: number[]; note?: string }
 /** One audience a place reaches. `icon` is a persona icon key (commuter, shopper, tourist, office, family, student, nightlife, traveller, driver, resident). */
 export type GuidePerson = { name: string; icon: string; who: string; when: string }

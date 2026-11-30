@@ -131,9 +131,9 @@ function Seasons({ moments, lk }: { moments: GuideMoment[]; lk: Look }) {
 }
 
 /** The formats topic: a short intro, then one card per format across the full width (same rule as the cities). */
-function FormatsTopic({ t, list, data, lk }: { t: GuideTopic; list: { name: string; job: string }[]; data: MarketData; lk: Look }) {
-  const count = (name: string) => data.formats.find(f => key(f.name) === key(name))?.sites ?? 0
-  const cols = list.length === 5 ? 'lg:grid-cols-5' : list.length % 3 === 0 && list.length % 4 !== 0 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'
+function FormatsTopic({ t, list, data, lk }: { t: GuideTopic; list: { name: string; job: string; sites?: number }[]; data: MarketData; lk: Look }) {
+  const count = (name: string) => list.find(f => f.name === name)?.sites ?? data.formats.find(f => key(f.name) === key(name))?.sites ?? 0
+  const cols = list.length <= 2 ? '' : list.length === 5 ? 'lg:grid-cols-5' : list.length % 3 === 0 && list.length % 4 !== 0 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'
   return (
     <>
       <div className="max-w-3xl">
@@ -146,7 +146,7 @@ function FormatsTopic({ t, list, data, lk }: { t: GuideTopic; list: { name: stri
             {lk.on && (() => { const Icon = formatIcon(f.name); return <span className={`mb-4 ${lk.tile(i + 1)}`}><Icon className="h-6 w-6" aria-hidden="true" /></span> })()}
             <h4 className="font-bold text-gray-900">{f.name}</h4>
             <p className="mt-1 flex-1 text-sm leading-relaxed text-gray-600">{f.job}</p>
-            {count(f.name) > 0 && <p className="mt-3 text-xs font-semibold text-[#2563eb]">{count(f.name)} {count(f.name) === 1 ? 'site' : 'sites'} to plan</p>}
+            {count(f.name) > 0 && <p className="mt-3 text-xs font-semibold text-[#2563eb]">{num(count(f.name))} {count(f.name) === 1 ? 'site' : 'sites'} to plan</p>}
           </li>
         ))}
       </ul>
@@ -186,7 +186,7 @@ function CitiesTopic({ t, draft, data, country, linkBase, cityLinks, lk }: { t: 
   // Written cities carry their own coordinates; without a written guide, the inventory's cities are used.
   const cities = draft?.audiences.cities ?? data.cities.filter(c => c.lat != null && c.lng != null).map(c => ({ name: c.name, lat: c.lat!, lng: c.lng!, body: '', bestFor: [] as string[] }))
   const hrefOf = (name: string) => cityLinks[key(name)] ?? (stat(name) ? `${linkBase}/${stat(name)!.slug}` : null)
-  const pins: MapPin[] = cities.map(c => { const s = stat(c.name); return { id: key(c.name), lat: c.lat, lng: c.lng, title: c.name, subtitle: s ? `${s.sites} ${s.sites === 1 ? 'site' : 'sites'}` : c.bestFor[0] ?? undefined, href: hrefOf(c.name) ?? undefined } })
+  const pins: MapPin[] = cities.filter(c => Number.isFinite(c.lat) && Number.isFinite(c.lng)).map(c => { const s = stat(c.name); return { id: key(c.name), lat: c.lat, lng: c.lng, title: c.name, subtitle: s ? `${s.sites} ${s.sites === 1 ? 'site' : 'sites'}` : c.bestFor[0] ?? undefined, href: hrefOf(c.name) ?? undefined } })
   return (
     <>
       <div className={pins.length ? 'grid items-start gap-8 lg:grid-cols-12 lg:gap-12' : ''}>
@@ -197,7 +197,7 @@ function CitiesTopic({ t, draft, data, country, linkBase, cityLinks, lk }: { t: 
         {pins.length > 0 && <div className="lg:col-span-7"><BrandMap pins={pins} title={`Map of where to advertise in ${country}`} className="h-72 sm:h-80 lg:h-[360px]" /></div>}
       </div>
       {draft && (
-        <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className={`mt-8 grid gap-5 ${draft.audiences.cities.length === 1 ? '' : draft.audiences.cities.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
           {draft.audiences.cities.map((c, i) => { const s = stat(c.name); const href = hrefOf(c.name); return (
             <li key={c.name} className={`flex flex-col rounded-2xl p-6 ${lk.card('white')}`}>
               {lk.on && <span className={`mb-4 ${lk.tile(i)}`}><MapPinIcon className="h-6 w-6" aria-hidden="true" /></span>}
@@ -227,7 +227,9 @@ export function CountryGuide({ country, countrySlug, topics, data, draft = null,
     { value: num(data.sites), label: data.sites === 1 ? 'site to plan' : 'sites to plan' },
     { value: num(data.cities.length), label: `${data.cities.length === 1 ? placeWord[0] : placeWord[1]} covered` },
     { value: num(data.formats.length), label: data.formats.length === 1 ? 'format' : 'formats' },
-    ...(data.impressions > 0 ? [{ value: short(data.impressions), label: 'monthly impressions, as published' }] : []),
+    ...(data.impressions > 0 ? [{ value: short(data.impressions), label: 'monthly impressions, as published' }]
+      // Four tiles, so the panel has no empty corner: without audience figures the fourth is the digital screens.
+      : data.digital != null ? [{ value: num(data.digital), label: data.digital === 1 ? 'digital screen' : 'digital screens' }] : []),
   ] : null
   const visual = (id: TopicId) => {
     if (id === 'digital') { const tiles = inventoryTiles ?? draft?.facts ?? null; return tiles ? <Facts tiles={tiles} country={country} note={inventoryTiles ? `Counted from the sites Moving Walls can plan in ${country} today.` : null} lk={lk} /> : null }

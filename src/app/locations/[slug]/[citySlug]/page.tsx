@@ -3,7 +3,7 @@ import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 import LocationDetailClient from '@/components/LocationDetailClient'
 import { getServerT } from '@/i18n/serverT'
-import { getCityBySlug, getAllCitySlugPairs, transformCityFull, getSanityImageUrl, getCitiesByCountry, transformCityForList } from '@/sanity/lib/fetch'
+import { getCityBySlug, getLocationBySlug, getAllCitySlugPairs, transformCityFull, getSanityImageUrl, getCitiesByCountry, transformCityForList } from '@/sanity/lib/fetch'
 import { buildLocationJsonLd } from '@/lib/locationSchema'
 import { LOCATION_LANGUAGE_GROUPS, getLocationPageLang } from '@/lib/locationLanguageGroups'
 import { areasFor, sitesFor, usingSample } from '@/lib/inventory/source'
@@ -12,7 +12,8 @@ import { CityInventorySection } from '@/components/inventory/CityInventorySectio
 import { ProposalPromo } from '@/components/proposal/ProposalPromo'
 import { LandingPageRenderer } from '@/components/landing'
 import { CountryGuide } from '@/components/location/CountryGuide'
-import { cityGuideFor, dataGuideFor, legacySections, marketData, tailSections, type TemplateSection } from '@/lib/location/countryTemplate'
+import { cityGuideFor, dataGuideFor, guideFromDraft, legacySections, marketData, tailSections, type TemplateSection } from '@/lib/location/countryTemplate'
+import { generatedBillboards, generatedCityFaqs, generatedCityGuide, generatedMediaTypes } from '@/lib/location/generatedGuide'
 import { CITY_GUIDE_DRAFTS } from '@/data/city-guide-drafts'
 import { promoEnabled } from '@/lib/proposal/promo'
 import { marketOf } from '@/lib/proposal/markets'
@@ -93,6 +94,19 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
     .filter((c) => c.href !== `/locations/${slug}/${citySlug}`)
     .slice(0, PLACE_PLANS[slug] ? 8 : undefined)
 
+  // Inventory from the Inventory API (sample until the key is set): only cities that have some.
+  const [inventory, inventoryAreas] = await Promise.all([sitesFor(slug, citySlug), areasFor(slug, citySlug)])
+  // Every city page has Kuala Lumpur's sections (Rif, 30 Nov 2026). What the CMS page doesn't fill
+  // comes from the sites, and from the country page for client logos, stories and the closing banner.
+  const placeName = city.city || citySlug
+  const cityTemplated = !(cityData as { hideDefaultHero?: boolean }).hideDefaultHero
+  const standIn = inventory.length > 0 && cityTemplated ? generatedCityGuide(slug, citySlug, placeName, inventory) : null
+  if (standIn) {
+    if (!cityData.faqs?.length) cityData.faqs = generatedCityFaqs(slug, citySlug, placeName, inventory)
+    if (!cityData.mediaTypes?.length) cityData.mediaTypes = generatedMediaTypes(inventory)
+    if (!cityData.highVisibilityBillboards?.length) cityData.highVisibilityBillboards = generatedBillboards(inventory) as typeof cityData.highVisibilityBillboards
+  }
+
   const faqJsonLd = cityData.faqs && cityData.faqs.length > 0 ? {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -106,20 +120,23 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
     })),
   } : null
 
-  // Inventory from the Inventory API (sample until the key is set): only cities that have some.
-  const [inventory, inventoryAreas] = await Promise.all([sitesFor(slug, citySlug), areasFor(slug, citySlug)])
   const placeContent = await getPlaceContent({ kind: 'city', countrySlug: slug, countryName: city.country?.country || slug, citySlug, cityName: city.city || citySlug })
 
   // The city template (Rif, 11 Nov 2026), on EVERY city since 12 Nov: hero, proposal band, every site,
   // the city guide, related content, proof, FAQ. Without a written guide the topics come from the CMS
   // blocks by role and the rest of the old content stays (legacySections).
-  const cityName = city.city || citySlug
-  const citySections = ((cityData as { sections?: TemplateSection[] }).sections ?? []) as TemplateSection[]
-  const writtenTopics = cityGuideFor(slug, citySlug, cityName, citySections)
+  const cityName = placeName
+  const ownSections = ((cityData as { sections?: TemplateSection[] }).sections ?? []) as TemplateSection[]
+  const countrySections = standIn ? (((await getLocationBySlug(slug, isPreview)) as { sections?: TemplateSection[] } | null)?.sections ?? []) : []
+  const borrowed = countrySections.filter(s => ['logoCarousel', 'successStories', 'ctaBanner'].includes(s._type) && !ownSections.some(o => o._type === s._type))
+    .map(s => s._type === 'ctaBanner' ? { ...s, heading: `Ready to plan your ${cityName} campaign?`, subheading: `Tell us your dates and audience, and we will come back with availability across the ${inventory.length.toLocaleString('en-US')} ${inventory.length === 1 ? 'site' : 'sites'} in ${cityName}.` } : s)
+  const citySections = [...ownSections, ...borrowed]
+  const handWritten = CITY_GUIDE_DRAFTS[`${slug}/${citySlug}`] ?? null
+  const writtenTopics = !handWritten && standIn ? guideFromDraft(standIn, cityName) : cityGuideFor(slug, citySlug, cityName, citySections)
   // No written guide and no CMS text (most places the inventory makes): a guide from the data.
   const guideTopics = writtenTopics.length ? writtenTopics : dataGuideFor(cityName, inventory)
-  const cityDraft = CITY_GUIDE_DRAFTS[`${slug}/${citySlug}`] ?? null
-  const templated = !(cityData as { hideDefaultHero?: boolean }).hideDefaultHero
+  const cityDraft = handWritten ?? standIn
+  const templated = cityTemplated
   const showPromo = promoEnabled() && !!marketOf(slug)
   const guide = templated && guideTopics.length > 0 ? (
     <CountryGuide key="guide" country={cityName} countrySlug={slug} topics={guideTopics} data={marketData(inventory, 'area')} draft={cityDraft}

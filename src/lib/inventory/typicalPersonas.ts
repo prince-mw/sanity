@@ -7,10 +7,10 @@
 import type { Persona } from './siteContent'
 import type { PublicSite } from './types'
 
-type Kind = 'road' | 'transit' | 'mall' | 'office' | 'campus' | 'travel' | 'leisure' | 'local'
+export type SiteKind = 'road' | 'transit' | 'mall' | 'office' | 'campus' | 'travel' | 'leisure' | 'local'
 
 /** Which kind of site a venue type is. Matched on the venue's words; unknown venues count as roadside outdoor. */
-function kindOf(venue: string | null, format: string | null): Kind {
+export function kindOf(venue: string | null, format: string | null): SiteKind {
   const v = `${venue ?? ''} ${format ?? ''}`.toLowerCase()
   if (/airport|arrival|terminal|departure/.test(v)) return 'travel'
   if (/train|station|platform|subway|metro|transit|bus|lrt|mrt/.test(v)) return 'transit'
@@ -24,7 +24,7 @@ function kindOf(venue: string | null, format: string | null): Kind {
 
 export function typicalPersonas(site: PublicSite): Persona[] {
   const area = site.areaName, city = site.cityName
-  const P: Record<Kind, Persona[]> = {
+  const P: Record<SiteKind, Persona[]> = {
     road: [
       { name: 'Drivers and passengers', icon: 'driver', who: `People driving through ${area} on their daily routes`, when: 'Morning and evening rush hours, when traffic slows', why: 'The same route every day builds repeated exposure' },
       { name: 'Commuters', icon: 'commuter', who: `People travelling between home and work across ${city}`, when: 'Weekdays, both directions', why: 'High frequency at low cost per view' },
