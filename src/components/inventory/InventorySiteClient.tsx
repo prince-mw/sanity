@@ -24,6 +24,7 @@ import type { Faq } from '@/lib/inventory/siteFaq'
 import { RelatedContent } from './ContentBlocks'
 import { OsmCredit, SitesMap, SampleTag, SiteCard, areaPath, sitePath } from './InventoryShared'
 import { AddToProposalButton } from '../proposal/AddToProposalButton'
+import { fillRows } from '../fillRows'
 import { PERSONA_ICONS, SiteDetailsDialog, specRows, type SiteInsights } from '../proposal/SiteDetailsDialog'
 
 // The gradients the site's product cards use (Brands / Solutions pages).
@@ -131,7 +132,7 @@ export function InventorySiteClient({ site, content, similar, pagedIds, faqs = [
                   <span className={tile(0)}><Monitor className="h-6 w-6" aria-hidden="true" /></span>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#2563eb]">Screen specifications</h3>
                 </div>
-                <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <dl className={`mt-6 grid gap-3 ${fillRows(specs.length)}`}>
                   {specs.map(([k, v]) => <div key={k} className="h-full rounded-xl bg-white px-4 py-3"><dt className="text-xs font-semibold uppercase tracking-wider text-gray-500">{k}</dt><dd className="mt-1 font-semibold text-gray-900">{v}</dd></div>)}
                 </dl>
                 {site.specs?.sample && <p className="mt-4 text-xs text-gray-600">Specifications are confirmed by the media owner when you book.</p>}
@@ -193,12 +194,12 @@ export function InventorySiteClient({ site, content, similar, pagedIds, faqs = [
         <section className="bg-white mw-section">
           <div className="mw-container">
             <SgSectionHeading title="Pairs well with" intro={`Other ${lc(format)} sites and nearby inventory in ${site.cityName}. Add two or three to one proposal to cover more of the city.`} />
-            <div className={`grid gap-5 ${similar.length === 1 ? 'max-w-md' : similar.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
+            <div className={`grid gap-5 ${similar.length === 1 ? 'max-w-md' : similar.length === 2 ? 'sm:grid-cols-2' : similar.length % 2 ? 'md:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
               {similar.map(s => <SiteCard key={s.id} site={s} linked={paged.has(s.id)} action={
                 // Same pair as the city finder: one row, equal height, Details outlined, Add to proposal the lead CTA.
-                <span className="grid w-full grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2">
-                  <button type="button" onClick={e => { e.preventDefault(); e.stopPropagation(); setDetail(s) }} className="mw-tap inline-flex h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-2 border-gray-300 bg-white px-3 text-xs font-semibold text-gray-700 hover:border-[#2563eb] hover:text-[#2563eb]"><Info className="h-3.5 w-3.5" aria-hidden="true" />Details</button>
-                  <AddToProposalButton site={s} variant="card" className="h-11 w-full" />
+                <span className="flex w-full flex-wrap gap-2">
+                  <button type="button" onClick={e => { e.preventDefault(); e.stopPropagation(); setDetail(s) }} className="mw-tap inline-flex h-11 flex-[2_1_88px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-2 border-gray-300 bg-white px-2 text-xs font-semibold text-gray-700 hover:border-[#2563eb] hover:text-[#2563eb]"><Info className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />Details</button>
+                  <AddToProposalButton site={s} variant="card" className="h-11 flex-[3_1_142px] !px-2" />
                 </span>
               } />)}
             </div>

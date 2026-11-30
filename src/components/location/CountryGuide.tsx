@@ -17,6 +17,7 @@ import Link from 'next/link'
 import { ArrowRight, BarChart3, Building2, CalendarDays, Lightbulb, MapPin as MapPinIcon, Monitor, PanelTop, RectangleHorizontal, ShoppingBag, Store, TrainFront, Zap, Briefcase, Camera, Car, GraduationCap, Home, Moon, Plane, Users, type LucideIcon } from 'lucide-react'
 import SanityPortableText from '@/components/SanityPortableText'
 import { BrandMap, type MapPin } from '../inventory/BrandMap'
+import { fillRows } from '../fillRows'
 import type { GuideTopic, MarketData, TopicId } from '@/lib/location/countryTemplate'
 import type { GuideDraft, GuideMoment } from '@/data/country-guide-drafts'
 
@@ -133,14 +134,13 @@ function Seasons({ moments, lk }: { moments: GuideMoment[]; lk: Look }) {
 /** The formats topic: a short intro, then one card per format across the full width (same rule as the cities). */
 function FormatsTopic({ t, list, data, lk }: { t: GuideTopic; list: { name: string; job: string; sites?: number }[]; data: MarketData; lk: Look }) {
   const count = (name: string) => list.find(f => f.name === name)?.sites ?? data.formats.find(f => key(f.name) === key(name))?.sites ?? 0
-  const cols = list.length <= 2 ? '' : list.length === 5 ? 'lg:grid-cols-5' : list.length % 3 === 0 && list.length % 4 !== 0 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'
   return (
     <>
       <div className="max-w-3xl">
         <h3 className="text-2xl font-bold tracking-tight text-gray-900">{t.heading}</h3>
         <Text t={t} />
       </div>
-      <ul className={`mt-8 grid gap-4 sm:grid-cols-2 ${cols}`}>
+      <ul className={`mt-8 grid gap-4 ${fillRows(list.length)}`}>
         {list.map((f, i) => (
           <li key={f.name} className={`flex flex-col rounded-2xl p-5 ${lk.card('soft')}`}>
             {lk.on && (() => { const Icon = formatIcon(f.name); return <span className={`mb-4 ${lk.tile(i + 1)}`}><Icon className="h-6 w-6" aria-hidden="true" /></span> })()}
@@ -165,7 +165,7 @@ function PeopleTopic({ t, list, lk }: { t: GuideTopic; list: { name: string; ico
         <h3 className="text-2xl font-bold tracking-tight text-gray-900">{t.heading}</h3>
         <Text t={t} />
       </div>
-      <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className={`mt-8 grid gap-5 ${fillRows(list.length, 3)}`}>
         {list.map((p, i) => { const Icon = PERSON_ICONS[p.icon] ?? Users; return (
           <li key={p.name} className={`flex gap-4 rounded-2xl p-5 ${lk.card('white')}`}>
             <span className={lk.on ? lk.tile(i + 2) : 'flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-mw-blue-50 text-mw-blue-600'}><Icon className="h-6 w-6" aria-hidden="true" /></span>
@@ -197,7 +197,7 @@ function CitiesTopic({ t, draft, data, country, linkBase, cityLinks, lk }: { t: 
         {pins.length > 0 && <div className="lg:col-span-7"><BrandMap pins={pins} title={`Map of where to advertise in ${country}`} className="h-72 sm:h-80 lg:h-[360px]" /></div>}
       </div>
       {draft && (
-        <ul className={`mt-8 grid gap-5 ${draft.audiences.cities.length === 1 ? '' : draft.audiences.cities.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
+        <ul className={`mt-8 grid gap-5 ${fillRows(draft.audiences.cities.length, 3)}`}>
           {draft.audiences.cities.map((c, i) => { const s = stat(c.name); const href = hrefOf(c.name); return (
             <li key={c.name} className={`flex flex-col rounded-2xl p-6 ${lk.card('white')}`}>
               {lk.on && <span className={`mb-4 ${lk.tile(i)}`}><MapPinIcon className="h-6 w-6" aria-hidden="true" /></span>}

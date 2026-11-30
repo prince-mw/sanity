@@ -10,6 +10,7 @@ import Link from 'next/link'
 import type { PublicSite } from '@/lib/inventory/types'
 import { BrandMap, type MapPin } from './BrandMap'
 import { AddToProposalButton } from '../proposal/AddToProposalButton'
+import { photoCols } from '../fillRows'
 
 export const MY_CONTACT_FORM =
   'https://forms.zohopublic.com/movingwallsholdingpteltd/form/MalaysiaContact/formperma/9-GOVijT9HZ4uHR9214Y08-UQX1HA8mAzZSjfcDMMeY'
@@ -192,7 +193,7 @@ export function SiteGrid({ sites, hasPage, mapTitle, renderAction, filters = tru
         {map && <BrandMap pins={pins} activeId={active} onPinClick={pick} title={mapTitle}
           className={`${view === 'map' ? 'h-[70vh]' : 'h-64 sm:h-80'} ${mapHeight}`} />}
         {cards.some(s => s.addressFromMap) && <OsmCredit className={view === 'map' ? 'hidden lg:block -mb-3' : '-mb-3'} lead="Some addresses are looked up from the site's map point." />}
-        <div ref={gridRef} className={`${view === 'map' ? 'hidden lg:grid' : 'grid'} scroll-mt-28 sm:grid-cols-2 lg:grid-cols-3 gap-5`}>
+        <div ref={gridRef} className={`${view === 'map' ? 'hidden lg:grid' : 'grid'} scroll-mt-28 ${photoCols(cards.length)} gap-5`}>
           {cards.map(s => (
             <div key={s.id} id={`site-${s.id}`} onMouseEnter={() => setActive(s.id)}
               className={`scroll-mt-28 rounded-2xl transition-shadow ${active === s.id ? 'ring-2 ring-mw-blue-500 ring-offset-2' : ''}`}>

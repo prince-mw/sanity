@@ -326,7 +326,7 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
                   )}
                 </div>
               ) : location.stats && location.stats.length > 0 ? (
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-4 [&>*:last-child:nth-child(odd)]:col-span-2">
                   {location.stats.slice(0, 4).map((stat, index) => (
                     <div key={index} className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 text-center">
                       <div className="text-3xl font-bold text-white mb-1">{stat.value}</div>
@@ -371,7 +371,7 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
               <p className="text-lg text-gray-600">{location.citiesSubheading || L.keyCities(location.name)}</p>
             </motion.div>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="flex flex-wrap justify-center gap-8">
               {cities.map((city, index) => (
                 <motion.div
                   key={index}
@@ -379,7 +379,7 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.1 }}
-                  className="h-full"
+                  className="w-full sm:w-[calc(50%-16px)] lg:w-[calc(33.333%-22px)]"
                 >
                   <Link
                     href={city.href}
@@ -438,7 +438,7 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
           className="py-8 bg-gray-50 border-b border-gray-200 lg:hidden"
         >
           <div className="mw-container">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div className={`grid grid-cols-2 gap-8 max-md:[&>*:last-child:nth-child(odd)]:col-span-2 ${location.stats.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-4'}`}>
               {location.stats.map((stat, index) => (
                 <motion.div key={index} variants={staggerItem} className="text-center">
                   <div className="text-3xl md:text-4xl font-bold text-mw-blue-600 mb-2">{stat.value}</div>
@@ -474,7 +474,7 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.1 }}
-                  className="w-full md:w-[calc(50%-16px)] lg:w-[calc(33.333%-22px)] bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-xl transition-shadow"
+                  className={`w-full ${location.highVisibilityBillboards!.length % 3 === 0 ? 'md:w-[calc(33.333%-22px)]' : 'md:w-[calc(50%-16px)] lg:w-[calc(33.333%-22px)]'} bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-xl transition-shadow`}
                 >
                   {billboard.image && (
                     <div className="h-48 bg-gradient-to-br from-mw-blue-100 to-mw-blue-50 relative">
@@ -536,7 +536,7 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
                 return (
                   <motion.div
                     key={index}
-                    className="w-full md:w-[calc(50%-12px)] lg:w-[calc(25%-18px)]"
+                    className={`w-full ${location.mediaTypes!.length === 3 ? 'md:w-[calc(33.333%-16px)]' : 'md:w-[calc(50%-12px)] lg:w-[calc(25%-18px)]'}`}
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}

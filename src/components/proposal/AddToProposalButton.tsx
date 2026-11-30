@@ -29,7 +29,7 @@ export function AddToProposalButton({ site, variant, className = '' }: { site: P
   return (
     <button type="button" onClick={toggle} aria-pressed={on}
       className={`mw-tap inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-2 px-4 py-2 text-xs font-semibold shadow-sm transition-colors ${on ? 'border-[#2563eb] bg-white text-[#2563eb]' : 'border-[#2563eb] bg-[#2563eb] text-white hover:border-[#1d4ed8] hover:bg-[#1d4ed8]'} ${className}`}>
-      {on ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Plus className="h-3.5 w-3.5" aria-hidden="true" />}
+      {on ? <Check className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" /> : <Plus className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />}
       {on ? 'Added' : 'Add to proposal'}
     </button>
   )
