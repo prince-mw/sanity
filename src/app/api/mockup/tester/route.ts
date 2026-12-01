@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { redirectTo, safePath } from '@/lib/siteAddress'
 import { grantCookie, testerGrant, testerKeyOk, MOCKUP_COOKIE } from '@/lib/mockup/access'
 
 // Private tester link for Rif and the team: /api/mockup/tester?key=<MOCKUP_TESTER_KEY>
@@ -8,15 +9,14 @@ import { grantCookie, testerGrant, testerKeyOk, MOCKUP_COOKIE } from '@/lib/mock
 export const dynamic = 'force-dynamic'
 
 export async function GET(req: NextRequest) {
-  const back = req.nextUrl.searchParams.get('back') || '/locations/malaysia/kuala-lumpur'
-  const url = new URL(back, req.nextUrl.origin)
+  const back = safePath(req.nextUrl.searchParams.get('back'), '/locations/malaysia/kuala-lumpur')
   if (req.nextUrl.searchParams.get('off')) {
-    const res = NextResponse.redirect(url)
+    const res = redirectTo(back)
     res.cookies.set({ name: MOCKUP_COOKIE, value: '', path: '/', maxAge: 0 })
     return res
   }
   if (!testerKeyOk(req.nextUrl.searchParams.get('key'))) return NextResponse.json({ error: 'Not allowed' }, { status: 403 })
-  const res = NextResponse.redirect(url)
+  const res = redirectTo(back)
   res.cookies.set(grantCookie(testerGrant()))
   return res
 }

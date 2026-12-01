@@ -1,4 +1,5 @@
 import { ensureMarkets } from '@/lib/proposal/marketsData'
+import { siteOrigin } from '@/lib/siteAddress'
 import { NextRequest, NextResponse } from 'next/server'
 import { inventoryEnabled } from '@/lib/inventory/source'
 import { readProposalGrant, proposalCookie, withProposal } from '@/lib/proposal/access'
@@ -20,10 +21,6 @@ const OBJECTIVES = new Set<Objective>(['launch', 'awareness', 'footfall', 'event
 const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 const DAILY_LIMIT = 20
 const made = new Map<string, number[]>() // email → timestamps (per server instance; good enough to stop a loop)
-
-function siteUrl(req: NextRequest) {
-  return (process.env.NEXT_PUBLIC_SITE_URL || req.nextUrl.origin).replace(/\/$/, '')
-}
 
 export async function GET(req: NextRequest) {
   const shareId = req.nextUrl.searchParams.get('shareId') ?? ''
@@ -90,7 +87,7 @@ export async function POST(req: NextRequest) {
   const creator = { name: grant.name, email: grant.email, company: grant.company, country: grant.country }
   const { doc, editToken } = await createProposal({ creator, leadId: grant.leadId, brief, version: pick })
   made.set(grant.email, [...hist, now])
-  const url = `${siteUrl(req)}/proposals/${doc.shareId}`
+  const url = `${siteOrigin(req)}/proposals/${doc.shareId}`
   // Cities asked for without inventory yet are recorded as requests for the team.
   for (const c of cities.filter(c => !cityOf(market.countrySlug, c)?.available)) await addCityRequest(doc._id, c, grant.email).catch(() => {})
 

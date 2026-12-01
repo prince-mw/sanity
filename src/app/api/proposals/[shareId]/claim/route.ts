@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest } from 'next/server'
+import { redirectTo } from '@/lib/siteAddress'
 import { getProposalByShareId, hashToken } from '@/lib/proposal/store'
 import { readProposalGrant, proposalCookie, withProposal } from '@/lib/proposal/access'
 
@@ -14,12 +15,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ shar
   const { shareId } = await params
   const t = req.nextUrl.searchParams.get('t') ?? ''
   const doc = await getProposalByShareId(shareId)
-  const base = req.nextUrl.origin
-  if (!doc) return NextResponse.redirect(`${base}/proposals/${shareId}`, 302)
-  if (!t || hashToken(t) !== doc.editTokenHash) return NextResponse.redirect(`${base}/proposals/${shareId}`, 302)
+  const page = `/proposals/${encodeURIComponent(shareId)}`
+  if (!doc) return redirectTo(page, 302)
+  if (!t || hashToken(t) !== doc.editTokenHash) return redirectTo(page, 302)
   const g = (await readProposalGrant())
     ?? { email: doc.creator.email, name: doc.creator.name, company: doc.creator.company, country: doc.creator.country, leadId: doc.leadId, owner: null, proposals: [], at: Date.now() }
-  const res = NextResponse.redirect(`${base}/proposals/${shareId}/edit`, 302)
+  const res = redirectTo(`${page}/edit`, 302)
   res.cookies.set(proposalCookie(withProposal(g, shareId)))
   return res
 }

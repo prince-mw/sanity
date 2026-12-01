@@ -1,4 +1,5 @@
 import { ensureMarkets } from '@/lib/proposal/marketsData'
+import { siteOrigin } from '@/lib/siteAddress'
 import { NextRequest, NextResponse } from 'next/server'
 import { sitesFor } from '@/lib/inventory/source'
 import { readProposalGrant, canEdit } from '@/lib/proposal/access'
@@ -118,7 +119,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ sha
   if (by) await addParticipant(doc._id, by).catch(() => {})
   const v = await appendVersion(doc._id, version, nextN)
   if (doc.leadId && crmConfigured()) {
-    const url = `${(process.env.NEXT_PUBLIC_SITE_URL || req.nextUrl.origin).replace(/\/$/, '')}/proposals/${shareId}`
+    const url = `${siteOrigin(req)}/proposals/${shareId}`
     updateLead(doc.leadId, { [CRM_FIELDS.url]: url, [CRM_FIELDS.status]: by ? 'Updated (client)' : `Updated (v${v.n})`, [CRM_FIELDS.note]: by ? `${by.action} — by ${by.name || by.email} (${by.email})` : undefined }).catch(e => console.error('[proposals/versions] CRM update failed', e))
   }
   console.log(`[proposals] ${shareId} v${v.n} ${v.source} ${v.sites.length} sites`)
