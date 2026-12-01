@@ -29,6 +29,8 @@ frontend:
         - if [ "$AWS_BRANCH" = "staging" ]; then echo "INVENTORY_PREVIEW=1" >> .env.production; fi
         # Inventory pull, staging branch only (scripts/inventory-amplify.sh).
         - bash scripts/inventory-amplify.sh
+        # Staging only: a sign-in secret for this build when none is set (scripts/staging-secret.sh).
+        - bash scripts/staging-secret.sh
         - npm run build
   artifacts:
     baseDirectory: .next
