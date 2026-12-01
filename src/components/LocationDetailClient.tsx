@@ -568,7 +568,7 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
 
       {/* Other cities in this country (city pages), or nearby markets when there are no sibling cities */}
       {(pageType === 'city' || nearbyMarkets) && relatedCities.length > 0 && (
-        <section className="py-14 md:py-16 bg-mw-gray-50 border-t border-mw-gray-100">
+        <section className="py-14 md:py-16 bg-white border-t border-mw-gray-100">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-10">
               <h2 className="text-3xl font-bold text-gray-900 mb-3">
