@@ -463,7 +463,7 @@ function formatDate(isoDate: string): string {
 function portableTextToHtml(blocks: any[] | undefined): string {
   if (!blocks || !Array.isArray(blocks)) return ''
   
-  const rawHtml = blocks.map(block => {
+  const rawParts: Array<string | { listTag: string; html: string }> = blocks.map(block => {
     if (block._type === 'block') {
       // Process children with marks (bold, italic, links, etc.)
       const processChildren = (children: any[]): string => {
@@ -508,7 +508,13 @@ function portableTextToHtml(blocks: any[] | undefined): string {
       }
       
       const content = processChildren(block.children)
-      
+
+      // Bullet / numbered list items: emitted as <li> and wrapped in <ul>/<ol> below
+      if (block.listItem) {
+        const tag = block.listItem === 'number' ? 'ol' : 'ul'
+        return { listTag: tag, html: `<li class="text-mw-gray-700 leading-relaxed">${content}</li>` }
+      }
+
       switch (block.style) {
         case 'h1': return `<h1 class="text-4xl font-bold text-mw-gray-900 mt-12 mb-6">${content}</h1>`
         case 'h2': return `<h2 class="text-3xl font-bold text-mw-gray-900 mt-10 mb-5">${content}</h2>`
@@ -705,10 +711,27 @@ function portableTextToHtml(blocks: any[] | undefined): string {
       ).join('')
       return `<div class="my-8">${title}<div class="space-y-3">${items}</div></div>`
     }
-    
+
     return ''
-  }).join('\n')
-  
+  })
+
+  // Wrap consecutive list items in a single <ul>/<ol>
+  const parts: string[] = []
+  let openList: string | null = null
+  for (const piece of rawParts) {
+    const listTag = typeof piece === 'object' ? piece.listTag : null
+    if (openList && listTag !== openList) { parts.push(`</${openList}>`); openList = null }
+    if (listTag && !openList) {
+      parts.push(listTag === 'ol'
+        ? '<ol class="list-decimal pl-6 space-y-2 my-6 text-mw-gray-700">'
+        : '<ul class="list-disc pl-6 space-y-2 my-6 text-mw-gray-700">')
+      openList = listTag
+    }
+    parts.push(typeof piece === 'object' ? piece.html : piece)
+  }
+  if (openList) parts.push(`</${openList}>`)
+  const rawHtml = parts.join('\n')
+
   return sanitizeHtml(rawHtml)
 }
 
@@ -909,7 +932,7 @@ export async function getPressReleases(limit?: number): Promise<SanityPressRelea
   return safeFetch(query, { limit: limit ? limit - 1 : undefined })
 }
 
-export async function getPressReleaseBySlug(slug: string): Promise<SanityPressRelease | null> {
+export async function getPressReleaseBySlug(slug: string, preview: boolean = false): Promise<SanityPressRelease | null> {
   const query = `
     *[_type == "pressRelease" && slug.current == $slug][0] {
       _id,
@@ -937,6 +960,10 @@ export async function getPressReleaseBySlug(slug: string): Promise<SanityPressRe
       }
     }
   `
+  // Preview mode needs the draft-aware `previewClient` (same pattern as getBlogPostBySlug).
+  if (preview) {
+    return previewClient.fetch(query, { slug })
+  }
   return safeFetch(query, { slug })
 }
 
