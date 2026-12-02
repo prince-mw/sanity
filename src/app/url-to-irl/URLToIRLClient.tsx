@@ -19,6 +19,8 @@ export default function URLToIRLClient() {
   return (
     <div className="min-h-screen bg-white text-[#1b1b20] antialiased selection:bg-[#0f1d4a] selection:text-white font-sans">
       <HeroSection />
+      {/* Quiz sits straight after the hero (Rukshana, 2026-12-02) */}
+      <QuizSection />
       <SectionNav />
       <NadiaDaySection />
       <MoneySection />
@@ -30,7 +32,6 @@ export default function URLToIRLClient() {
       <ModelsSection />
       <WhyUsSection />
       <BriefSection />
-      <QuizSection />
     </div>
   );
 }

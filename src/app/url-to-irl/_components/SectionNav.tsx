@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 export const NAV_ITEMS = [
+  { id: 'get-the-report', label: 'Get the Report' },
   { id: 'the-need', label: 'The Need' },
   { id: 'the-turn', label: 'The Breakthrough' },
   { id: 'the-system', label: 'The System' },
@@ -11,7 +12,6 @@ export const NAV_ITEMS = [
   { id: 'the-models', label: 'The Models' },
   { id: 'why-only-us', label: 'Why Only Us' },
   { id: 'the-brief', label: 'The Brief' },
-  { id: 'get-the-report', label: 'Get the Report' },
 ];
 
 // CSS `position: sticky` can't work on this site: globals.css sets overflow-x:hidden on both
