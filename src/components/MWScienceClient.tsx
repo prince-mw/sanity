@@ -424,21 +424,34 @@ export default function MWScienceClient({ product }: { product?: SanityProduct |
             <div>
               <CTAButton
                 href="/contact"
-                className={`inline-flex items-center justify-center px-6 py-3.5 rounded-full bg-[#1A2B5F] text-white ${T.labelLg} transition-all duration-150 hover:opacity-95 hover:-translate-y-0.5 hover:shadow-md active:scale-95`}
+                className={`inline-flex items-center justify-center px-6 py-3.5 rounded-full border border-[#1A2B5F] text-[#1A2B5F] ${T.labelLg} transition-all duration-150 hover:bg-[#1A2B5F] hover:text-white hover:-translate-y-0.5 active:scale-95`}
               >
                 Talk to us about MW Reindex
               </CTAButton>
             </div>
           </div>
-          <div className="lg:col-span-6 relative min-h-[380px] lg:min-h-full">
+          <Link
+            href="/url-to-irl"
+            aria-label="Read the URL2IRL Insights Report"
+            className="group lg:col-span-6 relative min-h-[380px] lg:min-h-full overflow-hidden"
+          >
             <Image
               src="/assets/images/mw-science/mw-reindex-url-to-irl.jpg"
               alt="From URL to IRL: a person walks out of a phone screen onto a real-world road, with a city skyline behind"
               fill
               sizes="(min-width: 1024px) 50vw, 100vw"
-              className="object-cover"
+              className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
             />
-          </div>
+          </Link>
+        </div>
+
+        {/* Full-width bar under the text and photo. The full story and proof live on the
+            URL2IRL Insights Report page; its figures stay there (the MW Science copy brief
+            keeps Reindex study numbers off this page). */}
+        <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 md:px-8 py-8 flex justify-center">
+          <Link href="/url-to-irl#get-the-report" className={`${BTN_PRIMARY} ${T.labelLg}`}>
+            <span>Get the URL2IRL Insights Report</span>
+          </Link>
         </div>
       </section>
 
@@ -475,12 +488,12 @@ export default function MWScienceClient({ product }: { product?: SanityProduct |
                     {p.name}
                   </Link>
                 ))}
-                <a
-                  href="#mw-reindex"
+                <Link
+                  href="/url-to-irl"
                   className={`inline-flex items-center px-3 py-1.5 rounded-full bg-[#1A2B5F] text-white ${T.labelMd} transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sm`}
                 >
                   MW Reindex
-                </a>
+                </Link>
               </div>
             </article>
 
