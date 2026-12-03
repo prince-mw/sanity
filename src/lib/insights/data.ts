@@ -5,6 +5,7 @@ import { getSemrushSnapshot } from './config'
 import { actionId } from './actions'
 import { isLongRange, periods, type RangeKey } from './ranges'
 import { getReferrerName } from '@/lib/referrerName'
+import { readIndexStatus, type IndexStatus } from './indexStatus'
 export type { RangeKey } from './ranges'
 
 // Builds the /internal-insights dashboard: location pages vs the whole site, from live GA4 +
@@ -43,7 +44,7 @@ const MAJOR_CITIES: Record<string, string[]> = {
   uae: ['dubai', 'abu dhabi', 'sharjah'],
 }
 
-export type Status = 'Winning' | 'Converting' | 'Paid-driven' | 'Leaking' | 'Too early' | 'Bot-inflated' | 'Steady'
+export type Status = 'Winning' | 'Converting' | 'Paid-driven' | 'Leaking' | 'Not enough traffic' | 'Bot-inflated' | 'Steady'
 
 export interface Totals {
   sessions: number
@@ -100,6 +101,8 @@ export interface PageRow {
   topQuery: string | null
   topQueryPosition: number | null
   semrush: SemrushKeyword[]
+  /** Days since the page was created in the CMS (null if unknown) */
+  ageDays: number | null
   status: Status
   action: string
 }
@@ -114,7 +117,7 @@ export interface ActionItem {
   /** Stable across refreshes (category + page + title), used for the shared status */
   id: string
   priority: 'High' | 'Medium' | 'Low'
-  category: 'Tracking' | 'Conversion' | 'Titles & CTR' | 'Rankings' | 'New page' | 'Content' | 'Indexing'
+  category: 'Tracking' | 'Conversion' | 'Traffic' | 'Titles & CTR' | 'Rankings' | 'New page' | 'Content' | 'Indexing'
   title: string
   detail: string
   page?: string
@@ -198,34 +201,65 @@ function marketFromPath(page: string): { market: string; level: 'Country' | 'Cit
   const parts = page.split('/').filter(Boolean).slice(1)
   const code = parts.map((x) => x.match(LANG_SUFFIX)?.[1]).find(Boolean)
   const language = code ? LANGUAGES[code] : null
-  const title = (s: string) => s.replace(LANG_SUFFIX, '').split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+  const ACRONYMS = new Set(['uae', 'uk', 'usa', 'us', 'mrt', 'cbd', 'edsa', 'nlex', 'slex'])
+  const title = (s: string) => s.replace(LANG_SUFFIX, '').split('-').map((w) => (ACRONYMS.has(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1))).join(' ')
   const lang = language ? ` (${language})` : ''
   return parts.length >= 2
     ? { market: `${title(parts[1])}, ${title(parts[0])}${lang}`, level: 'City', language }
     : { market: `${title(parts[0] || '')}${lang}`, level: 'Country', language }
 }
 
-/** Every live location page (the same Sanity documents the sitemap lists). Google Analytics also records visits to
- *  addresses that don't exist (old links, typos, test URLs); only these real pages are counted as location pages. */
-async function activeLocationPages(): Promise<Set<string>> {
+/** Every live location page (the same Sanity documents the sitemap lists) → the date it was created. Google Analytics also
+ *  records visits to addresses that don't exist (old links, typos, test URLs); only these real pages are location pages. */
+export async function activeLocationPages(): Promise<Map<string, string>> {
   try {
     const q = encodeURIComponent(`{
-      "countries": *[_type == "location" && isActive == true && defined(slug.current)].slug.current,
-      "cities": *[_type == "locationCity" && isActive == true && defined(country->slug.current) && defined(slug.current)]{"c": country->slug.current, "s": slug.current},
-      "venues": *[_type == "singaporeVenuePage" && isPublished != false && defined(slug.current)].slug.current
+      "countries": *[_type == "location" && isActive == true && defined(slug.current)]{"p": slug.current, "d": _createdAt},
+      "cities": *[_type == "locationCity" && isActive == true && defined(country->slug.current) && defined(slug.current)]{"c": country->slug.current, "s": slug.current, "d": _createdAt},
+      "venues": *[_type == "singaporeVenuePage" && isPublished != false && defined(slug.current)]{"p": slug.current, "d": _createdAt}
     }`)
     const res = await fetch(`https://u10im6di.apicdn.sanity.io/v2024-01-01/data/query/production?query=${q}`, { cache: 'no-store' })
-    const r: { countries: string[]; cities: { c: string; s: string }[]; venues: string[] } | undefined = (await res.json())?.result
-    if (!r) return new Set()
-    return new Set([
-      ...r.countries.map((c) => `/locations/${c}`),
-      ...r.cities.map((x) => `/locations/${x.c}/${x.s}`),
-      ...r.venues.map((v) => `/locations/singapore/${v}`),
-    ].map((x) => x.toLowerCase()))
+    const r: { countries: { p: string; d: string }[]; cities: { c: string; s: string; d: string }[]; venues: { p: string; d: string }[] } | undefined = (await res.json())?.result
+    if (!r) return new Map()
+    return new Map([
+      ...r.countries.map((x) => [`/locations/${x.p}`, x.d] as const),
+      ...r.cities.map((x) => [`/locations/${x.c}/${x.s}`, x.d] as const),
+      ...r.venues.map((x) => [`/locations/singapore/${x.p}`, x.d] as const),
+    ].map(([k, d]) => [k.toLowerCase(), d]))
   } catch {
-    return new Set()
+    return new Map()
   }
 }
+
+export interface SearchHistory {
+  /** Last 90 days of Google Search per location page: totals and its top search phrases */
+  pages: Record<string, { impressions: number; clicks: number; queries: { q: string; impressions: number; clicks: number; position: number }[] }>
+}
+
+/** 90 days of Search Console data for location pages, whatever dates are selected (shared by every date range) */
+const getSearchHistory = unstable_cache(async (): Promise<SearchHistory> => {
+  const end = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10)
+  const start = new Date(Date.now() - 92 * 864e5).toISOString().slice(0, 10)
+  const filter = [{ filters: [{ dimension: 'page', operator: 'contains', expression: '/locations/' }] }]
+  const [byPage, byQuery] = await Promise.all([
+    gscQuery({ startDate: start, endDate: end, dimensions: ['page'], dimensionFilterGroups: filter, rowLimit: 25000 }),
+    gscQuery({ startDate: start, endDate: end, dimensions: ['page', 'query'], dimensionFilterGroups: filter, rowLimit: 25000 }),
+  ])
+  const pages: SearchHistory['pages'] = {}
+  const path = (url: string) => cleanPath(new URL(url).pathname)
+  for (const r of byPage) {
+    const p = (pages[path(r.keys[0])] ??= { impressions: 0, clicks: 0, queries: [] })
+    p.impressions += r.impressions
+    p.clicks += r.clicks
+  }
+  for (const r of byQuery) {
+    const p = (pages[path(r.keys[0])] ??= { impressions: 0, clicks: 0, queries: [] })
+    p.queries.push({ q: r.keys[1], impressions: r.impressions, clicks: r.clicks, position: r.position })
+  }
+  for (const p of Object.values(pages)) p.queries = p.queries.sort((a, b) => b.impressions - a.impressions).slice(0, 10)
+  return { pages }
+}, ['internal-insights-search-history', 'h1'], { revalidate: 12 * 60 * 60, tags: ['internal-insights'] })
+
 
 const emptyTotals = (): Totals => ({
   sessions: 0, botSessions: 0, realSessions: 0, engaged: 0, bounceRate: 0, leads: 0, paidLeads: 0, convRate: 0,
@@ -271,7 +305,7 @@ async function build(range: RangeKey): Promise<Dashboard> {
   const trendDim = isLongRange(range) ? 'yearMonth' : 'date'
   const locFilter = { filter: { fieldName: 'landingPage', stringFilter: { matchType: 'BEGINS_WITH', value: '/locations/' } } }
 
-  const [byPageChannel, botRows, aiRows, leadRows, trendAll, trendLoc, trendLeads, gscSite, gscPages, gscPageQueries, semrush, citySlugs, activePages] =
+  const [byPageChannel, botRows, aiRows, leadRows, trendAll, trendLoc, trendLeads, gscSite, gscPages, gscPageQueries, semrush, citySlugs, activePages, history, indexStatus] =
     await Promise.all([
       ga4Report({ dateRanges: ranges, dimensions: [{ name: 'landingPage' }, { name: 'sessionDefaultChannelGroup' }], metrics: [{ name: 'sessions' }, { name: 'engagedSessions' }] }),
       ga4Report({
@@ -308,6 +342,8 @@ async function build(range: RangeKey): Promise<Dashboard> {
       getSemrushSnapshot(),
       existingCitySlugs(),
       activeLocationPages(),
+      getSearchHistory().catch(() => ({ pages: {} }) as SearchHistory),
+      readIndexStatus(),
     ])
   // A real, live location page (all /locations/ paths if the page list couldn't be read)
   const isLocationPage = (p: string) => isLocationPath(p) && (activePages.size === 0 || activePages.has(p))
@@ -325,7 +361,7 @@ async function build(range: RangeKey): Promise<Dashboard> {
         page, market: m.market, level: m.level, language: m.language, sessions: 0, botSessions: 0, realSessions: 0, prevRealSessions: 0,
         organic: 0, paid: 0, ai: 0, other: 0, bounceRate: 0, leads: 0, paidLeads: 0, prevLeads: 0, leadEvent: null, convRate: 0,
         gscClicks: 0, prevGscClicks: 0, gscImpressions: 0, gscPosition: null, topQuery: null, topQueryPosition: null,
-        semrush: [], status: 'Steady', action: '',
+        semrush: [], ageDays: null, status: 'Steady', action: '',
       }
       pages.set(page, r)
     }
@@ -384,7 +420,7 @@ async function build(range: RangeKey): Promise<Dashboard> {
   }
 
   // Leads: credit each one to the page in the form URL's referrername, else map its form event to a page
-  const knownPages = () => [...new Set([...pages.keys(), ...prevSessions.keys(), ...[...citySlugs].map((s) => `/locations/${s}`), ...activePages])].filter(isLocationPage)
+  const knownPages = () => [...new Set([...pages.keys(), ...prevSessions.keys(), ...[...citySlugs].map((s) => `/locations/${s}`), ...activePages.keys()])].filter(isLocationPage)
   let pageByRef: Map<string, string> | undefined
   const referrerOf = (location: string) => {
     try {
@@ -498,7 +534,9 @@ async function build(range: RangeKey): Promise<Dashboard> {
   const siteConv = site.cur.convRate
   const countries = emptyTotals()
   const cities = emptyTotals()
-  const rows = [...pages.values()].filter((r) => r.sessions > 0 || r.gscImpressions > 0 || (prevSessions.get(r.page) || 0) > 0)
+  // Every live page is listed, even with no visits (those are the pages that most need attention)
+  for (const pg of activePages.keys()) pageRow(pg)
+  const rows = [...pages.values()].filter((r) => activePages.has(r.page) || r.sessions > 0 || r.gscImpressions > 0 || (prevSessions.get(r.page) || 0) > 0)
   for (const r of rows) {
     const engaged = engagedByPage.get(r.page) || 0
     r.realSessions = Math.max(0, r.sessions - r.botSessions)
@@ -511,7 +549,10 @@ async function build(range: RangeKey): Promise<Dashboard> {
       r.topQuery = q.q
       r.topQueryPosition = q.position
     }
-    classify(r, siteConv)
+    const created = activePages.get(r.page)
+    r.ageDays = created ? Math.max(0, Math.floor((Date.now() - Date.parse(created)) / 864e5)) : null
+    classify(r, siteConv, p.days)
+    if (r.status === 'Not enough traffic') r.action = trafficAdvice(r, history.pages[r.page], indexStatus[r.page], pages)
     const agg = r.level === 'Country' ? countries : cities
     agg.sessions += r.sessions
     agg.botSessions += r.botSessions
@@ -576,8 +617,80 @@ async function build(range: RangeKey): Promise<Dashboard> {
 // Rules
 // ---------------------------------------------------------------------------
 
-function classify(r: PageRow, siteConv: number) {
+/** "Live 4 months" / "Live 12 days" */
+const ageText = (days: number | null) => (days === null ? '' : days >= 60 ? `Live ${Math.round(days / 30.4)} months` : `Live ${days} day${days === 1 ? '' : 's'}`)
+
+/** One specific line of advice for a page without enough traffic, from its own data: how long it has been live,
+ *  whether Google has indexed it, what Google showed it for in the last 90 days (and where), Semrush and its language. */
+function trafficAdvice(
+  r: PageRow,
+  h: SearchHistory['pages'][string] | undefined,
+  idx: IndexStatus | undefined,
+  pages: Map<string, PageRow>,
+): string {
+  const age = ageText(r.ageDays)
+  const lead = age ? `${age}: ` : ''
+  const parts = r.page.split('/').filter(Boolean)
+  const countryPath = `/locations/${parts[1]}`
+  const country = parts.length > 2 ? pages.get(countryPath)?.market || marketFromPath(countryPath).market : null
+  const fromCountry = country ? ` and link to it from the ${country} page` : ''
+  const name = shortName(r)
+  const impressions = h?.impressions || 0
+  const brand = (q: string) => isBrand(q) || isPoorTarget(q)
+  // The search phrase to work on: short, real impressions, ideally naming this page's own city or country
+  const place = (r.market.replace(/ \(.*\)$/, '').split(',')[0] || '').toLowerCase()
+  // Only advertising searches (Google also shows pages for unrelated searches), short ones, own place first
+  const relevant = (q: string) => /billboard|hoarding|ooh|out.of.home|outdoor|advertis|signage|screen|led|media|display|airport|mrt|metro|transit|mall/i.test(q)
+  const named = (q: string) => !!place && q.toLowerCase().includes(place.split(' ')[0])
+  const candidates = (h?.queries || []).filter((q) => !brand(q.q) && !isNoiseQuery(q.q) && relevant(q.q) && q.q.split(/\s+/).length <= 5)
+    .sort((a, b) => Number(named(b.q)) - Number(named(a.q)) || b.impressions - a.impressions)
+  const usable = candidates.filter((q) => q.impressions >= 15)
+  const top = usable[0]
+  const semrush = r.semrush.find((k) => !brand(k.keyword))
+  const fmtPos = (n: number) => `#${Math.round(n)}`
+  const clicks = (n: number) => `${fmtN(n)} click${n === 1 ? '' : 's'}`
+  const crawled = idx?.lastCrawl ? ` (last crawled ${new Date(idx.lastCrawl).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })})` : ''
+
+  // 1. Not in Google's index
+  if (idx && idx.verdict !== 'PASS') {
+    if (/unknown/i.test(idx.coverage)) return `${lead}Google doesn't know this page yet. Request indexing in Search Console${fromCountry}.`
+    if (/crawled.*not indexed/i.test(idx.coverage)) return `${lead}Google crawled it${crawled} but chose not to index it, usually because it looks too similar to other pages. Add details only this page has (sites, rates, a local case study).`
+    if (/discovered.*not indexed/i.test(idx.coverage)) return `${lead}Google found it but hasn't crawled it yet. Request indexing${fromCountry}, and from 1–2 related blog posts.`
+    return `${lead}Not in Google (${idx.coverage || idx.verdict}). Request indexing in Search Console.`
+  }
+  if (!impressions && !idx) return `${lead}No Google impressions in 90 days. Check it is indexed in Search Console${fromCountry}.`
+
+  // 2. Translated pages: little Google demand in that language for this market
+  if (r.language === 'Chinese') return `${lead}${fmtN(impressions)} Google impressions in 90 days; most Chinese-language searches happen on Baidu, not Google. Share it on WeChat and LinkedIn and link to it from the English ${name.replace(/ \(.*\)$/, '')} page.`
+  if (r.language) return `${lead}${fmtN(impressions)} Google impressions in 90 days. Make sure the English page links to this ${r.language} version and share it with ${r.language}-speaking prospects (LinkedIn, newsletters).`
+
+  // 3. Search phrases it already shows up for
+  if (top) {
+    const vol = r.semrush.find((k) => k.keyword === top.q)?.volume
+    const demand = vol ? `, ${fmtN(vol)} searches/month` : ''
+    if (top.position > 20) return `${lead}Google shows it for "${top.q}" but only at ${fmtPos(top.position)} (${fmtN(top.impressions)} impressions in 90 days${demand}). Add a section that answers "${top.q}" (sites, formats, rates)${fromCountry}.`
+    if (top.position > 3) return `${lead}${fmtPos(top.position)} for "${top.q}" (${fmtN(top.impressions)} impressions, ${clicks(top.clicks)} in 90 days${demand}). Make sure "${top.q}" is in the title and H1, and add a short FAQ on it to reach the top 3.`
+    if (top.impressions >= 100 && top.clicks / top.impressions < 0.03) return `${lead}Top 3 for "${top.q}" with ${fmtN(top.impressions)} impressions but ${clicks(top.clicks)} in 90 days. Rewrite the title and description to lead with "${top.q}" and a clear reason to click.`
+    if (semrush && semrush.keyword !== top.q && semrush.volume > (vol || 0)) return `${lead}Top 3 for "${top.q}", but few people search it. Target "${semrush.keyword}" (${fmtN(semrush.volume)} searches/month, now ${fmtPos(semrush.position)}) in the title and H1 instead.`
+    return `${lead}Top 3 for "${top.q}", but it only had ${fmtN(top.impressions)} impressions in 90 days. Few people search for this; aim the title at the broader "${name} billboard advertising".`
+  }
+  if (semrush) return `${lead}Ranks ${fmtPos(semrush.position)} for "${semrush.keyword}" (${fmtN(semrush.volume)} searches/month). Make sure that phrase is in the title and H1${fromCountry}.`
+  const small = candidates.filter((q) => named(q.q)).slice(0, 2).map((q) => `"${q.q}"`)
+  const placeName = name.replace(/ \(.*\)$/, '')
+  if (!small.length && candidates.length) return `${lead}${fmtN(impressions)} Google impressions in 90 days, but none of its searches mention ${placeName} (it shows for broader ones like "${candidates[0].q}"). Add ${placeName}-specific detail (areas, sites, rates) and make sure "${placeName} billboard advertising" is in the title and H1${fromCountry}.`
+  if (small.length) return `${lead}${fmtN(impressions)} Google impressions in 90 days, spread over small searches like ${small.join(' and ')}. Make sure "${name} billboard advertising" is in the title and H1${fromCountry}, so one strong phrase builds up.`
+  return `${lead}${fmtN(impressions)} Google impressions in 90 days but no clear search phrase yet. Make sure "${name} billboard advertising" is in the title and H1${fromCountry}.`
+}
+
+/** Traffic bars per 4 weeks, scaled to the length of the selected dates (2 days → 2 visits, a year → ~260) */
+const LOW_PER_4_WEEKS = 20
+const LEAK_PER_4_WEEKS = 50
+const scaled = (per4Weeks: number, days: number, min: number) => Math.max(min, Math.round((per4Weeks * days) / 28))
+
+function classify(r: PageRow, siteConv: number, days: number) {
   const real = r.realSessions
+  const low = scaled(LOW_PER_4_WEEKS, days, 2)
+  const leak = scaled(LEAK_PER_4_WEEKS, days, 5)
   const botShare = r.sessions ? r.botSessions / r.sessions : 0
   const paidShare = real ? r.paid / real : 0
   const organicShare = real ? r.organic / real : 0
@@ -585,11 +698,9 @@ function classify(r: PageRow, siteConv: number) {
   if (botShare >= 0.5) {
     r.status = 'Bot-inflated'
     r.action = `${pct(botShare)} of visits look like bots. Judge it on its ~${real} real visits.`
-  } else if (real < 20 && r.leads === 0) {
-    r.status = 'Too early'
-    r.action = r.gscImpressions > 0
-      ? `Only ${real} real visits, but ${fmtN(r.gscImpressions)} Google impressions. Strengthen local copy and internal links.`
-      : `Only ${real} real visits and no Google impressions yet. Check it is indexed and linked from its country page.`
+  } else if (real < low && r.leads === 0) {
+    r.status = 'Not enough traffic'
+    r.action = '' // page-specific advice: trafficAdvice()
   } else if (paidShare >= 0.7) {
     r.status = 'Paid-driven'
     r.action = `${pct(paidShare)} of visits come from ads. Judge it with the ad campaigns.`
@@ -599,7 +710,7 @@ function classify(r: PageRow, siteConv: number) {
   } else if (r.leads > 0) {
     r.status = 'Converting'
     r.action = r.convRate < siteConv ? `Converts at ${pct(r.convRate, 1)}, below the site average.` : `Converts at ${pct(r.convRate, 1)}, above the site average.`
-  } else if (real >= 50) {
+  } else if (real >= leak) {
     r.status = 'Leaking'
     r.action = `${real} real visits and ${pct(r.bounceRate)} bounce, but no leads.`
   } else {
@@ -686,6 +797,18 @@ function buildInsights(d: Dashboard, citySlugs: Set<string>) {
       page: p.page,
       score: 900 + p.realSessions,
     })
+  }
+
+  // --- Pages live 3+ months that still get almost no traffic
+  const stuck = d.pages.filter((p) => p.status === 'Not enough traffic' && (p.ageDays ?? 0) >= 90).sort((a, b) => (b.ageDays || 0) - (a.ageDays || 0))
+  if (stuck.length) {
+    notWorking.push({
+      title: `${stuck.length} page${stuck.length > 1 ? 's' : ''} live 3+ months still get too little traffic`,
+      detail: `${stuck.slice(0, 4).map((p) => `${shortName(p)} (${ageText(p.ageDays).replace('Live ', '')})`).join(', ')}${stuck.length > 4 ? ` and ${stuck.length - 4} more` : ''}. Each has its own advice in the page scorecard.`,
+    })
+  }
+  for (const p of stuck.slice(0, 4)) {
+    actions.push({ id: '', priority: 'Medium', category: 'Traffic', title: `Get traffic to the ${p.market} page`, detail: p.action, page: p.page, score: 450 + (p.ageDays || 0) })
   }
 
   // --- Bots
@@ -806,7 +929,7 @@ function buildInsights(d: Dashboard, citySlugs: Set<string>) {
 }
 
 // Bump when the calculations change so cached results from older code are not reused
-const CACHE_VERSION = 'v12'
+const CACHE_VERSION = 'v19'
 
 export const getDashboard = (range: RangeKey) =>
   unstable_cache(() => build(range), ['internal-insights', CACHE_VERSION, range], { revalidate: 6 * 60 * 60, tags: ['internal-insights'] })()

@@ -27,6 +27,13 @@ const TEAM = [
   'Sukriti Taneja', 'Sumaiya Shukri',
 ]
 
+/** People who left: their last working day. Their hours and tasks still count up to that day (so past periods stay
+ *  complete) and not after. Christin and Kritika left in the week of 23 Nov 2026 (told by Dg on 2 Dec; day to confirm). */
+const LEFT: Record<string, string> = {
+  'Christin Wong Li Yan': '2026-11-27',
+  'Kritika Arora': '2026-11-27',
+}
+
 export const TASK_STATUSES = ['Closed', 'In Progress', 'ON HOLD', 'Open'] as const
 export type TaskStatus = (typeof TASK_STATUSES)[number]
 type Priority = 'High' | 'Medium' | 'Low'
@@ -99,10 +106,19 @@ async function build(range: RangeKey): Promise<ProjectsDashboard> {
   const nameOf = new Map(team.map((u) => [u['User ID'], u['User Name']]))
   const ids = team.map((u) => u['User ID'])
 
-  const [cur, prev] = await Promise.all([
+  // Leavers count only up to their last day
+  const stillThere = (id: string, date: string) => {
+    const last = LEFT[nameOf.get(id) || '']
+    return !last || isoDate(date) <= last
+  }
+  const keepActive = (rows: { logs: Record<string, string>[]; planned: Record<string, string>[] }) => ({
+    logs: rows.logs.filter((r) => stillThere(r['User ID'], r.Date)),
+    planned: rows.planned.filter((r) => stillThere(r['Owner ID'], r.Date)),
+  })
+  const [cur, prev] = (await Promise.all([
     periodRows(ids, p.start, p.end),
     periodRows(ids, p.prevStart, p.prevEnd),
-  ])
+  ])).map(keepActive)
   const taskById = new Map(tasks.map((t) => [t['Task ID'], t]))
   const projectName = new Map(projects.map((r) => [r['Project ID'], r['Project Name']]))
 
@@ -210,7 +226,7 @@ async function build(range: RangeKey): Promise<ProjectsDashboard> {
 }
 
 // Bump when the calculation changes so cached results are rebuilt
-const CACHE_VERSION = 'p3'
+const CACHE_VERSION = 'p4'
 
 export const getProjectsDashboard = (range: RangeKey) =>
   unstable_cache(() => build(range), ['internal-insights-projects', CACHE_VERSION, range], { revalidate: 6 * 60 * 60, tags: ['internal-insights'] })()

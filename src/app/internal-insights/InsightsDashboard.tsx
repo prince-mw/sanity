@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Dashboard, PageRow, Status, Totals } from '@/lib/insights/data'
 import { ActionList, Delta, Details, FindingList, Kpi, TH, THR, fmtDate, nf, pct, type StatusMap } from './ui'
 import LeadCards from './LeadCards'
@@ -10,7 +10,7 @@ const STATUS_STYLE: Record<Status, string> = {
   Converting: 'bg-sky-100 text-sky-800',
   'Paid-driven': 'bg-violet-100 text-violet-800',
   Leaking: 'bg-red-100 text-red-800',
-  'Too early': 'bg-gray-100 text-gray-700',
+  'Not enough traffic': 'bg-gray-100 text-gray-700',
   'Bot-inflated': 'bg-amber-100 text-amber-800',
   Steady: 'bg-slate-100 text-slate-700',
 }
@@ -131,6 +131,22 @@ export default function InsightsDashboard({ data, statuses }: { data: Dashboard;
   const s = data.site
   const l = data.locations
   const share = (k: keyof Totals) => (s.current[k] ? pct(l.current[k] / s.current[k], 0) : undefined)
+
+  // Quietly check a few pages' Google index status (used in the "Not enough traffic" advice), up to 3 batches per visit
+  useEffect(() => {
+    let stop = false
+    ;(async () => {
+      for (let i = 0; i < 3 && !stop; i++) {
+        try {
+          const r = (await (await fetch('/api/internal-insights/index-check', { method: 'POST' })).json()) as { due?: number }
+          if (!r.due || r.due <= 0) break
+        } catch {
+          break
+        }
+      }
+    })()
+    return () => { stop = true }
+  }, [])
 
   return (
     <>
@@ -265,6 +281,7 @@ export default function InsightsDashboard({ data, statuses }: { data: Dashboard;
             <li><strong>Real visits</strong> exclude estimated bots: blocks of sessions with 2% or less engagement from data-centre cities (e.g. Ashburn) in Direct/Unassigned/Email traffic.</li>
             <li><strong>Leads</strong> are credited to the page the form was submitted on. GA4 records enquiries inside the Zoho form, whose address carries the page name (referrername), so a Pune enquiry counts for the Pune page even though it uses the India form. Older leads without a page name are credited by their form&apos;s event; site-wide contact and demo forms count only when submitted on a location page.</li>
             <li><strong>Google clicks, impressions and position</strong> come from Search Console, which lags 2–3 days.</li>
+            <li><strong>Not enough traffic</strong> = no leads and fewer than 20 real visits per 4 weeks (scaled to the selected dates: about 2 for two days, 20 for a month). <strong>Leaking</strong> = no leads despite 50+ real visits per 4 weeks. Its advice is specific to each page: how long it has been live, whether Google has indexed it (Search Console, checked weekly), and what Google showed it for over the last 90 days, whatever dates are selected.</li>
             <li><strong>Semrush</strong> keywords are a monthly snapshot{data.semrushDate ? ` (last: ${fmtDate(data.semrushDate)})` : ''}; positions are for each market&apos;s Google.</li>
             <li>Data refreshes every 6 hours · last refreshed {new Date(data.generatedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}.</li>
           </ul>

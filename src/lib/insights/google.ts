@@ -78,6 +78,21 @@ export async function gscQuery(body: Record<string, unknown>): Promise<GscRow[]>
   return json.rows || []
 }
 
+/** Search Console URL Inspection for one page path (~7 s per call; 2,000 calls a day per site) */
+export async function inspectUrl(path: string): Promise<{ verdict: string; coverage: string; lastCrawl: string | null }> {
+  const site = (await getInsightsConfig()).gscSiteUrl
+  const res = await fetch('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${await accessToken()}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ inspectionUrl: new URL(path, site).toString(), siteUrl: site }),
+    cache: 'no-store',
+  })
+  const json = await res.json()
+  if (json.error) throw new Error(`URL Inspection: ${json.error.message}`)
+  const s = json.inspectionResult?.indexStatusResult || {}
+  return { verdict: s.verdict || 'UNKNOWN', coverage: s.coverageState || '', lastCrawl: s.lastCrawlTime || null }
+}
+
 /** Reads tabs of a Google Sheet shared with the service account → { tabName: rows (first row = header) }, as displayed
  *  (dates stay "YYYY-MM-DD" rather than becoming serial numbers) */
 export async function sheetTabs(sheetId: string, tabs: string[]): Promise<Record<string, string[][]>> {
