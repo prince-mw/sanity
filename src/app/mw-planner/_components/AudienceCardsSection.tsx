@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Building2, Store, CheckCircle2, ArrowRight } from 'lucide-react';
 import { useLocale } from '@/i18n/LocaleContext';
+import { usePageTr } from '@/i18n/usePageTr';
 
 const CARDS = [
   {
@@ -28,17 +29,18 @@ const CARDS = [
 
 export const AudienceCardsSection: React.FC = () => {
   const { t } = useLocale();
+  const { tr, deep } = usePageTr();
   return (
     <section className="py-14 sm:py-16 lg:py-20 bg-[#f8f9fc] border-b border-[#e2e8f0]" id="audience-cards-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
           <h2 className="text-3xl sm:text-4xl lg:text-[40px] font-extrabold text-[#062068] tracking-tight mb-3">
-            Built for Those Who Build OOH Plans
+            {tr('Built for Those Who Build OOH Plans')}
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 max-w-5xl mx-auto">
-          {CARDS.map((card) => (
+          {deep(CARDS).map((card) => (
             <Link
               key={card.title}
               href={card.href}

@@ -1,22 +1,26 @@
+'use client';
+
 import React from 'react';
 import { Check } from 'lucide-react';
 import { FeatureScreenshot } from './FeatureScreenshot';
+import { usePageTr } from '@/i18n/usePageTr';
 
 const DASHBOARD_IMG = 'https://cdn.sanity.io/images/u10im6di/production/402da052892db4f3a8e04bd08383ea4a8a7ce538-960x682.png?w=900&q=85&auto=format';
 const CREATIVES_MANAGEMENT_IMG = 'https://cdn.sanity.io/images/u10im6di/production/f2e8ff1f8349edb7564a06b8c61da34a1b43aecb-960x682.png?w=900&q=85&auto=format';
 const CAMPAIGN_PERFORMANCE_IMG = 'https://cdn.sanity.io/images/u10im6di/production/db6556ba4409f5b27c90d299c14795df461192fb-960x682.png?w=900&q=85&auto=format';
 
 export const FeatureShowcase: React.FC = () => {
+  const { tr } = usePageTr();
   return (
     <div id="features" className="w-full">
 
       <div className="bg-[#13245d] text-white py-10 sm:py-12 px-4 sm:px-6 lg:px-8 text-center border-y border-blue-900/40">
         <div className="max-w-4xl mx-auto space-y-3">
           <div className="text-sm font-semibold tracking-wider uppercase text-[#22d3ee]">
-            Platform Capabilities
+            {tr('Platform Capabilities')}
           </div>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white">
-            More Than Allocation,<br className="hidden sm:inline" /> MW Influence Helps You Run Your Network Smarter
+            {tr('More Than Allocation,')}<br className="hidden sm:inline" /> {tr('MW Influence Helps You Run Your Network Smarter')}
           </h2>
         </div>
       </div>
@@ -29,13 +33,13 @@ export const FeatureShowcase: React.FC = () => {
             <div className="lg:col-span-5 space-y-5">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-blue-50 text-[#14235d] text-xs font-bold uppercase tracking-wider border border-blue-100">
                 <span>01</span>
-                <span>Automated Workflow</span>
+                <span>{tr('Automated Workflow')}</span>
               </div>
               <h3 className="text-2xl sm:text-3xl font-extrabold text-[#14235d] leading-tight tracking-tight">
-                Take Manual Work Out of Campaign Operations
+                {tr('Take Manual Work Out of Campaign Operations')}
               </h3>
               <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
-                Streamline scheduling, creative approvals, campaign allocations, and inventory management so your team spends less time managing individual placements.
+                {tr('Streamline scheduling, creative approvals, campaign allocations, and inventory management so your team spends less time managing individual placements.')}
               </p>
 
               <div className="pt-2 space-y-2.5">
@@ -43,13 +47,13 @@ export const FeatureShowcase: React.FC = () => {
                   <div className="w-5 h-5 rounded-full bg-[#34d399]/30 text-emerald-800 flex items-center justify-center shrink-0">
                     <Check className="w-3 h-3" />
                   </div>
-                  <span>Instant bulk pacing adjustments &amp; floor price rules</span>
+                  <span>{tr('Instant bulk pacing adjustments & floor price rules')}</span>
                 </div>
                 <div className="flex items-center gap-3 text-sm text-gray-700 font-medium">
                   <div className="w-5 h-5 rounded-full bg-[#34d399]/30 text-emerald-800 flex items-center justify-center shrink-0">
                     <Check className="w-3 h-3" />
                   </div>
-                  <span>Automated slot conflict resolution across 1,000+ screens</span>
+                  <span>{tr('Automated slot conflict resolution across 1,000+ screens')}</span>
                 </div>
               </div>
             </div>
@@ -57,7 +61,7 @@ export const FeatureShowcase: React.FC = () => {
             <div className="lg:col-span-7">
               <FeatureScreenshot
                 src={DASHBOARD_IMG}
-                alt="MW Influence dashboard: active campaigns, total screens, fill rate, total creatives, impressions, revenue and deal performance summary"
+                alt={tr('MW Influence dashboard: active campaigns, total screens, fill rate, total creatives, impressions, revenue and deal performance summary')}
               />
             </div>
 
@@ -73,20 +77,20 @@ export const FeatureShowcase: React.FC = () => {
             <div className="lg:col-span-7">
               <FeatureScreenshot
                 src={CREATIVES_MANAGEMENT_IMG}
-                alt="MW Influence creative reviews: manage creative library folders, review recently uploaded creatives and their approval status"
+                alt={tr('MW Influence creative reviews: manage creative library folders, review recently uploaded creatives and their approval status')}
               />
             </div>
 
             <div className="lg:col-span-5 space-y-5">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-blue-50 text-[#14235d] text-xs font-bold uppercase tracking-wider border border-blue-100">
                 <span>02</span>
-                <span>Asset Management</span>
+                <span>{tr('Asset Management')}</span>
               </div>
               <h3 className="text-2xl sm:text-3xl font-extrabold text-[#14235d] leading-tight tracking-tight">
-                Keep Creative Operations Moving
+                {tr('Keep Creative Operations Moving')}
               </h3>
               <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
-                Review, approve, validate, and distribute creatives through streamlined workflows that help campaigns go live smoothly and on time.
+                {tr('Review, approve, validate, and distribute creatives through streamlined workflows that help campaigns go live smoothly and on time.')}
               </p>
 
               <div className="pt-2 space-y-2.5">
@@ -94,13 +98,13 @@ export const FeatureShowcase: React.FC = () => {
                   <div className="w-5 h-5 rounded-full bg-[#34d399]/30 text-emerald-800 flex items-center justify-center shrink-0">
                     <Check className="w-3 h-3" />
                   </div>
-                  <span>Automated format verification (Aspect ratio, codec, FPS)</span>
+                  <span>{tr('Automated format verification (Aspect ratio, codec, FPS)')}</span>
                 </div>
                 <div className="flex items-center gap-3 text-sm text-gray-700 font-medium">
                   <div className="w-5 h-5 rounded-full bg-[#34d399]/30 text-emerald-800 flex items-center justify-center shrink-0">
                     <Check className="w-3 h-3" />
                   </div>
-                  <span>Edge caching directly to player hardware across all zones</span>
+                  <span>{tr('Edge caching directly to player hardware across all zones')}</span>
                 </div>
               </div>
             </div>
@@ -117,13 +121,13 @@ export const FeatureShowcase: React.FC = () => {
             <div className="lg:col-span-5 space-y-5">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-blue-50 text-[#14235d] text-xs font-bold uppercase tracking-wider border border-blue-100">
                 <span>03</span>
-                <span>Verification &amp; Telemetry</span>
+                <span>{tr('Verification & Telemetry')}</span>
               </div>
               <h3 className="text-2xl sm:text-3xl font-extrabold text-[#14235d] leading-tight tracking-tight">
-                Deliver Every Campaign With Confidence
+                {tr('Deliver Every Campaign With Confidence')}
               </h3>
               <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
-                Track campaign delivery and capture event-level proof of play across your network, making pacing, reconciliation, and advertiser reporting easier.
+                {tr('Track campaign delivery and capture event-level proof of play across your network, making pacing, reconciliation, and advertiser reporting easier.')}
               </p>
 
               <div className="pt-2 space-y-2.5">
@@ -131,13 +135,13 @@ export const FeatureShowcase: React.FC = () => {
                   <div className="w-5 h-5 rounded-full bg-[#34d399]/30 text-emerald-800 flex items-center justify-center shrink-0">
                     <Check className="w-3 h-3" />
                   </div>
-                  <span>100% camera-verified &amp; player-logged playback logs</span>
+                  <span>{tr('100% camera-verified & player-logged playback logs')}</span>
                 </div>
                 <div className="flex items-center gap-3 text-sm text-gray-700 font-medium">
                   <div className="w-5 h-5 rounded-full bg-[#34d399]/30 text-emerald-800 flex items-center justify-center shrink-0">
                     <Check className="w-3 h-3" />
                   </div>
-                  <span>Instant advertiser audit export with geocoded snapshots</span>
+                  <span>{tr('Instant advertiser audit export with geocoded snapshots')}</span>
                 </div>
               </div>
             </div>
@@ -145,7 +149,7 @@ export const FeatureShowcase: React.FC = () => {
             <div className="lg:col-span-7">
               <FeatureScreenshot
                 src={CAMPAIGN_PERFORMANCE_IMG}
-                alt="MW Influence campaign line items: total line items, delivered ad plays, total cap, delivered impressions and fleet dates by deal"
+                alt={tr('MW Influence campaign line items: total line items, delivered ad plays, total cap, delivered impressions and fleet dates by deal')}
               />
             </div>
 
@@ -165,18 +169,18 @@ export const FeatureShowcase: React.FC = () => {
 
                 <div className="flex items-center justify-between pb-4 border-b border-gray-100 mb-5">
                   <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
-                    Network Performance
+                    {tr('Network Performance')}
                   </span>
                   <span className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded font-bold flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                    Nodes: 120 | Status: Stable
+                    {tr('Nodes: 120 | Status: Stable')}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-5">
 
                   <div className="sm:col-span-7 bg-gray-50 rounded-xl p-3.5 border border-gray-200 relative overflow-hidden flex flex-col justify-between">
-                    <div className="text-[10px] font-semibold text-gray-500 mb-2">Global Screen Mesh Interconnect</div>
+                    <div className="text-[10px] font-semibold text-gray-500 mb-2">{tr('Global Screen Mesh Interconnect')}</div>
 
                     <div className="relative h-32 w-full bg-[#0b162c] rounded-lg p-2 flex items-center justify-center overflow-hidden">
                       <svg className="w-full h-full" viewBox="0 0 200 100">
@@ -196,13 +200,13 @@ export const FeatureShowcase: React.FC = () => {
                         <circle cx="100" cy="80" r="5" fill="#34d399" />
                       </svg>
                       <div className="absolute bottom-1 right-2 text-[9px] font-sans text-gray-400">
-                        12 Regions Active
+                        {tr('12 Regions Active')}
                       </div>
                     </div>
                   </div>
 
                   <div className="sm:col-span-5 bg-gray-50 rounded-xl p-3.5 border border-gray-200 flex flex-col justify-between">
-                    <div className="text-[10px] font-semibold text-gray-500 mb-1">Revenue Opportunity</div>
+                    <div className="text-[10px] font-semibold text-gray-500 mb-1">{tr('Revenue Opportunity')}</div>
 
                     <div className="h-28 flex items-end justify-between gap-2 pt-2 px-1">
                       <div className="flex-1 flex flex-col items-center gap-1">
@@ -229,7 +233,7 @@ export const FeatureShowcase: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
 
                   <div className="sm:col-span-5 bg-gray-50 rounded-xl p-3.5 border border-gray-200 text-center flex flex-col items-center justify-center">
-                    <div className="text-[10px] font-semibold text-gray-500 uppercase mb-2">Inventory Utilization %</div>
+                    <div className="text-[10px] font-semibold text-gray-500 uppercase mb-2">{tr('Inventory Utilization %')}</div>
 
                     <div className="relative w-24 h-24 flex items-center justify-center">
                       <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
@@ -257,30 +261,30 @@ export const FeatureShowcase: React.FC = () => {
                   </div>
 
                   <div className="sm:col-span-7 bg-gray-50 rounded-xl p-3.5 border border-gray-200 flex flex-col justify-center space-y-2">
-                    <div className="text-[10px] font-semibold text-gray-500 uppercase mb-1">Campaign Delivery</div>
+                    <div className="text-[10px] font-semibold text-gray-500 uppercase mb-1">{tr('Campaign Delivery')}</div>
 
                     <div className="flex items-center justify-between text-[11px] bg-white p-2 rounded border border-gray-200">
                       <div className="flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                        <span className="text-gray-900 font-medium">Campaign A</span>
+                        <span className="text-gray-900 font-medium">{tr('Campaign A')}</span>
                       </div>
-                      <span className="text-emerald-600 font-bold">95% (On Track)</span>
+                      <span className="text-emerald-600 font-bold">{tr('95% (On Track)')}</span>
                     </div>
 
                     <div className="flex items-center justify-between text-[11px] bg-white p-2 rounded border border-gray-200">
                       <div className="flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-amber-400" />
-                        <span className="text-gray-900 font-medium">Campaign B</span>
+                        <span className="text-gray-900 font-medium">{tr('Campaign B')}</span>
                       </div>
-                      <span className="text-amber-600 font-bold">In Progress</span>
+                      <span className="text-amber-600 font-bold">{tr('In Progress')}</span>
                     </div>
 
                     <div className="flex items-center justify-between text-[11px] bg-white p-2 rounded border border-gray-200">
                       <div className="flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-rose-400" />
-                        <span className="text-gray-900 font-medium">Campaign C</span>
+                        <span className="text-gray-900 font-medium">{tr('Campaign C')}</span>
                       </div>
-                      <span className="text-rose-600 font-bold">Delayed (Auto-reallocating)</span>
+                      <span className="text-rose-600 font-bold">{tr('Delayed (Auto-reallocating)')}</span>
                     </div>
                   </div>
 
@@ -293,13 +297,13 @@ export const FeatureShowcase: React.FC = () => {
             <div className="lg:col-span-5 space-y-5">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-blue-50 text-[#14235d] text-xs font-bold uppercase tracking-wider border border-blue-100">
                 <span>04</span>
-                <span>Executive Analytics</span>
+                <span>{tr('Executive Analytics')}</span>
               </div>
               <h3 className="text-2xl sm:text-3xl font-extrabold text-[#14235d] leading-tight tracking-tight">
-                See Where Your Network Can Perform Better
+                {tr('See Where Your Network Can Perform Better')}
               </h3>
               <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
-                Monitor campaign performance, inventory utilization, revenue opportunities, and operational activity through centralized network insights.
+                {tr('Monitor campaign performance, inventory utilization, revenue opportunities, and operational activity through centralized network insights.')}
               </p>
 
               <div className="pt-2 space-y-2.5">
@@ -307,13 +311,13 @@ export const FeatureShowcase: React.FC = () => {
                   <div className="w-5 h-5 rounded-full bg-[#34d399]/30 text-emerald-800 flex items-center justify-center shrink-0">
                     <Check className="w-3 h-3" />
                   </div>
-                  <span>Identifies under-monetized slots &amp; off-peak opportunities</span>
+                  <span>{tr('Identifies under-monetized slots & off-peak opportunities')}</span>
                 </div>
                 <div className="flex items-center gap-3 text-sm text-gray-700 font-medium">
                   <div className="w-5 h-5 rounded-full bg-[#34d399]/30 text-emerald-800 flex items-center justify-center shrink-0">
                     <Check className="w-3 h-3" />
                   </div>
-                  <span>Automated revenue lift forecasting and yield benchmarking</span>
+                  <span>{tr('Automated revenue lift forecasting and yield benchmarking')}</span>
                 </div>
               </div>
             </div>

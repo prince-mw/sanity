@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { CTAButton } from '@/components/CTAButton';
 import { useLocale } from '@/i18n/LocaleContext';
 import { ProductLogo } from '@/components/ProductLogo';
+import { usePageTr } from '@/i18n/usePageTr';
 
 const HERO_IMAGE_URL = 'https://cdn.sanity.io/images/u10im6di/production/670221eb1688190722ae99c3a30204f5690cb59b-1200x1200.png?w=1200&q=90&auto=format';
 
@@ -15,11 +16,15 @@ interface HeroSectionProps {
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   badge = 'MW Measure',
-  title = "Don't Just Deliver OOH Campaign. Prove It.",
-  subtitle = 'Convert campaign delivery data into actionable proof. MW Measure is the command center for Out-of-Home advertising, providing real-time reach, frequency, saturation analysis, and verified attribution analytics.',
+  title: titleProp,
+  subtitle: subtitleProp,
 }) => {
   const { t } = useLocale();
+  const { tr } = usePageTr();
+  const title = titleProp ?? tr("Don't Just Deliver OOH Campaign. Prove It.");
+  const subtitle = subtitleProp ?? tr('Convert campaign delivery data into actionable proof. MW Measure is the command center for Out-of-Home advertising, providing real-time reach, frequency, saturation analysis, and verified attribution analytics.');
   // Splits the title into the mockup's original 3-line layout, with the closing
   // "Prove It." phrase rendered in its own cyan-to-blue gradient — matching the AI
   // Studio design. Falls back to the plain title if it doesn't match that shape

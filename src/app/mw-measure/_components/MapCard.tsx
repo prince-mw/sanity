@@ -4,8 +4,10 @@ import React, { useState, useEffect } from 'react';
 import { Eye, Users, MapPin, TrendingUp, Layers } from 'lucide-react';
 import { MAP_LOCATIONS } from './mockData';
 import { MapBillboardLocation } from './types';
+import { usePageTr } from '@/i18n/usePageTr';
 
 export const MapCard: React.FC = () => {
+  const { tr, deep } = usePageTr();
   const [selectedLocation, setSelectedLocation] = useState<MapBillboardLocation | null>(MAP_LOCATIONS[0]);
   const [showHeatmap, setShowHeatmap] = useState(true);
   const [liveImpressions, setLiveImpressions] = useState(12418300);
@@ -28,9 +30,9 @@ export const MapCard: React.FC = () => {
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>LIVE CAMPAIGN</span>
+            <span>{tr('LIVE CAMPAIGN')}</span>
           </div>
-          <span className="text-sm font-semibold text-white tracking-wide">Q3 Global Tech Launch</span>
+          <span className="text-sm font-semibold text-white tracking-wide">{tr('Q3 Global Tech Launch')}</span>
         </div>
 
         <div className="flex items-center gap-2 text-xs">
@@ -41,10 +43,10 @@ export const MapCard: React.FC = () => {
                 ? 'bg-blue-600/40 text-blue-200 border border-blue-400/30'
                 : 'bg-slate-800/60 text-slate-400 border border-slate-700 hover:text-slate-200'
             }`}
-            title="Toggle Footfall Heatmap"
+            title={tr('Toggle Footfall Heatmap')}
           >
             <Layers className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Density Heatmap</span>
+            <span className="hidden sm:inline">{tr('Density Heatmap')}</span>
           </button>
         </div>
       </div>
@@ -144,29 +146,29 @@ export const MapCard: React.FC = () => {
             </g>
           )}
 
-          <text x="450" y="240" fill="#1e3a8a" fontSize="18" fontWeight="800" opacity="0.85" letterSpacing="0.5">New York</text>
-          <text x="445" y="155" fill="#3b82f6" fontSize="9" fontWeight="600" opacity="0.9">MIDTOWN MANHATTAN</text>
-          <text x="400" y="325" fill="#3b82f6" fontSize="9" fontWeight="600" opacity="0.85">Washington Square Park</text>
-          <text x="405" y="380" fill="#1e40af" fontSize="9" fontWeight="700" opacity="0.85">FINANCIAL DISTRICT</text>
-          <text x="170" y="270" fill="#1e3a8a" fontSize="14" fontWeight="700" opacity="0.8">Jersey City</text>
-          <text x="160" y="295" fill="#64748b" fontSize="8" fontWeight="600">Newport Centre</text>
-          <text x="170" y="380" fill="#047857" fontSize="8" fontWeight="600">Liberty State Park</text>
-          <text x="320" y="420" fill="#0369a1" fontSize="9" fontWeight="600" fontStyle="italic">Hudson River</text>
-          <text x="600" y="125" fill="#1e40af" fontSize="10" fontWeight="700">LONG ISLAND CITY</text>
-          <text x="590" y="270" fill="#1e3a8a" fontSize="13" fontWeight="700">Brooklyn</text>
-          <text x="600" y="330" fill="#047857" fontSize="8" fontWeight="600">Maria Hernandez Park</text>
-          <text x="635" y="65" fill="#0284c7" fontSize="9" fontWeight="600">LaGuardia Airport</text>
+          <text x="450" y="240" fill="#1e3a8a" fontSize="18" fontWeight="800" opacity="0.85" letterSpacing="0.5">{tr('New York')}</text>
+          <text x="445" y="155" fill="#3b82f6" fontSize="9" fontWeight="600" opacity="0.9">{tr('MIDTOWN MANHATTAN')}</text>
+          <text x="400" y="325" fill="#3b82f6" fontSize="9" fontWeight="600" opacity="0.85">{tr('Washington Square Park')}</text>
+          <text x="405" y="380" fill="#1e40af" fontSize="9" fontWeight="700" opacity="0.85">{tr('FINANCIAL DISTRICT')}</text>
+          <text x="170" y="270" fill="#1e3a8a" fontSize="14" fontWeight="700" opacity="0.8">{tr('Jersey City')}</text>
+          <text x="160" y="295" fill="#64748b" fontSize="8" fontWeight="600">{tr('Newport Centre')}</text>
+          <text x="170" y="380" fill="#047857" fontSize="8" fontWeight="600">{tr('Liberty State Park')}</text>
+          <text x="320" y="420" fill="#0369a1" fontSize="9" fontWeight="600" fontStyle="italic">{tr('Hudson River')}</text>
+          <text x="600" y="125" fill="#1e40af" fontSize="10" fontWeight="700">{tr('LONG ISLAND CITY')}</text>
+          <text x="590" y="270" fill="#1e3a8a" fontSize="13" fontWeight="700">{tr('Brooklyn')}</text>
+          <text x="600" y="330" fill="#047857" fontSize="8" fontWeight="600">{tr('Maria Hernandez Park')}</text>
+          <text x="635" y="65" fill="#0284c7" fontSize="9" fontWeight="600">{tr('LaGuardia Airport')}</text>
         </svg>
 
         {/* Dynamic Interactive Billboard Pins */}
-        {MAP_LOCATIONS.map((loc) => {
+        {deep(MAP_LOCATIONS).map((loc) => {
           const isSelected = selectedLocation?.id === loc.id;
           return (
             <div
               key={loc.id}
               style={{ left: `${loc.x}%`, top: `${loc.y}%` }}
               className="absolute -translate-x-1/2 -translate-y-1/2 z-20 cursor-pointer group"
-              onClick={() => setSelectedLocation(loc)}
+              onClick={() => setSelectedLocation(MAP_LOCATIONS.find((l) => l.id === loc.id) ?? null)}
             >
               <div className="absolute -inset-3 rounded-full bg-cyan-500/40 animate-ping-slow pointer-events-none"></div>
               <div className="absolute -inset-1.5 rounded-full bg-cyan-500/60 pointer-events-none"></div>
@@ -180,7 +182,7 @@ export const MapCard: React.FC = () => {
               <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-30 pointer-events-none whitespace-nowrap">
                 <div className="bg-slate-950/95 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-md shadow-xl border border-slate-700">
                   <div className="font-bold text-cyan-400">{loc.name}</div>
-                  <div className="text-slate-300 text-[10px]">{loc.impressions} Impr. · {loc.reach} Reach</div>
+                  <div className="text-slate-300 text-[10px]">{loc.impressions} {tr('Impr.')} · {loc.reach} {tr('Reach')}</div>
                 </div>
               </div>
             </div>
@@ -190,18 +192,18 @@ export const MapCard: React.FC = () => {
         {selectedLocation && (
           <div className="absolute top-3 right-3 z-30 max-w-[210px] bg-slate-950/90 backdrop-blur-md rounded-xl p-3 border border-cyan-500/40 shadow-xl text-left animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between gap-1 mb-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Verified Node</span>
-              <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-sans">Active</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">{tr('Verified Node')}</span>
+              <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-sans">{tr('Active')}</span>
             </div>
-            <div className="text-xs font-bold text-white line-clamp-1">{selectedLocation.name}</div>
-            <div className="text-[10px] text-slate-400 mb-2">{selectedLocation.format}</div>
+            <div className="text-xs font-bold text-white line-clamp-1">{tr(selectedLocation.name)}</div>
+            <div className="text-[10px] text-slate-400 mb-2">{tr(selectedLocation.format)}</div>
             <div className="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-slate-800 text-[10px]">
               <div>
-                <div className="text-slate-400 text-[9px]">Impressions</div>
+                <div className="text-slate-400 text-[9px]">{tr('Impressions')}</div>
                 <div className="font-bold text-white font-sans">{selectedLocation.impressions}</div>
               </div>
               <div>
-                <div className="text-slate-400 text-[9px]">Audience</div>
+                <div className="text-slate-400 text-[9px]">{tr('Audience')}</div>
                 <div className="font-bold text-white font-sans">{selectedLocation.reach}</div>
               </div>
             </div>
@@ -216,7 +218,7 @@ export const MapCard: React.FC = () => {
         <div className="px-2">
           <div className="flex items-center justify-center gap-1 text-[11px] sm:text-xs text-blue-200/90 font-medium mb-0.5">
             <Eye className="w-3.5 h-3.5 text-blue-300" />
-            <span>Impressions</span>
+            <span>{tr('Impressions')}</span>
           </div>
           <div className="text-base sm:text-2xl font-black tracking-tight text-white font-sans">
             {(liveImpressions / 1000000).toFixed(1)}M
@@ -226,7 +228,7 @@ export const MapCard: React.FC = () => {
         <div className="px-2">
           <div className="flex items-center justify-center gap-1 text-[11px] sm:text-xs text-blue-200/90 font-medium mb-0.5">
             <Users className="w-3.5 h-3.5 text-blue-300" />
-            <span>Reach</span>
+            <span>{tr('Reach')}</span>
           </div>
           <div className="text-base sm:text-2xl font-black tracking-tight text-white font-sans">
             3.2M
@@ -236,7 +238,7 @@ export const MapCard: React.FC = () => {
         <div className="px-2">
           <div className="flex items-center justify-center gap-1 text-[11px] sm:text-xs text-blue-200/90 font-medium mb-0.5">
             <MapPin className="w-3.5 h-3.5 text-blue-300" />
-            <span>Locations</span>
+            <span>{tr('Locations')}</span>
           </div>
           <div className="text-base sm:text-2xl font-black tracking-tight text-white font-sans">
             847
@@ -246,7 +248,7 @@ export const MapCard: React.FC = () => {
         <div className="px-2">
           <div className="flex items-center justify-center gap-1 text-[11px] sm:text-xs text-cyan-300/90 font-medium mb-0.5">
             <TrendingUp className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Lift</span>
+            <span>{tr('Lift')}</span>
           </div>
           <div className="text-base sm:text-2xl font-black tracking-tight text-cyan-400 font-sans">
             +23%

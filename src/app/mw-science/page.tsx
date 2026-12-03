@@ -3,6 +3,8 @@ import { draftMode } from 'next/headers'
 import MWScienceClient from '@/components/MWScienceClient'
 import { getPageSeo, getSanityImageUrl, getProductBySlug, type SanityProduct } from '@/sanity/lib/fetch'
 import { previewClient } from '@/sanity/lib/client'
+import { getPageTranslations } from '@/sanity/lib/fetch'
+import { PageTranslationsProvider } from '@/i18n/PageTranslationsContext'
 
 const defaultMeta = {
   title: 'MW Science: The Intelligence Behind Connected Media',
@@ -57,6 +59,6 @@ export const revalidate = 3600;
 
 export default async function MWSciencePage() {
   const { isEnabled: isPreview } = await draftMode()
-  const [product, draft] = await Promise.all([getProductBySlug('mw-science'), isPreview ? getDraftOverrides() : null])
-  return <MWScienceClient product={product && draft?.product ? { ...product, ...draft.product } : product} />
+  const [product, draft, translations] = await Promise.all([getProductBySlug('mw-science'), isPreview ? getDraftOverrides() : null, getPageTranslations('mw-science')])
+  return <PageTranslationsProvider translations={translations}><MWScienceClient product={product && draft?.product ? { ...product, ...draft.product } : product} /></PageTranslationsProvider>
 }

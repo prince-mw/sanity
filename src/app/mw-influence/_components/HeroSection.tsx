@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { CTAButton } from '@/components/CTAButton';
 import { useLocale } from '@/i18n/LocaleContext';
 import { ProductLogo } from '@/components/ProductLogo';
+import { usePageTr } from '@/i18n/usePageTr';
 
 // New filename (not overwritten in place): /assets images are served with a 1-year immutable cache
 const HERO_IMAGE_URL = '/assets/images/mw-influence-hero-banner-image-v2.webp';
@@ -34,10 +35,15 @@ function renderTitle(title: string) {
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   badge = 'MW Influence',
-  title = 'Make Every OOH Slot More Valuable.',
-  subtitle = 'Automatically allocate every available slot to the highest-value demand while protecting guaranteed campaigns and maximizing network revenue.',
+  title: titleProp,
+  subtitle: subtitleProp,
 }) => {
   const { t } = useLocale();
+  const { tr } = usePageTr();
+  // CMS values arrive already translated (MWInfluenceClient runs the product through deep());
+  // only the hardcoded fallbacks need tr() here.
+  const title = titleProp ?? tr('Make Every OOH Slot More Valuable.');
+  const subtitle = subtitleProp ?? tr('Automatically allocate every available slot to the highest-value demand while protecting guaranteed campaigns and maximizing network revenue.');
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-[#0f1d4a] via-[#13245d] to-[#182b6e] text-white pt-20 sm:pt-16 lg:pt-20 pb-12 lg:pb-16" id="hero-section">
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#182b6e]/40 rounded-full blur-3xl pointer-events-none" />
@@ -76,7 +82,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="relative w-full max-w-sm aspect-square">
               <Image
                 src={HERO_IMAGE_URL}
-                alt="A fountain pen nib splitting a red page open to reveal city, lifestyle and out-of-home billboard scenes"
+                alt={tr('A fountain pen nib splitting a red page open to reveal city, lifestyle and out-of-home billboard scenes')}
                 title="MW Influence"
                 fill
                 className="object-contain"
@@ -102,7 +108,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <div className="relative h-full aspect-square">
                 <Image
                   src={HERO_IMAGE_URL}
-                  alt="A fountain pen nib splitting a red page open to reveal city, lifestyle and out-of-home billboard scenes"
+                  alt={tr('A fountain pen nib splitting a red page open to reveal city, lifestyle and out-of-home billboard scenes')}
                   title="MW Influence"
                   fill
                   className="object-cover"

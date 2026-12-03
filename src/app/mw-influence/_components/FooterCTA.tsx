@@ -3,9 +3,11 @@
 import React from 'react';
 import { CTAButton } from '@/components/CTAButton';
 import { useLocale } from '@/i18n/LocaleContext';
+import { usePageTr } from '@/i18n/usePageTr';
 
 export const FooterCTA: React.FC = () => {
   const { t } = useLocale();
+  const { tr } = usePageTr();
   return (
     <section id="footer-cta" className="bg-[#121f56] text-white py-16 sm:py-20 lg:py-24 relative overflow-hidden text-center border-t border-blue-900/40">
 
@@ -14,11 +16,11 @@ export const FooterCTA: React.FC = () => {
       <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.2]">
-          Put Your OOH Inventory to Work Smarter.
+          {tr('Put Your OOH Inventory to Work Smarter.')}
         </h2>
 
         <p className="text-base sm:text-lg text-blue-100/90 max-w-2xl mx-auto leading-relaxed">
-          With MW Influence, every allocation decision works toward better utilization, stronger delivery, and higher network revenue.
+          {tr('With MW Influence, every allocation decision works toward better utilization, stronger delivery, and higher network revenue.')}
         </p>
 
         <div className="pt-4">

@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { CTAButton } from '@/components/CTAButton';
 import { useLocale } from '@/i18n/LocaleContext';
 import { ProductLogo } from '@/components/ProductLogo';
+import { usePageTr } from '@/i18n/usePageTr';
 
 const HERO_IMAGE_URL = 'https://cdn.sanity.io/images/u10im6di/production/c08c5ef5a4b177066e024763e88d29c0f1bd1e3a-960x640.png?w=1200&q=90&auto=format';
 
@@ -35,10 +36,13 @@ function renderTitle(title: string) {
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   badge = 'MW Planner',
-  title = 'Build OOH Plans You Can Defend.',
-  subtitle = 'Transform campaign briefs into data-backed OOH plans with live inventory, audience signals, and forecasting—all in one platform.',
+  title: titleProp,
+  subtitle: subtitleProp,
 }) => {
   const { t } = useLocale();
+  const { tr } = usePageTr();
+  const title = titleProp ?? tr('Build OOH Plans You Can Defend.');
+  const subtitle = subtitleProp ?? tr('Transform campaign briefs into data-backed OOH plans with live inventory, audience signals, and forecasting—all in one platform.');
   // Keeps "OOH plans" from splitting across a line-wrap in the body copy too, same as the
   // heading — applies to both the default copy and any CMS-sourced subtitle.
   const renderedSubtitle = subtitle.replaceAll('OOH plans', 'OOH plans');
@@ -88,7 +92,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="relative w-full max-w-md aspect-[3/2]">
               <Image
                 src={HERO_IMAGE_URL}
-                alt="Real-world signals and OOH vision intelligence"
+                alt={tr('Real-world signals and OOH vision intelligence')}
                 fill
                 className="object-contain"
                 sizes="90vw"
@@ -116,7 +120,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <div className="relative h-full aspect-[3/2]">
                 <Image
                   src={HERO_IMAGE_URL}
-                  alt="Real-world signals and OOH vision intelligence"
+                  alt={tr('Real-world signals and OOH vision intelligence')}
                   fill
                   className="object-contain"
                   sizes="1100px"

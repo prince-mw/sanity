@@ -4,9 +4,11 @@ import React from 'react';
 import { Database, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { CTAButton } from '@/components/CTAButton';
 import { useLocale } from '@/i18n/LocaleContext';
+import { usePageTr } from '@/i18n/usePageTr';
 
 export const FooterCTA: React.FC = () => {
   const { t } = useLocale();
+  const { tr } = usePageTr();
   return (
     <section
       id="footer-cta"
@@ -24,19 +26,19 @@ export const FooterCTA: React.FC = () => {
       <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <div className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-[#102456] border border-[#223d88] text-[11px] font-bold tracking-wider uppercase mb-8">
-          <span className="flex items-center gap-1 text-[#93c5fd]"><Database className="w-3 h-3" />Data</span>
+          <span className="flex items-center gap-1 text-[#93c5fd]"><Database className="w-3 h-3" />{tr('Data')}</span>
           <span className="text-[#455c99]">›</span>
-          <span className="text-[#fbbf24] font-semibold">Plan</span>
+          <span className="text-[#fbbf24] font-semibold">{tr('Plan')}</span>
           <span className="text-[#455c99]">›</span>
-          <span className="flex items-center gap-1 text-emerald-400"><CheckCircle2 className="w-3 h-3" />Recommendation</span>
+          <span className="flex items-center gap-1 text-emerald-400"><CheckCircle2 className="w-3 h-3" />{tr('Recommendation')}</span>
         </div>
 
         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight mb-6">
-          From OOH Planning to Confident Recommendations
+          {tr('From OOH Planning to Confident Recommendations')}
         </h2>
 
         <p className="text-base sm:text-lg text-[#b7c4ff] max-w-2xl mx-auto font-normal leading-relaxed mb-10">
-          MW Planner transforms the way OOH campaigns are planned—bringing live inventory, audience and location signals, and forecasting together so planners can make smarter decisions and build plans they can stand behind.
+          {tr('MW Planner transforms the way OOH campaigns are planned—bringing live inventory, audience and location signals, and forecasting together so planners can make smarter decisions and build plans they can stand behind.')}
         </p>
 
         <CTAButton

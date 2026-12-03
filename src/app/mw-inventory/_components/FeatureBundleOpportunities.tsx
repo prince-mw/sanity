@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Tv, Share2 } from 'lucide-react';
 import { SAMPLE_BUNDLE } from './mockData';
+import { usePageTr } from '@/i18n/usePageTr';
 
 interface FeatureBundleOpportunitiesProps {
   title?: string;
@@ -13,7 +14,8 @@ export const FeatureBundleOpportunities: React.FC<FeatureBundleOpportunitiesProp
   title = 'Turn Assets Into Opportunities',
   description = 'Group inventory into relevant commercial networks and packages when you want to sell beyond individual screens. Make it easier to create supply that matches how buyers want to buy.',
 }) => {
-  const bundle = SAMPLE_BUNDLE;
+  const { tr, deep } = usePageTr();
+  const bundle = deep(SAMPLE_BUNDLE);
   const [activeScreenIndex, setActiveScreenIndex] = useState<number | null>(null);
 
   return (
@@ -85,15 +87,15 @@ export const FeatureBundleOpportunities: React.FC<FeatureBundleOpportunitiesProp
 
               <div className="mt-6 pt-5 border-t border-gray-100 grid grid-cols-2 gap-4">
                 <div>
-                  <div className="text-[11px] font-medium text-gray-400">Total Reach</div>
+                  <div className="text-[11px] font-medium text-gray-400">{tr('Total Reach')}</div>
                   <div className="mt-1 flex items-baseline gap-1.5">
                     <span className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">{bundle.totalReach}</span>
-                    <span className="text-xs text-gray-500 font-medium">Impressions / week</span>
+                    <span className="text-xs text-gray-500 font-medium">{tr('Impressions / week')}</span>
                   </div>
                 </div>
 
                 <div>
-                  <div className="text-[11px] font-medium text-gray-400">Bundle Status</div>
+                  <div className="text-[11px] font-medium text-gray-400">{tr('Bundle Status')}</div>
                   <div className="mt-1.5 flex items-center gap-1.5">
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
                       <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -109,10 +111,10 @@ export const FeatureBundleOpportunities: React.FC<FeatureBundleOpportunitiesProp
 
         <div className="lg:col-span-5 space-y-6 order-1 lg:order-2">
           <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#062068] font-sans">
-            {title}
+            {tr(title)}
           </h3>
           <p className="text-base sm:text-lg text-gray-600 leading-relaxed font-normal">
-            {description}
+            {tr(description)}
           </p>
         </div>
 

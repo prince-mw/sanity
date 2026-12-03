@@ -4,11 +4,13 @@ import React from 'react';
 import Link from 'next/link';
 import { IntelligenceWave } from '@/components/IntelligenceWave';
 import { useLocale } from '@/i18n/LocaleContext';
+import { usePageTr } from '@/i18n/usePageTr';
 
 // "Powered by MW Science" strip shown near the foot of every product page
 // (MW Studio, Inventory, Planner, Measure, Influence).
 export const MwScienceStrip: React.FC = () => {
   const { t } = useLocale();
+  const { tr } = usePageTr();
   return (
     <section
       className="relative w-full overflow-hidden bg-gradient-to-r from-emerald-50 via-white to-violet-100 py-10 sm:py-14"
@@ -21,12 +23,12 @@ export const MwScienceStrip: React.FC = () => {
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-mw-gray-200 shadow-sm">
               <span className="w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-emerald-400/30" />
               <span className="text-[10px] sm:text-[11px] font-sans font-semibold tracking-wider text-mw-blue-900 uppercase">
-                Ecosystem Intelligence Layer
+                {tr('Ecosystem Intelligence Layer')}
               </span>
             </div>
 
             <p className="text-base sm:text-[17px] lg:text-[18px] text-mw-blue-900 font-normal leading-relaxed tracking-tight max-w-2xl mx-auto lg:mx-0 font-sans">
-              Powered by <strong className="font-bold">MW Science</strong>, the intelligence behind every Moving Walls product.
+              {tr('Powered by')} <strong className="font-bold">MW Science</strong>, {tr('the intelligence behind every Moving Walls product.')}
             </p>
 
             <div className="pt-1 text-center lg:text-left">

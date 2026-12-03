@@ -3,25 +3,27 @@
 import React from 'react';
 import { Layers, Users, TrendingUp, FileText, ChevronRight } from 'lucide-react';
 import { FeatureScreenshot } from './FeatureScreenshot';
+import { usePageTr } from '@/i18n/usePageTr';
 
 const AUDIENCE_REACH_IMG = 'https://cdn.sanity.io/images/u10im6di/production/d5193c37900abb8ed6e101e563912a309e776c20-960x682.png?w=900&q=85&auto=format';
 const BUDGET_TRACKER_IMG = 'https://cdn.sanity.io/images/u10im6di/production/360df29832713dee866442644d5d9132e343bea1-960x682.png?w=900&q=85&auto=format';
 const DASHBOARD_OVERVIEW_IMG = 'https://cdn.sanity.io/images/u10im6di/production/41aa96d675ad09b16f9afe885362d53ed9e65ee7-960x682.png?w=900&q=85&auto=format';
 
 export const FeatureShowcaseSection: React.FC = () => {
+  const { tr } = usePageTr();
   return (
     <section className="py-14 sm:py-16 lg:py-20 bg-white overflow-hidden border-b border-[#e2e8f0]" id="feature-showcase-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <div className="text-center max-w-3xl mx-auto mb-14 sm:mb-16">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#edf2fe] border border-[#cbd5e1] text-[#062068] text-xs font-bold uppercase tracking-wider mb-4">
-            How MW Planner Helps
+            {tr('How MW Planner Helps')}
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#062068] tracking-tight mb-3">
-            Make Every Planning Decision Count.
+            {tr('Make Every Planning Decision Count.')}
           </h2>
           <p className="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
-            Transform complex OOH variables into clear, defensible recommendations in four intelligent steps.
+            {tr('Transform complex OOH variables into clear, defensible recommendations in four intelligent steps.')}
           </p>
         </div>
 
@@ -30,19 +32,19 @@ export const FeatureShowcaseSection: React.FC = () => {
           {/* Point 1: Audience Intelligence */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-16 items-center">
             <div className="md:col-span-6 space-y-4">
-              <div className="text-xs font-bold text-blue-500 tracking-wider uppercase">01 / Audience Intelligence</div>
+              <div className="text-xs font-bold text-blue-500 tracking-wider uppercase">{tr('01 / Audience Intelligence')}</div>
               <h3 className="text-2xl sm:text-3xl font-extrabold text-[#062068] tracking-tight leading-snug">
-                Build Plans Around Your Audience
+                {tr('Build Plans Around Your Audience')}
               </h3>
               <p className="text-base text-gray-600 leading-relaxed">
-                Move beyond choosing locations based on availability. Use Audience signals to identify environments and locations that align with who you want to reach.
+                {tr('Move beyond choosing locations based on availability. Use Audience signals to identify environments and locations that align with who you want to reach.')}
               </p>
             </div>
 
             <div className="md:col-span-6">
               <FeatureScreenshot
                 src={AUDIENCE_REACH_IMG}
-                alt="MW Planner dashboard: audience reach vs impressions trend and regional inventory snapshot by market"
+                alt={tr('MW Planner dashboard: audience reach vs impressions trend and regional inventory snapshot by market')}
               />
             </div>
           </div>
@@ -52,17 +54,17 @@ export const FeatureShowcaseSection: React.FC = () => {
             <div className="md:col-span-6 order-2 md:order-1">
               <FeatureScreenshot
                 src={BUDGET_TRACKER_IMG}
-                alt="MW Planner budget tracker: total, spent and remaining budget with budget performance summary trend"
+                alt={tr('MW Planner budget tracker: total, spent and remaining budget with budget performance summary trend')}
               />
             </div>
 
             <div className="md:col-span-6 space-y-4 order-1 md:order-2">
-              <div className="text-xs font-bold text-emerald-600 tracking-wider uppercase">02 / Budget Optimisation</div>
+              <div className="text-xs font-bold text-emerald-600 tracking-wider uppercase">{tr('02 / Budget Optimisation')}</div>
               <h3 className="text-2xl sm:text-3xl font-extrabold text-[#062068] tracking-tight leading-snug">
-                Make Better Use of Your Budget
+                {tr('Make Better Use of Your Budget')}
               </h3>
               <p className="text-base text-gray-600 leading-relaxed">
-                Compare different planning scenarios to understand the trade-offs between reach, audience, frequency, and spend—and build a media mix that works harder.
+                {tr('Compare different planning scenarios to understand the trade-offs between reach, audience, frequency, and spend—and build a media mix that works harder.')}
               </p>
             </div>
           </div>
@@ -70,12 +72,12 @@ export const FeatureShowcaseSection: React.FC = () => {
           {/* Point 3: Automated Planning */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-16 items-center">
             <div className="md:col-span-6 space-y-4">
-              <div className="text-xs font-bold text-indigo-500 tracking-wider uppercase">03 / Automated Planning</div>
+              <div className="text-xs font-bold text-indigo-500 tracking-wider uppercase">{tr('03 / Automated Planning')}</div>
               <h3 className="text-2xl sm:text-3xl font-extrabold text-[#062068] tracking-tight leading-snug">
-                Turn Data Into Recommendations
+                {tr('Turn Data Into Recommendations')}
               </h3>
               <p className="text-base text-gray-600 leading-relaxed">
-                Bring inventory, audience and media Signals, and forecasts together to build recommendations backed by evidence, not assumptions.
+                {tr('Bring inventory, audience and media Signals, and forecasts together to build recommendations backed by evidence, not assumptions.')}
               </p>
             </div>
 
@@ -85,15 +87,15 @@ export const FeatureShowcaseSection: React.FC = () => {
                   <div className="space-y-3 w-full sm:w-44">
                     <div className="bg-white rounded-lg p-2.5 border border-[#e2e8f0] shadow-xs flex items-center gap-2.5">
                       <div className="p-1.5 rounded bg-sky-100 text-sky-600"><Layers className="w-3.5 h-3.5" /></div>
-                      <span className="text-xs font-semibold text-[#191c1e]">Live Inventory</span>
+                      <span className="text-xs font-semibold text-[#191c1e]">{tr('Live Inventory')}</span>
                     </div>
                     <div className="bg-white rounded-lg p-2.5 border border-[#e2e8f0] shadow-xs flex items-center gap-2.5">
                       <div className="p-1.5 rounded bg-green-100 text-green-600"><Users className="w-3.5 h-3.5" /></div>
-                      <span className="text-xs font-semibold text-[#191c1e]">Audience Data</span>
+                      <span className="text-xs font-semibold text-[#191c1e]">{tr('Audience Data')}</span>
                     </div>
                     <div className="bg-white rounded-lg p-2.5 border border-[#e2e8f0] shadow-xs flex items-center gap-2.5">
                       <div className="p-1.5 rounded bg-amber-100 text-amber-600"><TrendingUp className="w-3.5 h-3.5" /></div>
-                      <span className="text-xs font-semibold text-[#191c1e]">Forecasting</span>
+                      <span className="text-xs font-semibold text-[#191c1e]">{tr('Forecasting')}</span>
                     </div>
                   </div>
 
@@ -108,8 +110,8 @@ export const FeatureShowcaseSection: React.FC = () => {
                       <div className="w-9 h-9 mx-auto rounded-lg bg-[#062068] text-white flex items-center justify-center mb-2">
                         <FileText className="w-4 h-4" />
                       </div>
-                      <div className="text-sm font-bold text-[#062068]">Data-Backed Plan</div>
-                      <div className="text-[11px] text-gray-500 mt-0.5">Optimized Media Mix &amp; Rationale</div>
+                      <div className="text-sm font-bold text-[#062068]">{tr('Data-Backed Plan')}</div>
+                      <div className="text-[11px] text-gray-500 mt-0.5">{tr('Optimized Media Mix & Rationale')}</div>
                     </div>
                   </div>
                 </div>
@@ -122,17 +124,17 @@ export const FeatureShowcaseSection: React.FC = () => {
             <div className="md:col-span-6 order-2 md:order-1">
               <FeatureScreenshot
                 src={DASHBOARD_OVERVIEW_IMG}
-                alt="MW Planner dashboard: revenue performance summary with revenue vs cost analysis and sales performance breakdown"
+                alt={tr('MW Planner dashboard: revenue performance summary with revenue vs cost analysis and sales performance breakdown')}
               />
             </div>
 
             <div className="md:col-span-6 space-y-4 order-1 md:order-2">
-              <div className="text-xs font-bold text-amber-500 tracking-wider uppercase">04 / Stakeholder Approval</div>
+              <div className="text-xs font-bold text-amber-500 tracking-wider uppercase">{tr('04 / Stakeholder Approval')}</div>
               <h3 className="text-2xl sm:text-3xl font-extrabold text-[#062068] tracking-tight leading-snug">
-                Present Plans With Confidence
+                {tr('Present Plans With Confidence')}
               </h3>
               <p className="text-base text-gray-600 leading-relaxed">
-                Turn your media plan into a clear, client-ready proposal that makes your recommendations easier to understand, justify, and approve.
+                {tr('Turn your media plan into a clear, client-ready proposal that makes your recommendations easier to understand, justify, and approve.')}
               </p>
             </div>
           </div>

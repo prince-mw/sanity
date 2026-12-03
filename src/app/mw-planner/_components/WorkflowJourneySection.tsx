@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { FileText, MapPin, ShieldCheck, Sliders, CheckCircle2 } from 'lucide-react';
 import { WORKFLOW_STEPS } from './mockData';
+import { usePageTr } from '@/i18n/usePageTr';
 
 const DARK_GRID_STYLE = {
   backgroundSize: '36px 36px',
@@ -10,34 +11,35 @@ const DARK_GRID_STYLE = {
     'linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px)',
 };
 
-const STEP_VISUALS: Record<string, React.ReactNode> = {
+// Built per render so the mock-UI labels go through tr() for the visitor's language.
+const getStepVisuals = (tr: (s: string) => string): Record<string, React.ReactNode> => ({
   '01': (
     <div className="w-full h-full flex flex-col justify-between text-left">
       <div className="flex items-center justify-between border-b border-[#1b3472] pb-1">
         <div className="flex items-center gap-1">
           <FileText className="w-2.5 h-2.5 text-[#38bdf8]" />
-          <span className="text-[8px] font-sans text-[#93c5fd] font-bold uppercase tracking-wider">Campaign Brief</span>
+          <span className="text-[8px] font-sans text-[#93c5fd] font-bold uppercase tracking-wider">{tr('Campaign Brief')}</span>
         </div>
-        <span className="text-[7px] bg-[#102a6b] text-[#7dd3fc] px-1 py-0.5 rounded font-sans border border-[#1d408f]">NEW</span>
+        <span className="text-[7px] bg-[#102a6b] text-[#7dd3fc] px-1 py-0.5 rounded font-sans border border-[#1d408f]">{tr('NEW')}</span>
       </div>
       <div className="space-y-1 my-auto bg-[#071330]/90 rounded px-1.5 py-1 border border-[#162b63]">
         <div className="flex items-center justify-between text-[7px]">
-          <span className="text-[#889bcc]">Market:</span>
-          <span className="text-white font-medium font-sans">NYC Metro</span>
+          <span className="text-[#889bcc]">{tr('Market:')}</span>
+          <span className="text-white font-medium font-sans">{tr('NYC Metro')}</span>
         </div>
         <div className="flex items-center justify-between text-[7px]">
-          <span className="text-[#889bcc]">Target:</span>
-          <span className="text-[#93c5fd] font-medium font-sans truncate max-w-[65px]">Affluent 25-54</span>
+          <span className="text-[#889bcc]">{tr('Target:')}</span>
+          <span className="text-[#93c5fd] font-medium font-sans truncate max-w-[65px]">{tr('Affluent 25-54')}</span>
         </div>
         <div className="flex items-center justify-between text-[7px] border-t border-[#132352] pt-0.5">
-          <span className="text-[#889bcc]">Budget:</span>
+          <span className="text-[#889bcc]">{tr('Budget:')}</span>
           <span className="text-emerald-400 font-bold font-sans">$95,000</span>
         </div>
       </div>
       <div className="flex items-center justify-between text-[7px] text-[#7dd3fc]">
-        <span className="text-[#889bcc]">4-Wk Flight</span>
+        <span className="text-[#889bcc]">{tr('4-Wk Flight')}</span>
         <span className="text-emerald-400 font-semibold flex items-center gap-0.5">
-          <CheckCircle2 className="w-2 h-2" /> Locked
+          <CheckCircle2 className="w-2 h-2" /> {tr('Locked')}
         </span>
       </div>
     </div>
@@ -48,7 +50,7 @@ const STEP_VISUALS: Record<string, React.ReactNode> = {
       <div className="flex items-center justify-between z-10 border-b border-[#1b3472] pb-1">
         <div className="flex items-center gap-1">
           <MapPin className="w-2.5 h-2.5 text-[#38bdf8]" />
-          <span className="text-[8px] font-sans text-[#93c5fd] font-bold uppercase">Live Sites</span>
+          <span className="text-[8px] font-sans text-[#93c5fd] font-bold uppercase">{tr('Live Sites')}</span>
         </div>
         <span className="text-[7px] bg-[#053229] text-emerald-400 px-1 py-0.5 rounded font-sans border border-[#0d594b]">1,245</span>
       </div>
@@ -63,8 +65,8 @@ const STEP_VISUALS: Record<string, React.ReactNode> = {
         </svg>
       </div>
       <div className="flex items-center justify-between text-[7px] text-[#7dd3fc] font-sans z-10">
-        <span className="text-[#889bcc]">DOOH + Static</span>
-        <span className="text-emerald-400">98.4% Match</span>
+        <span className="text-[#889bcc]">{tr('DOOH + Static')}</span>
+        <span className="text-emerald-400">{tr('98.4% Match')}</span>
       </div>
     </div>
   ),
@@ -73,22 +75,22 @@ const STEP_VISUALS: Record<string, React.ReactNode> = {
       <div className="flex items-center justify-between border-b border-[#4d3a11] pb-1">
         <div className="flex items-center gap-1">
           <ShieldCheck className="w-2.5 h-2.5 text-[#fbbf24]" />
-          <span className="text-[8px] font-bold text-[#fbbf24] uppercase tracking-wide">Affinity</span>
+          <span className="text-[8px] font-bold text-[#fbbf24] uppercase tracking-wide">{tr('Affinity')}</span>
         </div>
-        <span className="text-[7.5px] font-sans font-bold text-emerald-400 bg-[#06322b] px-1.5 py-0.5 rounded border border-[#0d594b]">142 Index</span>
+        <span className="text-[7.5px] font-sans font-bold text-emerald-400 bg-[#06322b] px-1.5 py-0.5 rounded border border-[#0d594b]">{tr('142 Index')}</span>
       </div>
       <div className="space-y-1 my-auto">
         <div className="flex justify-between text-[7px] text-gray-300">
-          <span>Concentration</span>
-          <span className="text-[#fbbf24] font-semibold">High (84%)</span>
+          <span>{tr('Concentration')}</span>
+          <span className="text-[#fbbf24] font-semibold">{tr('High (84%)')}</span>
         </div>
         <div className="w-full bg-[#202e5a] h-1.5 rounded-full overflow-hidden">
           <div className="bg-[#fbbf24] h-full w-[84%] shadow-[0_0_6px_#fbbf24]" />
         </div>
       </div>
       <div className="flex items-center justify-between text-[7px] text-emerald-400 font-sans">
-        <span>✓ Telco Validated</span>
-        <span className="text-white">2.4M Reach</span>
+        <span>{tr('✓ Telco Validated')}</span>
+        <span className="text-white">{tr('2.4M Reach')}</span>
       </div>
     </div>
   ),
@@ -97,9 +99,9 @@ const STEP_VISUALS: Record<string, React.ReactNode> = {
       <div className="flex items-center justify-between border-b border-[#1b3472] pb-1">
         <div className="flex items-center gap-1">
           <Sliders className="w-2.5 h-2.5 text-[#38bdf8]" />
-          <span className="text-[8px] font-sans text-[#93c5fd] font-bold uppercase">Optimiser</span>
+          <span className="text-[8px] font-sans text-[#93c5fd] font-bold uppercase">{tr('Optimiser')}</span>
         </div>
-        <span className="text-[7px] text-emerald-400 font-sans font-bold">+28% ROI</span>
+        <span className="text-[7px] text-emerald-400 font-sans font-bold">{tr('+28% ROI')}</span>
       </div>
       <div className="grid grid-cols-2 gap-1 my-auto">
         <div className="bg-[#122864] p-1 rounded border border-[#213e8e] text-center">
@@ -107,13 +109,13 @@ const STEP_VISUALS: Record<string, React.ReactNode> = {
           <div className="text-[8px] font-bold text-[#38bdf8]">62%</div>
         </div>
         <div className="bg-[#122864] p-1 rounded border border-[#213e8e] text-center">
-          <div className="text-[6.5px] text-[#869bd5]">Static</div>
+          <div className="text-[6.5px] text-[#869bd5]">{tr('Static')}</div>
           <div className="text-[8px] font-bold text-[#fbbf24]">38%</div>
         </div>
       </div>
       <div className="flex justify-between text-[7px] text-gray-300 font-sans">
-        <span>Cost: $95k</span>
-        <span className="text-[#38bdf8]">Reach: 4.2M</span>
+        <span>{tr('Cost: $95k')}</span>
+        <span className="text-[#38bdf8]">{tr('Reach: 4.2M')}</span>
       </div>
     </div>
   ),
@@ -122,30 +124,32 @@ const STEP_VISUALS: Record<string, React.ReactNode> = {
       <div className="flex items-center justify-between border-b border-[#164a78] pb-1">
         <div className="flex items-center gap-1">
           <FileText className="w-2.5 h-2.5 text-[#38bdf8]" />
-          <span className="text-[8px] font-sans text-[#38bdf8] font-bold uppercase">Proposal</span>
+          <span className="text-[8px] font-sans text-[#38bdf8] font-bold uppercase">{tr('Proposal')}</span>
         </div>
         <span className="text-[7px] bg-[#0369a1] text-white px-1 py-0.5 rounded font-sans">PDF</span>
       </div>
       <div className="bg-[#0b2447] rounded p-1 border border-[#164b7d] my-auto">
         <div className="flex justify-between items-center text-[7px]">
-          <span className="text-[#93c5fd]">Est. Reach</span>
+          <span className="text-[#93c5fd]">{tr('Est. Reach')}</span>
           <span className="text-white font-bold font-sans">4.2M</span>
         </div>
         <div className="flex justify-between items-center text-[7px] mt-0.5">
-          <span className="text-[#93c5fd]">Impressions</span>
+          <span className="text-[#93c5fd]">{tr('Impressions')}</span>
           <span className="text-emerald-400 font-bold font-sans">12.5M</span>
         </div>
       </div>
       <div className="text-[7px] text-[#38bdf8] font-semibold text-center flex items-center justify-center gap-1">
         <CheckCircle2 className="w-2 h-2 text-[#38bdf8]" />
-        <span>Ready for Client</span>
+        <span>{tr('Ready for Client')}</span>
       </div>
     </div>
   ),
-};
+});
 
 export const WorkflowJourneySection: React.FC = () => {
   const [activeStep, setActiveStep] = useState<string>('03');
+  const { tr, deep } = usePageTr();
+  const stepVisuals = getStepVisuals(tr);
 
   return (
     <section
@@ -160,10 +164,10 @@ export const WorkflowJourneySection: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight mb-3">
-            Your OOH Planning Journey With MW Planner
+            {tr('Your OOH Planning Journey With MW Planner')}
           </h2>
           <p className="text-base sm:text-lg text-[#b7c4ff] font-normal">
-            Every winning campaign starts with a smarter workflow.
+            {tr('Every winning campaign starts with a smarter workflow.')}
           </p>
         </div>
 
@@ -173,7 +177,7 @@ export const WorkflowJourneySection: React.FC = () => {
               <div className="absolute top-6 left-[8%] right-[8%] h-[2px] bg-[#274092] z-0" />
 
               <div className="grid grid-cols-5 gap-3 lg:gap-4 relative z-10">
-                {WORKFLOW_STEPS.map((item) => {
+                {deep(WORKFLOW_STEPS).map((item) => {
                   const isActive = activeStep === item.step;
 
                   return (
@@ -207,7 +211,7 @@ export const WorkflowJourneySection: React.FC = () => {
                             : 'border-[#1f377e] group-hover:border-[#38bdf8]/60'
                         }`}
                       >
-                        {STEP_VISUALS[item.step]}
+                        {stepVisuals[item.step]}
                       </div>
 
                       <p className="text-xs text-[#c5d1fb] leading-relaxed">{item.tagline}</p>

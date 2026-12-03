@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, useInView, animate } from 'framer-motion'
 import { GLOBE_FRAMES, GLOBE_SIZE } from '@/data/globe-frames'
 import { useLocale } from '@/i18n/LocaleContext'
+import { usePageTr } from '@/i18n/usePageTr'
 
 // MW Science Lab sections (research solutions, panel coverage, testimonials), moved
 // out of the MW Science page into the MW Science Lab child page (/mw-science/lab).
@@ -329,8 +330,12 @@ const CATEGORY_ITEM_INTERVAL = 5000
 
 export function ResearchSolutionsGrid() {
   const { t } = useLocale()
+  const { deep } = usePageTr()
+  // Display copy is translated; tab/accent lookups and animation keys stay on the raw English titles.
+  const groups = deep(SOLUTION_CATEGORY_GROUPS)
   const [catIndex, setCatIndex] = useState(0)
   const category = SOLUTION_CATEGORY_GROUPS[catIndex]
+  const categoryTr = groups[catIndex]
   const accent = CATEGORY_ACCENTS[category.title]
 
   const [itemIndex, setItemIndex] = useState(0)
@@ -385,6 +390,7 @@ export function ResearchSolutionsGrid() {
   // Defensive fallback in addition to goToCategory keeping these in sync —
   // never let a transient mismatch render a missing item.
   const activeItem = category.items[itemIndex] ?? category.items[0]
+  const activeItemTr = categoryTr.items[itemIndex] ?? categoryTr.items[0]
 
   // Keep the active tab scrolled into view within its own row (mobile scrolls
   // the tab strip horizontally, so an auto-advance can otherwise move focus
@@ -424,7 +430,7 @@ export function ResearchSolutionsGrid() {
               }`}
             >
               <cat.icon className="w-4 h-4" />
-              {cat.title}
+              {groups[i].title}
             </button>
           )
         })}
@@ -448,8 +454,8 @@ export function ResearchSolutionsGrid() {
             <div className={`w-12 h-12 mx-auto rounded-xl flex items-center justify-center mb-4 ${accent.bg} ${accent.text}`}>
               <activeItem.icon className="w-6 h-6" />
             </div>
-            <h4 className="text-base font-bold text-mw-gray-900 mb-2 leading-snug">{activeItem.title}</h4>
-            <p className="text-sm text-mw-gray-500 leading-relaxed">{activeItem.description}</p>
+            <h4 className="text-base font-bold text-mw-gray-900 mb-2 leading-snug">{activeItemTr.title}</h4>
+            <p className="text-sm text-mw-gray-500 leading-relaxed">{activeItemTr.description}</p>
           </motion.div>
         </AnimatePresence>
 
@@ -459,7 +465,7 @@ export function ResearchSolutionsGrid() {
               key={item.title}
               type="button"
               onClick={() => setItemIndex(i)}
-              aria-label={t('ui.products.aria.show').replace('{item}', item.title)}
+              aria-label={t('ui.products.aria.show').replace('{item}', categoryTr.items[i].title)}
               className={`h-1.5 rounded-full transition-all duration-300 ${i === itemIndex ? `w-6 ${accent.accent}` : 'w-1.5 bg-mw-gray-200'}`}
             />
           ))}
@@ -477,7 +483,7 @@ export function ResearchSolutionsGrid() {
             transition={{ duration: 0.3 }}
             className="flex flex-wrap justify-center gap-5"
           >
-            {category.items.map(item => (
+            {category.items.map((item, i) => (
               <div
                 key={item.title}
                 className="w-full sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-13.333px)] bg-white rounded-2xl border border-mw-gray-200 p-5 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
@@ -485,8 +491,8 @@ export function ResearchSolutionsGrid() {
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 ${accent.bg} ${accent.text}`}>
                   <item.icon className="w-5 h-5" />
                 </div>
-                <h4 className="text-base font-bold text-mw-gray-900 mb-2 leading-snug">{item.title}</h4>
-                <p className="text-sm text-mw-gray-500 leading-relaxed">{item.description}</p>
+                <h4 className="text-base font-bold text-mw-gray-900 mb-2 leading-snug">{categoryTr.items[i].title}</h4>
+                <p className="text-sm text-mw-gray-500 leading-relaxed">{categoryTr.items[i].description}</p>
               </div>
             ))}
           </motion.div>
@@ -615,6 +621,7 @@ function layoutRadialLabels(markers: { name: string; x: number; y: number }[]) {
 // of the world."
 
 export function MarketCoverageMap() {
+  const { tr } = usePageTr()
   const [activeIndex, setActiveIndex] = useState(0)
   const active = MARKET_REGIONS[activeIndex]
   const frame = GLOBE_FRAMES[active.id]
@@ -730,7 +737,7 @@ export function MarketCoverageMap() {
                         transform: `translate(${translateX}, -50%)`,
                       }}
                     >
-                      {m.name}{country ? ` · ${country.size}` : ''}
+                      {tr(m.name)}{country ? ` · ${tr(country.size)}` : ''}
                     </div>
                   )
                 })}
@@ -754,10 +761,10 @@ export function MarketCoverageMap() {
             >
               <span className="flex items-center gap-2 lg:gap-3 font-semibold text-sm lg:text-base">
                 <region.icon className={`w-4 h-4 lg:w-5 lg:h-5 shrink-0 ${isActive ? 'text-white' : region.text}`} />
-                {region.label}
+                {tr(region.label)}
               </span>
               <span className={`text-[11px] lg:text-xs font-medium ${isActive ? 'text-white/80' : 'text-mw-gray-400'}`}>
-                {region.countries.length} {region.countries.length === 1 ? 'country' : 'countries'}
+                {region.countries.length} {region.countries.length === 1 ? tr('country') : tr('countries')}
               </span>
             </button>
           )
@@ -774,6 +781,7 @@ const TESTIMONIAL_INTERVAL = 7500
 
 export function TestimonialsSpotlight() {
   const { t: tr } = useLocale()
+  const { deep } = usePageTr()
   const [active, setActive] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
   const remainingRef = useRef(TESTIMONIAL_INTERVAL)
@@ -790,7 +798,7 @@ export function TestimonialsSpotlight() {
     }
   }, [active, isPaused])
 
-  const t = TESTIMONIALS[active]
+  const t = deep(TESTIMONIALS[active])
   const go = (dir: number) => setActive(a => (a + dir + TESTIMONIALS.length) % TESTIMONIALS.length)
 
   return (

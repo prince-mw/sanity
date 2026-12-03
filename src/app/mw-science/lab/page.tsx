@@ -1,5 +1,7 @@
 import { Metadata } from 'next'
 import MWScienceLabClient from '@/components/MWScienceLabClient'
+import { getPageTranslations } from '@/sanity/lib/fetch'
+import { PageTranslationsProvider } from '@/i18n/PageTranslationsContext'
 import { getPageSeo, getSanityImageUrl } from '@/sanity/lib/fetch'
 
 // MW Science Lab: child page of MW Science (Nov 2026 redesign). SEO can be overridden
@@ -30,6 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const revalidate = 3600
 
-export default function MWScienceLabPage() {
-  return <MWScienceLabClient />
+export default async function MWScienceLabPage() {
+  const translations = await getPageTranslations('mw-science-lab')
+  return <PageTranslationsProvider translations={translations}><MWScienceLabClient /></PageTranslationsProvider>
 }

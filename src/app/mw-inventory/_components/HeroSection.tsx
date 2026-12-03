@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { CTAButton } from '@/components/CTAButton';
 import { useLocale } from '@/i18n/LocaleContext';
 import { ProductLogo } from '@/components/ProductLogo';
+import { usePageTr } from '@/i18n/usePageTr';
 
 // Same hero artwork as MW Studio (MW Inventory is part of MW Studio)
 const HERO_IMAGE_URL = '/assets/images/mw-studio-hero-banner-image.webp';
@@ -65,6 +66,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   ctaLink = '/contact',
 }) => {
   const { t } = useLocale();
+  const { tr } = usePageTr();
   const imageUrl = heroImageUrl || HERO_IMAGE_URL;
   return (
     <section className="relative overflow-hidden bg-[#062068] text-white pt-24 sm:pt-20 lg:pt-24 pb-20 lg:pb-28" id="hero-section">
@@ -81,11 +83,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.2] font-sans">
-              {renderTitle(title)}
+              {renderTitle(tr(title))}
             </h1>
 
             <p className="text-base sm:text-lg text-blue-100/90 leading-relaxed max-w-xl mx-auto lg:mx-0 font-normal">
-              {renderSubtitle(subtitle)}
+              {renderSubtitle(tr(subtitle))}
             </p>
 
             <div className="pt-6 text-center lg:text-left">
@@ -94,7 +96,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 className="bg-white hover:bg-gray-100 text-[#062068] font-semibold text-[15px] px-8 py-3.5 rounded-lg shadow-precision-lg hover:shadow-xl transition-all duration-200 inline-flex items-center justify-center cursor-pointer active:scale-[0.98]"
                 id="hero-see-action-btn"
               >
-                <span>{ctaText ?? t('ui.products.seeMwStudioInAction')}</span>
+                <span>{ctaText != null ? tr(ctaText) : t('ui.products.seeMwStudioInAction')}</span>
               </CTAButton>
             </div>
           </div>
@@ -104,7 +106,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="relative w-full max-w-md aspect-square">
               <Image
                 src={imageUrl}
-                alt="Colorful archway corridor with red, yellow, pink and blue painted columns"
+                alt={tr('Colorful archway corridor with red, yellow, pink and blue painted columns')}
                 title="MW Inventory"
                 fill
                 className="object-contain"
@@ -129,7 +131,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <div className="relative h-[112%] aspect-square">
                 <Image
                   src={imageUrl}
-                  alt="Colorful archway corridor with red, yellow, pink and blue painted columns"
+                  alt={tr('Colorful archway corridor with red, yellow, pink and blue painted columns')}
                   title="MW Inventory"
                   fill
                   className="object-contain"

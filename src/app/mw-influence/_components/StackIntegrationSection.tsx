@@ -1,17 +1,21 @@
+'use client';
+
 import React from 'react';
 import { Network, Cpu, Layers } from 'lucide-react';
+import { usePageTr } from '@/i18n/usePageTr';
 
 export const StackIntegrationSection: React.FC = () => {
+  const { tr } = usePageTr();
   return (
     <section id="stack-integrations" className="py-14 sm:py-16 lg:py-20 bg-[#fbf8ff] text-[#1b1b20] border-b border-[#e3e1e8]">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
 
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14235d] mb-4">
-            Built to Work With Your Existing Stack
+            {tr('Built to Work With Your Existing Stack')}
           </h2>
           <p className="text-base sm:text-lg text-gray-600">
-            MW Influence integrates seamlessly with your SSPs, DSPs, CMS, and CRM.
+            {tr('MW Influence integrates seamlessly with your SSPs, DSPs, CMS, and CRM.')}
           </p>
         </div>
 
@@ -22,11 +26,11 @@ export const StackIntegrationSection: React.FC = () => {
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-8 relative z-10">
             <div className="flex items-center gap-2 text-xs font-bold text-gray-400 uppercase tracking-widest">
               <Network className="w-4 h-4 text-[#22d3ee]" />
-              <span>Unified OOH Orchestration Protocol</span>
+              <span>{tr('Unified OOH Orchestration Protocol')}</span>
             </div>
             <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-100/80 px-2.5 py-1 rounded-full flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Bi-directional Sync Active
+              {tr('Bi-directional Sync Active')}
             </span>
           </div>
 
@@ -35,17 +39,17 @@ export const StackIntegrationSection: React.FC = () => {
             <div className="flex flex-wrap justify-center gap-3 sm:gap-16 mb-6 sm:mb-10">
               <div className="px-3.5 sm:px-5 py-2.5 rounded-xl border border-blue-900 font-bold text-sm bg-[#182b6e] text-white shadow-sm flex items-center gap-2">
                 <span>CMS</span>
-                <span className="text-[9px] bg-white/20 px-1.5 py-0.5 rounded">Screens</span>
+                <span className="text-[9px] bg-white/20 px-1.5 py-0.5 rounded">{tr('Screens')}</span>
               </div>
 
               <div className="px-3.5 sm:px-5 py-2.5 rounded-xl border border-blue-900 font-bold text-sm bg-[#182b6e] text-white shadow-sm flex items-center gap-2">
                 <span>SSP</span>
-                <span className="text-[9px] bg-white/20 px-1.5 py-0.5 rounded">Yield</span>
+                <span className="text-[9px] bg-white/20 px-1.5 py-0.5 rounded">{tr('Yield')}</span>
               </div>
 
               <div className="px-3.5 sm:px-5 py-2.5 rounded-xl border border-blue-900 font-bold text-sm bg-[#182b6e] text-white shadow-sm flex items-center gap-2">
                 <span>DSP</span>
-                <span className="text-[9px] bg-white/20 px-1.5 py-0.5 rounded">Bidding</span>
+                <span className="text-[9px] bg-white/20 px-1.5 py-0.5 rounded">{tr('Bidding')}</span>
               </div>
             </div>
 
@@ -53,7 +57,7 @@ export const StackIntegrationSection: React.FC = () => {
 
               <div className="px-3.5 sm:px-5 py-2.5 rounded-xl border border-blue-900 font-bold text-sm bg-[#182b6e] text-white shadow-sm flex items-center gap-2">
                 <span>CRM</span>
-                <span className="text-[9px] bg-white/20 px-1.5 py-0.5 rounded">Direct</span>
+                <span className="text-[9px] bg-white/20 px-1.5 py-0.5 rounded">{tr('Direct')}</span>
               </div>
 
               <div className="relative group order-first w-full flex justify-center mb-3 sm:order-none sm:w-auto sm:mb-0">
@@ -67,27 +71,27 @@ export const StackIntegrationSection: React.FC = () => {
                       MW Influence
                       <span className="w-2 h-2 rounded-full bg-[#34d399] animate-ping" />
                     </div>
-                    <div className="text-[11px] text-blue-200/80 font-medium">Core Allocation Router</div>
+                    <div className="text-[11px] text-blue-200/80 font-medium">{tr('Core Allocation Router')}</div>
                   </div>
                 </div>
               </div>
 
               <div className="px-3.5 sm:px-5 py-2.5 rounded-xl border border-blue-900 font-bold text-sm bg-[#182b6e] text-white shadow-sm flex items-center gap-2">
-                <span>Planning</span>
-                <span className="text-[9px] bg-white/20 px-1.5 py-0.5 rounded">Audience</span>
+                <span>{tr('Planning')}</span>
+                <span className="text-[9px] bg-white/20 px-1.5 py-0.5 rounded">{tr('Audience')}</span>
               </div>
 
             </div>
 
             <div className="flex flex-wrap justify-center gap-3 sm:gap-20 mt-6 sm:mt-10 mb-8">
               <div className="px-3.5 sm:px-5 py-2.5 rounded-xl border border-blue-900 font-bold text-sm bg-[#182b6e] text-white shadow-sm flex items-center gap-2">
-                <span>Reporting</span>
-                <span className="text-[9px] bg-white/20 px-1.5 py-0.5 rounded">POP Logs</span>
+                <span>{tr('Reporting')}</span>
+                <span className="text-[9px] bg-white/20 px-1.5 py-0.5 rounded">{tr('POP Logs')}</span>
               </div>
 
               <div className="px-3.5 sm:px-5 py-2.5 rounded-xl border border-blue-900 font-bold text-sm bg-[#182b6e] text-white shadow-sm flex items-center gap-2">
-                <span>Billing</span>
-                <span className="text-[9px] bg-white/20 px-1.5 py-0.5 rounded">Invoicing</span>
+                <span>{tr('Billing')}</span>
+                <span className="text-[9px] bg-white/20 px-1.5 py-0.5 rounded">{tr('Invoicing')}</span>
               </div>
             </div>
 
@@ -95,10 +99,10 @@ export const StackIntegrationSection: React.FC = () => {
               <div className="bg-white rounded-xl p-3.5 border-2 border-blue-200 shadow-sm text-center">
                 <div className="text-xs font-bold text-[#14235d] uppercase tracking-wider flex items-center justify-center gap-2">
                   <Layers className="w-4 h-4 text-[#22d3ee]" />
-                  <span>OOH Network / Campaign Operations</span>
+                  <span>{tr('OOH Network / Campaign Operations')}</span>
                 </div>
                 <div className="text-[11px] text-gray-500 mt-1">
-                  1,540+ Media Players • Edge Sync • Camera Feeds • Fallback Safe
+                  {tr('1,540+ Media Players • Edge Sync • Camera Feeds • Fallback Safe')}
                 </div>
               </div>
             </div>

@@ -3,6 +3,7 @@
 import React from 'react';
 import { CTAButton } from '@/components/CTAButton';
 import { useLocale } from '@/i18n/LocaleContext';
+import { usePageTr } from '@/i18n/usePageTr';
 
 interface CtaSectionProps {
   // Tighter vertical padding for contexts where this section is embedded inside another
@@ -22,6 +23,7 @@ export const CtaSection: React.FC<CtaSectionProps> = ({
   ctaLink = '/contact',
 }) => {
   const { t } = useLocale();
+  const { tr } = usePageTr();
   return (
     <section className={`relative overflow-hidden bg-[#062068] text-white ${compact ? 'py-10 sm:py-12' : 'py-16 sm:py-20 lg:py-24'} text-center`} id="cta-section">
       <div className="absolute inset-0 bg-dot-pattern opacity-30 pointer-events-none" />
@@ -31,11 +33,11 @@ export const CtaSection: React.FC<CtaSectionProps> = ({
         <div className="max-w-3xl mx-auto space-y-6 sm:space-y-8">
 
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white font-sans leading-tight">
-            {title}
+            {tr(title)}
           </h2>
 
           <p className="text-base sm:text-lg text-blue-100/90 leading-relaxed max-w-2xl mx-auto font-normal">
-            {subtitle}
+            {tr(subtitle)}
           </p>
 
           <div className="pt-4">
@@ -44,7 +46,7 @@ export const CtaSection: React.FC<CtaSectionProps> = ({
               className="inline-flex items-center justify-center bg-white hover:bg-gray-100 text-[#062068] text-sm sm:text-base font-semibold px-8 py-3.5 rounded-lg shadow-precision-lg hover:shadow-xl transition-all duration-200 cursor-pointer active:scale-[0.98]"
               id="cta-get-in-touch-btn"
             >
-              <span>{ctaText ?? t('ui.products.getInTouch')}</span>
+              <span>{ctaText != null ? tr(ctaText) : t('ui.products.getInTouch')}</span>
             </CTAButton>
           </div>
 

@@ -7,6 +7,7 @@ import { CTAButton } from '@/components/CTAButton'
 import { ProductLogo } from '@/components/ProductLogo'
 import type { SanityProduct } from '@/sanity/lib/fetch'
 import { useLocale } from '@/i18n/LocaleContext'
+import { usePageTr } from '@/i18n/usePageTr'
 import {
   T, BTN_PRIMARY, CARD_HOVER, SCIENCE_CSS, ArrowIcon, ScienceHeroBackdrop, NoBoundariesSection,
 } from '@/components/mw-science/shared'
@@ -137,6 +138,10 @@ const POWERED_PRODUCTS = [
 
 function MediaMixDiagram() {
   const [active, setActive] = useState<string | null>(null)
+  const { tr, deep } = usePageTr()
+  // Visible labels translated; `key` stays English (it drives the highlight logic).
+  const channels = deep(CHANNELS).map((c, i) => ({ ...c, key: CHANNELS[i].key }))
+  const mixIntelligences = deep(MIX_INTELLIGENCES)
 
   const pathStyle = (key: string) => {
     if (!active) return key === 'irl' ? { stroke: '#0284C7', width: 1.75 } : { stroke: '#CBD5E1', width: 1.5 }
@@ -146,8 +151,8 @@ function MediaMixDiagram() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
       <div className="lg:col-span-3 flex flex-col gap-2">
-        <span className={`${T.labelSm} uppercase text-[#475569] mb-1`}>Connected Channels</span>
-        {CHANNELS.map(c => (
+        <span className={`${T.labelSm} uppercase text-[#475569] mb-1`}>{tr('Connected Channels')}</span>
+        {channels.map(c => (
           <button
             key={c.key}
             type="button"
@@ -165,7 +170,7 @@ function MediaMixDiagram() {
       </div>
 
       <div className="lg:col-span-6 flex flex-col items-center justify-center">
-        <svg className="w-full h-64" viewBox="0 0 520 260" fill="none" role="img" aria-label="Connected media channels converging into the MW Science intelligence layer">
+        <svg className="w-full h-64" viewBox="0 0 520 260" fill="none" role="img" aria-label={tr('Connected media channels converging into the MW Science intelligence layer')}>
           {CHANNELS.map(c => {
             const s = pathStyle(c.key)
             const d = `M0,${c.y} C115,${c.y} 145,130 260,130`
@@ -181,13 +186,13 @@ function MediaMixDiagram() {
           <circle cx="516" cy="130" r="3.5" fill="#0284C7" />
           <g className="mws-hex-pulse">
             <polygon points="260,56 324,93 324,167 260,204 196,167 196,93" fill="#1A2B5F" stroke="#0284C7" strokeWidth="2" />
-            <text x="260" y="114" textAnchor="middle" fill="#38BDF8" fontFamily="Poppins, sans-serif" fontSize="8.5" fontWeight="600" letterSpacing="1">ONE MEDIA MIX VIEW</text>
+            <text x="260" y="114" textAnchor="middle" fill="#38BDF8" fontFamily="Poppins, sans-serif" fontSize="8.5" fontWeight="600" letterSpacing="1">{tr('ONE MEDIA MIX VIEW')}</text>
             <text x="260" y="135" textAnchor="middle" fill="#FFFFFF" fontFamily="Poppins, sans-serif" fontSize="14" fontWeight="700">MW Science</text>
-            <text x="260" y="153" textAnchor="middle" fill="#CBD5E1" fontFamily="Poppins, sans-serif" fontSize="10" fontWeight="500">Intelligence Layer</text>
+            <text x="260" y="153" textAnchor="middle" fill="#CBD5E1" fontFamily="Poppins, sans-serif" fontSize="10" fontWeight="500">{tr('Intelligence Layer')}</text>
           </g>
         </svg>
         <div className="flex flex-wrap justify-center gap-1 mt-2">
-          {MIX_INTELLIGENCES.map(name => (
+          {mixIntelligences.map(name => (
             <span key={name} className={`px-3 py-1 rounded-full bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0] ${T.labelSm} transition-colors duration-150 hover:border-[#0369A1] hover:text-[#1A2B5F]`}>
               {name}
             </span>
@@ -197,9 +202,9 @@ function MediaMixDiagram() {
 
       <div className="lg:col-span-3">
         <div className={`${CARD_HOVER} p-6 rounded-3xl bg-[#1A2B5F] text-[#F8FAFC] flex flex-col gap-2 shadow-sm`}>
-          <span className={`${T.labelSm} uppercase text-[#38BDF8]`}>Incremental Lift</span>
-          <h3 className={T.titleMd}>Plan · Prove · Improve.</h3>
-          <p className={`${T.bodySm} text-[#CBD5E1]`}>What each channel adds</p>
+          <span className={`${T.labelSm} uppercase text-[#38BDF8]`}>{tr('Incremental Lift')}</span>
+          <h3 className={T.titleMd}>{tr('Plan · Prove · Improve.')}</h3>
+          <p className={`${T.bodySm} text-[#CBD5E1]`}>{tr('What each channel adds')}</p>
         </div>
       </div>
     </div>
@@ -210,12 +215,15 @@ function MediaMixDiagram() {
 
 function IntelligenceTabs() {
   const [active, setActive] = useState(0)
-  const item = INTELLIGENCES[active]
+  const { tr, deep } = usePageTr()
+  // Every tab's copy translated (hidden panels included); `key` stays English (ids).
+  const intelligences = deep(INTELLIGENCES).map((x, i) => ({ ...x, key: INTELLIGENCES[i].key }))
+  const item = intelligences[active]
 
   return (
     <div className="flex flex-col gap-6">
-      <div role="tablist" aria-label="The five intelligences" className="flex flex-wrap gap-2">
-        {INTELLIGENCES.map((intel, i) => {
+      <div role="tablist" aria-label={tr('The five intelligences')} className="flex flex-wrap gap-2">
+        {intelligences.map((intel, i) => {
           const selected = i === active
           return (
             <button
@@ -251,12 +259,12 @@ function IntelligenceTabs() {
           <h3 className={`${T.headlineMd} text-[#1A2B5F]`}>{item.name}</h3>
           <p className={`${T.bodyLg} text-[#475569]`}>{item.body}</p>
           <div className="pt-2 border-t border-[#E2E8F0]">
-            <span className={`${T.labelSm} text-[#475569] uppercase`}>Powers</span>
-            <p className={`${T.titleMd} text-[#1A2B5F] mt-1`}>Every Moving Walls product</p>
+            <span className={`${T.labelSm} text-[#475569] uppercase`}>{tr('Powers')}</span>
+            <p className={`${T.titleMd} text-[#1A2B5F] mt-1`}>{tr('Every Moving Walls product')}</p>
           </div>
         </div>
         <div className="lg:col-span-6 bg-white rounded-2xl p-6 border border-[#E2E8F0] flex flex-col gap-4">
-          <span className={`${T.labelSm} uppercase text-[#0369A1]`}>Answers</span>
+          <span className={`${T.labelSm} uppercase text-[#0369A1]`}>{tr('Answers')}</span>
           <ul className={`flex flex-col gap-2 ${T.bodyMd} text-[#0F172A]`}>
             {item.answers.map(a => (
               <li key={a} className="flex items-start gap-2">
@@ -275,12 +283,17 @@ function IntelligenceTabs() {
 
 export default function MWScienceClient({ product }: { product?: SanityProduct | null } = {}) {
   const { t } = useLocale()
-  const heroLine1 = product?.heroSubtitle || 'MW Science is the intelligence layer behind every Moving Walls product. It measures what each channel in your media mix adds, online and in real life (IRL), so you can plan connected media with proof.'
-  const heroLine2 = product?.description || 'Most measurement counts who saw the ad. MW Science measures what changed.'
-  const heroCtaText = product?.ctaText || t('ui.products.talkToScienceExpert')
-  const heroCtaLink = product?.ctaLink || '/contact'
-  const finalCtaTitle = product?.finalCtaTitle || 'No Boundaries.'
-  const finalCtaSubtitle = product?.finalCtaSubtitle || 'Moving Walls is the OOH intelligence company. Powered by MW Science, our products help you plan, buy, run and prove out-of-home, and see what it adds to your whole media mix. The world moves. We connect it.'
+  const { tr, deep } = usePageTr()
+  const p = deep(product)
+  const incrementalitySteps = deep(INCREMENTALITY_STEPS)
+  const sharperSteps = deep(SHARPER_STEPS)
+  const reindexSteps = deep(REINDEX_STEPS)
+  const heroLine1 = p?.heroSubtitle || tr('MW Science is the intelligence layer behind every Moving Walls product. It measures what each channel in your media mix adds, online and in real life (IRL), so you can plan connected media with proof.')
+  const heroLine2 = p?.description || tr('Most measurement counts who saw the ad. MW Science measures what changed.')
+  const heroCtaText = p?.ctaText || t('ui.products.talkToScienceExpert')
+  const heroCtaLink = p?.ctaLink || '/contact'
+  const finalCtaTitle = p?.finalCtaTitle || tr('No Boundaries.')
+  const finalCtaSubtitle = p?.finalCtaSubtitle || tr('Moving Walls is the OOH intelligence company. Powered by MW Science, our products help you plan, buy, run and prove out-of-home, and see what it adds to your whole media mix. The world moves. We connect it.')
 
   return (
     <div className="min-h-screen bg-white text-[#0F172A] overflow-x-hidden">
@@ -297,7 +310,7 @@ export default function MWScienceClient({ product }: { product?: SanityProduct |
             </div>
 
             <h1 className={`mws-enter-2 ${T.display} text-balance`}>
-              The intelligence behind connected media.
+              {tr('The intelligence behind connected media.')}
             </h1>
 
             <p className={`mws-enter-3 ${T.bodyLg} text-[#CBD5E1] max-w-prose text-pretty`}>{heroLine1}</p>
@@ -324,8 +337,8 @@ export default function MWScienceClient({ product }: { product?: SanityProduct |
       <section id="media-mix" className="py-16 md:py-24 bg-[#F8FAFC] border-b border-[#E2E8F0]">
         <div id="incrementality" className="scroll-mt-24 max-w-[1200px] mx-auto px-4 md:px-8 flex flex-col gap-8">
           <div className="text-center max-w-2xl mx-auto flex flex-col gap-2">
-            <h2 className={`${T.headlineLg} text-[#1A2B5F] text-balance`}>Every channel. One view.</h2>
-            <p className={`${T.bodyLg} text-[#475569] text-pretty`}>Online and in real life, read as one connected picture.</p>
+            <h2 className={`${T.headlineLg} text-[#1A2B5F] text-balance`}>{tr('Every channel. One view.')}</h2>
+            <p className={`${T.bodyLg} text-[#475569] text-pretty`}>{tr('Online and in real life, read as one connected picture.')}</p>
           </div>
 
           <div className="bg-white rounded-3xl p-6 md:p-8 border border-[#E2E8F0] shadow-sm flex flex-col gap-8">
@@ -333,14 +346,14 @@ export default function MWScienceClient({ product }: { product?: SanityProduct |
 
             <div className="pt-8 border-t border-[#E2E8F0] flex flex-col gap-6">
               <div className="max-w-2xl flex flex-col gap-1">
-                <h3 className={`${T.headlineMd} text-[#1A2B5F]`}>Incrementality, explained simply</h3>
+                <h3 className={`${T.headlineMd} text-[#1A2B5F]`}>{tr('Incrementality, explained simply')}</h3>
                 <p className={`${T.bodyMd} text-[#475569] text-pretty`}>
-                  Incrementality is the extra result your media caused, beyond what would have happened anyway. MW Science measures it in three steps.
+                  {tr('Incrementality is the extra result your media caused, beyond what would have happened anyway. MW Science measures it in three steps.')}
                 </p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
-                {INCREMENTALITY_STEPS.map((s, i) => {
-                  const last = i === INCREMENTALITY_STEPS.length - 1
+                {incrementalitySteps.map((s, i) => {
+                  const last = i === incrementalitySteps.length - 1
                   return (
                     <article
                       key={s.step}
@@ -364,9 +377,9 @@ export default function MWScienceClient({ product }: { product?: SanityProduct |
       <section id="intelligence" className="scroll-mt-16 py-16 md:py-24 bg-white border-b border-[#E2E8F0]">
         <div className="max-w-[1200px] mx-auto px-4 md:px-8 flex flex-col gap-8">
           <div className="max-w-2xl flex flex-col gap-4">
-            <h2 className={`${T.headlineLg} text-[#1A2B5F] text-balance`}>Five intelligences. One connected view of your media mix.</h2>
+            <h2 className={`${T.headlineLg} text-[#1A2B5F] text-balance`}>{tr('Five intelligences. One connected view of your media mix.')}</h2>
             <p className={`${T.bodyLg} text-[#475569] text-pretty`}>
-              MW Science reads five kinds of intelligence. Together they show what your media mix is doing, online and in real life, and what each channel adds.
+              {tr('MW Science reads five kinds of intelligence. Together they show what your media mix is doing, online and in real life, and what each channel adds.')}
             </p>
           </div>
           <IntelligenceTabs />
@@ -377,12 +390,12 @@ export default function MWScienceClient({ product }: { product?: SanityProduct |
       <section className="py-16 md:py-24 bg-[#F8FAFC] border-b border-[#E2E8F0]">
         <div className="max-w-[1200px] mx-auto px-4 md:px-8 flex flex-col gap-8">
           <div className="text-center max-w-2xl mx-auto flex flex-col gap-2">
-            <h2 className={`${T.headlineLg} text-[#1A2B5F] text-balance`}>Gets sharper with every campaign</h2>
-            <p className={`${T.bodyLg} text-[#475569] text-pretty`}>Every campaign MW Science measures makes the next plan more accurate.</p>
+            <h2 className={`${T.headlineLg} text-[#1A2B5F] text-balance`}>{tr('Gets sharper with every campaign')}</h2>
+            <p className={`${T.bodyLg} text-[#475569] text-pretty`}>{tr('Every campaign MW Science measures makes the next plan more accurate.')}</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-stretch">
-            {SHARPER_STEPS.map((s, i) => {
-              const last = i === SHARPER_STEPS.length - 1
+            {sharperSteps.map((s, i) => {
+              const last = i === sharperSteps.length - 1
               return (
                 <div
                   key={s.n}
@@ -406,38 +419,38 @@ export default function MWScienceClient({ product }: { product?: SanityProduct |
           <div className="lg:col-span-6 py-16 md:py-24 px-4 md:px-8 lg:pl-16 lg:pr-12 flex flex-col justify-center gap-6 max-w-[640px] lg:ml-auto">
             <div className="inline-flex items-center gap-2 self-start px-3 py-1.5 rounded-full bg-[#E6ECFA] text-[#101C42]">
               <HexIcon className="w-3.5 h-3.5 text-[#1A2B5F]" />
-              <span className={T.labelSm}>MW Reindex · Built on MW Science</span>
+              <span className={T.labelSm}>{tr('MW Reindex · Built on MW Science')}</span>
             </div>
-            <h2 className={`${T.headlineLg} text-[#1A2B5F] text-balance`}>Out of the phone. Into the world. Back with proof.</h2>
+            <h2 className={`${T.headlineLg} text-[#1A2B5F] text-balance`}>{tr('Out of the phone. Into the world. Back with proof.')}</h2>
             <p className={`${T.bodyLg} text-[#475569] text-pretty`}>
-              MW Reindex is the incrementality operating system. It follows the audience you already bought online into the real world, proves what changed against matched people who were not exposed, and brings those people back to your digital campaigns.
+              {tr('MW Reindex is the incrementality operating system. It follows the audience you already bought online into the real world, proves what changed against matched people who were not exposed, and brings those people back to your digital campaigns.')}
             </p>
             <div className="flex flex-col gap-2">
-              {REINDEX_STEPS.map(s => (
+              {reindexSteps.map(s => (
                 <div key={s.label} className={`${CARD_HOVER} p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#0369A1]/60`}>
                   <span className={`${T.titleMd} text-[#1A2B5F]`}>{s.label}: </span>
                   <span className={`${T.bodyMd} text-[#475569]`}>{s.body}</span>
                 </div>
               ))}
             </div>
-            <p className={`${T.titleMd} text-[#871A1C]`}>The fair test for advertising in the real world.</p>
+            <p className={`${T.titleMd} text-[#871A1C]`}>{tr('The fair test for advertising in the real world.')}</p>
             <div>
               <CTAButton
                 href="/contact"
                 className={`inline-flex items-center justify-center px-6 py-3.5 rounded-full border border-[#1A2B5F] text-[#1A2B5F] ${T.labelLg} transition-all duration-150 hover:bg-[#1A2B5F] hover:text-white hover:-translate-y-0.5 active:scale-95`}
               >
-                Talk to us about MW Reindex
+                {tr('Talk to us about MW Reindex')}
               </CTAButton>
             </div>
           </div>
           <Link
             href="/url-to-irl"
-            aria-label="Read the URL2IRL Insights Report"
+            aria-label={tr('Read the URL2IRL Insights Report')}
             className="group lg:col-span-6 relative min-h-[380px] lg:min-h-full overflow-hidden"
           >
             <Image
               src="/assets/images/mw-science/mw-reindex-url-to-irl.jpg"
-              alt="From URL to IRL: a person walks out of a phone screen onto a real-world road, with a city skyline behind"
+              alt={tr('From URL to IRL: a person walks out of a phone screen onto a real-world road, with a city skyline behind')}
               fill
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
@@ -450,7 +463,7 @@ export default function MWScienceClient({ product }: { product?: SanityProduct |
             keeps Reindex study numbers off this page). */}
         <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 md:px-8 py-8 flex justify-center">
           <Link href="/url-to-irl#get-the-report" className={`${BTN_PRIMARY} ${T.labelLg}`}>
-            <span>Get the URL2IRL Insights Report</span>
+            <span>{tr('Get the URL2IRL Insights Report')}</span>
           </Link>
         </div>
       </section>
@@ -459,10 +472,10 @@ export default function MWScienceClient({ product }: { product?: SanityProduct |
       <section className="py-16 md:py-24 bg-[#F8FAFC] border-b border-[#E2E8F0]">
         <div className="max-w-[1200px] mx-auto px-4 md:px-8 flex flex-col gap-8">
           <div className="max-w-2xl flex flex-col gap-2">
-            <span className={`${T.labelSm} uppercase text-[#0369A1]`}>Two Roles of MW Science</span>
-            <h2 className={`${T.headlineLg} text-[#1A2B5F] text-balance`}>One intelligence layer. Two ways to work with it.</h2>
+            <span className={`${T.labelSm} uppercase text-[#0369A1]`}>{tr('Two Roles of MW Science')}</span>
+            <h2 className={`${T.headlineLg} text-[#1A2B5F] text-balance`}>{tr('One intelligence layer. Two ways to work with it.')}</h2>
             <p className={`${T.bodyLg} text-[#475569] text-pretty`}>
-              MW Science powers every product across the Moving Walls platform, and partners directly with organisations as an independent research arm.
+              {tr('MW Science powers every product across the Moving Walls platform, and partners directly with organisations as an independent research arm.')}
             </p>
           </div>
 
@@ -471,11 +484,11 @@ export default function MWScienceClient({ product }: { product?: SanityProduct |
               <div className="flex flex-col gap-4">
                 <div className="inline-flex items-center gap-1 text-[#0369A1]">
                   <HubIcon className="w-[18px] h-[18px]" />
-                  <span className={`${T.labelSm} uppercase`}>Platform Foundation</span>
+                  <span className={`${T.labelSm} uppercase`}>{tr('Platform Foundation')}</span>
                 </div>
-                <h3 className={`${T.headlineMd} text-[#1A2B5F]`}>MW Science powers every Moving Walls product</h3>
+                <h3 className={`${T.headlineMd} text-[#1A2B5F]`}>{tr('MW Science powers every Moving Walls product')}</h3>
                 <p className={`${T.bodyMd} text-[#475569] text-pretty`}>
-                  One intelligence layer under every product, getting sharper with every campaign it measures.
+                  {tr('One intelligence layer under every product, getting sharper with every campaign it measures.')}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2 pt-2">
@@ -501,16 +514,16 @@ export default function MWScienceClient({ product }: { product?: SanityProduct |
               <div className="flex flex-col gap-4">
                 <div className="inline-flex items-center gap-1 text-[#871A1C]">
                   <FlaskIcon className="w-[18px] h-[18px]" />
-                  <span className={`${T.labelSm} uppercase`}>Standalone Advisory</span>
+                  <span className={`${T.labelSm} uppercase`}>{tr('Standalone Advisory')}</span>
                 </div>
-                <h3 className={`${T.headlineMd} text-[#1A2B5F]`}>Research Partner</h3>
+                <h3 className={`${T.headlineMd} text-[#1A2B5F]`}>{tr('Research Partner')}</h3>
                 <p className={`${T.bodyMd} text-[#475569] text-pretty`}>
-                  For organisations that need answers on their own, MW Science Lab works as a standalone research partner.
+                  {tr('For organisations that need answers on their own, MW Science Lab works as a standalone research partner.')}
                 </p>
               </div>
               <div className="pt-2">
                 <Link href="/mw-science/lab" className={`group inline-flex items-center gap-1 ${T.labelLg} text-[#0369A1] hover:underline`}>
-                  <span>Explore MW Science Lab</span>
+                  <span>{tr('Explore MW Science Lab')}</span>
                   <ArrowIcon className="w-[18px] h-[18px] transition-transform duration-150 group-hover:translate-x-1" />
                 </Link>
               </div>

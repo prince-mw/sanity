@@ -4,9 +4,11 @@ import React from 'react';
 import { CTAButton } from '@/components/CTAButton';
 import { MeasureGeometry } from './brand/MeasureGeometry';
 import { useLocale } from '@/i18n/LocaleContext';
+import { usePageTr } from '@/i18n/usePageTr';
 
 export const FooterCTA: React.FC = () => {
   const { t } = useLocale();
+  const { tr } = usePageTr();
   return (
     <section id="footer-cta" className="bg-[#121f56] text-white py-12 sm:py-16 lg:py-20 relative overflow-hidden border-t border-blue-900/40">
 
@@ -18,18 +20,18 @@ export const FooterCTA: React.FC = () => {
           <div className="w-5 h-5 rounded-full bg-[#0b162c] flex items-center justify-center">
             <MeasureGeometry size="xs" />
           </div>
-          <span className="text-blue-100 font-sans uppercase tracking-wider text-[11px]">Ready for Verifiable Proof?</span>
+          <span className="text-blue-100 font-sans uppercase tracking-wider text-[11px]">{tr('Ready for Verifiable Proof?')}</span>
         </div>
 
         <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
-          <span className="block">From Reporting to</span>
+          <span className="block">{tr('From Reporting to')}</span>
           <span className="block mt-3 sm:mt-4 bg-gradient-to-r from-blue-200 via-sky-300 to-cyan-300 bg-clip-text text-transparent">
-            Actionable Insights.
+            {tr('Actionable Insights.')}
           </span>
         </h2>
 
         <p className="text-sm sm:text-base text-blue-100/80 max-w-3xl mx-auto leading-relaxed">
-          MW Measure transforms campaign data into actionable insights that helps marketers prove OOH impact, optimize investment, and make every campaign smarter than the last. By connecting Audience, Location, Media, Brand and Outcome Signals, MW Measure turns campaign evidence into better decisions.
+          {tr('MW Measure transforms campaign data into actionable insights that helps marketers prove OOH impact, optimize investment, and make every campaign smarter than the last. By connecting Audience, Location, Media, Brand and Outcome Signals, MW Measure turns campaign evidence into better decisions.')}
         </p>
 
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">

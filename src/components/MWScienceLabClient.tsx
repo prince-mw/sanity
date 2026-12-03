@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useLocale } from '@/i18n/LocaleContext'
+import { usePageTr } from '@/i18n/usePageTr'
 import { T, CARD_HOVER, SCIENCE_CSS, ArrowIcon, ScienceHeroBackdrop, NoBoundariesSection } from '@/components/mw-science/shared'
 import {
   ResearchSolutionsGrid, MarketCoverageMap, AnimatedStat, SingleItemCarousel, TestimonialsSpotlight,
@@ -39,6 +40,8 @@ const PRINCIPLES = [
 
 export default function MWScienceLabClient() {
   const { t } = useLocale()
+  const { tr, deep } = usePageTr()
+  const metrics = deep(MARKET_METRICS)
 
   return (
     <div className="min-h-screen bg-white text-[#0F172A] overflow-x-hidden">
@@ -52,23 +55,23 @@ export default function MWScienceLabClient() {
           <div className="mws-enter-1">
             <Link href="/mw-science" className={`group inline-flex items-center gap-1 ${T.labelMd} text-[#38BDF8] hover:underline`}>
               <ArrowIcon className="w-4 h-4 rotate-180 transition-transform duration-150 group-hover:-translate-x-0.5" />
-              <span>Back to MW Science</span>
+              <span>{tr('Back to MW Science')}</span>
             </Link>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-6 flex flex-col gap-4">
-              <span className={`mws-enter-2 ${T.labelSm} uppercase text-[#FEDA24]`}>Independent Rigour</span>
+              <span className={`mws-enter-2 ${T.labelSm} uppercase text-[#FEDA24]`}>{tr('Independent Rigour')}</span>
               <h1 className={`mws-enter-3 ${T.display}`}>MW Science Lab</h1>
               <p className={`mws-enter-4 ${T.bodyLg} text-[#CBD5E1] max-w-md text-pretty`}>
-                The research arm of MW Science. The panels and studies behind every number, built around real human understanding.
+                {tr('The research arm of MW Science. The panels and studies behind every number, built around real human understanding.')}
               </p>
             </div>
             <div className="hidden lg:block lg:col-span-6 min-h-[200px]" aria-hidden="true" />
           </div>
 
           <div className="mws-enter-5 grid grid-cols-1 md:grid-cols-3 gap-6">
-            {PRINCIPLES.map(({ Icon, color, title, body }) => (
+            {deep(PRINCIPLES).map(({ Icon, color, title, body }) => (
               <article key={title} className={`${CARD_HOVER} p-6 md:p-8 rounded-3xl bg-[#1A2B5F]/80 backdrop-blur-sm border border-[#38BDF8]/25 flex flex-col gap-2`}>
                 <Icon className={`w-6 h-6 mb-2 ${color}`} />
                 <h2 className={`${T.titleMd} md:text-[20px] md:leading-[28px] font-semibold`}>{title}</h2>
@@ -82,7 +85,7 @@ export default function MWScienceLabClient() {
       {/* ── 2. RESEARCH SOLUTIONS ───────────────────────────────────────────── */}
       <section className="py-16 md:py-24 bg-[#F8FAFC] border-b border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className={`${T.headlineLg} text-[#1A2B5F] text-center mb-10`}>Research solutions</h2>
+          <h2 className={`${T.headlineLg} text-[#1A2B5F] text-center mb-10`}>{tr('Research solutions')}</h2>
           <ResearchSolutionsGrid />
         </div>
       </section>
@@ -91,22 +94,22 @@ export default function MWScienceLabClient() {
       <section className="py-16 md:py-24 bg-white border-b border-[#E2E8F0]">
         <div className="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-12">
           <div className="text-center mb-14 max-w-3xl mx-auto flex flex-col gap-4">
-            <h2 className={`${T.headlineLg} text-[#1A2B5F] text-balance`}>Powered by Real People. Driven by Human Truth</h2>
+            <h2 className={`${T.headlineLg} text-[#1A2B5F] text-balance`}>{tr('Powered by Real People. Driven by Human Truth')}</h2>
             <p className={`${T.bodyLg} text-[#475569] text-pretty`}>
-              MW Science Lab operates an independent, mobile app-based consumer panel, combining first-party survey feedback with real-world location tracking to give you direct access to consumer truth.
+              {tr('MW Science Lab operates an independent, mobile app-based consumer panel, combining first-party survey feedback with real-world location tracking to give you direct access to consumer truth.')}
             </p>
           </div>
 
           <div className="text-center mb-12 flex flex-col gap-2">
-            <span className={`${T.labelSm} uppercase text-[#0369A1]`}>Market Coverage</span>
-            <h3 className={`${T.headlineMd} text-[#1A2B5F]`}>A global network spanning 40+ countries.</h3>
+            <span className={`${T.labelSm} uppercase text-[#0369A1]`}>{tr('Market Coverage')}</span>
+            <h3 className={`${T.headlineMd} text-[#1A2B5F]`}>{tr('A global network spanning 40+ countries.')}</h3>
           </div>
 
           <MarketCoverageMap />
 
           <div className="max-w-4xl mx-auto mt-16 bg-[#F8FAFC] border border-[#E2E8F0] rounded-3xl p-6 sm:p-8">
             <div className="text-center mb-8">
-              <h4 className={`${T.labelSm} uppercase text-[#0369A1] mb-4`}>App Based Panel</h4>
+              <h4 className={`${T.labelSm} uppercase text-[#0369A1] mb-4`}>{tr('App Based Panel')}</h4>
               <div className="flex flex-wrap justify-center gap-3">
                 {APP_PANEL.map(p => (
                   <span key={p.code} className="inline-flex items-center gap-1.5 bg-white border border-[#E2E8F0] text-[#475569] text-sm font-medium px-3 py-1.5 rounded-full">
@@ -116,13 +119,13 @@ export default function MWScienceLabClient() {
               </div>
             </div>
             <div className="hidden sm:grid sm:grid-cols-3 gap-8 border-t border-[#E2E8F0] pt-6">
-              {MARKET_METRICS.map(m => (
+              {metrics.map(m => (
                 <AnimatedStat key={m.label} value={m.value} label={m.label} />
               ))}
             </div>
             <div className="sm:hidden border-t border-[#E2E8F0] pt-6">
               <SingleItemCarousel
-                items={MARKET_METRICS}
+                items={metrics}
                 interval={MARKET_METRICS_INTERVAL}
                 ariaLabel={t('ui.products.aria.metric')}
                 renderItem={(m) => <AnimatedStat value={m.value} label={m.label} />}
@@ -136,8 +139,8 @@ export default function MWScienceLabClient() {
       <section className="py-16 md:py-24 bg-[#F8FAFC] border-b border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10 flex flex-col gap-2">
-            <h2 className={`${T.headlineLg} text-[#1A2B5F]`}>Trusted by Industry Leaders</h2>
-            <p className={`${T.bodyLg} text-[#475569]`}>Fortune 500 and blue-chip brands across FMCG, telco, retail, aviation, and finance.</p>
+            <h2 className={`${T.headlineLg} text-[#1A2B5F]`}>{tr('Trusted by Industry Leaders')}</h2>
+            <p className={`${T.bodyLg} text-[#475569]`}>{tr('Fortune 500 and blue-chip brands across FMCG, telco, retail, aviation, and finance.')}</p>
           </div>
 
           <div className="relative overflow-hidden mb-16 [mask-image:linear-gradient(to_right,transparent_0%,black_10%,black_90%,transparent_100%)]">
@@ -159,8 +162,8 @@ export default function MWScienceLabClient() {
 
       {/* ── 5. CLOSING ──────────────────────────────────────────────────────── */}
       <NoBoundariesSection
-        title="No Boundaries."
-        body="Moving Walls is the OOH intelligence company. Powered by MW Science, our products help you plan, buy, run and prove out-of-home, and see what it adds to your whole media mix. The world moves. We connect it."
+        title={tr('No Boundaries.')}
+        body={tr('Moving Walls is the OOH intelligence company. Powered by MW Science, our products help you plan, buy, run and prove out-of-home, and see what it adds to your whole media mix. The world moves. We connect it.')}
         ctaText={t('ui.products.talkToScienceExpert')}
       />
     </div>

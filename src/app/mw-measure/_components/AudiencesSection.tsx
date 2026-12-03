@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { useLocale } from '@/i18n/LocaleContext';
+import { usePageTr } from '@/i18n/usePageTr';
 
 const AUDIENCE_ROLES = [
   {
@@ -35,20 +36,21 @@ const AUDIENCE_ROLES = [
 
 export const AudiencesSection: React.FC = () => {
   const { t } = useLocale();
+  const { tr, deep } = usePageTr();
   return (
     <section id="audiences" className="bg-[#f8fafc] text-slate-900 py-12 sm:py-16 lg:py-20 border-t border-slate-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <div className="text-center mb-10 sm:mb-12">
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#14235d]">
-            Built for Everyone Responsible for OOH Success
+            {tr('Built for Everyone Responsible for OOH Success')}
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {AUDIENCE_ROLES.map((role) => (
+          {deep(AUDIENCE_ROLES).map((role, i) => (
             <Link
-              key={role.title}
+              key={AUDIENCE_ROLES[i].title}
               href={role.href}
               className="group rounded-2xl bg-white border border-slate-200 shadow-sm hover:shadow-xl hover:border-blue-300 transition-all duration-300 overflow-hidden flex flex-col cursor-pointer"
             >

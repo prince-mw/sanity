@@ -1,20 +1,24 @@
+'use client';
+
 import React from 'react';
 import { FileText, ArrowRight } from 'lucide-react';
+import { usePageTr } from '@/i18n/usePageTr';
 
 export const ComparisonSection: React.FC = () => {
+  const { tr } = usePageTr();
   return (
     <section className="bg-white text-slate-900 py-10 sm:py-14 border-b border-slate-100 relative">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
 
         <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14235d]">
-          You Know Your Campaign Ran. <br />
+          {tr('You Know Your Campaign Ran.')} <br />
           <span className="text-blue-600">
-            But Did It Work?
+            {tr('But Did It Work?')}
           </span>
         </h2>
 
         <p className="mt-4 text-base sm:text-lg text-slate-600 font-normal max-w-2xl mx-auto">
-          Bridging the gap between standard delivery reports and verified campaign performance.
+          {tr('Bridging the gap between standard delivery reports and verified campaign performance.')}
         </p>
 
         <div className="mt-12 flex flex-col md:flex-row items-center justify-center gap-6 sm:gap-8">
@@ -26,11 +30,11 @@ export const ComparisonSection: React.FC = () => {
             </div>
 
             <h3 className="text-lg font-bold text-[#14235d] tracking-tight mb-2">
-              The Old Way: Delivery
+              {tr('The Old Way: Delivery')}
             </h3>
 
             <p className="text-sm text-slate-500 leading-relaxed">
-              Proof of play photos, static billboard lists, and estimated historical impressions.
+              {tr('Proof of play photos, static billboard lists, and estimated historical impressions.')}
             </p>
           </div>
 
@@ -76,11 +80,11 @@ export const ComparisonSection: React.FC = () => {
             </div>
 
             <h3 className="text-lg font-bold text-[#14235d] tracking-tight mb-2">
-              The Moving Walls Way: Proof
+              {tr('The Moving Walls Way: Proof')}
             </h3>
 
             <p className="text-sm text-slate-500 leading-relaxed">
-              Verified audience reach, demographic composition, and true business impact—grounded in Media, Audience, Brand and Outcome Signals.
+              {tr('Verified audience reach, demographic composition, and true business impact—grounded in Media, Audience, Brand and Outcome Signals.')}
             </p>
           </div>
 

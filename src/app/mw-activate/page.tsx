@@ -1,5 +1,7 @@
 import { getAllCaseStudies, SanityCaseStudy, getProductBySlug } from "@/sanity/lib/fetch";
 import MWActivate from "./MWActivateClient";
+import { getPageTranslations } from '@/sanity/lib/fetch'
+import { PageTranslationsProvider } from '@/i18n/PageTranslationsContext'
 import { getPartnerIntegrationLogosList } from '@/data/default-integrations'
 
 export const revalidate = 3600;
@@ -18,5 +20,6 @@ export default async function MWActivatePage() {
     getPartnerIntegrationLogosList(),
   ]);
 
-  return <MWActivate caseStudies={caseStudies} product={product} partnerLogos={partnerLogos} />;
+  const translations = await getPageTranslations('mw-activate');
+  return <PageTranslationsProvider translations={translations}><MWActivate caseStudies={caseStudies} product={product} partnerLogos={partnerLogos} /></PageTranslationsProvider>;
 }

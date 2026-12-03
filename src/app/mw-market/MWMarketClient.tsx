@@ -12,6 +12,7 @@ import { getDisplayIntegrations } from '@/data/default-integrations'
 import type { SanityProduct } from "@/sanity/lib/fetch"
 import { getSanityImageUrl } from "@/sanity/lib/fetch"
 import { useLocale } from "@/i18n/LocaleContext"
+import { usePageTr } from "@/i18n/usePageTr"
 
 interface MWMarketClientProps {
   readonly caseStudies?: any[]
@@ -107,13 +108,16 @@ const ArticleIcon = ({ className }: { className?: string }) => (
   </svg>
 )
 
-export default function MWMarketPage({ caseStudies = [], product, partnerLogos, testimonials }: MWMarketClientProps) {
+export default function MWMarketPage({ caseStudies = [], product: rawProduct, partnerLogos, testimonials }: MWMarketClientProps) {
   const { openFormPopup } = useFormPopup()
   const { t } = useLocale()
-  const heroTitle = product?.heroTitle || 'Turn OOH Buying Into a Self-Serve Experience'
-  const heroSubtitle = product?.heroSubtitle || 'Discover, plan, and launch billboard campaigns globally \u2014 faster, simpler, and with full transparency.'
-  const heroDescription = product?.description || 'MW Market is a self-serve OOH marketplace that lets advertisers access inventory, book campaigns, and track performance \u2014 all in one place.'
-  const tagline = product?.tagline || product?.heroBadge || 'Global OOH Marketplace'
+  const { tr, deep } = usePageTr()
+  // Visible CMS copy translated once; ids/keys/icon names are read from rawProduct.
+  const product = deep(rawProduct)
+  const heroTitle = product?.heroTitle || tr('Turn OOH Buying Into a Self-Serve Experience')
+  const heroSubtitle = product?.heroSubtitle || tr('Discover, plan, and launch billboard campaigns globally \u2014 faster, simpler, and with full transparency.')
+  const heroDescription = product?.description || tr('MW Market is a self-serve OOH marketplace that lets advertisers access inventory, book campaigns, and track performance \u2014 all in one place.')
+  const tagline = product?.tagline || product?.heroBadge || tr('Global OOH Marketplace')
   const heroImageUrl = product?.heroImage ? getSanityImageUrl(product.heroImage, { width: 800 }) : null
   const heroStats = product?.heroStats || []
   const ctaLabel = product?.ctaText || t('ui.products.getStarted')
@@ -125,7 +129,7 @@ export default function MWMarketPage({ caseStudies = [], product, partnerLogos, 
     'purple-pink': 'from-purple-900 via-purple-800 to-pink-900',
     'indigo-purple': 'from-indigo-900 via-indigo-800 to-purple-900',
   }
-  const heroGradient = gradientMap[product?.heroGradient || ''] || 'from-blue-900 via-blue-800 to-indigo-900'
+  const heroGradient = gradientMap[rawProduct?.heroGradient || ''] || 'from-blue-900 via-blue-800 to-indigo-900'
 
   // Icon map for CMS-driven feature icons
   const iconMap: Record<string, React.FC<{ className?: string }>> = {
@@ -147,29 +151,29 @@ export default function MWMarketPage({ caseStudies = [], product, partnerLogos, 
   }
 
   // COMPARISON — from painPoints CMS field
-  const comparisonTitle = product?.painPointsTitle || product?.featuresTitle || 'Stop Manual Buying. Start Campaigns in Minutes.'
-  const comparisonSubtitle = product?.painPointsSubtitle || product?.featuresSubtitle || 'Traditional OOH buying is slow, fragmented, and hard to scale. MW Market simplifies the process so you can launch campaigns with speed and confidence.'
-  const defaultComparisonRows = [
+  const comparisonTitle = product?.painPointsTitle || product?.featuresTitle || tr('Stop Manual Buying. Start Campaigns in Minutes.')
+  const comparisonSubtitle = product?.painPointsSubtitle || product?.featuresSubtitle || tr('Traditional OOH buying is slow, fragmented, and hard to scale. MW Market simplifies the process so you can launch campaigns with speed and confidence.')
+  const defaultComparisonRows = deep([
     { oldWay: 'Long contracts cause unnecessary advertising costs.', newWay: 'Remove the cost barrier with short-term contracts of a minimum of 7 days. Only advertise when you need to.' },
     { oldWay: 'Advertise big with deep impression, but no store visits.', newWay: 'Hyperlocal targeting allows you to buy billboards close to your outlet.' },
     { oldWay: 'Slow back-and-forth communication with publishers.', newWay: 'Launch campaigns in days, not weeks, with a self-serve dashboard.' },
     { oldWay: 'Unclear results.', newWay: 'Track performance with real-time insights.' },
-  ]
+  ])
   const comparisonRows = product?.painPoints?.some(p => p.beforeState)
     ? product.painPoints.map(p => ({ oldWay: p.beforeState || p.title, newWay: p.afterState || p.description }))
     : defaultComparisonRows
 
   // FEATURES — from features CMS field
-  const featuresTitle = product?.howItWorksTitle || 'Everything You Need to Launch OOH Campaigns'
-  const featuresSubtitle = product?.howItWorksSubtitle || 'Powerful tools designed to help you discover, book, and scale campaigns effortlessly.'
-  const defaultFeatures = [
+  const featuresTitle = product?.howItWorksTitle || tr('Everything You Need to Launch OOH Campaigns')
+  const featuresSubtitle = product?.howItWorksSubtitle || tr('Powerful tools designed to help you discover, book, and scale campaigns effortlessly.')
+  const defaultFeatures = deep([
     { icon: GlobeIcon, title: 'Global Inventory Access', description: 'Explore billboard inventory across cities, highways, and locations worldwide.' },
     { icon: BookmarkIcon, title: 'Self-Serve Booking', description: 'Plan and book campaigns fast with flexible durations and transparent pricing.' },
     { icon: PackageIcon, title: 'Packaged Deals', description: 'Launch faster with ready-to-go campaign packages built for hyperlocal targeting that will generate actual footfalls.' },
     { icon: EyeIcon, title: 'High-Impact Locations', description: 'Access screens in high-visibility zones designed to capture attention.' },
     { icon: ChartBarIcon, title: 'Real-Time Campaign Tracking', description: 'Monitor campaign performance, impressions, and delivery through unified dashboards.' },
     { icon: BoltIcon, title: 'ROI Optimisation', description: 'Use performance insights to optimise campaigns and maximise return on investment.' },
-  ]
+  ])
   let features: Array<{ icon: React.FC<{ className?: string }>; title: string; description: string }> = defaultFeatures
   if (product?.features?.length) {
     features = product.features.map(f => ({ icon: iconMap[f.icon || ''] || GlobeIcon, title: f.title, description: f.description || '' }))
@@ -178,39 +182,40 @@ export default function MWMarketPage({ caseStudies = [], product, partnerLogos, 
   }
 
   // ACCESS THE MARKET — benefits & stats from CMS
-  const accessTitle = product?.integrationsTitle || "Don't Replace. Access the Market."
-  const _intSubLines = (product?.integrationsSubtitle || '').split('\n').map(l => l.trim()).filter(Boolean)
+  const accessTitle = product?.integrationsTitle || tr("Don't Replace. Access the Market.")
+  const _intSubLines = (rawProduct?.integrationsSubtitle || '').split('\n').map(l => l.trim()).filter(Boolean)
   const _intSubtitleText = _intSubLines.find(l => !l.startsWith('✔')) || ''
-  const _intBullets = _intSubLines.filter(l => l.startsWith('✔')).map(l => l.replace(/^✔\s*/, ''))
-  const accessSubtitle = _intSubtitleText || 'MW Market connects you to a global OOH ecosystem, without the complexity of traditional buying.'
-  const defaultAccessBullets = [
+  const _intBullets = _intSubLines.filter(l => l.startsWith('✔')).map(l => tr(l.replace(/^✔\s*/, '')))
+  const accessSubtitle = _intSubtitleText ? tr(_intSubtitleText) : tr('MW Market connects you to a global OOH ecosystem, without the complexity of traditional buying.')
+  const defaultAccessBullets = deep([
     'Works across multiple markets and formats',
     'Supports digital, static, and transit inventory',
     'Enables fast campaign activation with minimal effort',
     'Brings planning, buying, and measurement into one flow',
-  ]
+  ])
   let accessBullets = defaultAccessBullets
   if (product?.benefits?.length) { accessBullets = product.benefits }
   else if (_intBullets.length) { accessBullets = _intBullets }
 
   // TESTIMONIALS — from CMS
-  const finalCtaSection = product?.detailPageSections?.find(s => s.sectionKey === 'finalCTA')
-  const finalCtaTitle = product?.finalCtaTitle || finalCtaSection?.sectionTitle || 'Launch Your Campaign in Minutes'
-  const finalCtaSubtitle = product?.finalCtaSubtitle || finalCtaSection?.sectionSubtitle || 'From discovery to live campaign \u2014 everything you need in one platform.'
+  const rawFinalCtaSection = rawProduct?.detailPageSections?.find(s => s.sectionKey === 'finalCTA')
+  const finalCtaSection = rawFinalCtaSection ? deep(rawFinalCtaSection) : undefined
+  const finalCtaTitle = product?.finalCtaTitle || finalCtaSection?.sectionTitle || tr('Launch Your Campaign in Minutes')
+  const finalCtaSubtitle = product?.finalCtaSubtitle || finalCtaSection?.sectionSubtitle || tr('From discovery to live campaign \u2014 everything you need in one platform.')
   const _finalCtaIconByTitle: Record<string, React.FC<{ className?: string }>> = {
     'Global Coverage': GlobeIcon,
     'Multi-Currency': CurrencyDollarIcon,
     'Instant Booking': BoltIcon,
     'Live Analytics': ChartBarIcon,
   }
-  const defaultFinalCtaFeatures = [
+  const defaultFinalCtaFeatures = deep([
     { icon: GlobeIcon, title: 'Global Coverage', description: 'Access 100,000+ verified media sites across global markets, powered by 10B+ audience data points.' },
     { icon: CurrencyDollarIcon, title: 'Multi-Currency', description: 'Pay in multiple currencies with secure transactions.' },
     { icon: BoltIcon, title: 'Instant Booking', description: 'Book billboards in seconds with real-time availability across global inventory.' },
     { icon: ChartBarIcon, title: 'Live Analytics', description: 'Track impressions, movement, and ROI with real-time audience measurement.' },
-  ]
+  ])
   const finalCtaFeatures = finalCtaSection?.items?.length
-    ? finalCtaSection.items.map(item => ({ icon: _finalCtaIconByTitle[item.title] || iconMap[item.iconName || ''] || GlobeIcon, title: item.title, description: item.description || '' }))
+    ? finalCtaSection.items.map((item, i) => ({ icon: _finalCtaIconByTitle[rawFinalCtaSection?.items?.[i]?.title || ''] || iconMap[rawFinalCtaSection?.items?.[i]?.iconName || ''] || GlobeIcon, title: item.title, description: item.description || '' }))
     : defaultFinalCtaFeatures
 
   return (
@@ -284,8 +289,8 @@ export default function MWMarketPage({ caseStudies = [], product, partnerLogos, 
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }} viewport={{ once: true }} className="overflow-hidden rounded-xl border border-gray-200 shadow-lg">
             <div className="grid grid-cols-2">
-              <div className="bg-gray-100 px-6 py-4 text-center font-bold text-gray-500 text-sm sm:text-base uppercase tracking-wide border-r border-gray-200">The Old Way</div>
-              <div className="bg-blue-600 px-6 py-4 text-center font-bold text-white text-sm sm:text-base uppercase tracking-wide">The Moving Walls Way</div>
+              <div className="bg-gray-100 px-6 py-4 text-center font-bold text-gray-500 text-sm sm:text-base uppercase tracking-wide border-r border-gray-200">{tr('The Old Way')}</div>
+              <div className="bg-blue-600 px-6 py-4 text-center font-bold text-white text-sm sm:text-base uppercase tracking-wide">{tr('The Moving Walls Way')}</div>
             </div>
             {comparisonRows.map((row, index) => (
               <div key={row.oldWay} className={`grid grid-cols-2 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
@@ -302,7 +307,7 @@ export default function MWMarketPage({ caseStudies = [], product, partnerLogos, 
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.4 }} viewport={{ once: true }} className="text-center mt-10">
             <CTAButton href={product?.ctaLink || '/contact'} className="inline-flex items-center gap-2 bg-blue-600 text-white px-6 py-3.5 rounded-md font-semibold hover:bg-blue-700 transition-colors">
-              See How It Works <ArrowRightIcon className="w-5 h-5" />
+              {tr('See How It Works')} <ArrowRightIcon className="w-5 h-5" />
             </CTAButton>
           </motion.div>
         </div>
@@ -349,7 +354,7 @@ export default function MWMarketPage({ caseStudies = [], product, partnerLogos, 
             </motion.div>
             <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, delay: 0.2 }} viewport={{ once: true }}>
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                {getDisplayIntegrations(product?.integrations, partnerLogos).map((integration) => (
+                {getDisplayIntegrations(rawProduct?.integrations, partnerLogos).map((integration) => (
                   <div key={integration.name} className="bg-white rounded-md p-3 flex items-center justify-center h-14">
                     {integration.logo ? (
                       <Image

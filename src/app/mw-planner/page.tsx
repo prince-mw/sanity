@@ -1,6 +1,8 @@
 import { Metadata } from 'next'
 import { getPageSeo, getSanityImageUrl, getProductBySlug } from '@/sanity/lib/fetch'
 import MWPlannerClient from './MWPlannerClient'
+import { getPageTranslations } from '@/sanity/lib/fetch'
+import { PageTranslationsProvider } from '@/i18n/PageTranslationsContext'
 
 const defaultMeta = {
   title: 'MW Planner - Build OOH Plans You Can Defend | Moving Walls',
@@ -30,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const revalidate = 3600;
 
 export default async function MWPlannerPage() {
-  const product = await getProductBySlug('mw-planner');
+  const [product, translations] = await Promise.all([getProductBySlug('mw-planner'), getPageTranslations('mw-planner')]);
 
-  return <MWPlannerClient product={product} />;
+  return <PageTranslationsProvider translations={translations}><MWPlannerClient product={product} /></PageTranslationsProvider>;
 }

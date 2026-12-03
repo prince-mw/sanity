@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, AnimatePresence } from 'framer-motion'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import Image from 'next/image'
 import CaseStudiesSection from '@/components/CaseStudiesSection'
 import { CTAButton } from '@/components/CTAButton'
@@ -18,6 +18,7 @@ import { FeatureCalendarAvailability as InventoryFeatureCalendarAvailability } f
 import { MwScienceStrip } from '@/components/MwScienceStrip'
 import { CtaSection as InventoryCtaSection } from '../mw-inventory/_components/CtaSection'
 import { useLocale } from '@/i18n/LocaleContext'
+import { usePageTr } from '@/i18n/usePageTr'
 import { ProductLogo } from '@/components/ProductLogo'
 
 // MW Studio's own hero banner (1024x1024 square) — kept separate from the shared CDN
@@ -195,16 +196,19 @@ interface MWStudioClientProps {
   partnerLogos?: any[] | null
 }
 
-export default function MWStudioClient({ caseStudies = [], product, partnerLogos }: MWStudioClientProps) {
+export default function MWStudioClient({ caseStudies = [], product: rawProduct, partnerLogos }: MWStudioClientProps) {
   const { t } = useLocale()
+  const { tr, deep } = usePageTr()
+  // Visitor-language copy of the CMS product (English unchanged when there's no translation).
+  const product = useMemo(() => deep(rawProduct), [deep, rawProduct])
   const [activeTab, setActiveTab] = useState<TabId>('ims')
 
   // ── Hero ───────────────────────────────────────────────────────────────────
-  const heroTitle = product?.heroTitle || 'The Complete OOH Operating System for Media Owners'
+  const heroTitle = product?.heroTitle || tr('The Complete OOH Operating System for Media Owners')
   // Highlights the closing phrase "Media Owners" in the same cyan-to-blue gradient used on
   // the MW Inventory hero — falls back to plain text if the CMS copy changes.
   const renderHeroTitle = () => {
-    const marker = 'Media Owners'
+    const marker = tr('Media Owners')
     const idx = heroTitle.lastIndexOf(marker)
     if (idx === -1) return heroTitle
     return (
@@ -217,30 +221,33 @@ export default function MWStudioClient({ caseStudies = [], product, partnerLogos
       </>
     )
   }
-  const heroSubtitle = product?.heroSubtitle || 'Organise your inventory. Deliver content across every screen. Launch a self-serve OOH storefront for your advertisers — all in one platform.'
-  const heroDescription = product?.description || 'MW Studio gives you the tools to structure, deliver, and sell at scale.'
+  const heroSubtitle = product?.heroSubtitle || tr('Organise your inventory. Deliver content across every screen. Launch a self-serve OOH storefront for your advertisers — all in one platform.')
+  const heroDescription = product?.description || tr('MW Studio gives you the tools to structure, deliver, and sell at scale.')
   const heroStats = product?.heroStats || []
-  const heroImageUrl = product?.heroImage ? getSanityImageUrl(product.heroImage, { width: 800 }) : null
+  const heroImageUrl = rawProduct?.heroImage ? getSanityImageUrl(rawProduct.heroImage, { width: 800 }) : null
   const heroStatColors = ['text-yellow-300', 'text-green-300', 'text-purple-300', 'text-pink-300']
 
   // ── CMS data ────────────────────────────────────────────────────────────────
-  const cmsSection = product?.detailPageSections?.find(s => s.sectionKey === 'cms')
-  const cmsTitle = cmsSection?.sectionTitle || 'Every Screen. Every Campaign. Delivered with Precision.'
-  const cmsSubtitle = cmsSection?.sectionSubtitle || 'Scheduling content across a network of digital screens is complex — missed plays, offline devices, and no reliable proof of delivery cost you revenue and advertiser trust. CMS automates ad distribution, monitors every screen in real time, and generates verified proof of play — so every campaign runs exactly as planned, every time.'
-  const cmsBullets = [
+  // Sections are matched on the raw (untranslated) sectionKey / iconName, then their copy is
+  // read in the visitor's language.
+  const cmsSectionRaw = rawProduct?.detailPageSections?.find(s => s.sectionKey === 'cms')
+  const cmsSection = deep(cmsSectionRaw)
+  const cmsTitle = cmsSection?.sectionTitle || tr('Every Screen. Every Campaign. Delivered with Precision.')
+  const cmsSubtitle = cmsSection?.sectionSubtitle || tr('Scheduling content across a network of digital screens is complex — missed plays, offline devices, and no reliable proof of delivery cost you revenue and advertiser trust. CMS automates ad distribution, monitors every screen in real time, and generates verified proof of play — so every campaign runs exactly as planned, every time.')
+  const cmsBullets = deep([
     'Automated, bulk campaign scheduling eliminates manual errors',
     'Real-time monitoring ensures every screen stays active and performing',
     'Proof-of-play reports give advertisers full delivery confidence',
     'Flexible layout support maximises screen utilisation and revenue per asset',
-  ]
-  const defaultCmsRows: ComparisonRow[] = [
+  ])
+  const defaultCmsRows: ComparisonRow[] = deep([
     { before: 'Manual scheduling effort', after: 'Automated bulk scheduling', impact: '75% Time Saved' },
     { before: 'Reactive monitoring only', after: 'Real-time device alerts', impact: '0 Missed Downtime' },
     { before: 'Basic playlog reports', after: 'Faster and cleaner playlog reports', impact: '100% Accountability' },
     { before: 'Siloed content formats', after: 'Unified format support', impact: 'Seamless Delivery' },
     { before: 'Outdated UI and user flow', after: 'Modern UI and user flows', impact: 'Better User Experience' },
-  ]
-  const defaultCmsFeatures: FeatureItem[] = [
+  ])
+  const defaultCmsFeatures: FeatureItem[] = deep([
     { icon: CalendarIcon, title: 'Intelligent Content Scheduling', description: 'Create campaigns with flexible scheduling, time-based delivery, ad skip, and dynamic ad rotations across shared screens.' },
     { icon: MonitorIcon, title: 'Device Manager v2', description: 'Securely onboard devices via ID mapping with a centralized screen management dashboard with multi-control.' },
     { icon: EyeIcon, title: 'Real-Time Device Monitoring', description: 'Track screen status and ad playback live to ensure performance and uptime.' },
@@ -250,38 +257,39 @@ export default function MWStudioClient({ caseStudies = [], product, partnerLogos
     { icon: ServerIcon, title: 'AdServer Integration', description: 'Transfer creatives directly from the Ad server to screens without duplication or delays.' },
     { icon: SparklesIcon, title: 'Dynamic Widgets', description: 'Enhance content with live data feeds like weather, news, and sports updates.' },
     { icon: DocumentTextIcon, title: 'Playlog and Performance Reports', description: 'Generate automated reports validating delivery and playback for advertiser transparency.' },
-  ]
+  ])
   const cmsFeatures: FeatureItem[] = cmsSection?.items?.length
     ? cmsSection.items.map((item, i) => ({
-        icon: iconMap[item.iconName || ''] || defaultCmsFeatures[i]?.icon || CalendarIcon,
+        icon: iconMap[cmsSectionRaw?.items?.[i]?.iconName || ''] || defaultCmsFeatures[i]?.icon || CalendarIcon,
         title: item.title,
         description: item.description || '',
       }))
     : defaultCmsFeatures
-  const cmsBenefits = [
+  const cmsBenefits = deep([
     'Supports all digital screen types, multi OS and content formats',
     'Manages both connected and offline playback environments',
     'Connects directly with SSP for seamless campaign execution',
     'Scales from single-screen operators to multi-market networks',
-  ]
+  ])
 
   // ── Sitebuilder data ────────────────────────────────────────────────────────
-  const sbSection = product?.detailPageSections?.find(s => s.sectionKey === 'sitebuilder')
-  const sbTitle = sbSection?.sectionTitle || 'Your Inventory Deserves a Storefront—Build It Without Code.'
-  const sbSubtitle = sbSection?.sectionSubtitle || 'Advertisers today expect to discover, evaluate, and transact digitally. But most OOH operators still rely on emails and calls to close campaigns — a gap that slows deals and limits reach. Sitebuilder offers a professional, always-on storefront where advertisers can browse inventory, request campaigns, and complete bookings within a streamlined workflow.'
-  const sbBullets = [
+  const sbSectionRaw = rawProduct?.detailPageSections?.find(s => s.sectionKey === 'sitebuilder')
+  const sbSection = deep(sbSectionRaw)
+  const sbTitle = sbSection?.sectionTitle || tr('Your Inventory Deserves a Storefront—Build It Without Code.')
+  const sbSubtitle = sbSection?.sectionSubtitle || tr('Advertisers today expect to discover, evaluate, and transact digitally. But most OOH operators still rely on emails and calls to close campaigns — a gap that slows deals and limits reach. Sitebuilder offers a professional, always-on storefront where advertisers can browse inventory, request campaigns, and complete bookings within a streamlined workflow.')
+  const sbBullets = deep([
     'No-code storefront configuration — launch in days, not months',
     'SSP-synced inventory — what advertisers see is always accurate and current',
     'Controlled approval workflows that protect pricing and governance',
     'Automated delivery reports that build advertiser trust without added workload',
-  ]
-  const defaultSbRows: ComparisonRow[] = [
+  ])
+  const defaultSbRows: ComparisonRow[] = deep([
     { before: 'No advertiser discovery', after: 'Always-on storefront', impact: 'Always-On Visibility' },
     { before: 'Manual campaign negotiation', after: 'Structured approval workflows', impact: '60% Faster Deal Closure' },
     { before: 'No delivery transparency', after: 'Automated delivery reports', impact: '100% Advertiser Trust' },
     { before: 'Fragmented advertiser touchpoints', after: 'Unified commercial interface', impact: 'Seamless Buyer Experience' },
-  ]
-  const defaultSbFeatures: FeatureItem[] = [
+  ])
+  const defaultSbFeatures: FeatureItem[] = deep([
     { icon: StoreIcon, title: 'No-Code Storefront Builder', description: 'Build a fully branded OOH marketplace without developer support — complete with your own logo, layout, and content.' },
     { icon: PaletteIcon, title: 'Theme-Based Site Configuration', description: 'Choose customizable themes and use real-time configure mode with toggles to preview, edit, and publish instantly.' },
     { icon: SettingsIcon, title: 'Custom Business Setup', description: "Personalise your site's identity, policies, and communication touchpoints to reflect your brand and build client trust." },
@@ -290,40 +298,40 @@ export default function MWStudioClient({ caseStudies = [], product, partnerLogos
     { icon: RefreshIcon, title: 'Seamless Publisher-to-Buyer Workflow', description: 'Simplifies billboard selling through an end-to-end process from campaign creation to report exhibit with transparent performance metrics.' },
     { icon: LinkIcon, title: 'Seamless SSP Integration', description: 'Unified SSP integration powers a storefront where inventory, pricing, campaign workflows, and reporting stay synchronised automatically.' },
     { icon: MoonIcon, title: '24/7 Commercial Availability', description: 'Advertisers discover inventory, raise requests, and initiate campaigns anytime without manual team intervention.' },
-  ]
+  ])
   const sbFeatures: FeatureItem[] = sbSection?.items?.length
     ? sbSection.items.map((item, i) => ({
-        icon: iconMap[item.iconName || ''] || defaultSbFeatures[i]?.icon || StoreIcon,
+        icon: iconMap[sbSectionRaw?.items?.[i]?.iconName || ''] || defaultSbFeatures[i]?.icon || StoreIcon,
         title: item.title,
         description: item.description || '',
       }))
     : defaultSbFeatures
-  const sbBenefits = [
+  const sbBenefits = deep([
     'Keeps backend systems protected while elevating advertiser experience',
     'Supports both direct sales and self-serve campaign discovery',
     'Scales across markets and formats — one storefront, full control',
     'Positions your business as a modern, digital-first OOH operator',
-  ]
-  const sbSteps = [
+  ])
+  const sbSteps = deep([
     { step: '01', title: 'Register & Login', desc: 'Sign up and access your dashboard' },
     { step: '02', title: 'Launch Site Builder', desc: 'Open Site Builder from your menu' },
     { step: '03', title: 'Choose Your Theme', desc: 'Select a theme for your business' },
     { step: '04', title: 'Build Your Site', desc: 'Configure branded storefront and content layout' },
     { step: '05', title: 'Set Up Your Marketplace', desc: 'Set up workflows, visibility, and approval controls' },
     { step: '06', title: 'Publish', desc: 'Go live and manage updates anytime' },
-  ]
-  const sbAdvertiserSteps = [
+  ])
+  const sbAdvertiserSteps = deep([
     'Log in to your branded marketplace',
     'Browse your live inventory and available formats',
     'Create and submit campaign requests independently',
     'Track delivery and access proof-of-play reports',
-  ]
+  ])
 
-  const tabs: { id: TabId; label: string }[] = [
+  const tabs: { id: TabId; label: string }[] = deep<{ id: TabId; label: string }[]>([
     { id: 'ims', label: 'Inventory Management System' },
     { id: 'cms', label: 'Content Management System' },
     { id: 'sitebuilder', label: 'Sitebuilder' },
-  ]
+  ])
 
   return (
     <div className="min-h-screen bg-white">
@@ -383,7 +391,7 @@ export default function MWStudioClient({ caseStudies = [], product, partnerLogos
               <div className="relative w-full max-w-md aspect-square">
                 <Image
                   src={STUDIO_HERO_IMAGE_URL}
-                  alt="Colorful archway corridor with red, yellow, pink and blue painted columns"
+                  alt={tr('Colorful archway corridor with red, yellow, pink and blue painted columns')}
                   fill
                   className="object-contain"
                   sizes="90vw"
@@ -420,7 +428,7 @@ export default function MWStudioClient({ caseStudies = [], product, partnerLogos
                 <div className="relative h-full aspect-square overflow-hidden shrink-0">
                   <Image
                     src={STUDIO_HERO_IMAGE_URL}
-                    alt="Colorful archway corridor with red, yellow, pink and blue painted columns"
+                    alt={tr('Colorful archway corridor with red, yellow, pink and blue painted columns')}
                     fill
                     className="object-contain"
                     sizes="900px"
@@ -439,8 +447,8 @@ export default function MWStudioClient({ caseStudies = [], product, partnerLogos
       <section className="py-16 sm:py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} viewport={{ once: true }} className="text-center mb-10">
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4">Three Modules. One Complete OOH Business Platform.</h2>
-            <p className="text-lg sm:text-xl text-gray-600 max-w-3xl mx-auto">MW Studio is purpose-built for media owners — integrating three core modules that manage, deliver, and monetise your inventory end to end.</p>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4">{tr('Three Modules. One Complete OOH Business Platform.')}</h2>
+            <p className="text-lg sm:text-xl text-gray-600 max-w-3xl mx-auto">{tr('MW Studio is purpose-built for media owners — integrating three core modules that manage, deliver, and monetise your inventory end to end.')}</p>
           </motion.div>
 
           {/* Tab Nav */}
@@ -478,7 +486,7 @@ export default function MWStudioClient({ caseStudies = [], product, partnerLogos
                   <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
                     <div className="text-center max-w-3xl mx-auto pt-6 sm:pt-8 pb-2">
                       <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#062068] font-sans">
-                        Unlock More Value From What You Own.
+                        {tr('Unlock More Value From What You Own.')}
                       </h2>
                     </div>
 
@@ -492,15 +500,15 @@ export default function MWStudioClient({ caseStudies = [], product, partnerLogos
                 <div className="bg-blue-900 text-white rounded-2xl p-6 sm:p-8 lg:p-10">
                   <div className="grid lg:grid-cols-2 gap-8 lg:gap-10 items-center">
                     <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }} viewport={{ once: true }}>
-                      <h3 className="text-2xl sm:text-3xl font-bold mb-4">{"Don't Just List Inventory. Build an Ecosystem Built for Growth."}</h3>
-                      <p className="text-blue-200 mb-6 leading-relaxed">IMS integrates into your operations while transforming how inventory is managed, organised, and activated.</p>
+                      <h3 className="text-2xl sm:text-3xl font-bold mb-4">{tr("Don't Just List Inventory. Build an Ecosystem Built for Growth.")}</h3>
+                      <p className="text-blue-200 mb-6 leading-relaxed">{tr('IMS integrates into your operations while transforming how inventory is managed, organised, and activated.')}</p>
                       <ul className="space-y-3">
-                        {[
+                        {deep([
                           'Works across all screen types and formats',
                           'Supports CMS, sales, and inventory workflows in one system',
                           'Enables both direct and self-serve sales models',
                           'Scales operations without increasing overhead',
-                        ].map((b, i) => (
+                        ]).map((b, i) => (
                           <li key={i} className="flex items-start gap-3">
                             <CheckCircleIcon className="w-5 h-5 text-green-400 flex-shrink-0 mt-0.5" />
                             <span className="text-white/90 text-sm sm:text-base">{b}</span>
@@ -557,9 +565,9 @@ export default function MWStudioClient({ caseStudies = [], product, partnerLogos
                   </ul>
                   <div className="overflow-hidden rounded-xl border border-gray-200 shadow-sm mb-6">
                     <div className="grid grid-cols-3">
-                      <div className="bg-gray-100 px-4 py-3 text-center font-bold text-gray-500 text-xs sm:text-sm uppercase tracking-wide border-r border-gray-200">Before</div>
-                      <div className="bg-blue-600 px-4 py-3 text-center font-bold text-white text-xs sm:text-sm uppercase tracking-wide border-r border-blue-500">After</div>
-                      <div className="bg-blue-900 px-4 py-3 text-center font-bold text-white text-xs sm:text-sm uppercase tracking-wide">Impact</div>
+                      <div className="bg-gray-100 px-4 py-3 text-center font-bold text-gray-500 text-xs sm:text-sm uppercase tracking-wide border-r border-gray-200">{tr('Before')}</div>
+                      <div className="bg-blue-600 px-4 py-3 text-center font-bold text-white text-xs sm:text-sm uppercase tracking-wide border-r border-blue-500">{tr('After')}</div>
+                      <div className="bg-blue-900 px-4 py-3 text-center font-bold text-white text-xs sm:text-sm uppercase tracking-wide">{tr('Impact')}</div>
                     </div>
                     {defaultCmsRows.map((row, i) => (
                       <div key={i} className={`grid grid-cols-3 ${i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
@@ -578,7 +586,7 @@ export default function MWStudioClient({ caseStudies = [], product, partnerLogos
                     ))}
                   </div>
                   <div className="bg-blue-50 border border-blue-200 rounded-lg px-5 py-3 text-sm text-blue-800 font-medium mb-6">
-                    Average campaign delivery accuracy improvement: <strong>94% within 30 days of activation</strong>
+                    {tr('Average campaign delivery accuracy improvement:')} <strong>{tr('94% within 30 days of activation')}</strong>
                   </div>
                   <CTAButton href={product?.ctaLink || '/contact'} className="inline-flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-md font-semibold text-sm hover:bg-blue-700 transition-colors">
                     {t('ui.products.seeHowCmsWorks')} <ArrowRightIcon className="w-4 h-4" />
@@ -587,8 +595,8 @@ export default function MWStudioClient({ caseStudies = [], product, partnerLogos
 
                 {/* 2B: CMS Feature icon grid */}
                 <div className="bg-white rounded-xl border border-gray-200 p-8 sm:p-10 mb-8">
-                  <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Complete Control Over What Plays, Where, and When</h3>
-                  <p className="text-gray-600 mb-8">Nine powerful capabilities that automate delivery, monitoring, and reporting at any scale.</p>
+                  <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">{tr('Complete Control Over What Plays, Where, and When')}</h3>
+                  <p className="text-gray-600 mb-8">{tr('Nine powerful capabilities that automate delivery, monitoring, and reporting at any scale.')}</p>
                   <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {cmsFeatures.map((feat, i) => (
                       <motion.div key={feat.title} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: i * 0.07 }} viewport={{ once: true }}
@@ -609,8 +617,8 @@ export default function MWStudioClient({ caseStudies = [], product, partnerLogos
                 <div className="bg-blue-900 text-white rounded-md p-8 sm:p-10 mb-8">
                   <div className="grid lg:grid-cols-2 gap-10 items-center">
                     <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }} viewport={{ once: true }}>
-                      <h3 className="text-2xl sm:text-3xl font-bold mb-4">Your Screens Are Your Revenue. Keep Every One of Them Working.</h3>
-                      <p className="text-blue-200 mb-6 leading-relaxed">CMS is built to ensure your entire screen network stays active, compliant, and performing — at any scale.</p>
+                      <h3 className="text-2xl sm:text-3xl font-bold mb-4">{tr('Your Screens Are Your Revenue. Keep Every One of Them Working.')}</h3>
+                      <p className="text-blue-200 mb-6 leading-relaxed">{tr('CMS is built to ensure your entire screen network stays active, compliant, and performing — at any scale.')}</p>
                       <ul className="space-y-3">
                         {cmsBenefits.map((b, i) => (
                           <li key={i} className="flex items-start gap-3">
@@ -644,8 +652,8 @@ export default function MWStudioClient({ caseStudies = [], product, partnerLogos
 
                 {/* 2D: Final CTA */}
                 <div className="bg-white rounded-xl border border-gray-200 p-8 sm:p-10 text-center">
-                  <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">Run Smarter, Smoother Campaign Delivery</h3>
-                  <p className="text-gray-600 mb-6 max-w-2xl mx-auto">Bring all screen operations into one system designed for control, continuity, and real-time execution.</p>
+                  <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">{tr('Run Smarter, Smoother Campaign Delivery')}</h3>
+                  <p className="text-gray-600 mb-6 max-w-2xl mx-auto">{tr('Bring all screen operations into one system designed for control, continuity, and real-time execution.')}</p>
                   <div className="flex flex-col sm:flex-row justify-center gap-3">
                     <CTAButton href={product?.ctaLink || '/contact'} className="inline-flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-md font-semibold text-sm hover:bg-blue-700 transition-colors">
                       {t('ui.products.getStarted')} <ArrowRightIcon className="w-4 h-4" />
@@ -675,9 +683,9 @@ export default function MWStudioClient({ caseStudies = [], product, partnerLogos
                   </ul>
                   <div className="overflow-hidden rounded-xl border border-gray-200 shadow-sm mb-6">
                     <div className="grid grid-cols-3">
-                      <div className="bg-gray-100 px-4 py-3 text-center font-bold text-gray-500 text-xs sm:text-sm uppercase tracking-wide border-r border-gray-200">Before</div>
-                      <div className="bg-blue-600 px-4 py-3 text-center font-bold text-white text-xs sm:text-sm uppercase tracking-wide border-r border-blue-500">After</div>
-                      <div className="bg-blue-900 px-4 py-3 text-center font-bold text-white text-xs sm:text-sm uppercase tracking-wide">Impact</div>
+                      <div className="bg-gray-100 px-4 py-3 text-center font-bold text-gray-500 text-xs sm:text-sm uppercase tracking-wide border-r border-gray-200">{tr('Before')}</div>
+                      <div className="bg-blue-600 px-4 py-3 text-center font-bold text-white text-xs sm:text-sm uppercase tracking-wide border-r border-blue-500">{tr('After')}</div>
+                      <div className="bg-blue-900 px-4 py-3 text-center font-bold text-white text-xs sm:text-sm uppercase tracking-wide">{tr('Impact')}</div>
                     </div>
                     {defaultSbRows.map((row, i) => (
                       <div key={i} className={`grid grid-cols-3 ${i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
@@ -696,14 +704,14 @@ export default function MWStudioClient({ caseStudies = [], product, partnerLogos
                     ))}
                   </div>
                   <div className="bg-blue-50 border border-blue-200 rounded-lg px-5 py-3 text-sm text-blue-800 font-medium">
-                    Average direct sales conversion improvement: <strong>45% within the first quarter post-launch</strong>
+                    {tr('Average direct sales conversion improvement:')} <strong>{tr('45% within the first quarter post-launch')}</strong>
                   </div>
                 </div>
 
                 {/* 3B: Sitebuilder Feature icon grid */}
                 <div className="bg-white rounded-xl border border-gray-200 p-8 sm:p-10 mb-8">
-                  <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">A Connected Business Platform — Not Just a Website</h3>
-                  <p className="text-gray-600 mb-8">Eight capabilities that power a professional, always-on OOH commercial platform.</p>
+                  <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">{tr('A Connected Business Platform — Not Just a Website')}</h3>
+                  <p className="text-gray-600 mb-8">{tr('Eight capabilities that power a professional, always-on OOH commercial platform.')}</p>
                   <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
                     {sbFeatures.map((feat, i) => (
                       <motion.div key={feat.title} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: i * 0.07 }} viewport={{ once: true }}
@@ -720,13 +728,13 @@ export default function MWStudioClient({ caseStudies = [], product, partnerLogos
 
                 {/* 3C: Flow section */}
                 <div className="bg-white rounded-xl border border-gray-200 p-8 sm:p-10 mb-8">
-                  <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">You Build the Platform. Your Advertisers Run Their Campaigns on It.</h3>
-                  <p className="text-gray-600 mb-8 max-w-3xl">Sitebuilder has two layers — what you do as the media owner, and what your advertisers experience on the published platform.</p>
+                  <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">{tr('You Build the Platform. Your Advertisers Run Their Campaigns on It.')}</h3>
+                  <p className="text-gray-600 mb-8 max-w-3xl">{tr('Sitebuilder has two layers — what you do as the media owner, and what your advertisers experience on the published platform.')}</p>
                   <div className="grid lg:grid-cols-2 gap-8">
                     <div>
                       <div className="inline-flex items-center gap-2 bg-blue-100 px-4 py-2 rounded-full mb-6">
                         <SettingsIcon className="w-4 h-4 text-blue-600" />
-                        <span className="text-blue-700 font-semibold text-sm">What You Do in Sitebuilder</span>
+                        <span className="text-blue-700 font-semibold text-sm">{tr('What You Do in Sitebuilder')}</span>
                       </div>
                       <div className="space-y-4">
                         {sbSteps.map((s, i) => (
@@ -746,9 +754,9 @@ export default function MWStudioClient({ caseStudies = [], product, partnerLogos
                     <div className="bg-blue-50 rounded-xl p-6">
                       <div className="inline-flex items-center gap-2 bg-blue-600 px-4 py-2 rounded-full mb-6">
                         <StoreIcon className="w-4 h-4 text-white" />
-                        <span className="text-white font-semibold text-sm">What Your Advertisers Get</span>
+                        <span className="text-white font-semibold text-sm">{tr('What Your Advertisers Get')}</span>
                       </div>
-                      <p className="text-gray-600 text-sm mb-5 leading-relaxed">Once published, your Sitebuilder platform becomes your advertisers&apos; dedicated self-serve environment:</p>
+                      <p className="text-gray-600 text-sm mb-5 leading-relaxed">{tr("Once published, your Sitebuilder platform becomes your advertisers' dedicated self-serve environment:")}</p>
                       <ul className="space-y-4">
                         {sbAdvertiserSteps.map((step, i) => (
                           <motion.li key={i} initial={{ opacity: 0, x: 12 }} whileInView={{ opacity: 1, x: 0 }} transition={{ duration: 0.35, delay: i * 0.08 }} viewport={{ once: true }}
@@ -768,8 +776,8 @@ export default function MWStudioClient({ caseStudies = [], product, partnerLogos
                 <div className="bg-blue-900 text-white rounded-md p-8 sm:p-10 mb-8">
                   <div className="grid lg:grid-cols-2 gap-10 items-center">
                     <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }} viewport={{ once: true }}>
-                      <h3 className="text-2xl sm:text-3xl font-bold mb-4">Your Backend Is Built. Now Give It a Front Door.</h3>
-                      <p className="text-blue-200 mb-6 leading-relaxed">Sitebuilder adds a structured, advertiser-facing commercial layer on top of your existing infrastructure — without requiring any replacements.</p>
+                      <h3 className="text-2xl sm:text-3xl font-bold mb-4">{tr('Your Backend Is Built. Now Give It a Front Door.')}</h3>
+                      <p className="text-blue-200 mb-6 leading-relaxed">{tr('Sitebuilder adds a structured, advertiser-facing commercial layer on top of your existing infrastructure — without requiring any replacements.')}</p>
                       <ul className="space-y-3">
                         {sbBenefits.map((b, i) => (
                           <li key={i} className="flex items-start gap-3">
@@ -803,8 +811,8 @@ export default function MWStudioClient({ caseStudies = [], product, partnerLogos
 
                 {/* 3E: Final CTA */}
                 <div className="bg-white rounded-xl border border-gray-200 p-8 sm:p-10 text-center">
-                  <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">Launch Your Own OOH Storefront Interface</h3>
-                  <p className="text-gray-600 mb-6 max-w-2xl mx-auto">Create a branded, always-on buying experience that drives discovery, demand, and direct advertiser engagement.</p>
+                  <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">{tr('Launch Your Own OOH Storefront Interface')}</h3>
+                  <p className="text-gray-600 mb-6 max-w-2xl mx-auto">{tr('Create a branded, always-on buying experience that drives discovery, demand, and direct advertiser engagement.')}</p>
                   <div className="flex flex-col sm:flex-row justify-center gap-3">
                     <CTAButton href={product?.ctaLink || '/contact'} className="inline-flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-md font-semibold text-sm hover:bg-blue-700 transition-colors">
                       {t('ui.products.getStarted')} <ArrowRightIcon className="w-4 h-4" />

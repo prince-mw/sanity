@@ -3,6 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ChevronRight, TrendingUp } from 'lucide-react';
+import { usePageTr } from '@/i18n/usePageTr';
 
 const BLUEPRINT_GRID_STYLE = {
   backgroundSize: '32px 32px',
@@ -17,16 +18,17 @@ const DARK_GRID_STYLE = {
 };
 
 export const DataPlanningSection: React.FC = () => {
+  const { tr } = usePageTr();
   return (
     <section className="relative py-14 sm:py-16 lg:py-20 bg-[#f8f9fc] overflow-hidden border-b border-[#e2e8f0]" style={BLUEPRINT_GRID_STYLE} id="data-planning-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#062068] tracking-tight leading-tight mb-4">
-            Stop Guessing. Start Planning With Data.
+            {tr('Stop Guessing. Start Planning With Data.')}
           </h2>
           <p className="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
-            Use live inventory, audience and location signals, and forecasting to make smarter OOH decisions before you commit budget.
+            {tr('Use live inventory, audience and location signals, and forecasting to make smarter OOH decisions before you commit budget.')}
           </p>
         </div>
 
@@ -37,10 +39,10 @@ export const DataPlanningSection: React.FC = () => {
             <div className="bg-[#0e2154] rounded-xl p-5 border border-[#1e3474] flex-1 flex flex-col justify-between">
               <div>
                 <span className="text-[10px] font-bold tracking-widest text-[#93c5fd] uppercase block mb-1">
-                  Where to Buy
+                  {tr('Where to Buy')}
                 </span>
-                <h3 className="text-lg lg:text-xl font-bold text-white mb-1">Live Inventory</h3>
-                <p className="text-xs text-[#a5b4fc] mb-4">Find locations that fit your campaign.</p>
+                <h3 className="text-lg lg:text-xl font-bold text-white mb-1">{tr('Live Inventory')}</h3>
+                <p className="text-xs text-[#a5b4fc] mb-4">{tr('Find locations that fit your campaign.')}</p>
 
                 <div className="h-32 bg-[#06122e] rounded-lg border border-[#192b5e] relative overflow-hidden flex items-center justify-center p-3 mb-4">
                   <div className="absolute inset-0 opacity-40" style={DARK_GRID_STYLE} />
@@ -60,9 +62,9 @@ export const DataPlanningSection: React.FC = () => {
               </div>
 
               <div className="pt-3 border-t border-[#1a2d67] flex items-center justify-between text-xs">
-                <span className="text-[#889bcc] text-[11px]">Filtered Sites</span>
+                <span className="text-[#889bcc] text-[11px]">{tr('Filtered Sites')}</span>
                 <span className="font-sans font-semibold text-white bg-[#142861] px-2 py-0.5 rounded border border-[#233c82]">
-                  1,245 available
+                  {tr('1,245 available')}
                 </span>
               </div>
             </div>
@@ -77,16 +79,16 @@ export const DataPlanningSection: React.FC = () => {
             <div className="bg-[#0e2154] rounded-xl p-5 border border-[#1e3474] flex-1 flex flex-col justify-between">
               <div>
                 <span className="text-[10px] font-bold tracking-widest text-[#93c5fd] uppercase block mb-1">
-                  Who to Reach
+                  {tr('Who to Reach')}
                 </span>
-                <h3 className="text-lg lg:text-xl font-bold text-white mb-1">Audience Insights</h3>
-                <p className="text-xs text-[#a5b4fc] mb-4">Understand who your locations can reach.</p>
+                <h3 className="text-lg lg:text-xl font-bold text-white mb-1">{tr('Audience Insights')}</h3>
+                <p className="text-xs text-[#a5b4fc] mb-4">{tr('Understand who your locations can reach.')}</p>
 
                 <div className="space-y-2.5 mb-4">
                   <div className="bg-[#06122e] rounded-lg p-3 border border-[#192b5e] flex items-center justify-between">
                     <div>
-                      <div className="text-[10px] text-[#889bcc] uppercase font-medium">Target Affix Index</div>
-                      <div className="text-xs text-[#cbd5e1] mt-0.5">High Income Indexing</div>
+                      <div className="text-[10px] text-[#889bcc] uppercase font-medium">{tr('Target Affix Index')}</div>
+                      <div className="text-xs text-[#cbd5e1] mt-0.5">{tr('High Income Indexing')}</div>
                     </div>
                     <div className="text-2xl font-bold text-emerald-400 font-sans bg-[#06322b] px-3 py-1 rounded border border-[#0d594b]">
                       142
@@ -95,20 +97,20 @@ export const DataPlanningSection: React.FC = () => {
 
                   <div className="bg-[#06122e] rounded-lg p-3 border border-[#192b5e] flex items-center justify-between">
                     <div>
-                      <div className="text-[10px] text-[#889bcc] uppercase font-medium">Audience Concentration</div>
-                      <div className="text-xs text-[#cbd5e1] mt-0.5">Prime CBD Mobility</div>
+                      <div className="text-[10px] text-[#889bcc] uppercase font-medium">{tr('Audience Concentration')}</div>
+                      <div className="text-xs text-[#cbd5e1] mt-0.5">{tr('Prime CBD Mobility')}</div>
                     </div>
                     <div className="text-sm font-bold text-emerald-400 bg-[#06322b] px-3 py-1.5 rounded border border-[#0d594b] flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      High
+                      {tr('High')}
                     </div>
                   </div>
                 </div>
               </div>
 
               <div className="pt-3 border-t border-[#1a2d67] flex items-center justify-between text-xs">
-                <span className="text-[#889bcc] text-[11px]">Data Source</span>
-                <span className="text-[#93c5fd] font-medium text-[11px]">Telco + GPS Mobility</span>
+                <span className="text-[#889bcc] text-[11px]">{tr('Data Source')}</span>
+                <span className="text-[#93c5fd] font-medium text-[11px]">{tr('Telco + GPS Mobility')}</span>
               </div>
             </div>
 
@@ -122,16 +124,16 @@ export const DataPlanningSection: React.FC = () => {
             <div className="bg-[#0e2154] rounded-xl p-5 border border-[#1e3474] flex-1 flex flex-col justify-between">
               <div>
                 <span className="text-[10px] font-bold tracking-widest text-[#93c5fd] uppercase block mb-1">
-                  What to Expect
+                  {tr('What to Expect')}
                 </span>
-                <h3 className="text-lg lg:text-xl font-bold text-white mb-1">Campaign Forecasts</h3>
-                <p className="text-xs text-[#a5b4fc] mb-4">See potential reach, impressions, and frequency.</p>
+                <h3 className="text-lg lg:text-xl font-bold text-white mb-1">{tr('Campaign Forecasts')}</h3>
+                <p className="text-xs text-[#a5b4fc] mb-4">{tr('See potential reach, impressions, and frequency.')}</p>
 
                 <div className="h-32 bg-[#06122e] rounded-lg border border-[#192b5e] relative overflow-hidden flex flex-col justify-between p-2.5 mb-4">
                   <div className="absolute inset-0 opacity-30" style={DARK_GRID_STYLE} />
 
                   <div className="flex items-center justify-between z-10">
-                    <span className="text-[9px] font-sans text-[#889bcc] tracking-wider uppercase">Forecasted Reach</span>
+                    <span className="text-[9px] font-sans text-[#889bcc] tracking-wider uppercase">{tr('Forecasted Reach')}</span>
                     <div className="bg-[#453208] text-[#fbbf24] border border-[#78540d] text-[10px] font-bold px-2 py-0.5 rounded font-sans flex items-center gap-1">
                       <TrendingUp className="w-2.5 h-2.5" />
                       <span>+84%</span>
@@ -169,8 +171,8 @@ export const DataPlanningSection: React.FC = () => {
               </div>
 
               <div className="pt-3 border-t border-[#1a2d67] flex items-center justify-between text-xs">
-                <span className="text-[#889bcc] text-[11px] font-bold uppercase tracking-wider">Cumulative Reach Curve</span>
-                <span className="font-sans font-semibold text-[#fbbf24]">4 Weeks</span>
+                <span className="text-[#889bcc] text-[11px] font-bold uppercase tracking-wider">{tr('Cumulative Reach Curve')}</span>
+                <span className="font-sans font-semibold text-[#fbbf24]">{tr('4 Weeks')}</span>
               </div>
             </div>
           </div>

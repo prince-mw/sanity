@@ -9,6 +9,7 @@ import CaseStudiesSection from "@/components/CaseStudiesSection"
 import { getDisplayIntegrations, DisplayIntegration } from '@/data/default-integrations'
 import type { SanityProduct } from "@/sanity/lib/fetch"
 import { useLocale } from "@/i18n/LocaleContext"
+import { usePageTr } from "@/i18n/usePageTr"
 
 interface MWActivateClientProps {
   caseStudies?: any[]
@@ -57,6 +58,8 @@ const BoltIcon = ({ className }: { className?: string }) => (
 
 export default function MWActivate({ caseStudies = [], product, partnerLogos }: MWActivateClientProps) {
   const { t } = useLocale()
+  const { tr, deep } = usePageTr()
+  const tp = deep(product)
   const [activeMode, setActiveMode] = useState<'owners' | 'buyers'>('owners')
   const [systemStatus] = useState({
     online: true,
@@ -66,15 +69,15 @@ export default function MWActivate({ caseStudies = [], product, partnerLogos }: 
   })
 
   // CMS-driven hero content with fallbacks
-  const heroTitle = product?.heroTitle || 'MW Activate'
-  const heroSubtitle = product?.heroSubtitle || 'A Complete Demand-Side Platform for DOOH and In-Store Retail Media Advertising'
-  const heroDescription = product?.description || 'Launch and optimize campaigns instantly with AI-powered automation that delivers'
-  const ctaText = product?.ctaText || t('ui.products.bookDemo')
+  const heroTitle = tp?.heroTitle || 'MW Activate'
+  const heroSubtitle = tp?.heroSubtitle || tr('A Complete Demand-Side Platform for DOOH and In-Store Retail Media Advertising')
+  const heroDescription = tp?.description || tr('Launch and optimize campaigns instantly with AI-powered automation that delivers')
+  const ctaText = tp?.ctaText || t('ui.products.bookDemo')
   const ctaLink = product?.ctaLink || '/contact'
-  const heroStats = product?.heroStats?.length ? product.heroStats : null
+  const heroStats = tp?.heroStats?.length ? tp.heroStats : null
   const integrations = getDisplayIntegrations(product?.integrations, partnerLogos)
 
-  const defaultOwnersFeatures = [
+  const defaultOwnersFeatures = deep([
     {
       icon: ServerStackIcon,
       title: "Inventory Management System",
@@ -99,9 +102,9 @@ export default function MWActivate({ caseStudies = [], product, partnerLogos }: 
       description: "Instant booking system with real-time availability, automated contracts, and payment processing.",
       metrics: { bookings: "247", speed: "<2min", satisfaction: "4.9/5" }
     }
-  ]
+  ])
 
-  const defaultBuyersFeatures = [
+  const defaultBuyersFeatures = deep([
     {
       icon: RocketIcon,
       title: "Campaign Launch System",
@@ -126,10 +129,10 @@ export default function MWActivate({ caseStudies = [], product, partnerLogos }: 
       description: "Browse available inventory, compare locations, and book premium OOH spots in real-time.",
       metrics: { inventory: "8.4K", response: "<15ms", savings: "23%" }
     }
-  ]
+  ])
 
   // CMS-driven features via detailPageSections with fallback
-  const ownersCmsSection = product?.detailPageSections?.find(s => s.sectionKey === 'owners')
+  const ownersCmsSection = deep(product?.detailPageSections?.find(s => s.sectionKey === 'owners'))
   const ownersFeatures = ownersCmsSection?.items?.length
     ? ownersCmsSection.items.map((f, i) => ({
         icon: defaultOwnersFeatures[i]?.icon || ServerStackIcon,
@@ -139,7 +142,7 @@ export default function MWActivate({ caseStudies = [], product, partnerLogos }: 
       }))
     : defaultOwnersFeatures
 
-  const buyersCmsSection = product?.detailPageSections?.find(s => s.sectionKey === 'buyers')
+  const buyersCmsSection = deep(product?.detailPageSections?.find(s => s.sectionKey === 'buyers'))
   const buyersFeatures = buyersCmsSection?.items?.length
     ? buyersCmsSection.items.map((f, i) => ({
         icon: defaultBuyersFeatures[i]?.icon || RocketIcon,
@@ -180,7 +183,7 @@ export default function MWActivate({ caseStudies = [], product, partnerLogos }: 
               
               <p className="text-xl md:text-2xl mb-8 leading-relaxed text-blue-100">
                 {heroDescription}
-                <span className="text-yellow-300 font-semibold"> +167% ROI improvement</span> while you sleep.
+                <span className="text-yellow-300 font-semibold"> {tr('+167% ROI improvement')}</span> {tr('while you sleep.')}
               </p>
 
               {/* CTA Button */}
@@ -223,18 +226,18 @@ export default function MWActivate({ caseStudies = [], product, partnerLogos }: 
               {/* Live Activity Feed */}
               <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h4 className="font-semibold text-white/90">Live Optimizations</h4>
+                  <h4 className="font-semibold text-white/90">{tr('Live Optimizations')}</h4>
                   <div className="flex items-center gap-2">
                     <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                    <span className="text-xs text-green-300">Live</span>
+                    <span className="text-xs text-green-300">{tr('Live')}</span>
                   </div>
                 </div>
                 <div className="space-y-3">
-                  {[
+                  {deep([
                     { action: 'Bid adjusted', client: 'E-commerce', impact: '+24% conv.', time: '1m ago' },
                     { action: 'Budget shifted', client: 'Travel Brand', impact: '$8K optimized', time: '3m ago' },
                     { action: 'Creative rotated', client: 'Tech Startup', impact: '+31% CTR', time: '6m ago' }
-                  ].map((activity, index) => (
+                  ]).map((activity, index) => (
                     <motion.div
                       key={index}
                       initial={{ opacity: 0, x: 20 }}
@@ -270,11 +273,10 @@ export default function MWActivate({ caseStudies = [], product, partnerLogos }: 
             className="text-center mb-16"
           >
             <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              Intelligent Campaign Activation
+              {tr('Intelligent Campaign Activation')}
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              From launch to optimization, MW Activate handles every aspect of campaign 
-              management with AI-powered automation and real-time performance enhancement.
+              {tr('From launch to optimization, MW Activate handles every aspect of campaign management with AI-powered automation and real-time performance enhancement.')}
             </p>
           </motion.div>
 
@@ -318,12 +320,12 @@ export default function MWActivate({ caseStudies = [], product, partnerLogos }: 
             className="text-center mb-16"
           >
             <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              OOH {activeMode === 'owners' ? 'Media Owner' : 'Buyer'} Platform
+              {activeMode === 'owners' ? tr('OOH Media Owner Platform') : tr('OOH Buyer Platform')}
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
               {activeMode === 'owners' 
-                ? 'Maximize revenue across your OOH network with intelligent inventory management and automated optimization.'
-                : 'Launch and optimize OOH campaigns with real-time booking, audience targeting, and performance analytics.'}
+                ? tr('Maximize revenue across your OOH network with intelligent inventory management and automated optimization.')
+                : tr('Launch and optimize OOH campaigns with real-time booking, audience targeting, and performance analytics.')}
             </p>
           </motion.div>
 
@@ -475,11 +477,10 @@ export default function MWActivate({ caseStudies = [], product, partnerLogos }: 
             className="text-center mb-12"
           >
             <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              Command Center Operations
+              {tr('Command Center Operations')}
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Monitor system health, active connections, and real-time processing 
-              across the entire OOH marketplace network.
+              {tr('Monitor system health, active connections, and real-time processing across the entire OOH marketplace network.')}
             </p>
           </motion.div>
 
@@ -493,21 +494,21 @@ export default function MWActivate({ caseStudies = [], product, partnerLogos }: 
               className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100"
             >
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-semibold text-gray-900">System Status</h3>
+                <h3 className="text-lg font-semibold text-gray-900">{tr('System Status')}</h3>
                 <div className="flex items-center gap-2">
                   <span className="flex h-2.5 w-2.5">
                     <span className="animate-ping absolute inline-flex h-2.5 w-2.5 rounded-full bg-green-400 opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
                   </span>
-                  <span className="text-green-600 text-sm font-medium">ONLINE</span>
+                  <span className="text-green-600 text-sm font-medium">{tr('ONLINE')}</span>
                 </div>
               </div>
 
               {/* Server Rack Node Grid */}
               <div className="bg-gray-50 rounded-xl p-6 mb-6 border border-gray-200">
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-gray-600 text-xs uppercase tracking-wider font-medium">Infrastructure Nodes</span>
-                  <span className="text-gray-500 text-xs">12 Active</span>
+                  <span className="text-gray-600 text-xs uppercase tracking-wider font-medium">{tr('Infrastructure Nodes')}</span>
+                  <span className="text-gray-500 text-xs">{tr('12 Active')}</span>
                 </div>
                 
                 {/* Node Grid */}
@@ -548,9 +549,9 @@ export default function MWActivate({ caseStudies = [], product, partnerLogos }: 
                       {/* Tooltip */}
                       <div className="opacity-0 group-hover:opacity-100 absolute -top-12 left-1/2 -translate-x-1/2 bg-white text-gray-900 text-xs px-3 py-2 rounded-lg whitespace-nowrap z-10 transition-opacity shadow-lg border border-gray-200">
                         <div className="font-semibold">{node.id}</div>
-                        <div className="text-gray-500">Load: {node.load}%</div>
+                        <div className="text-gray-500">{tr('Load:')} {node.load}%</div>
                         <div className={node.status === 'healthy' ? 'text-green-600' : 'text-yellow-600'}>
-                          {node.status === 'healthy' ? '● Healthy' : '● High Load'}
+                          {node.status === 'healthy' ? tr('● Healthy') : tr('● High Load')}
                         </div>
                       </div>
                     </motion.div>
@@ -562,14 +563,14 @@ export default function MWActivate({ caseStudies = [], product, partnerLogos }: 
                   <div className="flex items-center gap-4">
                     <div className="flex items-center gap-1.5">
                       <div className="w-2 h-2 rounded-full bg-green-500" />
-                      <span className="text-gray-600 text-xs">Healthy: 11</span>
+                      <span className="text-gray-600 text-xs">{tr('Healthy: 11')}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <div className="w-2 h-2 rounded-full bg-yellow-500" />
-                      <span className="text-gray-600 text-xs">Warning: 1</span>
+                      <span className="text-gray-600 text-xs">{tr('Warning: 1')}</span>
                     </div>
                   </div>
-                  <span className="text-gray-500 text-xs">Avg Load: 73%</span>
+                  <span className="text-gray-500 text-xs">{tr('Avg Load: 73%')}</span>
                 </div>
               </div>
 
@@ -583,7 +584,7 @@ export default function MWActivate({ caseStudies = [], product, partnerLogos }: 
                   className="bg-blue-50 rounded-xl p-4 text-center"
                 >
                   <div className="text-2xl font-bold text-blue-600">12.8K</div>
-                  <div className="text-xs text-gray-600 mt-1">Connections</div>
+                  <div className="text-xs text-gray-600 mt-1">{tr('Connections')}</div>
                 </motion.div>
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
@@ -593,7 +594,7 @@ export default function MWActivate({ caseStudies = [], product, partnerLogos }: 
                   className="bg-purple-50 rounded-xl p-4 text-center"
                 >
                   <div className="text-2xl font-bold text-purple-600">2.4TB</div>
-                  <div className="text-xs text-gray-600 mt-1">Data Processed</div>
+                  <div className="text-xs text-gray-600 mt-1">{tr('Data Processed')}</div>
                 </motion.div>
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
@@ -603,7 +604,7 @@ export default function MWActivate({ caseStudies = [], product, partnerLogos }: 
                   className="bg-green-50 rounded-xl p-4 text-center"
                 >
                   <div className="text-2xl font-bold text-green-600">99.97%</div>
-                  <div className="text-xs text-gray-600 mt-1">Uptime</div>
+                  <div className="text-xs text-gray-600 mt-1">{tr('Uptime')}</div>
                 </motion.div>
               </div>
             </motion.div>
@@ -617,18 +618,18 @@ export default function MWActivate({ caseStudies = [], product, partnerLogos }: 
               className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100"
             >
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-semibold text-gray-900">Network Performance</h3>
-                <span className="text-xs text-gray-400">Last 7 days</span>
+                <h3 className="text-lg font-semibold text-gray-900">{tr('Network Performance')}</h3>
+                <span className="text-xs text-gray-400">{tr('Last 7 days')}</span>
               </div>
 
               {/* Heatmap Grid */}
               <div className="space-y-4">
-                {[
+                {deep([
                   { label: "Transaction Speed", value: "<15ms", cells: [95, 98, 92, 99, 97, 94, 98] },
                   { label: "System Reliability", value: "99.97%", cells: [99, 99, 98, 99, 99, 99, 99] },
                   { label: "Network Capacity", value: "8.4K/10K", cells: [72, 78, 85, 82, 88, 84, 84] },
                   { label: "Response Time", value: "12ms", cells: [88, 92, 95, 90, 96, 93, 95] }
-                ].map((metric, rowIndex) => (
+                ]).map((metric, rowIndex) => (
                   <motion.div
                     key={metric.label}
                     initial={{ opacity: 0, x: -10 }}
@@ -681,7 +682,7 @@ export default function MWActivate({ caseStudies = [], product, partnerLogos }: 
                 <div className="flex gap-1.5 flex-1">
                   {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
                     <div key={day} className="flex-1 text-center text-xs text-gray-400">
-                      {day}
+                      {tr(day)}
                     </div>
                   ))}
                 </div>
@@ -690,7 +691,7 @@ export default function MWActivate({ caseStudies = [], product, partnerLogos }: 
               {/* Heatmap Legend */}
               <div className="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-gray-500">Performance:</span>
+                  <span className="text-xs text-gray-500">{tr('Performance:')}</span>
                   <div className="flex items-center gap-1">
                     <div className="w-4 h-4 rounded bg-red-400" />
                     <div className="w-4 h-4 rounded bg-orange-400" />
@@ -698,14 +699,14 @@ export default function MWActivate({ caseStudies = [], product, partnerLogos }: 
                     <div className="w-4 h-4 rounded bg-green-400" />
                     <div className="w-4 h-4 rounded bg-green-500" />
                   </div>
-                  <span className="text-xs text-gray-400">Low → High</span>
+                  <span className="text-xs text-gray-400">{tr('Low → High')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="flex h-2 w-2">
                     <span className="animate-ping absolute inline-flex h-2 w-2 rounded-full bg-green-400 opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
                   </span>
-                  <span className="text-xs text-gray-500">Live</span>
+                  <span className="text-xs text-gray-500">{tr('Live')}</span>
                 </div>
               </div>
             </motion.div>
@@ -724,14 +725,14 @@ export default function MWActivate({ caseStudies = [], product, partnerLogos }: 
               viewport={{ once: true }}
             >
               <div className="inline-flex items-center gap-2 bg-blue-100 px-4 py-2 rounded-full mb-6">
-                <span className="text-blue-600 font-medium text-sm">{integrations.length}+ Integrations</span>
+                <span className="text-blue-600 font-medium text-sm">{integrations.length}+ {tr('Integrations')}</span>
               </div>
               <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-                Don&apos;t Replace.
-                <span className="block text-blue-600">Integrate.</span>
+                {tr("Don't Replace.")}
+                <span className="block text-blue-600">{tr('Integrate.')}</span>
               </h2>
               <p className="text-xl text-gray-600 mb-8 leading-relaxed">
-                MW Activate connects seamlessly with your existing ad tech stack. No rip-and-replace—just instant activation from day one.
+                {tr('MW Activate connects seamlessly with your existing ad tech stack. No rip-and-replace—just instant activation from day one.')}
               </p>
 
               <div className="grid grid-cols-2 gap-4">
@@ -740,7 +741,7 @@ export default function MWActivate({ caseStudies = [], product, partnerLogos }: 
                     <svg className="w-5 h-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <span className="text-gray-700">{category}</span>
+                    <span className="text-gray-700">{tr(category)}</span>
                   </div>
                 ))}
               </div>
