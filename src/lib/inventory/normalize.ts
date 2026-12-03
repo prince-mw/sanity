@@ -19,8 +19,7 @@ const level = (r: InventoryRecord, n: number) =>
   (r as unknown as Record<string, string | null | undefined>)[`adminLevel${n}Name`]?.trim() || null
 
 /**
- * Placeholder records the inventory team creates while testing. Sandeep, 13 Nov
- * 2026: staging is all test data. Patterns from the hygiene scan of 14 Nov
+ * Placeholder records the inventory team creates while testing. Patterns from the hygiene scan of 14 Nov
  * (mw-inventory-hygiene/REPORT.md): "TEST - …", "DisplayInventory1016b34",
  * "Import Classic…/Import Digital 2026-09-30…", "QA THIS IS MY DATA 23",
  * "FLEET CLASSIC CHECK", "Classic Check 7508", "test123", "… qa …", "digital invnetory", "single board", and names ending in a random hex code ("Kelantan Rive1d562").
@@ -151,8 +150,6 @@ export function toPublicSite(r: InventoryRecord, levels: LevelMap): PublicSite |
     addressFromMap: where.fromMap,
     lat: point?.lat ?? null, lng: point?.lng ?? null,
     photos,
-    // Street View only when there's no photo and the pin is trusted (no-pin sites have no point).
-    streetView: !photos.length && point && r.streetView?.panoId ? { panoId: r.streetView.panoId, heading: r.streetView.lat != null && r.streetView.lng != null ? bearing({ lat: r.streetView.lat, lng: r.streetView.lng }, point) : 0, date: r.streetView.date ?? null } : null,
     audience: r.audience ?? null,
     specs: specsOf(r) ?? null,
     sample: !!r.sample,
@@ -228,16 +225,17 @@ export const HOLD_REASONS = {
   'no-tiebreak': 'Stored state and map point disagree, and there is no address to decide',
   'single-signal': 'Only the stored state: the pin is a shared default and there is no address',
   'three-way': 'Stored state, map point and address all disagree',
-  'indoor-no-photo': 'Indoor site with no photo (Street View can only stand in outdoors)',
+  'missing-photo': 'No photo',
 } as const
 
 /**
- * Indoor sites need a real photo to show (Rif, 14 Nov 2026): Street View can
- * stand in for an outdoor face, never for a screen inside a mall or station.
- * They wait on the staff dashboard for onboarding to add one.
+ * A site needs a photo to be on the website, indoor or outdoor (Rif, 30 Nov 2026:
+ * Street View cancelled; "anything without a photo don't pull"). It stays in the
+ * staff dashboard so onboarding can add one. A video or an empty link is not a photo:
+ * the same test toPublicSite uses for what it shows.
  */
 export const needsPhoto = (r: InventoryRecord) =>
-  !isOutdoorRecord(r) && !(r.medias ?? []).some(m => m.url) && !r.thumbnailUrl
+  !(r.medias ?? []).some(isImage) && !r.thumbnailUrlOriginal?.trim() && !r.thumbnailUrl?.trim()
 export type HoldReason = keyof typeof HOLD_REASONS
 
 /**
@@ -267,12 +265,6 @@ export function placementOf(r: InventoryRecord, address: AddressRules | null, de
   return { record: r, display: 'hold', reason, source: P ? 'point' : 'stored' }
 }
 
-/** Compass bearing in degrees from `a` to `b` (0 = north), to point the Street View camera at the site. */
-export function bearing(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
-  const r = Math.PI / 180, dl = (b.lng - a.lng) * r
-  const y = Math.sin(dl) * Math.cos(b.lat * r), x = Math.cos(a.lat * r) * Math.sin(b.lat * r) - Math.sin(a.lat * r) * Math.cos(b.lat * r) * Math.cos(dl)
-  return Math.round(((Math.atan2(y, x) / r) + 360) % 360)
-}
 
 /** A big city from the country guide: its own page instead of (part of) its state. */
 export type BigCity = { name: string; lat: number; lng: number; state: string | null }

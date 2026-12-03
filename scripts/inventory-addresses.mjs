@@ -36,7 +36,7 @@ const pointOf = r => {
 const LANDMARK = /\b(mall|plaza|centre|center|city|square|sentral|station|stesen|terminal|airport|hospital|university|universiti|tower|menara|wisma|complex|kompleks|market|pasar|stadium|park)\b/i
 
 /** Nominatim's parts as one address line: street, neighbourhood, postcode town, state. */
-function lineOf(a) {
+export function lineOf(a) {
   if (!a) return null
   const street = [a.house_number, a.road ?? a.pedestrian ?? a.highway].filter(Boolean).join(' ')
   // A named landmark only (a mall, station, hospital…): "KFC, Jalan…" would read as if the screen were in the shop.

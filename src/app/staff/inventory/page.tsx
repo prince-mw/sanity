@@ -53,6 +53,7 @@ export default async function StaffInventoryPage({ searchParams }: { searchParam
         <div className="mw-container">
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-sm font-bold uppercase tracking-wider text-cyan-300">Moving Walls team</span>
+            <Link href={`/staff/inventory/photos?country=${country}`} className="text-sm text-blue-100 underline">Sites without a photo</Link>
             <Link href="/staff/proposals" className="text-sm text-blue-100 underline">Proposals</Link>
             <span className="ml-auto text-sm text-blue-100">{staff.name} · <Link href="/api/staff/login?off=1" prefetch={false} className="underline">Sign out</Link></span>
           </div>

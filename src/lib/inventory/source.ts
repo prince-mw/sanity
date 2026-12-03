@@ -13,6 +13,7 @@ import { isPublishable, placementOf, defaultPins, isOutdoorRecord, needsPhoto, t
 import { countrySnapshot, snapshotIndex, snapshotVersion, englishNames } from './snapshot'
 import { listCorrections, correctionsStamp } from './corrections'
 import { applyCorrections, type Correction } from './correctionsCore'
+import { addressStamp, withPinAddress } from './addressCheck'
 import type { InventoryRecord, LevelMap, PublicSite } from './types'
 
 /** A snapshot of the live (production) API is in place. */
@@ -20,8 +21,8 @@ const liveSnapshot = () => { const i = snapshotIndex(); return !!i && !i.staging
 
 /**
  * True while the pages show anything other than live inventory: the built-in
- * sample, or the staging API (Sandeep, 13 Nov 2026: staging holds test
- * inventory only). Such pages carry noindex and SAMPLE tags.
+ * sample, or the staging API (a separate environment, not in
+ * sync with production: Sandeep, 16 Nov 2026). Such pages carry noindex and SAMPLE tags.
  */
 export const usingSample = () => !liveSnapshot()
 
@@ -75,7 +76,7 @@ const placeRules = (countrySlug: string, kept: { r: InventoryRecord; s: PublicSi
 const normalised = new Map<string, { version: string; sites: PublicSite[] }>()
 
 function countrySites(countrySlug: string, corrections: Correction[] = []): PublicSite[] {
-  const version = `${snapshotVersion(countrySlug)}|${correctionsStamp(corrections)}|${Object.keys(englishNames(countrySlug)).length}`
+  const version = `${snapshotVersion(countrySlug)}|${correctionsStamp(corrections)}|${Object.keys(englishNames(countrySlug)).length}|${addressStamp(countrySlug)}`
   const key = `${countrySlug}:${inventoryEnabled()}`
   const hit = normalised.get(key)
   if (hit && hit.version === version) return hit.sites
@@ -104,6 +105,8 @@ function countrySites(countrySlug: string, corrections: Correction[] = []): Publ
       const p = placementOf(r, address, pins.has(r.geoms?.[0] ?? '') && isOutdoorRecord(r))
       return p.display === 'hold' ? [] : [p.record]
     })
+    // After placement, which still reads the API's own address.
+    .map(r => withPinAddress(countrySlug, r))
     .flatMap(r => { const s = toPublicSite(r, levels); return s ? [{ r, s }] : [] })
   const rules = placeRules(countrySlug, kept)
   const base = rules ? kept.map(({ r, s }) => placeOf(r, s, rules)) : kept.map(({ s }) => s)

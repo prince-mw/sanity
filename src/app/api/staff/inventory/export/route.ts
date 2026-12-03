@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { readStaff } from '@/lib/staff/auth'
 import { staffSites } from '@/lib/inventory/staffInventory'
+import { pointKey } from '@/lib/inventory/addressCheck'
 import { CORRECTABLE } from '@/lib/inventory/correctionsCore'
 
 // CSV for the onboarding team (Rif, 14 Nov 2026: fix the source, so our
@@ -23,8 +24,8 @@ export async function GET(req: NextRequest) {
   const rows: unknown[][] = kind === 'corrections'
     ? [['status', 'referenceId', 'siteId', 'site name', 'field', 'API value', 'correct value', 'reason', 'corrected by', 'corrected at'],
        ...corrections.filter(c => c.status !== 'fixed-at-source').map(c => [c.status, byId.get(c.siteId)?.raw.referenceId ?? '', c.siteId, c.siteName, CORRECTABLE[c.field].label, c.apiValue ?? '', c.value, c.reason, c.byName, c.at.slice(0, 10)])]
-    : [['severity', 'issue', 'referenceId', 'siteId', 'site name', 'stored state', 'map point state', 'address'],
-       ...sites.flatMap(s => s.issues.filter(i => i.onboarding).map(i => [i.severity, i.label, s.raw.referenceId ?? '', s.raw.id, s.raw.name, s.raw.adminLevel1Name ?? '', s.raw.resolved?.adminLevel1Name ?? '', s.raw.address ?? '']))]
+    : [['severity', 'issue', 'referenceId', 'siteId', 'site name', 'stored state', 'map point state', 'address', 'map pin (lat, long)'],
+       ...sites.flatMap(s => s.issues.filter(i => i.onboarding).map(i => [i.severity, i.label, s.raw.referenceId ?? '', s.raw.id, s.raw.name, s.raw.adminLevel1Name ?? '', s.raw.resolved?.adminLevel1Name ?? '', s.raw.address ?? '', pointKey(s.raw) ?? '']))]
   const name = `${country}-${kind}-${new Date().toISOString().slice(0, 10)}.csv`
   return new NextResponse(csv(rows), { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="${name}"`, 'cache-control': 'no-store' } })
 }

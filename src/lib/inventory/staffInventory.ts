@@ -10,7 +10,9 @@ import { isPublishable, isTestRecord, placementOf, defaultPins, isOutdoorRecord,
 import { englishNames } from './snapshot'
 import { listCorrections } from './corrections'
 import { applyCorrections, statusOf, type Correction, type CorrectionStatus } from './correctionsCore'
-import { issuesOf, type Issue } from './hygiene'
+import { issue, issuesOf, type Issue } from './hygiene'
+import { addressVerdicts, pointKey, withPinAddress } from './addressCheck'
+import { sharedPins, type SharedPin } from './sharedPins'
 import { sitesFor } from './source'
 import type { InventoryRecord, PublicSite } from './types'
 
@@ -27,6 +29,8 @@ export type StaffSite = {
   hold: HoldReason | null
   /** The English name the website uses, when the API name was translated. */
   englishName: string | null
+  /** Other outdoor sites on exactly the same map pin (3 or more in all). */
+  sharedPin: SharedPin | null
 }
 
 export async function staffCountries() {
@@ -44,20 +48,33 @@ export async function staffSites(country: string): Promise<{ sites: StaffSite[];
   const pages = new Map((await sitesFor(country)).map(s => [s.id, s]))
   const pins = defaultPins(snap.records.filter(isPublishable))
   const english = englishNames(country)
+  const shared = sharedPins(snap.records.filter(isPublishable))
+  const verdicts = addressVerdicts(country)
   const sites: StaffSite[] = snap.records.filter(r => isPublishable(r) || (!isTestRecord(r) && bySite.has(r.id))).map(raw => {
     const list = bySite.get(raw.id) ?? []
     const applied = list.length ? applyCorrections(raw, list) : raw
     const locked = (applied as { placeLocked?: boolean }).placeLocked
     const where = locked ? { record: applied, source: 'staff' as const, display: 'show' as Display, reason: null as HoldReason | null } : placementOf(applied, address, pins.has(applied.geoms?.[0] ?? '') && isOutdoorRecord(applied))
-    // Indoor with no photo: held until onboarding adds one (same rule as source.ts).
-    const placed = needsPhoto(applied) ? { ...where, display: 'hold' as Display, reason: 'indoor-no-photo' as HoldReason } : where
+    // No photo: held until onboarding adds one (same rule as source.ts).
+    const placed = needsPhoto(applied) ? { ...where, display: 'hold' as Display, reason: 'missing-photo' as HoldReason } : where
     const statuses = list.map(c => statusOf(c, raw))
     const p = pages.get(raw.id)
+    // A held site isn't on the website, so nothing is replaced there.
+    const shown = placed.display === 'hold' ? placed.record : withPinAddress(country, placed.record)
+    // Feedback for onboarding (Rif, 30 Nov 2026). A staff-corrected pin or address is settled, so it isn't listed.
+    const pin = list.some(c => c.field === 'point') ? null : shared.get(raw.id) ?? null
+    const v = verdicts[raw.id]
+    const wrong = !!v?.wrong && v.address === (applied.address ?? '').trim() && v.point === pointKey(raw)
+    const extra: Issue[] = [
+      ...(pin ? [{ ...issue(pin.names > 1 ? 'shared-pin' : 'shared-pin-same'), label: pin.names > 1 ? `Map pin shared by ${pin.sites} outdoor sites with ${pin.names} different names` : `Map pin shared by ${pin.sites} outdoor sites with the same name` }] : []),
+      ...(wrong ? [{ ...issue('address-wrong'), label: shown !== placed.record ? `Address is in another state than its pin (${v.state}): replaced from the pin` : `Address and map pin are in different states (pin: ${v.state}): which is right?` }] : []),
+    ]
     return {
-      raw, shown: placed.record, source: placed.source,
+      raw, shown, sharedPin: pin, source: placed.source,
       page: p ? { cityName: p.cityName, citySlug: p.citySlug, areaName: p.areaName, areaSlug: p.areaSlug, slug: p.slug } : null,
       // A long Malay direction that now has a short English name is no longer a naming issue.
-      issues: issuesOf(raw, placed.record, placed.source, address, statuses, placed.display, placed.reason).filter(i => !(i.code === 'long-name' && english[raw.name ?? ''] && english[raw.name ?? ''].length <= 60)),
+      // A replaced address is reported as wrong, not also as missing.
+      issues: [...extra, ...issuesOf(raw, shown, placed.source, address, statuses, placed.display, placed.reason)].filter(i => !(wrong && shown !== placed.record && (i.code === 'address-from-pin' || i.code === 'no-address'))).filter(i => !(i.code === 'long-name' && english[raw.name ?? ''] && english[raw.name ?? ''].length <= 60)),
       display: placed.display, hold: placed.reason,
       englishName: raw.name && english[raw.name] && english[raw.name] !== raw.name ? english[raw.name] : null,
       corrections: list.map((c, i) => ({ ...c, status: statuses[i] })),
