@@ -34,12 +34,20 @@ export default async function StaffProposalsPage({ searchParams }: { searchParam
   const countryName = (slug: string) => MARKETS.find(m => m.countrySlug === slug)?.countryName ?? slug
   const count = <K extends string>(items: typeof all, key: (p: typeof all[number]) => K) => { const m = new Map<K, number>(); for (const p of items) m.set(key(p), (m.get(key(p)) ?? 0) + 1); return [...m.entries()].sort((a, b) => b[1] - a[1]) }
   const byCountry = count(all, p => p.brief.countrySlug)
-  const byOwner = count(all, p => p.owner?.name ?? OWNER.name)
+  // owner counts live on the owner chips (Rif, 12 Nov 2026: the names were shown twice)
+  const ownerCount = (email: string) => all.filter(p => (p.owner?.email ?? OWNER.email) === email).length
   const byStatus = count(all, p => p.status)
   const thisMonth = all.filter(p => monthKey(p.createdAt) === monthKey(new Date().toISOString())).length
   const link = (q: Record<string, string | undefined>) => { const u = new URLSearchParams(); for (const [k, v] of Object.entries({ owner, country: sp.country, status: sp.status, ...q })) if (v && v !== 'all') u.set(k, v); const s = u.toString(); return `/staff/proposals${s ? `?${s}` : ''}` }
   const chip = (on: boolean) => `mw-tap inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${on ? 'border-[#2563eb] bg-[#2563eb] text-white' : 'border-gray-300 bg-white text-gray-700 hover:border-[#2563eb]'}`
 
+  // what the team should act on: client asked for changes, plans waiting 3+ days, approved plans with no creative yet
+  const DAY = 86_400_000, now = Date.now()
+  const needs = [
+    ['Changes requested', all.filter(p => p.status === 'changes-requested').length, link({ status: 'changes-requested' })],
+    ['For review over 3 days', all.filter(p => p.status === 'sent' && now - new Date(p.updatedAt).getTime() > 3 * DAY).length, link({ status: 'sent' })],
+    ['Approved, no creative yet', all.filter(p => p.status === 'approved' && !p.creative).length, link({ status: 'approved' })],
+  ] as const
   return (
     <div className="bg-white text-gray-900">
       <section className="bg-[#2563eb] text-white mw-hero-top pb-8">
@@ -60,7 +68,7 @@ export default async function StaffProposalsPage({ searchParams }: { searchParam
 
       <section className="bg-gray-50 mw-section-sm">
         <div className="mw-container grid gap-6 lg:grid-cols-3">
-          {[['By country', byCountry.map(([k, n]) => [countryName(k), n, link({ country: k })] as const)], ['By owner', byOwner.map(([k, n]) => [k, n, link({ owner: marketLeads().find(p => p.name === k)?.email ?? (k === OWNER.name ? OWNER.email : 'all') })] as const)], ['By status', byStatus.map(([k, n]) => [STATUS[k]?.label ?? k, n, link({ status: k })] as const)]].map(([title, items]) => (
+          {[['By country', byCountry.map(([k, n]) => [countryName(k), n, link({ country: k })] as const)], ['Needs a reply', needs], ['By status', byStatus.map(([k, n]) => [STATUS[k]?.label ?? k, n, link({ status: k })] as const)]].map(([title, items]) => (
             <div key={String(title)} className="rounded-2xl border border-gray-200 bg-white p-5">
               <h2 className="text-sm font-bold uppercase tracking-wider text-gray-500">{title}</h2>
               <ul className="mt-3 space-y-1.5">
@@ -76,9 +84,9 @@ export default async function StaffProposalsPage({ searchParams }: { searchParam
         <div className="mw-container">
           <div className="mb-5 flex flex-wrap items-center gap-2">
             <span className="mr-1 text-sm font-semibold text-gray-700">Owner</span>
-            <Link href={link({ owner: 'all' })} className={chip(owner === 'all')}>Everyone</Link>
-            {marketLeads().map(p => <Link key={p.email} href={link({ owner: p.email })} className={chip(owner === p.email)}>{p.name} · {p.title}</Link>)}
-            <Link href={link({ owner: OWNER.email })} className={chip(owner === OWNER.email)}>{OWNER.name} (fallback)</Link>
+            <Link href={link({ owner: 'all' })} className={chip(owner === 'all')}>Everyone <span className="ml-1.5 opacity-80">{all.length}</span></Link>
+            {marketLeads().map(p => <Link key={p.email} href={link({ owner: p.email })} className={chip(owner === p.email)}>{p.name} · {p.title} <span className="ml-1.5 opacity-80">{ownerCount(p.email)}</span></Link>)}
+            <Link href={link({ owner: OWNER.email })} className={chip(owner === OWNER.email)}>{OWNER.name} (fallback) <span className="ml-1.5 opacity-80">{ownerCount(OWNER.email)}</span></Link>
             {(sp.country || sp.status) && <Link href={link({ country: undefined, status: undefined })} className="ml-2 text-xs font-semibold text-[#2563eb] hover:underline">Clear country/status</Link>}
           </div>
           {rows.length === 0 ? <p className="text-gray-600">No proposals match.</p> : (

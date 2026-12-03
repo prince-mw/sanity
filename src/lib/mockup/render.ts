@@ -35,7 +35,7 @@ const portrait = (site: PublicSite) => /unipole|portrait|panel|kiosk/i.test(`${s
 
 const luminance = (hex: string) => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255 }
 
-type Assets = { logo: HTMLImageElement | null; own: Media | null }
+type Assets = { logo: HTMLImageElement | null; own: Media | null; photo?: HTMLImageElement | null }
 
 /** The creative on a canvas, sized for the site: our layout at the face's shape, their file at the screen's spec. */
 export function creativeCanvas(c: Creative, a: Assets, spec: CreativeSpec, aspect: number, into = document.createElement('canvas')): HTMLCanvasElement {
@@ -43,7 +43,7 @@ export function creativeCanvas(c: Creative, a: Assets, spec: CreativeSpec, aspec
   const W = 1200, H = Math.max(300, Math.min(Math.round(1200 / aspect), 2000))
   const dark = luminance(c.accent) < 0.5
   const mark = a.logo ?? (c.brand ? wordmark(c.brand, dark ? '#ffffff' : '#111111') : null)
-  drawCreative(into, { width: W, height: H, photo: null, logo: mark, tagline: c.tagline || ' ', accent: c.accent, template: c.template })
+  drawCreative(into, { width: W, height: H, photo: a.photo ?? null, logo: mark, tagline: c.tagline || ' ', accent: c.accent, template: c.template })
   return into
 }
 
@@ -66,7 +66,8 @@ export function useSiteMockup(site: PublicSite, siteFace: SiteFace | null | unde
     if (!creative) { setAssets(null); return }
     const logo = creative.mode === 'make' && creative.logoUrl ? cachedImage(creative.logoUrl).catch(() => null) : Promise.resolve(null)
     const own = creative.mode === 'own' && creative.own ? (creative.own.kind === 'video' ? loadVideo(creative.own.url).catch(() => null) : cachedImage(creative.own.url).catch(() => null)) : Promise.resolve(null)
-    Promise.all([logo, own]).then(([l, o]) => { if (!gone) setAssets({ logo: l, own: o as Media | null }) })
+    const photo = creative.mode === 'make' && creative.photoUrl ? cachedImage(creative.photoUrl).catch(() => null) : Promise.resolve(null)
+    Promise.all([logo, own, photo]).then(([l, o, ph]) => { if (!gone) setAssets({ logo: l, own: o as Media | null, photo: ph }) })
     return () => { gone = true }
   }, [creative])
 

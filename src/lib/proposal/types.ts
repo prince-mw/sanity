@@ -35,6 +35,9 @@ export type Creative = {
   mode: 'make' | 'own'
   brand: string; tagline: string; accent: string; template: 'band' | 'split' | 'poster'
   logoUrl: string | null
+  /** Background photo for our layout: a Pexels stock photo (with its credit) or one they uploaded. */
+  photoUrl?: string | null
+  photoCredit?: { name: string; url: string } | null
   own: { url: string; kind: 'image' | 'video'; width: number; height: number; name: string } | null
   fit: 'letterbox' | 'fill'
   by: 'staff' | 'client'; byName: string; at: string

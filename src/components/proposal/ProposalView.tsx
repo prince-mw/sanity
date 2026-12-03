@@ -109,7 +109,7 @@ export function ProposalView({ view, canEdit, pagedIds, demo = false }: { view: 
     if (demo) {
       const pc = payload.creative
       setCreative({ mode: pc.mode ?? 'make', brand: pc.brand ?? '', tagline: pc.tagline ?? '', accent: pc.accent ?? '#1B1E2B', template: pc.template ?? 'band', fit: pc.fit ?? 'letterbox', by: 'client', byName: '', at: new Date().toISOString(),
-        logoUrl: pc.logo ?? pc.logoUrl ?? null, own: pc.ownFile && pc.own ? { ...pc.own, url: pc.ownFile } : pc.own ?? null })
+        logoUrl: pc.logo ?? pc.logoUrl ?? null, photoUrl: pc.photoFile ?? pc.photoUrl ?? null, photoCredit: pc.photoCredit ?? null, own: pc.ownFile && pc.own ? { ...pc.own, url: pc.ownFile } : pc.own ?? null })
       setCreativeOpen(false); setCreativeNote('Saved (sample proposal: this page only).'); resolve(true); return
     }
     setSavingCreative(true); setError(null)

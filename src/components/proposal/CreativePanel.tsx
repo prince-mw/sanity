@@ -7,7 +7,7 @@
 // request stays small).
 
 import { useMemo, useState } from 'react'
-import { Film, Palette, Ruler, Upload, Wand2 } from 'lucide-react'
+import { Film, Image as ImageIcon, Palette, RefreshCw, Ruler, Upload, Wand2 } from 'lucide-react'
 import type { PublicSite } from '@/lib/inventory/types'
 import type { Creative, SiteFace } from '@/lib/proposal/types'
 import { loadImage, sampleAccent } from '@/lib/mockup/compose'
@@ -15,8 +15,10 @@ import { creativeSpec, fitReport, specSentence } from '@/lib/mockup/spec'
 import { SiteMockup } from './SiteMockup'
 import { compressVideo } from '@/lib/mockup/compressVideo'
 
-export type CreativePayload = { creative: Partial<Creative> & { logo?: string; ownFile?: string }; }
+export type CreativePayload = { creative: Partial<Creative> & { logo?: string; ownFile?: string; photoFile?: string }; }
 
+type StockPhoto = { id: number; src: string; thumb: string; alt: string; credit: string; creditUrl: string }
+const INDUSTRIES = ['Retail', 'Food & beverage', 'Property', 'Automotive', 'Finance', 'Telco & tech', 'Travel', 'Beauty', 'Entertainment', 'Education', 'Healthcare', 'Other']
 const TEMPLATES: { id: Creative['template']; label: string }[] = [{ id: 'band', label: 'Band' }, { id: 'split', label: 'Split' }, { id: 'poster', label: 'Poster' }]
 // What one request to the proposal API can carry (PLAYBOOK F22). Bigger videos are shrunk in the browser first.
 const MAX_VIDEO_BYTES = 4 * 1024 * 1024
@@ -57,6 +59,13 @@ export function CreativePanel({ site, face, initial, who, onSave, saving = false
   const [template, setTemplate] = useState<Creative['template']>(initial?.template ?? 'band')
   const [logoUrl, setLogoUrl] = useState<string | null>(initial?.logoUrl ?? null)   // existing URL or a new data URL
   const [logoNew, setLogoNew] = useState<string | null>(null)
+  // background photo (our layout): Pexels stock or their own upload
+  const [industry, setIndustry] = useState('')
+  const [photos, setPhotos] = useState<StockPhoto[]>([])
+  const [searching, setSearching] = useState(false)
+  const [photoUrl, setPhotoUrl] = useState<string | null>(initial?.photoUrl ?? null)
+  const [photoNew, setPhotoNew] = useState<string | null>(null)
+  const [photoCredit, setPhotoCredit] = useState<Creative['photoCredit']>(initial?.photoCredit ?? null)
   const [own, setOwn] = useState<Creative['own']>(initial?.own ?? null)
   const [ownNew, setOwnNew] = useState<string | null>(null)
   const [fit, setFit] = useState<Creative['fit']>(initial?.fit ?? 'letterbox')
@@ -70,8 +79,26 @@ export function CreativePanel({ site, face, initial, who, onSave, saving = false
   const draft: Creative | null = useMemo(() => {
     const base = { brand, tagline, accent, template, fit, by: who, byName: '', at: '' }
     if (mode === 'own') return own ? { ...base, mode: 'own', logoUrl: null, own } : null
-    return brand || tagline || logoUrl ? { ...base, mode: 'make', logoUrl, own: null } : null
-  }, [mode, brand, tagline, accent, template, fit, logoUrl, own, who])
+    return brand || tagline || logoUrl ? { ...base, mode: 'make', logoUrl, photoUrl, photoCredit, own: null } : null
+  }, [mode, brand, tagline, accent, template, fit, logoUrl, photoUrl, photoCredit, own, who])
+
+  const findPhotos = async () => {
+    if (!tagline.trim() && !industry) return
+    setSearching(true)
+    try {
+      const r = await fetch('/api/mockup/photos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tagline, industry }) })
+      const j = await r.json().catch(() => ({ photos: [] }))
+      setPhotos(j.photos ?? [])
+    } finally { setSearching(false) }
+  }
+  // the photo search hands back proxied addresses (/api/mockup/photo?u=…); keep the original Pexels URL — the renderer proxies it once, and the save route only accepts Pexels or our CDN
+  const rawPhoto = (src: string) => { const m = /^\/api\/mockup\/photo\?u=(.+)$/.exec(src); return m ? decodeURIComponent(m[1]) : src }
+  const pickPhoto = (p: StockPhoto | null) => { setPhotoUrl(p ? rawPhoto(p.src) : null); setPhotoNew(null); setPhotoCredit(p ? { name: p.credit, url: p.creditUrl } : null) }
+  const onOwnPhoto = async (file: File | undefined) => {
+    if (!file) return
+    if (file.size > 15 * 1024 * 1024) { setError('Please use a photo under 15 MB.'); return }
+    try { const d = await fileToDataUrl(file, 'image'); setPhotoUrl(d.url); setPhotoNew(d.url); setPhotoCredit(null); setError(null) } catch { setError('That file could not be read as an image.') }
+  }
 
   const onLogo = async (file: File | undefined) => {
     if (!file) return
@@ -104,7 +131,7 @@ export function CreativePanel({ site, face, initial, who, onSave, saving = false
   const save = async () => {
     if (!draft) { setError(mode === 'own' ? 'Upload an image or a video.' : 'Add a logo, a brand name or a tagline.'); return }
     setError(null)
-    const ok = await onSave({ creative: { mode, brand, tagline, accent, template, fit, logoUrl: logoNew ? null : logoUrl, logo: logoNew ?? undefined, own: own ? { ...own, url: ownNew ? '' : own.url } : null, ownFile: ownNew ?? undefined } })
+    const ok = await onSave({ creative: { mode, brand, tagline, accent, template, fit, logoUrl: logoNew ? null : logoUrl, logo: logoNew ?? undefined, photoUrl: photoNew ? null : photoUrl, photoFile: photoNew ?? undefined, photoCredit, own: own ? { ...own, url: ownNew ? '' : own.url } : null, ownFile: ownNew ?? undefined } })
     if (ok) { setLogoNew(null); setOwnNew(null) }
   }
 
@@ -131,6 +158,37 @@ export function CreativePanel({ site, face, initial, who, onSave, saving = false
             <label className="block"><span className="text-sm font-semibold text-gray-700">Tagline</span>
               <input value={tagline} onChange={e => setTagline(e.target.value.slice(0, 60))} className={input} placeholder="e.g. The scent of the city" />
               <span className="mt-1 block text-xs text-gray-500">{60 - tagline.length} characters left</span></label>
+            <div>
+              <span className="text-sm font-semibold text-gray-700">Background photo <span className="font-normal text-gray-400">(optional)</span></span>
+              <div className="mt-1 flex gap-2">
+                <select value={industry} onChange={e => setIndustry(e.target.value)} className={`${input} mt-0 flex-1`} aria-label="Industry">
+                  <option value="">Industry…</option>
+                  {INDUSTRIES.map(i => <option key={i}>{i}</option>)}
+                </select>
+                <button type="button" onClick={findPhotos} disabled={searching || (!tagline.trim() && !industry)} className="mw-tap inline-flex items-center gap-2 rounded-lg bg-[#2563eb] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
+                  {searching ? <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ImageIcon className="h-4 w-4" aria-hidden="true" />} Find photos
+                </button>
+              </div>
+              {photos.length > 0 && (
+                <ul className="mt-3 grid grid-cols-4 gap-2">
+                  <li><button type="button" onClick={() => pickPhoto(null)} aria-pressed={!photoUrl} className={`mw-tap flex aspect-[4/3] w-full items-center justify-center rounded-lg border-2 text-xs font-semibold ${!photoUrl ? 'border-[#2563eb]' : 'border-gray-200'}`} style={{ background: accent, color: '#fff' }}>No photo</button></li>
+                  {photos.slice(0, 3).map(p => (
+                    <li key={p.id}>
+                      <button type="button" onClick={() => pickPhoto(p)} aria-pressed={photoUrl === rawPhoto(p.src)} title={p.alt} className={`mw-tap block aspect-[4/3] w-full overflow-hidden rounded-lg border-2 ${photoUrl === rawPhoto(p.src) ? 'border-[#2563eb]' : 'border-gray-200'}`}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={p.thumb} alt={p.alt} className="h-full w-full object-cover" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <label className="mt-2 inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#2563eb] hover:underline">
+                <Upload className="h-4 w-4" aria-hidden="true" /> or upload your own photo
+                <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={e => onOwnPhoto(e.target.files?.[0])} />
+              </label>
+              {photoUrl && photoCredit && <p className="mt-1 text-xs text-gray-500">Photo by {photoCredit.name} on <a className="underline" href={photoCredit.url} target="_blank" rel="noopener">Pexels</a></p>}
+              {photoUrl && !photoCredit && <p className="mt-1 text-xs text-gray-500">Your own photo. <button type="button" onClick={() => pickPhoto(null)} className="underline">Remove</button></p>}
+            </div>
             <div className="flex flex-wrap items-center gap-2"><span className="mr-1 text-sm font-semibold text-gray-700">Layout</span>{TEMPLATES.map(t => <button key={t.id} type="button" aria-pressed={template === t.id} onClick={() => setTemplate(t.id)} className={chip(template === t.id)}>{t.label}</button>)}</div>
             <label className="flex items-center gap-3"><Palette className="h-5 w-5 text-[#2563eb]" aria-hidden="true" /><span className="text-sm font-semibold text-gray-700">Colour</span>
               <input type="color" value={accent} onChange={e => setAccent(e.target.value)} className="mw-tap h-10 w-14 cursor-pointer rounded border border-gray-300 bg-white p-1" aria-label="Accent colour" /></label>
