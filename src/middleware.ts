@@ -153,6 +153,14 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
+  // Pages in a language the site menu doesn't have (-ms/-th/-vi): only the <html lang> follows the page.
+  const htmlLang = normalizedPath.match(/^\/locations\/[a-z0-9-]+-(ms|th|vi)(\/|$)/)?.[1]
+  if (htmlLang) {
+    const requestHeaders = new Headers(request.headers)
+    requestHeaders.set('x-page-html-lang', htmlLang)
+    return NextResponse.next({ request: { headers: requestHeaders } })
+  }
+
   return NextResponse.next()
 }
 

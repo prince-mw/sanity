@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import { Suspense } from "react";
-import { draftMode } from "next/headers";
+import { draftMode, headers } from "next/headers";
 import HeaderWrapper from "@/components/HeaderWrapper";
 import Footer from "@/components/Footer";
 import GlobalCTA from "@/components/GlobalCTA";
@@ -156,9 +156,12 @@ export default async function RootLayout({
   ]);
 
   const initialLocale: Locale = await getRequestLocale();
+  // Pages written in a language that isn't a site language (e.g. /locations/thailand-th) still declare
+  // their own language; the menu keeps the visitor's language. Set by middleware.
+  const htmlLang = (await headers()).get('x-page-html-lang') || initialLocale;
 
   return (
-    <html lang={initialLocale} className="scroll-smooth">
+    <html lang={htmlLang} className="scroll-smooth">
       <head>
         {/* Google Site Verification - CMS override if available */}
         {analyticsConfig?.googleSiteVerification && (
