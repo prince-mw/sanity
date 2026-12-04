@@ -156,9 +156,16 @@ export async function middleware(request: NextRequest) {
   return NextResponse.next()
 }
 
-// Only Bahasa Indonesia location pages for now (the -ms/-th/-vi pages' languages aren't site languages).
+// Translated pages whose language is also a site language. The -ms/-th/-vi pages aren't (menu stays visitor's language).
+//   /locations/japan-ja, /locations/china-zh/beijing, /locations/americas-es, /locations/indonesia-id/jakarta …
+//   /blog/…-zh posts, and root landing pages like /japan-transit-media-guide-ja
 function pageLocaleForPath(path: string): string | null {
-  if (/^\/locations\/[a-z0-9-]+-id(\/|$)/.test(path)) return 'id'
+  const loc = path.match(/^\/locations\/[a-z0-9-]+-(zh|ja|id|es|pt|ko)(\/|$)/)
+  if (loc) return loc[1]
+  const blog = path.match(/^\/blog\/[A-Za-z0-9-]+-(zh|ja|ko)$/)
+  if (blog) return blog[1]
+  const root = path.match(/^\/[A-Za-z0-9-]+-(ja|zh|ko)$/)
+  if (root) return root[1]
   return null
 }
 
