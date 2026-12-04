@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import type { FunnelStep, Metric, MetricFormat, OverviewAction, OverviewPart, OverviewPiece, ProgressGroup, TabSummary } from '@/lib/insights/overview'
 import type { RangeKey } from '@/lib/insights/ranges'
-import { TABS, type TabKey } from '@/lib/insights/tabs'
+import { TABS, tabUrl, type TabKey } from '@/lib/insights/tabs'
 import { Delta, Kpi, nf, pct, usd } from './ui'
 import { TargetsWarning } from './PipelineTab'
 
@@ -24,15 +24,16 @@ const HEADLINE: [OverviewPart, number][] = [['site', 2], ['leads', 3], ['content
 const ACTION_PARTS: OverviewPart[] = ['site', 'campaigns', 'content', 'blog']
 /** Each source's card, for its loading box and for "couldn't load" (Ads, Pipeline and Blog cards are left out then) */
 const CARD: Record<OverviewPart, { key: TabKey; title: string; failed?: string }> = {
-  site: { key: 'locations', title: 'Location pages', failed: 'Google Analytics data couldn’t load.' },
-  campaigns: { key: 'campaigns', title: 'Email campaigns', failed: 'Zoho Analytics data couldn’t load.' },
+  site: { key: 'locations', title: 'Hyperlocal', failed: 'Google Analytics data couldn’t load.' },
+  campaigns: { key: 'campaigns', title: 'Newsletters', failed: 'Zoho Analytics data couldn’t load.' },
   ads: { key: 'ads', title: 'Ads' },
   leads: { key: 'leads', title: 'Leads & Deals', failed: 'Zoho CRM data couldn’t load.' },
   pipeline: { key: 'pipeline', title: 'Pipeline & Targets' },
   content: { key: 'content', title: 'Content', failed: 'Content data couldn’t load.' },
   blog: { key: 'blog', title: 'Blog findings' },
 }
-const tabOrder = (k: TabKey) => TABS.findIndex((t) => t.key === k)
+// Blog findings sits at the bottom of Content, so its card follows Content's
+const tabOrder = (k: TabKey) => (k === 'blog' ? TABS.findIndex((t) => t.key === 'content') + 0.5 : TABS.findIndex((t) => t.key === k))
 
 async function loadPiece(part: OverviewPart, range: RangeKey): Promise<OverviewPiece> {
   const url = `/api/internal-insights/overview?part=${part}&range=${encodeURIComponent(range)}`
@@ -82,7 +83,7 @@ function MetricRow({ m }: { m: Metric }) {
 }
 
 export default function OverviewTab({ range, withPipeline }: { range: RangeKey; withPipeline: boolean }) {
-  const tabHref = (tab: string) => `/internal-insights?tab=${tab}&range=${range}`
+  const tabHref = (tab: TabKey) => tabUrl(tab, range)
   const parts = PART_ORDER.filter((p) => withPipeline || p !== 'pipeline')
   const [pieces, setPieces] = useState<Partial<Record<OverviewPart, OverviewPiece>>>({})
 
@@ -311,7 +312,7 @@ export default function OverviewTab({ range, withPipeline }: { range: RangeKey; 
       <section className="rounded-2xl border border-gray-200 bg-white p-5">
         <h2 className="font-semibold text-gray-900 mb-2">How the numbers work</h2>
         <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-600">
-          <li>Every number here comes from the other tabs for the same dates; open a tab for the detail and its own notes. Roadmap &amp; execution isn&apos;t included.</li>
+          <li>Every number here comes from the other tabs for the same dates; open a tab for the detail and its own notes. Execution isn&apos;t included.</li>
           <li><strong>Website leads</strong> are form fills recorded by Google Analytics; <strong>CRM leads</strong> are what reached Zoho CRM, so the two can differ.</li>
           <li><strong>Deals and deal value</strong> belong to the period their lead came in, so recent periods grow as leads turn into deals.</li>
           <li><strong>Blog findings</strong> is a fixed 12-month audit, and the <strong>revenue target</strong> bar and <strong>Pipeline &amp; Targets</strong> card cover the whole year, so their numbers don&apos;t change with the dates.</li>

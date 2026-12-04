@@ -99,8 +99,8 @@ function actionsOf(tab: TabKey, label: string, items: Omit<OverviewAction, 'tab'
 
 /** Shown on the card when a source fails to load. Ads, Pipeline and Blog just leave their card out. */
 const UNAVAILABLE: Partial<Record<OverviewPart, TabSummary>> = {
-  site: { key: 'locations', title: 'Location pages', metrics: [], unavailable: 'Google Analytics data couldn’t load.' },
-  campaigns: { key: 'campaigns', title: 'Email campaigns', metrics: [], unavailable: 'Zoho Analytics data couldn’t load.' },
+  site: { key: 'locations', title: 'Hyperlocal', metrics: [], unavailable: 'Google Analytics data couldn’t load.' },
+  campaigns: { key: 'campaigns', title: 'Newsletters', metrics: [], unavailable: 'Zoho Analytics data couldn’t load.' },
   leads: { key: 'leads', title: 'Leads & Deals', metrics: [], unavailable: 'Zoho CRM data couldn’t load.' },
   content: { key: 'content', title: 'Content', metrics: [], unavailable: 'Content data couldn’t load.' },
 }
@@ -123,7 +123,7 @@ export function buildOverviewPiece<P extends OverviewPart>(part: P, data: Overvi
           { label: 'Form fills', value: s.current.leads, format: 'number', note: 'Google Analytics' },
         ],
         tab: {
-          key: 'locations', title: 'Location pages',
+          key: 'locations', title: 'Hyperlocal',
           metrics: [
             { label: 'Real visits', value: l.current.realSessions, prev: l.previous.realSessions, format: 'number' },
             { label: 'Leads', value: l.current.leads, prev: l.previous.leads, format: 'number', note: `${l.current.paidLeads} paid` },
@@ -131,7 +131,7 @@ export function buildOverviewPiece<P extends OverviewPart>(part: P, data: Overvi
           ],
           win: first(site.working), concern: first(site.notWorking),
         },
-        ...actionsOf('locations', 'Location pages', site.actions || [], statuses),
+        ...actionsOf('locations', 'Hyperlocal', site.actions || [], statuses),
       }
     }
     case 'leads': {
@@ -188,7 +188,7 @@ export function buildOverviewPiece<P extends OverviewPart>(part: P, data: Overvi
           { label: 'Visits from email', value: c.current.visits, prev: c.previous.visits, format: 'number', note: `${c.current.campaigns} campaign${c.current.campaigns === 1 ? '' : 's'} sent`, info: 'Website visits from email campaigns (Google Analytics).' },
         ],
         tab: {
-          key: 'campaigns', title: 'Email campaigns',
+          key: 'campaigns', title: 'Newsletters',
           metrics: [
             { label: 'Campaigns sent', value: c.current.campaigns, prev: c.previous.campaigns, format: 'number' },
             { label: 'Open rate', value: c.current.openRate, prev: c.previous.openRate, format: 'percent', points: true },
@@ -196,7 +196,7 @@ export function buildOverviewPiece<P extends OverviewPart>(part: P, data: Overvi
           ],
           win: first(c.working), concern: first(c.notWorking),
         },
-        ...actionsOf('campaigns', 'Email campaigns', c.actions || [], statuses),
+        ...actionsOf('campaigns', 'Newsletters', c.actions || [], statuses),
       }
     }
     case 'ads': {

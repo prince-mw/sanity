@@ -157,7 +157,7 @@ export default function ContentTab({ data, statuses }: { data: ContentDashboard;
       {/* Headline numbers */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6" aria-label="Headline numbers for content">
         <Kpi label="Content readers" value={nf(c.readers)} cur={c.readers} prev={p.readers} note={c.botReaders ? `${nf(c.botReaders)} bot visits removed` : 'blogs + case studies'}
-          info="People who read a blog or case study on movingwalls.com in this period (Google Analytics users, added up per page). Bot bursts from data-centre cities are removed, as on the Location pages tab." />
+          info="People who read a blog or case study on movingwalls.com in this period (Google Analytics users, added up per page). Bot bursts from data-centre cities are removed, as on the Hyperlocal tab." />
         <Kpi label="Enquiries from content" value={nf(c.leads)} cur={c.leads} prev={p.leads}
           info="Website forms sent from a blog or case study page (each form records the page it was sent from), plus, for older leads, forms sent in a visit that started on one." />
         <Kpi label="Content published" value={nf(c.published)} cur={c.published} prev={p.published} note="blogs + case studies"

@@ -18,7 +18,7 @@ export default function AdsTab({ data, websiteLeads }: { data: AdsDashboard; web
   const p = data.previous
   const money = (n: number, decimals = 0) => fmtMoney(data.currency, n, decimals)
   const ads = data.source === 'google-ads'
-  // Leads from paid-ad visits only, as on the Location pages tab
+  // Leads from paid-ad visits only, as on the Hyperlocal tab
   const paidLeads = (websiteLeads || []).filter((s) => s.paid > 0).map((s) => ({ ...s, leads: s.paid }))
   const updated = data.adsUpdatedAt ? new Date(data.adsUpdatedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : null
 
@@ -168,7 +168,7 @@ export default function AdsTab({ data, websiteLeads }: { data: AdsDashboard; web
       {websiteLeads && (
         <section className="mb-8">
           <h2 className="text-lg font-bold text-[#062068] mb-1">Leads from paid ads by market and city</h2>
-          <p className="text-sm text-gray-500 mb-3">Website form fills from paid-ad visits, credited to the page they were sent from, as on the Location pages tab.</p>
+          <p className="text-sm text-gray-500 mb-3">Website form fills from paid-ad visits, credited to the page they were sent from, as on the Hyperlocal tab.</p>
           <LeadCards sources={paidLeads} />
         </section>
       )}
@@ -189,7 +189,7 @@ export default function AdsTab({ data, websiteLeads }: { data: AdsDashboard; web
               <li><strong>Ad spend is lower than the Google Ads bill.</strong> Google Analytics misses part of the spend (e.g. Performance Max).</li>
             </>
           )}
-          <li>The market and city lead cards also count other paid channels (e.g. paid social), as on the Location pages tab.</li>
+          <li>The market and city lead cards also count other paid channels (e.g. paid social), as on the Hyperlocal tab.</li>
           <li>Deals from ad leads aren&apos;t shown yet: the CRM doesn&apos;t record which campaign a lead came from.</li>
           <li>Refreshes every 6 hours · last refreshed {new Date(data.generatedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}.</li>
         </ul>

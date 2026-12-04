@@ -1,4 +1,5 @@
 import { Metadata } from 'next'
+import { redirect } from 'next/navigation'
 import { currentUser, googleSignIn } from '@/lib/insights/auth'
 import { getDashboard } from '@/lib/insights/data'
 import { getActionStatuses } from '@/lib/insights/actions'
@@ -25,6 +26,9 @@ import BlogTab from './BlogTab'
 import { getLeadsDashboard } from '@/lib/insights/leads'
 import LeadsTab from './LeadsTab'
 import OverviewTab from './OverviewTab'
+import { getAiVisibilityDashboard } from '@/lib/insights/aiVisibility'
+import { getAiTrackerData } from '@/lib/insights/aiTracker'
+import AiVisibilityTab from './AiVisibilityTab'
 
 // Internal, password-protected performance dashboard. Not in the sitemap, not linked anywhere,
 // and noindex (meta tag here + X-Robots-Tag header in next.config.ts). Deliberately NOT listed
@@ -107,6 +111,17 @@ async function AdsSection({ range }: { range: RangeKey }) {
   }
 }
 
+async function AiSection({ range }: { range: RangeKey }) {
+  if (!(await isInsightsConfigured())) return <Message title="Data connection is not configured." detail="Google settings are missing." />
+  try {
+    // The weekly AI answers (tracker sheet) don't depend on the dates; the tab still loads without them
+    const [data, tracker] = await Promise.all([getAiVisibilityDashboard(range), getAiTrackerData().catch(() => null)])
+    return <AiVisibilityTab data={data} tracker={tracker} />
+  } catch (err) {
+    return <Message title="Could not load AI assistant data from Google Analytics." detail={err instanceof Error ? err.message : String(err)} />
+  }
+}
+
 async function PipelineSection() {
   if (!(await isZohoConfigured())) return <Message title="Waiting for the Zoho Analytics connection." detail="Pipeline and target data will appear here once read-only Zoho Analytics access is set up." />
   try {
@@ -118,13 +133,22 @@ async function PipelineSection() {
   }
 }
 
+// Blog findings: the bottom section of the Content tab. A fixed snapshot, so the date buttons don't change it
+const BlogShell = ({ children }: { children: React.ReactNode }) => (
+  <section id="blog-findings" className="mt-12 scroll-mt-4 border-t-2 border-gray-200 pt-8">
+    <h2 className="text-2xl font-bold text-gray-900 mb-1">Blog findings</h2>
+    <p className="mb-5 text-sm text-gray-500">Blog content audit · snapshot 30 Oct 2026 · data 29 Oct 2025 – 29 Oct 2026 · doesn&apos;t change with the dates above</p>
+    {children}
+  </section>
+)
+
 async function BlogSection() {
   try {
     const [data, statuses] = await Promise.all([getBlogAudit(), getActionStatuses()])
-    if (!data) return <Message title="The blog audit isn't available." detail="The audit data could not be read from the CMS." />
-    return <BlogTab data={data} statuses={statuses} />
+    if (!data) return <BlogShell><Message title="The blog audit isn't available." detail="The audit data could not be read from the CMS." /></BlogShell>
+    return <BlogShell><BlogTab data={data} statuses={statuses} /></BlogShell>
   } catch (err) {
-    return <Message title="Could not load the blog audit." detail={err instanceof Error ? err.message : String(err)} />
+    return <BlogShell><Message title="Could not load the blog audit." detail={err instanceof Error ? err.message : String(err)} /></BlogShell>
   }
 }
 
@@ -134,20 +158,21 @@ export default async function InternalInsightsPage({ searchParams }: { searchPar
   if (user === null) return <InsightsLogin google={!!(await googleSignIn())} signinError={params.signin} />
 
   const range: RangeKey = parseRange(params.range)
+  // Blog findings moved to the bottom of the Content tab
+  if (params.tab === 'blog') redirect(`/internal-insights?tab=content&range=${range}#blog-findings`)
   // Restricted tabs (revenue targets) only for the Google accounts listed in the private settings
   const viewers = (await getInsightsConfig()).pipelineViewers
   const hiddenTabs = user && viewers.includes(user) ? [] : RESTRICTED_TABS
   const requested = TABS.some((t) => t.key === params.tab) ? (params.tab as TabKey) : DEFAULT_TAB
   const tab: TabKey = hiddenTabs.includes(requested) ? DEFAULT_TAB : requested
   const snapshot =
-    tab === 'blog' ? 'Snapshot audit · 30 Oct 2026 · data 29 Oct 2025 – 29 Oct 2026'
-    : tab === 'pipeline' ? `${TARGET_YEAR} targets · deals closing in ${TARGET_YEAR} · Zoho CRM, refreshed every 6 hours`
+    tab === 'pipeline' ? `${TARGET_YEAR} targets · deals closing in ${TARGET_YEAR} · Zoho CRM, refreshed every 6 hours`
     : undefined
 
   return (
     <InsightsShell user={user} tab={tab} range={range} period={tab === 'projects' ? calendarPeriods(range) : periods(range)} snapshot={snapshot} hiddenTabs={hiddenTabs}>
       {/* The Overview loads its data from the browser, one source at a time (OverviewTab), so it never waits here */}
-      {tab === 'overview' ? <OverviewTab range={range} withPipeline={!hiddenTabs.includes('pipeline')} /> : tab === 'campaigns' ? <CampaignsSection range={range} /> : tab === 'ads' ? <AdsSection range={range} /> : tab === 'leads' ? <LeadsSection range={range} /> : tab === 'pipeline' ? <PipelineSection /> : tab === 'content' ? <ContentSection range={range} /> : tab === 'blog' ? <BlogSection /> : tab === 'projects' ? <ProjectsSection range={range} /> : <LocationsTab range={range} />}
+      {tab === 'overview' ? <OverviewTab range={range} withPipeline={!hiddenTabs.includes('pipeline')} /> : tab === 'campaigns' ? <CampaignsSection range={range} /> : tab === 'ads' ? <AdsSection range={range} /> : tab === 'leads' ? <LeadsSection range={range} /> : tab === 'pipeline' ? <PipelineSection /> : tab === 'content' ? <><ContentSection range={range} /><BlogSection /></> : tab === 'ai' ? <AiSection range={range} /> : tab === 'projects' ? <ProjectsSection range={range} /> : <LocationsTab range={range} />}
     </InsightsShell>
   )
 }
