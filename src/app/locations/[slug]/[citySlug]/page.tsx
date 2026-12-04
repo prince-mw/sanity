@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import LocationDetailClient from '@/components/LocationDetailClient'
 import { getServerT } from '@/i18n/serverT'
 import { messagesMap, getMessage } from '@/i18n/messages'
+import { locationLabel } from '@/i18n/locationLabels'
 import { getCityBySlug, getAllCitySlugPairs, transformCityFull, getSanityImageUrl, getCitiesByCountry, transformCityForList, getLocationCardsBySlugs } from '@/sanity/lib/fetch'
 import { NEARBY_MARKETS, NEARBY_MARKETS_COPY } from '@/lib/nearbyMarkets'
 import { buildLocationJsonLd } from '@/lib/locationSchema'
@@ -103,7 +104,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
       <LocationDetailClient
         initialData={cityData}
         backHref={`/locations/${slug}`}
-        backLabel={getLocationPageLang(slug) === 'zh' ? '返回中国市场页面' : ((getLocationPageLang(slug) === 'ja' ? getMessage(messagesMap.ja, 'ui.locations.backTo') : t('ui.locations.backTo')) as string).replace('{name}', city.country?.country || 'Country')}
+        backLabel={getLocationPageLang(slug) === 'zh' ? '返回中国市场页面' : ((getLocationPageLang(slug) === 'en' ? t('ui.locations.backTo') : locationLabel(getLocationPageLang(slug), 'ui.locations.backTo', (k) => getMessage(messagesMap.en, k))) as string).replace('{name}', city.country?.country || 'Country')}
         lang={getLocationPageLang(slug)}
         pageType="city"
         relatedCities={relatedCities}

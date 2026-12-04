@@ -1,0 +1,614 @@
+[
+ {
+  "id": "s1",
+  "kind": "text",
+  "where": "billboardsDailyReachLabel",
+  "en": "Monthly Reach"
+ },
+ {
+  "id": "s2",
+  "kind": "text",
+  "where": "billboardsHeading",
+  "en": "Premium Billboard Locations in Bangkok"
+ },
+ {
+  "id": "s3",
+  "kind": "text",
+  "where": "billboardsMonthlyImpressionsLabel",
+  "en": "Monthly Impressions"
+ },
+ {
+  "id": "s4",
+  "kind": "text",
+  "where": "city",
+  "en": "Bangkok"
+ },
+ {
+  "id": "s5",
+  "kind": "text",
+  "where": "ctaButtonText",
+  "en": "Explore Bangkok DOOH"
+ },
+ {
+  "id": "s6",
+  "kind": "text",
+  "where": "description",
+  "en": "Digital screens across Siam Square One, the Siam Square gates and walking street, Chulalongkorn University and Silom."
+ },
+ {
+  "id": "s7",
+  "kind": "text",
+  "where": "faqs[0].answer",
+  "en": "Pricing depends on the screens, format and campaign length. Talk to our team for a plan and rates based on your audience and dates."
+ },
+ {
+  "id": "s8",
+  "kind": "text",
+  "where": "faqs[0].question",
+  "en": "How much does billboard advertising in Bangkok cost?"
+ },
+ {
+  "id": "s9",
+  "kind": "text",
+  "where": "faqs[1].answer",
+  "en": "Around Siam Square and Siam Square One, the Chulalongkorn University area and Silom."
+ },
+ {
+  "id": "s10",
+  "kind": "text",
+  "where": "faqs[1].question",
+  "en": "Where are the billboards in Bangkok?"
+ },
+ {
+  "id": "s11",
+  "kind": "text",
+  "where": "faqs[2].answer",
+  "en": "Yes. All 45 screens are available programmatically, so you can activate, adjust and measure campaigns without long fixed bookings."
+ },
+ {
+  "id": "s12",
+  "kind": "text",
+  "where": "faqs[2].question",
+  "en": "Can I run billboard advertising in Bangkok programmatically?"
+ },
+ {
+  "id": "s13",
+  "kind": "text",
+  "where": "faqs[3].answer",
+  "en": "Yes. One plan can run across every walkway, gate and pole screen in the district."
+ },
+ {
+  "id": "s14",
+  "kind": "text",
+  "where": "faqs[3].question",
+  "en": "Can I take over the whole Siam network?"
+ },
+ {
+  "id": "s15",
+  "kind": "text",
+  "where": "faqs[4].answer",
+  "en": "The two campus LEDs in the Chulalongkorn University area, combined with the Siam Square gates and walking street, where students meet and shop after class."
+ },
+ {
+  "id": "s16",
+  "kind": "text",
+  "where": "faqs[4].question",
+  "en": "Which screens are best for reaching students?"
+ },
+ {
+  "id": "s17",
+  "kind": "text",
+  "where": "faqs[5].answer",
+  "en": "Yes. One plan on the Moving Walls platform can run across Thailand, Singapore, Malaysia, Indonesia and more, with reporting by screen."
+ },
+ {
+  "id": "s18",
+  "kind": "text",
+  "where": "faqs[5].question",
+  "en": "Can I combine Bangkok with other Southeast Asian markets?"
+ },
+ {
+  "id": "s19",
+  "kind": "text",
+  "where": "fullDescription",
+  "en": "Looking for a billboard in Bangkok that proves its impact? Moving Walls helps brands reach Bangkok's shoppers, students and commuters through digital screens at Siam Square One, the Siam Square gates and walking street, the Chulalongkorn University area and Silom. Every campaign is bought programmatically and reported by screen."
+ },
+ {
+  "id": "s20",
+  "kind": "text",
+  "where": "heroImage.alt",
+  "en": "Digital screens on shopping malls at Siam Square in Bangkok"
+ },
+ {
+  "id": "s21",
+  "kind": "text",
+  "where": "heroTitle",
+  "en": "DOOH Advertising in Bangkok"
+ },
+ {
+  "id": "s22",
+  "kind": "text",
+  "where": "highVisibilityBillboards[0].description",
+  "en": "LED, 4800 × 960 px"
+ },
+ {
+  "id": "s23",
+  "kind": "text",
+  "where": "highVisibilityBillboards[0].location",
+  "en": "Siam Square, Bangkok"
+ },
+ {
+  "id": "s24",
+  "kind": "text",
+  "where": "highVisibilityBillboards[0].name",
+  "en": "BTS Main Entrance"
+ },
+ {
+  "id": "s25",
+  "kind": "text",
+  "where": "highVisibilityBillboards[1].description",
+  "en": "Portrait LED, 1418 × 2835 px"
+ },
+ {
+  "id": "s26",
+  "kind": "text",
+  "where": "highVisibilityBillboards[1].location",
+  "en": "Siam Square, Bangkok"
+ },
+ {
+  "id": "s27",
+  "kind": "text",
+  "where": "highVisibilityBillboards[1].name",
+  "en": "Siam Walking Street"
+ },
+ {
+  "id": "s28",
+  "kind": "text",
+  "where": "highVisibilityBillboards[2].description",
+  "en": "Urban LED panel, 1152 × 512 px"
+ },
+ {
+  "id": "s29",
+  "kind": "text",
+  "where": "highVisibilityBillboards[2].location",
+  "en": "Siam Square, Bangkok"
+ },
+ {
+  "id": "s30",
+  "kind": "text",
+  "where": "highVisibilityBillboards[2].name",
+  "en": "Siam Square Gate 3"
+ },
+ {
+  "id": "s31",
+  "kind": "text",
+  "where": "mediaTypes[0].name",
+  "en": "LED Billboards"
+ },
+ {
+  "id": "s32",
+  "kind": "text",
+  "where": "mediaTypes[1].name",
+  "en": "Walkway and mall LEDs"
+ },
+ {
+  "id": "s33",
+  "kind": "text",
+  "where": "mediaTypes[2].name",
+  "en": "Urban panels"
+ },
+ {
+  "id": "s34",
+  "kind": "text",
+  "where": "mediaTypes[3].name",
+  "en": "Light pole networks"
+ },
+ {
+  "id": "s35",
+  "kind": "text",
+  "where": "mediaTypes[4].name",
+  "en": "Campus screens"
+ },
+ {
+  "id": "s36",
+  "kind": "text",
+  "where": "mediaTypesHeading",
+  "en": "Outdoor Advertising Formats"
+ },
+ {
+  "id": "s37",
+  "kind": "pt",
+  "where": "sections[0].content (normal)",
+  "en": "Bangkok is Thailand's most populous area, with <a1>5.42 million registered residents</a1> in 2025."
+ },
+ {
+  "id": "s38",
+  "kind": "pt",
+  "where": "sections[0].content (normal)",
+  "en": "Moving Walls' Bangkok network spans <b>24 sites and 45 screens</b>, delivering <b>2.1M+ monthly impressions</b>, almost all within walking distance of Siam."
+ },
+ {
+  "id": "s39",
+  "kind": "pt",
+  "where": "sections[0].content (normal)",
+  "en": "Through a single platform, advertisers can <b>take over Siam's walkways and gates in one buy</b>, schedule by time of day and measure reach and impressions by screen."
+ },
+ {
+  "id": "s40",
+  "kind": "text",
+  "where": "sections[0].heading",
+  "en": "Reach Bangkok's Shoppers and Students in Siam"
+ },
+ {
+  "id": "s41",
+  "kind": "pt",
+  "where": "sections[1].content (normal)",
+  "en": "<b>Thailand's biggest audience.</b> Bangkok has 5.42 million registered residents, far more than any other province."
+ },
+ {
+  "id": "s42",
+  "kind": "pt",
+  "where": "sections[1].content (normal)",
+  "en": "<b>A concentrated network.</b> Nearly every screen sits in and around Siam Square, so one campaign can surround shoppers from the BTS entrance to the walking street."
+ },
+ {
+  "id": "s43",
+  "kind": "pt",
+  "where": "sections[1].content (normal)",
+  "en": "<b>High frequency.</b> Each screen is seen 8 to 14 times a month on average by the same audience."
+ },
+ {
+  "id": "s44",
+  "kind": "pt",
+  "where": "sections[1].content (normal)",
+  "en": "<b>Measurable campaign performance.</b> All 45 screens are bought programmatically, with reach and impressions reported by screen."
+ },
+ {
+  "id": "s45",
+  "kind": "text",
+  "where": "sections[1].ctaText",
+  "en": "Check Siam Availability"
+ },
+ {
+  "id": "s46",
+  "kind": "text",
+  "where": "sections[1].heading",
+  "en": "Why Advertise in Bangkok?"
+ },
+ {
+  "id": "s47",
+  "kind": "pt",
+  "where": "sections[2].content (normal)",
+  "en": "<b>Siam Square One walkways</b> – large LEDs at the building connection, by Starbucks, by Onitsuka, in the fashion zone, at the parking entrance and on Soi 7, 08.00–22.00"
+ },
+ {
+  "id": "s48",
+  "kind": "pt",
+  "where": "sections[2].content (normal)",
+  "en": "<b>Siam Square One poles and ramp</b> – pole-mounted and ramp screens inside the mall"
+ },
+ {
+  "id": "s49",
+  "kind": "pt",
+  "where": "sections[2].content (normal)",
+  "en": "<b>BTS Main Entrance</b> – a 4800 × 960 px LED, 06.00–00.00"
+ },
+ {
+  "id": "s50",
+  "kind": "pt",
+  "where": "sections[2].content (normal)",
+  "en": "<b>Siam walking street and Landmark</b> – a portrait LED on the walking street and the Landmark screen"
+ },
+ {
+  "id": "s51",
+  "kind": "pt",
+  "where": "sections[2].content (normal)",
+  "en": "<b>Siam Series Light Poles</b> – a 20-screen LCD network along the street"
+ },
+ {
+  "id": "s52",
+  "kind": "pt",
+  "where": "sections[2].content (normal)",
+  "en": "<b>Siam Square gates</b> – LED panels at Gates 2, 3, 6 and 7, 06.00–22.00"
+ },
+ {
+  "id": "s53",
+  "kind": "pt",
+  "where": "sections[2].content (normal)",
+  "en": "<b>Chulalongkorn University area</b> – two campus LEDs, 08.00–20.00"
+ },
+ {
+  "id": "s54",
+  "kind": "pt",
+  "where": "sections[2].content (normal)",
+  "en": "<b>Silom</b> – a portrait LED panel, 06.00–22.00"
+ },
+ {
+  "id": "s55",
+  "kind": "text",
+  "where": "sections[2].ctaText",
+  "en": "Get the Full Bangkok Site List"
+ },
+ {
+  "id": "s56",
+  "kind": "text",
+  "where": "sections[2].heading",
+  "en": "Billboard Locations Across Bangkok"
+ },
+ {
+  "id": "s57",
+  "kind": "html",
+  "where": "sections[3].code <span>",
+  "en": "Why Moving Walls"
+ },
+ {
+  "id": "s58",
+  "kind": "html",
+  "where": "sections[3].code <h2>",
+  "en": "Why Choose Moving Walls?"
+ },
+ {
+  "id": "s59",
+  "kind": "html",
+  "where": "sections[3].code <p>",
+  "en": "Booking screens in a new market shouldn't take weeks of back and forth."
+ },
+ {
+  "id": "s60",
+  "kind": "html",
+  "where": "sections[3].code <p>",
+  "en": "Moving Walls brings Bangkok's Siam network onto the same platform as the rest of Southeast Asia, so brands can add Thailand to a regional plan in one buy."
+ },
+ {
+  "id": "s61",
+  "kind": "text",
+  "where": "sections[3].code <a>",
+  "en": "Talk to Our Team"
+ },
+ {
+  "id": "s62",
+  "kind": "html",
+  "where": "sections[3].code <p>",
+  "en": "With Moving Walls, you can"
+ },
+ {
+  "id": "s63",
+  "kind": "html",
+  "where": "sections[3].code <p>",
+  "en": "Access 45 screens across Siam, Chulalongkorn and Silom"
+ },
+ {
+  "id": "s64",
+  "kind": "html",
+  "where": "sections[3].code <p>",
+  "en": "Take over a whole district in one buy"
+ },
+ {
+  "id": "s65",
+  "kind": "html",
+  "where": "sections[3].code <p>",
+  "en": "Buy programmatically and adjust mid-flight"
+ },
+ {
+  "id": "s66",
+  "kind": "html",
+  "where": "sections[3].code <p>",
+  "en": "Reach shoppers, students and commuters"
+ },
+ {
+  "id": "s67",
+  "kind": "html",
+  "where": "sections[3].code <p>",
+  "en": "Measure reach and impressions by screen with transparent reporting"
+ },
+ {
+  "id": "s68",
+  "kind": "text",
+  "where": "sections[4].content[0].children[0].text",
+  "en": "Go beyond impressions and campaign reporting."
+ },
+ {
+  "id": "s69",
+  "kind": "text",
+  "where": "sections[4].content[0].children[1].text",
+  "en": "MW Science"
+ },
+ {
+  "id": "s70",
+  "kind": "text",
+  "where": "sections[4].content[0].children[2].text",
+  "en": "connects audience, location, behavioural and consumer signals to help brands understand how OOH influences brand perception, consumer behaviour and the customer journey."
+ },
+ {
+  "id": "s71",
+  "kind": "text",
+  "where": "sections[4].heading",
+  "en": "Go Beyond Campaign Measurement with MW Science"
+ },
+ {
+  "id": "s72",
+  "kind": "html",
+  "where": "sections[5].code <span>",
+  "en": "Why DOOH"
+ },
+ {
+  "id": "s73",
+  "kind": "html",
+  "where": "sections[5].code <h2>",
+  "en": "Why Choose DOOH Advertising in Bangkok?"
+ },
+ {
+  "id": "s74",
+  "kind": "html",
+  "where": "sections[5].code <p>",
+  "en": "Digital out-of-home combines the impact of a street-level billboard with the flexibility of digital. On the Moving Walls platform, advertisers can:"
+ },
+ {
+  "id": "s75",
+  "kind": "html",
+  "where": "sections[5].code <span>",
+  "en": "Run different creative at the BTS entrance, the walkways and the gates"
+ },
+ {
+  "id": "s76",
+  "kind": "html",
+  "where": "sections[5].code <span>",
+  "en": "Schedule by time of day, from the morning commute to late-night shopping"
+ },
+ {
+  "id": "s77",
+  "kind": "html",
+  "where": "sections[5].code <span>",
+  "en": "Activate programmatically, without long fixed bookings"
+ },
+ {
+  "id": "s78",
+  "kind": "html",
+  "where": "sections[5].code <span>",
+  "en": "Reach a defined audience of shoppers, students and commuters"
+ },
+ {
+  "id": "s79",
+  "kind": "html",
+  "where": "sections[5].code <span>",
+  "en": "See delivery reported by screen, with reach and frequency"
+ },
+ {
+  "id": "s80",
+  "kind": "text",
+  "where": "sections[5].code <a>",
+  "en": "Plan Your Bangkok Campaign"
+ },
+ {
+  "id": "s81",
+  "kind": "attr",
+  "where": "sections[5].code <@aria-label>",
+  "en": "Contact Moving Walls"
+ },
+ {
+  "id": "s82",
+  "kind": "attr",
+  "where": "sections[5].code <@aria-label>",
+  "en": "Close"
+ },
+ {
+  "id": "s83",
+  "kind": "pt",
+  "where": "sections[6].content (normal)",
+  "en": "Two screens sit in the <b>Chulalongkorn University area</b>, and Siam Square is one of the city's main student meeting points."
+ },
+ {
+  "id": "s84",
+  "kind": "pt",
+  "where": "sections[6].content (normal)",
+  "en": "For brands targeting <b>18- to 24-year-olds</b>, a Siam and campus combination reaches them where they study and where they spend their free time."
+ },
+ {
+  "id": "s85",
+  "kind": "text",
+  "where": "sections[6].ctaText",
+  "en": "Reach Bangkok Students"
+ },
+ {
+  "id": "s86",
+  "kind": "text",
+  "where": "sections[6].heading",
+  "en": "Reaching Bangkok's Student Audience"
+ },
+ {
+  "id": "s87",
+  "kind": "html",
+  "where": "sections[7].code <span>",
+  "en": "Best Practices"
+ },
+ {
+  "id": "s88",
+  "kind": "html",
+  "where": "sections[7].code <h2>",
+  "en": "Best Practices for Outdoor Advertising in Bangkok"
+ },
+ {
+  "id": "s89",
+  "kind": "html",
+  "where": "sections[7].code <p>",
+  "en": "<strong>Pair a large walkway LED with the smaller gate panels:</strong> one for impact, the rest for frequency."
+ },
+ {
+  "id": "s90",
+  "kind": "html",
+  "where": "sections[7].code <p>",
+  "en": "<strong>Keep creative readable in seconds.</strong> Most of these screens are passed on foot, at close range."
+ },
+ {
+  "id": "s91",
+  "kind": "html",
+  "where": "sections[7].code <p>",
+  "en": "<strong>Use Thai and English</strong> where the audience is mixed, as it is around Siam and the BTS."
+ },
+ {
+  "id": "s92",
+  "kind": "html",
+  "where": "sections[7].code <p>",
+  "en": "<strong>Daypart around shopping hours.</strong> Most screens run to 22.00, and the BTS entrance to midnight."
+ },
+ {
+  "id": "s93",
+  "kind": "html",
+  "where": "sections[7].code <p>",
+  "en": "<strong>Measure delivery by screen</strong> and use it to weight the next flight."
+ },
+ {
+  "id": "s94",
+  "kind": "text",
+  "where": "sections[8].sectionHeading",
+  "en": "See the Proof"
+ },
+ {
+  "id": "s95",
+  "kind": "text",
+  "where": "sections[8].stories[0].contentType",
+  "en": "caseStudy"
+ },
+ {
+  "id": "s96",
+  "kind": "text",
+  "where": "sections[8].stories[1].contentType",
+  "en": "caseStudy"
+ },
+ {
+  "id": "s97",
+  "kind": "text",
+  "where": "sections[9].heading",
+  "en": "Trusted by Leading Brands"
+ },
+ {
+  "id": "s98",
+  "kind": "text",
+  "where": "sections[10].ctaText",
+  "en": "Talk to our experts today"
+ },
+ {
+  "id": "s99",
+  "kind": "text",
+  "where": "sections[10].heading",
+  "en": "Plan Your Billboard Advertising Campaign in Bangkok"
+ },
+ {
+  "id": "s100",
+  "kind": "text",
+  "where": "sections[10].subheading",
+  "en": "Whether you need the BTS entrance screen or all of Siam, Moving Walls helps you pick the right inventory and shows you what it delivered."
+ },
+ {
+  "id": "s101",
+  "kind": "text",
+  "where": "seo.metaDescription",
+  "en": "Reach Bangkok shoppers and students on 45 screens at Siam Square One, the Siam gates, Chulalongkorn and Silom. Programmatic, reported by screen."
+ },
+ {
+  "id": "s102",
+  "kind": "text",
+  "where": "seo.metaTitle",
+  "en": "Billboard & DOOH Advertising in Bangkok | Siam Screens"
+ }
+]

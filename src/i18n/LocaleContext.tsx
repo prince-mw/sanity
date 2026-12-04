@@ -57,6 +57,14 @@ export function LocaleProvider({ children, initialLocale }: { children: ReactNod
   );
 }
 
+// Inside a page whose content is in a fixed language (e.g. /locations/thailand-th), sections that read UI labels
+// through useLocale().t get that page's language instead of the visitor's. Header/footer sit outside and still
+// follow the visitor's choice.
+export function PageLabelsProvider({ t, children }: { t: (key: string) => any; children: ReactNode }) {
+  const context = useLocale();
+  return <LocaleContext.Provider value={{ ...context, t }}>{children}</LocaleContext.Provider>;
+}
+
 export function useLocale() {
   const context = useContext(LocaleContext);
   if (context === undefined) {

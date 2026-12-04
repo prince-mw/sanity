@@ -1,0 +1,452 @@
+[
+ {
+  "id": "s1",
+  "kind": "text",
+  "where": "billboardsDailyReachLabel",
+  "en": "Monthly Reach"
+ },
+ {
+  "id": "s2",
+  "kind": "text",
+  "where": "billboardsHeading",
+  "en": "Premium Billboard Locations in Jakarta"
+ },
+ {
+  "id": "s3",
+  "kind": "text",
+  "where": "billboardsMonthlyImpressionsLabel",
+  "en": "Monthly Impressions"
+ },
+ {
+  "id": "s4",
+  "kind": "text",
+  "where": "city",
+  "en": "Jakarta"
+ },
+ {
+  "id": "s5",
+  "kind": "text",
+  "where": "ctaButtonText",
+  "en": "Book a Jakarta Billboard"
+ },
+ {
+  "id": "s6",
+  "kind": "text",
+  "where": "description",
+  "en": "Roadside LED, MRT and mall screens across Sudirman, Thamrin, Kuningan and SCBD."
+ },
+ {
+  "id": "s7",
+  "kind": "text",
+  "where": "faqs[0].answer",
+  "en": "Pricing varies by location, format, and screen type from MRT station LCDs to premium roadside LED billboards in SCBD and Sudirman. Talk to our team for a rate card based on your target districts and campaign length."
+ },
+ {
+  "id": "s8",
+  "kind": "text",
+  "where": "faqs[0].question",
+  "en": "How much does billboard advertising in Jakarta cost?"
+ },
+ {
+  "id": "s9",
+  "kind": "text",
+  "where": "faqs[1].answer",
+  "en": "Both are DOOH formats. \"Digital billboard\" typically refers to large-format outdoor screens (roadside, highway), while \"LED billboard\" can also include facade displays, mall screens, and transit installations. Moving Walls' Jakarta network includes both."
+ },
+ {
+  "id": "s10",
+  "kind": "text",
+  "where": "faqs[1].question",
+  "en": "What's the difference between a digital billboard and an LED billboard in Jakarta?"
+ },
+ {
+  "id": "s11",
+  "kind": "text",
+  "where": "faqs[2].answer",
+  "en": "Yes, Moving Walls supports programmatic DOOH buying across its Jakarta inventory, letting you activate, adjust, and measure campaigns in real time rather than committing to fixed, long-term bookings."
+ },
+ {
+  "id": "s12",
+  "kind": "text",
+  "where": "faqs[2].question",
+  "en": "Can I run OOH advertising in Jakarta programmatically?"
+ },
+ {
+  "id": "s13",
+  "kind": "text",
+  "where": "faqs[3].answer",
+  "en": "Yes. Moving Walls provides access to 128 digital screens across 14 high-traffic MRT stations (including Bundaran HI, Dukuh Atas, and Blok M), delivering nearly 14.9 million monthly commuter impressions."
+ },
+ {
+  "id": "s14",
+  "kind": "text",
+  "where": "faqs[3].question",
+  "en": "Can I advertise on the Jakarta MRT network?"
+ },
+ {
+  "id": "s15",
+  "kind": "text",
+  "where": "faqs[4].answer",
+  "en": "Moving Walls goes beyond basic impressions by using MW Science to provide audience intelligence, Brand Lift Studies, and consumer purchase journey research, ensuring your billboard campaign drives measurable business outcomes."
+ },
+ {
+  "id": "s16",
+  "kind": "text",
+  "where": "faqs[4].question",
+  "en": "How do I measure the success of my OOH campaign in Jakarta?"
+ },
+ {
+  "id": "s17",
+  "kind": "text",
+  "where": "faqsHeading",
+  "en": "FAQs on OOH Jakarta"
+ },
+ {
+  "id": "s18",
+  "kind": "text",
+  "where": "fullDescription",
+  "en": "Moving Walls helps brands and agencies reach millions of consumers through premium digital billboards, LED billboards, MRT advertising, retail media, and roadside displays across Jakarta's busiest commercial districts. Unlike traditional billboard buying, every Out-of-Home (OOH) advertising campaign in Jakarta is backed by audience intelligence that shows you who you reached and what it drove."
+ },
+ {
+  "id": "s19",
+  "kind": "text",
+  "where": "heroImage.alt",
+  "en": "Digital billboard above the Graha Mandiri sign in central Jakarta"
+ },
+ {
+  "id": "s20",
+  "kind": "text",
+  "where": "heroTitle",
+  "en": "OOH Advertising Jakarta"
+ },
+ {
+  "id": "s21",
+  "kind": "text",
+  "where": "highVisibilityBillboards[0].location",
+  "en": "Jl. Purwo, Jakarta Pusat"
+ },
+ {
+  "id": "s22",
+  "kind": "text",
+  "where": "highVisibilityBillboards[0].name",
+  "en": "LED City Tower Thamrin"
+ },
+ {
+  "id": "s23",
+  "kind": "text",
+  "where": "highVisibilityBillboards[1].location",
+  "en": "Intersecting with Jl. Blora"
+ },
+ {
+  "id": "s24",
+  "kind": "text",
+  "where": "highVisibilityBillboards[1].name",
+  "en": "LED Jalan Thamrin"
+ },
+ {
+  "id": "s25",
+  "kind": "text",
+  "where": "highVisibilityBillboards[2].location",
+  "en": "Gedung Pusjarah-MG-JS-022 A"
+ },
+ {
+  "id": "s26",
+  "kind": "text",
+  "where": "highVisibilityBillboards[2].name",
+  "en": "Gatot Subroto"
+ },
+ {
+  "id": "s27",
+  "kind": "text",
+  "where": "mediaTypes[0].description",
+  "en": "High-impact, large-format DOOH screens strategically positioned along Jakarta’s busiest expressways, Sudirman, and the MH Thamrin financial districts."
+ },
+ {
+  "id": "s28",
+  "kind": "text",
+  "where": "mediaTypes[0].name",
+  "en": "LED Billboards"
+ },
+ {
+  "id": "s29",
+  "kind": "text",
+  "where": "mediaTypes[1].description",
+  "en": "Engage millions of daily commuters with 128 high-frequency digital screens across 14 major Jakarta MRT stations, including Bundaran HI and Blok M."
+ },
+ {
+  "id": "s30",
+  "kind": "text",
+  "where": "mediaTypes[1].name",
+  "en": "MRT Advertising"
+ },
+ {
+  "id": "s31",
+  "kind": "text",
+  "where": "mediaTypes[2].description",
+  "en": "High-dwell indoor screens and building facades reaching affluent consumers and families in premium retail hubs like Pondok Indah Mall and PIK Avenue."
+ },
+ {
+  "id": "s32",
+  "kind": "text",
+  "where": "mediaTypes[2].name",
+  "en": "Shopping Mall Media"
+ },
+ {
+  "id": "s33",
+  "kind": "text",
+  "where": "mediaTypes[3].description",
+  "en": "Build massive brand awareness with continuous exposure along major arterial roads, Gatot Subroto, and dynamic transit advertising networks."
+ },
+ {
+  "id": "s34",
+  "kind": "text",
+  "where": "mediaTypes[3].name",
+  "en": "Highway Unipoles"
+ },
+ {
+  "id": "s35",
+  "kind": "text",
+  "where": "mediaTypesHeading",
+  "en": "OOH Formats in Jakarta"
+ },
+ {
+  "id": "s36",
+  "kind": "pt",
+  "where": "sections[0].content (normal)",
+  "en": "Looking for billboard advertising in Jakarta that proves its impact?"
+ },
+ {
+  "id": "s37",
+  "kind": "pt",
+  "where": "sections[0].content (normal)",
+  "en": "As Indonesia's economic capital, Jakarta is home to more than<a1> 10.8 million residents and serves a metropolitan population exceeding 30 million people</a1>. Every day, millions of commuters travel through Sudirman, Thamrin, SCBD, Kuningan, Senayan, and Jakarta's MRT network, creating one of Southeast Asia's strongest environments for outdoor advertising in Jakarta."
+ },
+ {
+  "id": "s38",
+  "kind": "pt",
+  "where": "sections[0].content (normal)",
+  "en": "Moving Walls' Jakarta network spans <b>105 premium sites and 522 screens across the city's MRT stations, business districts, and retail corridors, delivering approximately 34.8 million monthly impressions</b> through partnerships with 10+ leading media owners."
+ },
+ {
+  "id": "s39",
+  "kind": "pt",
+  "where": "sections[0].content (normal)",
+  "en": "Through a single platform, advertisers can discover premium inventory, compare locations, activate campaigns across multiple media owners, and measure performance using audience intelligence and programmatic DOOH technology."
+ },
+ {
+  "id": "s40",
+  "kind": "text",
+  "where": "sections[0].heading",
+  "en": "Reach Indonesia's Largest Consumer Market with Outcome-Driven DOOH Campaigns"
+ },
+ {
+  "id": "s41",
+  "kind": "pt",
+  "where": "sections[1].content (normal)",
+  "en": "Jakarta isn't simply Indonesia's capital; it's where brands achieve the greatest scale, and where that scale can actually be measured against business outcomes."
+ },
+ {
+  "id": "s42",
+  "kind": "pt",
+  "where": "sections[1].content (normal)",
+  "en": "<b>Indonesia's Largest Commercial Market</b>"
+ },
+ {
+  "id": "s43",
+  "kind": "pt",
+  "where": "sections[1].content (normal)",
+  "en": "<b>High-Frequency Audience Movement</b>"
+ },
+ {
+  "id": "s44",
+  "kind": "pt",
+  "where": "sections[1].content (normal)",
+  "en": "<b>Precision Audience Targeting</b>"
+ },
+ {
+  "id": "s45",
+  "kind": "pt",
+  "where": "sections[1].content (normal)",
+  "en": "<b>Measurable Campaign Performance</b>"
+ },
+ {
+  "id": "s46",
+  "kind": "text",
+  "where": "sections[1].ctaText",
+  "en": "Talk to Our Jakarta Team"
+ },
+ {
+  "id": "s47",
+  "kind": "text",
+  "where": "sections[1].heading",
+  "en": "Why Advertise in Jakarta?"
+ },
+ {
+  "id": "s48",
+  "kind": "text",
+  "where": "sections[2].content[0].children[0].text",
+  "en": "Go beyond impressions and campaign reporting."
+ },
+ {
+  "id": "s49",
+  "kind": "text",
+  "where": "sections[2].content[0].children[1].text",
+  "en": "MW Science"
+ },
+ {
+  "id": "s50",
+  "kind": "text",
+  "where": "sections[2].content[0].children[2].text",
+  "en": "connects audience, location, behavioural and consumer signals to help brands understand how OOH influences brand perception, consumer behaviour and the customer journey."
+ },
+ {
+  "id": "s51",
+  "kind": "text",
+  "where": "sections[2].heading",
+  "en": "Go Beyond Campaign Measurement with MW Science"
+ },
+ {
+  "id": "s52",
+  "kind": "pt",
+  "where": "sections[3].content (normal)",
+  "en": "Whether you're launching a national campaign or targeting specific audiences, Moving Walls provides access to premium billboard advertising in Jakarta across the city's highest-performing commercial locations."
+ },
+ {
+  "id": "s53",
+  "kind": "pt",
+  "where": "sections[3].content (normal)",
+  "en": "<b>Sudirman & MH Thamrin</b>"
+ },
+ {
+  "id": "s54",
+  "kind": "pt",
+  "where": "sections[3].content (normal)",
+  "en": "<b>SCBD & Senayan</b>"
+ },
+ {
+  "id": "s55",
+  "kind": "pt",
+  "where": "sections[3].content (normal)",
+  "en": "<b>Mega Kuningan & Rasuna Said</b>"
+ },
+ {
+  "id": "s56",
+  "kind": "pt",
+  "where": "sections[3].content (normal)",
+  "en": "<b>Pondok Indah</b>"
+ },
+ {
+  "id": "s57",
+  "kind": "pt",
+  "where": "sections[3].content (normal)",
+  "en": "<b>Kelapa Gading & Pantai Indah Kapuk (PIK)</b>"
+ },
+ {
+  "id": "s58",
+  "kind": "pt",
+  "where": "sections[3].content (normal)",
+  "en": "<b>Jakarta MRT Network</b>"
+ },
+ {
+  "id": "s59",
+  "kind": "text",
+  "where": "sections[3].ctaText",
+  "en": "Explore Jakarta Media Plans"
+ },
+ {
+  "id": "s60",
+  "kind": "text",
+  "where": "sections[3].heading",
+  "en": "Reach Audiences Across Jakarta's Highest-Performing Environments"
+ },
+ {
+  "id": "s61",
+  "kind": "text",
+  "where": "sections[4].sectionHeading",
+  "en": "See the Proof"
+ },
+ {
+  "id": "s62",
+  "kind": "text",
+  "where": "sections[4].stories[0].contentType",
+  "en": "caseStudy"
+ },
+ {
+  "id": "s63",
+  "kind": "text",
+  "where": "sections[4].stories[1].contentType",
+  "en": "caseStudy"
+ },
+ {
+  "id": "s64",
+  "kind": "text",
+  "where": "sections[4].stories[2].contentType",
+  "en": "caseStudy"
+ },
+ {
+  "id": "s65",
+  "kind": "text",
+  "where": "sections[5].heading",
+  "en": "Trusted Globally by Marketers"
+ },
+ {
+  "id": "s66",
+  "kind": "text",
+  "where": "sections[5].logos[3].name",
+  "en": "coca-cola"
+ },
+ {
+  "id": "s67",
+  "kind": "text",
+  "where": "sections[5].logos[8].name",
+  "en": "hbo go"
+ },
+ {
+  "id": "s68",
+  "kind": "text",
+  "where": "sections[5].logos[10].name",
+  "en": "L'Oreal Paris"
+ },
+ {
+  "id": "s69",
+  "kind": "text",
+  "where": "sections[5].logos[11].name",
+  "en": "McDonalds"
+ },
+ {
+  "id": "s70",
+  "kind": "text",
+  "where": "sections[5].logos[12].name",
+  "en": "Netflix"
+ },
+ {
+  "id": "s71",
+  "kind": "text",
+  "where": "sections[6].ctaText",
+  "en": "Plan Your Jakarta Campaign"
+ },
+ {
+  "id": "s72",
+  "kind": "text",
+  "where": "sections[6].heading",
+  "en": "Plan Your Billboard Advertising Campaign in Jakarta"
+ },
+ {
+  "id": "s73",
+  "kind": "text",
+  "where": "sections[6].subheading",
+  "en": "Whether you're looking for a single digital billboard in Jakarta or a city-wide DOOH campaign, Moving Walls helps you identify the right inventory, audience, and campaign strategy backed by proof, not just impressions."
+ },
+ {
+  "id": "s74",
+  "kind": "text",
+  "where": "seo.metaDescription",
+  "en": "OOH advertising in Jakarta: 522+ digital screens and LED billboards across major business districts, delivering 34.8M monthly impressions."
+ },
+ {
+  "id": "s75",
+  "kind": "text",
+  "where": "seo.metaTitle",
+  "en": "Billboard Advertising in Jakarta | OOH & Digital Billboards"
+ }
+]

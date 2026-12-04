@@ -1,0 +1,476 @@
+[
+ {
+  "id": "s1",
+  "kind": "text",
+  "where": "citiesHeading",
+  "en": "Explore by City"
+ },
+ {
+  "id": "s2",
+  "kind": "text",
+  "where": "citiesSubheading",
+  "en": "Four cities, one for each region of the country. Coverage continues in 57 further provinces and cities, from Hai Phong to Lam Dong."
+ },
+ {
+  "id": "s3",
+  "kind": "text",
+  "where": "city",
+  "en": "Ho Chi Minh City"
+ },
+ {
+  "id": "s4",
+  "kind": "text",
+  "where": "country",
+  "en": "Vietnam"
+ },
+ {
+  "id": "s5",
+  "kind": "text",
+  "where": "ctaButtonText",
+  "en": "Let's Connect"
+ },
+ {
+  "id": "s6",
+  "kind": "text",
+  "where": "description",
+  "en": "Southeast Asia's largest Moving Walls network: 33,318 screens in 5,947 malls, pharmacies, restaurants and venues."
+ },
+ {
+  "id": "s7",
+  "kind": "text",
+  "where": "faqs[0].answer",
+  "en": "Ho Chi Minh City, Hanoi, Da Nang and Can Tho have the deepest coverage, and the network reaches 57 further provinces and cities."
+ },
+ {
+  "id": "s8",
+  "kind": "text",
+  "where": "faqs[0].question",
+  "en": "Where can I advertise in Vietnam?"
+ },
+ {
+  "id": "s9",
+  "kind": "text",
+  "where": "faqs[1].answer",
+  "en": "Digital screens in malls, pharmacies, restaurants, karaoke venues, gyms, hotels and offices, across cities and provinces nationwide."
+ },
+ {
+  "id": "s10",
+  "kind": "text",
+  "where": "faqs[1].question",
+  "en": "What kinds of screens are these?"
+ },
+ {
+  "id": "s11",
+  "kind": "text",
+  "where": "faqs[2].answer",
+  "en": "Yes. Ho Chi Minh City, Hanoi, Da Nang and Can Tho each have their own page, and campaigns can run in one city, several, or nationally."
+ },
+ {
+  "id": "s12",
+  "kind": "text",
+  "where": "faqs[2].question",
+  "en": "Can I buy by city?"
+ },
+ {
+  "id": "s13",
+  "kind": "text",
+  "where": "faqs[3].answer",
+  "en": "33,318 screens across 5,947 venues, the largest in our Southeast Asian footprint."
+ },
+ {
+  "id": "s14",
+  "kind": "text",
+  "where": "faqs[3].question",
+  "en": "How big is the network?"
+ },
+ {
+  "id": "s15",
+  "kind": "text",
+  "where": "faqs[4].answer",
+  "en": "Yes. Campaigns can target malls, pharmacies, restaurants, karaoke venues or any combination, in one city or nationally."
+ },
+ {
+  "id": "s16",
+  "kind": "text",
+  "where": "faqs[4].question",
+  "en": "Can I buy by venue type?"
+ },
+ {
+  "id": "s17",
+  "kind": "text",
+  "where": "faqs[5].answer",
+  "en": "Delivery is reported by venue and screen as the campaign runs, with brand lift available through MW Science."
+ },
+ {
+  "id": "s18",
+  "kind": "text",
+  "where": "faqs[5].question",
+  "en": "How is campaign effectiveness measured?"
+ },
+ {
+  "id": "s19",
+  "kind": "text",
+  "where": "fullDescription",
+  "en": "Vietnam is one of Southeast Asia's fastest-growing consumer markets. Its urban audiences move between the street and the venues they spend their days in, so a campaign here works best when it covers both. Moving Walls offers the largest screen network in our Southeast Asian footprint: 33,318 screens across 5,947 venues in Ho Chi Minh City, Hanoi, Da Nang, Can Tho and 57 further provinces and cities. Tell us the cities and the audience you want. We'll come back with the venues, the screens and what they're expected to deliver."
+ },
+ {
+  "id": "s20",
+  "kind": "text",
+  "where": "heroImage.alt",
+  "en": "Ho Chi Minh City skyline across the Saigon River, Vietnam"
+ },
+ {
+  "id": "s21",
+  "kind": "text",
+  "where": "heroTitle",
+  "en": "Outdoor Advertising in Vietnam"
+ },
+ {
+  "id": "s22",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "Where the Screens Are"
+ },
+ {
+  "id": "s23",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "The network is built around the places people spend time: malls, pharmacies, restaurants, gyms, hotels and karaoke venues."
+ },
+ {
+  "id": "s24",
+  "kind": "html",
+  "where": "sections[0].code <th>",
+  "en": "Venue type"
+ },
+ {
+  "id": "s25",
+  "kind": "html",
+  "where": "sections[0].code <th>",
+  "en": "Venues"
+ },
+ {
+  "id": "s26",
+  "kind": "html",
+  "where": "sections[0].code <th>",
+  "en": "Screens"
+ },
+ {
+  "id": "s27",
+  "kind": "html",
+  "where": "sections[0].code <th>",
+  "en": "Impressions"
+ },
+ {
+  "id": "s28",
+  "kind": "html",
+  "where": "sections[0].code <td>",
+  "en": "Karaoke and KTV"
+ },
+ {
+  "id": "s29",
+  "kind": "html",
+  "where": "sections[0].code <td>",
+  "en": "Pharmacy and health"
+ },
+ {
+  "id": "s30",
+  "kind": "html",
+  "where": "sections[0].code <td>",
+  "en": "Malls"
+ },
+ {
+  "id": "s31",
+  "kind": "html",
+  "where": "sections[0].code <td>",
+  "en": "Restaurants and F&amp;B"
+ },
+ {
+  "id": "s32",
+  "kind": "html",
+  "where": "sections[0].code <td>",
+  "en": "Convenience and grocery"
+ },
+ {
+  "id": "s33",
+  "kind": "html",
+  "where": "sections[0].code <td>",
+  "en": "Hotels"
+ },
+ {
+  "id": "s34",
+  "kind": "html",
+  "where": "sections[0].code <td>",
+  "en": "Gyms and fitness"
+ },
+ {
+  "id": "s35",
+  "kind": "html",
+  "where": "sections[0].code <td>",
+  "en": "Offices and lifts"
+ },
+ {
+  "id": "s36",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "Media Types Available in Vietnam"
+ },
+ {
+  "id": "s37",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Mall screens"
+ },
+ {
+  "id": "s38",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "LCD and LED screens in AEON Mall, Vincom, Crescent Mall, Vivo City and Van Hanh Mall, including lift and standee placements."
+ },
+ {
+  "id": "s39",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Pharmacy and health"
+ },
+ {
+  "id": "s40",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "1,165 venues including the Guardian network, reaching shoppers at the point of purchase."
+ },
+ {
+  "id": "s41",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Restaurants and F&amp;B"
+ },
+ {
+  "id": "s42",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Screens in Gogi House, Manwah and other chains, where diners sit for 45 minutes or more."
+ },
+ {
+  "id": "s43",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Karaoke and KTV"
+ },
+ {
+  "id": "s44",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "7,788 screens in 151 venues, the highest-impression environment in the network."
+ },
+ {
+  "id": "s45",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Gyms, hotels and offices"
+ },
+ {
+  "id": "s46",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "California Fitness, the A25 hotel group and office lift lobbies."
+ },
+ {
+  "id": "s47",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "DOOH Advertising in Vietnam"
+ },
+ {
+  "id": "s48",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Vietnam's screen network is the largest in our Southeast Asian footprint. What sets it apart is where those screens sit: in the venues people visit during the day and evening."
+ },
+ {
+  "id": "s49",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "That makes it a proximity network rather than a reach network. A pharmacy screen reaches a shopper at the shelf. A restaurant screen holds a diner for the length of a meal. A karaoke screen runs to an audience that is sitting still for hours, which is why 151 KTV venues deliver more impressions than every mall, pharmacy and restaurant in the network combined."
+ },
+ {
+  "id": "s50",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "With the Moving Walls platform, you can plan, buy and measure all of it programmatically, by city, venue type or chain. Send us a brief and we'll build the venue mix around your audience, with delivery reported screen by screen."
+ },
+ {
+  "id": "s51",
+  "kind": "text",
+  "where": "sections[0].code <a>",
+  "en": "Get Started"
+ },
+ {
+  "id": "s52",
+  "kind": "attr",
+  "where": "sections[0].code <@alt>",
+  "en": "LED screen ribbon inside Van Hanh Mall, Ho Chi Minh City"
+ },
+ {
+  "id": "s53",
+  "kind": "attr",
+  "where": "sections[0].code <@aria-label>",
+  "en": "Contact Moving Walls"
+ },
+ {
+  "id": "s54",
+  "kind": "attr",
+  "where": "sections[0].code <@aria-label>",
+  "en": "Close"
+ },
+ {
+  "id": "s55",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "Market Landscape"
+ },
+ {
+  "id": "s56",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Ho Chi Minh City holds the deepest coverage: 2,471 venues and 15,881 screens, just under half the national network. Hanoi follows with 1,226 venues and 5,251 screens, Da Nang adds 329 venues in central Vietnam, and Can Tho anchors the Mekong Delta with 103."
+ },
+ {
+  "id": "s57",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Beyond the four main cities, the network reaches 57 further provinces and cities, including Binh Duong, Dong Nai, Hai Phong, Quang Ninh and Lam Dong. For a brand launching nationally, that spread covers the industrial south, the Mekong Delta, the central coast and the northern provinces in a single buy."
+ },
+ {
+  "id": "s58",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Three media owners supply the network: Ureka Media Corporation, ATT Vietnam Communication and Prowtech."
+ },
+ {
+  "id": "s59",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "What We Bring"
+ },
+ {
+  "id": "s60",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Programmatic DOOH"
+ },
+ {
+  "id": "s61",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Vietnamese inventory bought by audience, venue type and daypart rather than by fixed site and month."
+ },
+ {
+  "id": "s62",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Managed activation"
+ },
+ {
+  "id": "s63",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "A team that plans, books and runs the campaign, from brief to proof of delivery."
+ },
+ {
+  "id": "s64",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "MW Science"
+ },
+ {
+  "id": "s65",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Brand lift studies and dynamic creative, so a campaign is measured on what it moved, not only where it ran."
+ },
+ {
+  "id": "s66",
+  "kind": "text",
+  "where": "sections[1].sectionHeading",
+  "en": "See the Proof"
+ },
+ {
+  "id": "s67",
+  "kind": "text",
+  "where": "sections[1].stories[0].contentType",
+  "en": "caseStudy"
+ },
+ {
+  "id": "s68",
+  "kind": "text",
+  "where": "sections[1].stories[1].contentType",
+  "en": "caseStudy"
+ },
+ {
+  "id": "s69",
+  "kind": "text",
+  "where": "sections[1].stories[2].contentType",
+  "en": "caseStudy"
+ },
+ {
+  "id": "s70",
+  "kind": "text",
+  "where": "sections[2].heading",
+  "en": "Trusted Globally by Marketers"
+ },
+ {
+  "id": "s71",
+  "kind": "text",
+  "where": "sections[3].ctaText",
+  "en": "Get Started"
+ },
+ {
+  "id": "s72",
+  "kind": "text",
+  "where": "sections[3].heading",
+  "en": "Looking for DOOH Advertising in Vietnam?"
+ },
+ {
+  "id": "s73",
+  "kind": "text",
+  "where": "sections[3].subheading",
+  "en": "Tell us your cities, audience and budget. We'll come back with a plan and the reporting to show what it delivered."
+ },
+ {
+  "id": "s74",
+  "kind": "text",
+  "where": "seo.metaDescription",
+  "en": "Reach Vietnam’s shoppers and diners on 33,318 screens in 5,947 malls, pharmacies, restaurants and karaoke venues, from Ho Chi Minh City to Hanoi."
+ },
+ {
+  "id": "s75",
+  "kind": "text",
+  "where": "seo.metaTitle",
+  "en": "DOOH & Outdoor Advertising in Vietnam | 33,000+ Screens"
+ },
+ {
+  "id": "s76",
+  "kind": "text",
+  "where": "stats[0].label",
+  "en": "Venues"
+ },
+ {
+  "id": "s77",
+  "kind": "text",
+  "where": "stats[1].label",
+  "en": "Screens"
+ },
+ {
+  "id": "s78",
+  "kind": "text",
+  "where": "stats[2].label",
+  "en": "Coverage"
+ },
+ {
+  "id": "s79",
+  "kind": "text",
+  "where": "stats[3].label",
+  "en": "Media Owners"
+ }
+]

@@ -1,0 +1,392 @@
+[
+ {
+  "id": "s1",
+  "kind": "text",
+  "where": "billboardsDailyReachLabel",
+  "en": "Monthly Reach"
+ },
+ {
+  "id": "s2",
+  "kind": "text",
+  "where": "billboardsHeading",
+  "en": "High Visibility Outdoor Billboards"
+ },
+ {
+  "id": "s3",
+  "kind": "text",
+  "where": "billboardsMonthlyImpressionsLabel",
+  "en": "Monthly Impressions"
+ },
+ {
+  "id": "s4",
+  "kind": "text",
+  "where": "city",
+  "en": "Jakarta"
+ },
+ {
+  "id": "s5",
+  "kind": "text",
+  "where": "country",
+  "en": "Indonesia"
+ },
+ {
+  "id": "s6",
+  "kind": "text",
+  "where": "ctaButtonText",
+  "en": "Explore Indonesia DOOH"
+ },
+ {
+  "id": "s7",
+  "kind": "text",
+  "where": "description",
+  "en": "Expand Your Reach in Indonesia with Digital OOH Advertising: Discover the Perfect Billboard to Elevate Your Brand."
+ },
+ {
+  "id": "s8",
+  "kind": "text",
+  "where": "faqs[0].answer",
+  "en": "Indonesia is the world's fourth most populous country, with 284 million people, and 59% of them live in cities. Its biggest audiences are concentrated in a handful of metros, which makes outdoor an efficient way to reach them."
+ },
+ {
+  "id": "s9",
+  "kind": "text",
+  "where": "faqs[0].question",
+  "en": "Why advertise in Indonesia?"
+ },
+ {
+  "id": "s10",
+  "kind": "text",
+  "where": "faqs[1].answer",
+  "en": "Greater Jakarta holds most of the inventory, followed by Bali, Semarang, Surabaya and Tangerang. Bandung, Medan, Yogyakarta, Bekasi, Bogor, Depok and Palembang are also covered."
+ },
+ {
+  "id": "s11",
+  "kind": "text",
+  "where": "faqs[1].question",
+  "en": "What are the key cities for OOH advertising?"
+ },
+ {
+  "id": "s12",
+  "kind": "text",
+  "where": "faqs[2].answer",
+  "en": "Roadside LED billboards, MRT and rail station screens, clinic lobby screens, mall and retail screens, storefront screens in Bali, and an arrivals network at Kualanamu Airport in Medan."
+ },
+ {
+  "id": "s13",
+  "kind": "text",
+  "where": "faqs[2].question",
+  "en": "What types of OOH media are available?"
+ },
+ {
+  "id": "s14",
+  "kind": "text",
+  "where": "faqs[3].answer",
+  "en": "Yes. All 657 screens listed on these pages are available programmatically through the Moving Walls platform."
+ },
+ {
+  "id": "s15",
+  "kind": "text",
+  "where": "faqs[3].question",
+  "en": "Can I buy Indonesian OOH programmatically?"
+ },
+ {
+  "id": "s16",
+  "kind": "text",
+  "where": "faqs[4].answer",
+  "en": "With the Moving Walls platform, you can see delivery by site and screen as the campaign runs, and connect exposure to outcomes after it ends."
+ },
+ {
+  "id": "s17",
+  "kind": "text",
+  "where": "faqs[4].question",
+  "en": "How is campaign effectiveness measured?"
+ },
+ {
+  "id": "s18",
+  "kind": "text",
+  "where": "faqsHeading",
+  "en": "FAQs on Outdoor Advertising in Indonesia"
+ },
+ {
+  "id": "s19",
+  "kind": "text",
+  "where": "fullDescription",
+  "en": "Indonesia is the world's fourth most populous country, with 284 million people. Its cities, commuter rail lines and holiday islands move one of the largest audiences in Asia every day. The Moving Walls platform gives brands 657 programmatic screens at 400 sites across 12 provinces, from Jakarta and Bali to Surabaya, Bandung and Medan. Plan by city, buy programmatically, and see what the campaign delivered."
+ },
+ {
+  "id": "s20",
+  "kind": "text",
+  "where": "heroImage.alt",
+  "en": "Digital screen among office towers in Jakarta, Indonesia"
+ },
+ {
+  "id": "s21",
+  "kind": "text",
+  "where": "heroTitle",
+  "en": "OOH Advertising in Indonesia"
+ },
+ {
+  "id": "s22",
+  "kind": "text",
+  "where": "highVisibilityBillboards[0].description",
+  "en": "Roadside LED, 8192 × 2158 px"
+ },
+ {
+  "id": "s23",
+  "kind": "text",
+  "where": "highVisibilityBillboards[0].location",
+  "en": "Jl. MH Thamrin, Jakarta"
+ },
+ {
+  "id": "s24",
+  "kind": "text",
+  "where": "highVisibilityBillboards[0].name",
+  "en": "LED Iconic Thamrin"
+ },
+ {
+  "id": "s25",
+  "kind": "text",
+  "where": "highVisibilityBillboards[1].description",
+  "en": "Mall LED, 6 × 10 m"
+ },
+ {
+  "id": "s26",
+  "kind": "text",
+  "where": "highVisibilityBillboards[1].location",
+  "en": "Paskal 23 mall, Bandung"
+ },
+ {
+  "id": "s27",
+  "kind": "text",
+  "where": "highVisibilityBillboards[1].name",
+  "en": "LED Paskal23"
+ },
+ {
+  "id": "s28",
+  "kind": "text",
+  "where": "highVisibilityBillboards[2].description",
+  "en": "Roadside LED, 5 × 10 m"
+ },
+ {
+  "id": "s29",
+  "kind": "text",
+  "where": "highVisibilityBillboards[2].location",
+  "en": "Near Sun Plaza, Medan"
+ },
+ {
+  "id": "s30",
+  "kind": "text",
+  "where": "highVisibilityBillboards[2].name",
+  "en": "LED Jl. KH Zainul Arifin"
+ },
+ {
+  "id": "s31",
+  "kind": "text",
+  "where": "mediaTypes[0].description",
+  "en": "89 digital billboards on main roads, led by the Iconic networks on Sudirman, Thamrin and Kuningan."
+ },
+ {
+  "id": "s32",
+  "kind": "text",
+  "where": "mediaTypes[0].name",
+  "en": "Roadside LED billboards"
+ },
+ {
+  "id": "s33",
+  "kind": "text",
+  "where": "mediaTypes[1].description",
+  "en": "32 station sites, including 13 Jakarta MRT stations and the main halls at Gambir, Bandung, Surabaya Gubeng and Pasar Turi."
+ },
+ {
+  "id": "s34",
+  "kind": "text",
+  "where": "mediaTypes[1].name",
+  "en": "Train stations and MRT"
+ },
+ {
+  "id": "s35",
+  "kind": "text",
+  "where": "mediaTypes[2].description",
+  "en": "212 waiting-room screens in clinics across Java, from Jakarta to Semarang and Surabaya."
+ },
+ {
+  "id": "s36",
+  "kind": "text",
+  "where": "mediaTypes[2].name",
+  "en": "Clinic lobby screens"
+ },
+ {
+  "id": "s37",
+  "kind": "text",
+  "where": "mediaTypes[3].description",
+  "en": "53 portrait LED screens at convenience stores and offices across Bali."
+ },
+ {
+  "id": "s38",
+  "kind": "text",
+  "where": "mediaTypes[3].name",
+  "en": "Storefront screens"
+ },
+ {
+  "id": "s39",
+  "kind": "text",
+  "where": "mediaTypes[4].description",
+  "en": "12 sites, including Pondok Indah Mall, Gandaria City, Kota Kasablanka and Paskal23."
+ },
+ {
+  "id": "s40",
+  "kind": "text",
+  "where": "mediaTypes[4].name",
+  "en": "Malls and retail"
+ },
+ {
+  "id": "s41",
+  "kind": "text",
+  "where": "mediaTypes[5].description",
+  "en": "An 11-screen arrivals network at Kualanamu Airport, Medan."
+ },
+ {
+  "id": "s42",
+  "kind": "text",
+  "where": "mediaTypes[5].name",
+  "en": "Airport"
+ },
+ {
+  "id": "s43",
+  "kind": "text",
+  "where": "mediaTypesHeading",
+  "en": "Outdoor Ad Media Types Available"
+ },
+ {
+  "id": "s44",
+  "kind": "pt",
+  "where": "sections[0].content (normal)",
+  "en": "Indonesia's audience is large and concentrated. Java holds about 54% of the population, and 59% of Indonesians live in cities. That makes billboard advertising Indonesia a city-led buy: a plan built around Greater Jakarta, then extended to Surabaya, Bandung, Medan and Bali."
+ },
+ {
+  "id": "s45",
+  "kind": "pt",
+  "where": "sections[0].content (normal)",
+  "en": "The mix is broader than roadside. Programmatic inventory spans digital billboards, commuter and MRT stations, clinic waiting rooms, malls, storefronts and an airport, so one plan can reach commuters, shoppers, patients and tourists."
+ },
+ {
+  "id": "s46",
+  "kind": "pt",
+  "where": "sections[0].content (normal)",
+  "en": "With the Moving Walls platform, you can plan, buy and measure out of home advertising Indonesia in one place, by city and by venue."
+ },
+ {
+  "id": "s47",
+  "kind": "text",
+  "where": "sections[0].heading",
+  "en": "Billboard Advertising in Indonesia"
+ },
+ {
+  "id": "s48",
+  "kind": "pt",
+  "where": "sections[1].content (normal)",
+  "en": "Greater Jakarta holds more than half of the programmatic inventory, with 219 sites across Jakarta, Tangerang, Bekasi, Depok and Bogor. The Iconic LED networks line Sudirman, Thamrin and Kuningan, and 13 MRT stations carry 126 screens between Lebak Bulus and Bundaran HI."
+ },
+ {
+  "id": "s49",
+  "kind": "pt",
+  "where": "sections[1].content (normal)",
+  "en": "Beyond Jakarta, the inventory follows how each city moves. Surabaya and Bandung are reached through their main rail stations. Medan has roadside LEDs in the centre and an arrivals network at Kualanamu. Bali's screens sit where tourists and residents stop: convenience stores in Seminyak, Canggu, Kuta, Nusa Dua, Denpasar and Ubud."
+ },
+ {
+  "id": "s50",
+  "kind": "pt",
+  "where": "sections[1].content (normal)",
+  "en": "For outdoor advertising Indonesia and ooh advertising Indonesia, that spread lets a single campaign follow the audience from the capital to the islands."
+ },
+ {
+  "id": "s51",
+  "kind": "text",
+  "where": "sections[1].heading",
+  "en": "The Urban Landscape of Indonesia"
+ },
+ {
+  "id": "s52",
+  "kind": "text",
+  "where": "sections[2].heading",
+  "en": "More Cities for DOOH Advertising"
+ },
+ {
+  "id": "s53",
+  "kind": "text",
+  "where": "sections[3].sectionHeading",
+  "en": "See the Proof"
+ },
+ {
+  "id": "s54",
+  "kind": "text",
+  "where": "sections[3].stories[0].contentType",
+  "en": "caseStudy"
+ },
+ {
+  "id": "s55",
+  "kind": "text",
+  "where": "sections[3].stories[1].contentType",
+  "en": "caseStudy"
+ },
+ {
+  "id": "s56",
+  "kind": "text",
+  "where": "sections[4].heading",
+  "en": "Trusted Globally by Marketers"
+ },
+ {
+  "id": "s57",
+  "kind": "text",
+  "where": "sections[5].ctaText",
+  "en": "Speak to an Expert"
+ },
+ {
+  "id": "s58",
+  "kind": "text",
+  "where": "sections[5].heading",
+  "en": "Looking for Billboard Advertising in Indonesia?"
+ },
+ {
+  "id": "s59",
+  "kind": "text",
+  "where": "sections[5].subheading",
+  "en": "Tell us your cities, audience and budget. We'll come back with a plan across billboards, stations, malls and more, and the reporting to show what it delivered."
+ },
+ {
+  "id": "s60",
+  "kind": "text",
+  "where": "seo.metaDescription",
+  "en": "Outdoor advertising in Indonesia with DOOH, digital billboards and classic OOH, planned on audience data for high-impact campaigns. Contact us."
+ },
+ {
+  "id": "s61",
+  "kind": "text",
+  "where": "seo.metaTitle",
+  "en": "Billboard Advertising in Indonesia: Top DOOH Inventories"
+ },
+ {
+  "id": "s62",
+  "kind": "text",
+  "where": "stats[0].label",
+  "en": "Population"
+ },
+ {
+  "id": "s63",
+  "kind": "text",
+  "where": "stats[1].label",
+  "en": "Urban population"
+ },
+ {
+  "id": "s64",
+  "kind": "text",
+  "where": "stats[2].label",
+  "en": "Programmatic screens"
+ },
+ {
+  "id": "s65",
+  "kind": "text",
+  "where": "stats[3].label",
+  "en": "Provinces covered"
+ }
+]

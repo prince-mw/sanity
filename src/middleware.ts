@@ -140,7 +140,26 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(buildRedirectUrl(request, normalizedPath), 301)
   }
 
+  // Pages written in a site language (e.g. /locations/indonesia-id): menu and footer follow the page's language,
+  // and the visit sets the site language so the rest of the site continues in it.
+  const pageLocale = pageLocaleForPath(normalizedPath)
+  if (pageLocale) {
+    const requestHeaders = new Headers(request.headers)
+    requestHeaders.set('x-page-locale', pageLocale)
+    const response = NextResponse.next({ request: { headers: requestHeaders } })
+    if (request.cookies.get('locale')?.value !== pageLocale) {
+      response.cookies.set('locale', pageLocale, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' })
+    }
+    return response
+  }
+
   return NextResponse.next()
+}
+
+// Only Bahasa Indonesia location pages for now (the -ms/-th/-vi pages' languages aren't site languages).
+function pageLocaleForPath(path: string): string | null {
+  if (/^\/locations\/[a-z0-9-]+-id(\/|$)/.test(path)) return 'id'
+  return null
 }
 
 export const config = {

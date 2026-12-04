@@ -38,6 +38,22 @@ export const LOCATION_LANGUAGE_GROUPS: Record<string, Record<string, string>> = 
     ja: 'https://www.movingwalls.com/locations/japan-ja',
   },
   ...cityPairs('japan', 'japan-ja', 'ja', ['tokyo', 'osaka', 'nagoya', 'fukuoka']),
+  // Local-language Google Ads landing pages (SEA, Dec 2026). Only Bahasa Indonesia is also a site UI
+  // language (switcher); ms/th/vi pages are reached from ads and paired for hreflang only.
+  ...countryPair('indonesia', 'indonesia-id', 'id'),
+  ...cityPairs('indonesia', 'indonesia-id', 'id', ['jakarta']),
+  ...countryPair('malaysia', 'malaysia-ms', 'ms'),
+  ...countryPair('thailand', 'thailand-th', 'th'),
+  ...cityPairs('thailand', 'thailand-th', 'th', ['bangkok']),
+  ...countryPair('vietnam', 'vietnam-vi', 'vi'),
+}
+
+function countryPair(country: string, translatedCountry: string, lang: string) {
+  const group = {
+    en: `https://www.movingwalls.com/locations/${country}`,
+    [lang]: `https://www.movingwalls.com/locations/${translatedCountry}`,
+  }
+  return { [country]: group, [translatedCountry]: group }
 }
 
 // City pages with a translated sibling under the translated country page, keyed "country/city":
@@ -65,6 +81,7 @@ const UI_LOCALE_TO_GROUP_KEY: Record<string, string> = {
   pt: 'pt-BR',
   zh: 'zh-CN',
   ja: 'ja',
+  id: 'id',
 }
 
 export function getLocationGroupKeyForLocale(locale: string): string | undefined {
@@ -81,6 +98,14 @@ const LOCATION_OWN_GROUP_KEY: Record<string, string> = {
   'china-zh': 'zh-CN',
   japan: 'en',
   'japan-ja': 'ja',
+  indonesia: 'en',
+  'indonesia-id': 'id',
+  malaysia: 'en',
+  'malaysia-ms': 'ms',
+  thailand: 'en',
+  'thailand-th': 'th',
+  vietnam: 'en',
+  'vietnam-vi': 'vi',
 }
 
 // Should this location card show in the /locations grid for the given nav locale?
@@ -107,10 +132,11 @@ export function getLocationSlugFromPathname(pathname: string): string | undefine
   return m[2] ? `${m[1]}/${m[2]}` : m[1]
 }
 
-// Translated location pages (slug ending in "-zh" / "-ja") show the page template's fixed labels in that
-// language. Also used by city pages, whose own slug ("tokyo") doesn't carry the language.
-export function getLocationPageLang(countrySlug: string): 'en' | 'zh' | 'ja' {
-  if (countrySlug.endsWith('-zh')) return 'zh'
-  if (countrySlug.endsWith('-ja')) return 'ja'
-  return 'en'
+// Translated location pages (slug ending in "-zh", "-ja", "-id", "-ms", "-th", "-vi") show the page template's
+// fixed labels in that language. Also used by city pages, whose own slug ("tokyo") doesn't carry the language.
+export type LocationPageLang = 'en' | 'zh' | 'ja' | 'id' | 'ms' | 'th' | 'vi'
+export function getLocationPageLang(countrySlug: string): LocationPageLang {
+  const m = countrySlug.match(/-(zh|ja|id|ms|th|vi)$/)
+  return (m?.[1] as LocationPageLang) ?? 'en'
 }
+
