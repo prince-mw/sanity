@@ -2,7 +2,7 @@ import 'server-only'
 import { unstable_cache } from 'next/cache'
 import { sheetTabs } from './google'
 import { getInsightsConfig } from './config'
-import { BRAND_GROUP, COMPETITORS, POSITIONING_TERMS } from './aiQuestions'
+import { BRAND_GROUP, COMPETITORS, POSITIONING_TERMS, isBuyerQuestion } from './aiQuestions'
 
 // AI Visibility tab, step 2: what AI assistants answer to our buyers' questions.
 // A Google Apps Script (kept outside this repo, in the "AI Visibility Tracker" sheet) asks Gemini every question in
@@ -74,7 +74,7 @@ function records(rows: string[][] | undefined) {
 }
 
 function summarise(date: string, rows: TrackerAnswer[]): TrackerRun {
-  const buyer = rows.filter((a) => a.group !== BRAND_GROUP && !a.error)
+  const buyer = rows.filter((a) => isBuyerQuestion(a.group, a.question) && !a.error)
   return {
     date,
     asked: buyer.length,
@@ -137,7 +137,7 @@ async function build(): Promise<AiTrackerData> {
   const ok = answers.filter((a) => !a.error)
   const mentioning = ok.filter((a) => a.mentioned)
   const others = new Map<string, number>()
-  for (const a of ok.filter((x) => x.group !== BRAND_GROUP)) for (const o of a.others) others.set(o, (others.get(o) || 0) + 1)
+  for (const a of ok.filter((x) => isBuyerQuestion(x.group, x.question))) for (const o of a.others) others.set(o, (others.get(o) || 0) + 1)
 
   return {
     ...base,
@@ -159,7 +159,7 @@ async function build(): Promise<AiTrackerData> {
 }
 
 // Bump when the calculation changes so cached results are rebuilt. Refreshes every 10 minutes (one quick sheet read), so a finished weekly run shows soon after.
-const CACHE_VERSION = 't2'
+const CACHE_VERSION = 't3'
 
 export const getAiTrackerData = () =>
   unstable_cache(build, ['internal-insights-ai-tracker', CACHE_VERSION], { revalidate: 10 * 60, tags: ['internal-insights'] })()

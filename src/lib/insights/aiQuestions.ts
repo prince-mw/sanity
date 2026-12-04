@@ -6,6 +6,9 @@
 
 /** Questions about Moving Walls itself always mention us, so mention rates use the other groups only */
 export const BRAND_GROUP = 'About Moving Walls'
+/** A buyer question doesn't name us: not in the brand group and not "…Moving Walls…" / "MW …" in its wording (e.g. "Does Moving Walls run campaigns in Europe?") */
+export const isBuyerQuestion = (group: string, question: string) =>
+  group !== BRAND_GROUP && !/moving\s*walls|movingwalls|\bMW\s/i.test(question || '')
 /** Names as the tracker script writes them */
 export const COMPETITORS = ['Vistar Media', 'Broadsign', 'Perion / Hivestack']
 /** Our homepage positioning, split into the ideas the tracker looks for */

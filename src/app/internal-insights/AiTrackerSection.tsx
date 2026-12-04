@@ -30,7 +30,7 @@ export default function AiTrackerSection({ data }: { data: AiTrackerData }) {
     <section className="mb-10" aria-labelledby="ai-answers">
       <h2 id="ai-answers" className="text-2xl font-bold text-gray-900 mb-1">What AI assistants say about us</h2>
       <p className="mb-4 text-sm text-gray-500">
-        {data.engine}&apos;s answers to {data.activeQuestions} buyer questions · asked {fmtDate(data.latestDate)}{data.models.length ? ` · model ${data.models.join(', ')}` : ''} · asked again every Monday
+        {data.engine}&apos;s answers to {data.activeQuestions} questions · asked {fmtDate(data.latestDate)}{data.models.length ? ` · model ${data.models.join(', ')}` : ''} · asked again every Monday
       </p>
       {data.inProgress && (
         <p className="mb-4 rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm text-sky-900">
@@ -41,7 +41,7 @@ export default function AiTrackerSection({ data }: { data: AiTrackerData }) {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
         <Kpi label="Mentioned in buyer questions" value={`${l.mentioned} of ${l.asked}`} cur={ratio(l.mentioned, l.asked)} prev={p ? ratio(p.mentioned, p.asked) : 0} points hideDelta={!p}
           note={`${pct(ratio(l.mentioned, l.asked), 0)} of answers${p ? ' · vs last week' : ''}`}
-          info={`How many of the buyer questions (all groups except "${BRAND_GROUP}") got an answer that names Moving Walls or an MW product.`} />
+          info={`How many of the buyer questions (questions that don't name Moving Walls; the "${BRAND_GROUP}" group and questions like "Does Moving Walls run campaigns in Europe?" are left out) got an answer that names Moving Walls or an MW product.`} />
         <Kpi label="Top competitor" value={voice.slice(1).sort((a, b) => b.n - a.n)[0]?.name || '–'} cur={0} prev={0} hideDelta
           note={`named in ${Math.max(...voice.slice(1).map((v) => v.n))} of ${l.asked} answers`}
           info="The tracked competitor (Vistar Media, Broadsign, Perion/Hivestack) named in the most buyer-question answers." />
