@@ -16,6 +16,7 @@ import { type Locale } from "@/i18n/config";
 import { getRequestLocale } from "@/i18n/serverLocale";
 import { FormPopupProvider } from "@/components/FormPopupProvider";
 import { ZohoPopupProvider } from "@/components/ZohoPopupProvider";
+import FormViewTracker from "@/components/FormViewTracker";
 import { getAllActiveZohoForms, getFooterContent, getAnalyticsConfig } from "@/sanity/lib/fetch";
 import "./globals.css";
 
@@ -190,6 +191,8 @@ export default async function RootLayout({
         <Suspense fallback={null}>
           <Analytics config={analyticsConfig} />
         </Suspense>
+        {/* GA4 form_open when an embedded Zoho form scrolls into view (popups track themselves) */}
+        <FormViewTracker />
 
         {/* Zoho Lead Tracking Script - CMS-managed */}
         <ZohoLeadScript

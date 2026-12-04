@@ -92,6 +92,9 @@ export interface PageRow {
   leads: number
   paidLeads: number
   prevLeads: number
+  /** GA4 form_open events on this page (contact form popped up or embedded form seen); tracked since 2026-12-04 */
+  formOpens: number
+  prevFormOpens: number
   leadEvent: string | null
   convRate: number
   gscClicks: number
@@ -305,7 +308,7 @@ async function build(range: RangeKey): Promise<Dashboard> {
   const trendDim = isLongRange(range) ? 'yearMonth' : 'date'
   const locFilter = { filter: { fieldName: 'landingPage', stringFilter: { matchType: 'BEGINS_WITH', value: '/locations/' } } }
 
-  const [byPageChannel, botRows, aiRows, leadRows, trendAll, trendLoc, trendLeads, gscSite, gscPages, gscPageQueries, semrush, citySlugs, activePages, history, indexStatus] =
+  const [byPageChannel, botRows, aiRows, leadRows, trendAll, trendLoc, trendLeads, gscSite, gscPages, gscPageQueries, semrush, citySlugs, activePages, history, indexStatus, formOpenRows] =
     await Promise.all([
       ga4Report({ dateRanges: ranges, dimensions: [{ name: 'landingPage' }, { name: 'sessionDefaultChannelGroup' }], metrics: [{ name: 'sessions' }, { name: 'engagedSessions' }] }),
       ga4Report({
@@ -344,6 +347,8 @@ async function build(range: RangeKey): Promise<Dashboard> {
       activeLocationPages(),
       getSearchHistory().catch(() => ({ pages: {} }) as SearchHistory),
       readIndexStatus(),
+      // form_open events per page (src/lib/formTracking.ts); empty before 2026-12-04
+      ga4Report({ dateRanges: ranges, dimensions: [{ name: 'pagePath' }], metrics: [{ name: 'eventCount' }], dimensionFilter: { filter: { fieldName: 'eventName', stringFilter: { value: 'form_open' } } }, limit: 10000 }).catch(() => []),
     ])
   // A real, live location page (all /locations/ paths if the page list couldn't be read)
   const isLocationPage = (p: string) => isLocationPath(p) && (activePages.size === 0 || activePages.has(p))
@@ -359,7 +364,7 @@ async function build(range: RangeKey): Promise<Dashboard> {
       const m = marketFromPath(page)
       r = {
         page, market: m.market, level: m.level, language: m.language, sessions: 0, botSessions: 0, realSessions: 0, prevRealSessions: 0,
-        organic: 0, paid: 0, ai: 0, other: 0, bounceRate: 0, leads: 0, paidLeads: 0, prevLeads: 0, leadEvent: null, convRate: 0,
+        organic: 0, paid: 0, ai: 0, other: 0, bounceRate: 0, leads: 0, paidLeads: 0, prevLeads: 0, formOpens: 0, prevFormOpens: 0, leadEvent: null, convRate: 0,
         gscClicks: 0, prevGscClicks: 0, gscImpressions: 0, gscPosition: null, topQuery: null, topQueryPosition: null,
         semrush: [], ageDays: null, status: 'Steady', action: '',
       }
@@ -468,6 +473,15 @@ async function build(range: RangeKey): Promise<Dashboard> {
       const prev = leadSources.get(key)
       leadSources.set(key, { event, leads: (prev?.leads || 0) + mets[0], paid: (prev?.paid || 0) + paid, creditedTo, isLocation: !!target, by: ref ? 'page' : 'form' })
     }
+  }
+
+  // Form opens (contact form popped up / embedded form seen) per location page
+  for (const { dims, mets } of formOpenRows) {
+    const page = cleanPath(dims[0])
+    if (!isLocationPage(page)) continue
+    const r = pageRow(page)
+    if (which(dims) === 'cur') r.formOpens += mets[0]
+    else r.prevFormOpens += mets[0]
   }
 
   // Search Console

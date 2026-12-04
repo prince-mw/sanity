@@ -75,6 +75,7 @@ function Scorecard({ pages }: { pages: PageRow[] }) {
             <tr>
               <th scope="col" className={TH}>Page</th>
               <th scope="col" className={THR}>Real visits</th>
+              <th scope="col" className={THR} title="Times the contact form was opened (popup) or an embedded form was seen on this page. Tracked since 4 Dec 2026.">Form opens</th>
               <th scope="col" className={THR}>Leads</th>
               <th scope="col" className={THR}>Conv.</th>
               <th scope="col" className={THR}>Google clicks</th>
@@ -95,6 +96,7 @@ function Scorecard({ pages }: { pages: PageRow[] }) {
                     <span className="font-semibold">{nf(p.realSessions)}</span> <Delta cur={p.realSessions} prev={p.prevRealSessions} />
                     {p.botSessions > 0 && <div className="text-xs text-amber-600">+{nf(p.botSessions)} bots</div>}
                   </td>
+                  <td className="px-3 py-2.5 text-right whitespace-nowrap"><span className="font-semibold">{p.formOpens ? nf(p.formOpens) : '–'}</span> {(p.formOpens || p.prevFormOpens) ? <Delta cur={p.formOpens} prev={p.prevFormOpens} /> : null}</td>
                   <td className="px-3 py-2.5 text-right whitespace-nowrap"><span className="font-semibold">{p.leads || '–'}</span> {(p.leads || p.prevLeads) ? <Delta cur={p.leads} prev={p.prevLeads} /> : null}</td>
                   <td className="px-3 py-2.5 text-right">{p.leads ? pct(p.convRate) : '–'}</td>
                   <td className="px-3 py-2.5 text-right whitespace-nowrap">{p.gscClicks ? nf(p.gscClicks) : '–'} {p.gscClicks || p.prevGscClicks ? <Delta cur={p.gscClicks} prev={p.prevGscClicks} /> : null}</td>
@@ -279,6 +281,7 @@ export default function InsightsDashboard({ data, statuses }: { data: Dashboard;
           <h2 className="font-semibold text-gray-900 mb-2">How the numbers work</h2>
           <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-600">
             <li><strong>Real visits</strong> exclude estimated bots: blocks of sessions with 2% or less engagement from data-centre cities (e.g. Ashburn) in Direct/Unassigned/Email traffic.</li>
+            <li><strong>Form opens</strong> count each time a page&apos;s contact form pops up, or an embedded form scrolls into view (once per visit). Compare with leads to see where visitors start a form but don&apos;t send it. Tracked since 4 Dec 2026, so earlier periods show none.</li>
             <li><strong>Leads</strong> are credited to the page the form was submitted on. GA4 records enquiries inside the Zoho form, whose address carries the page name (referrername), so a Pune enquiry counts for the Pune page even though it uses the India form. Older leads without a page name are credited by their form&apos;s event; site-wide contact and demo forms count only when submitted on a location page.</li>
             <li><strong>Google clicks, impressions and position</strong> come from Search Console, which lags 2–3 days.</li>
             <li><strong>Not enough traffic</strong> = no leads and fewer than 20 real visits per 4 weeks (scaled to the selected dates: about 2 for two days, 20 for a month). <strong>Leaking</strong> = no leads despite 50+ real visits per 4 weeks. Its advice is specific to each page: how long it has been live, whether Google has indexed it (Search Console, checked weekly), and what Google showed it for over the last 90 days, whatever dates are selected.</li>
