@@ -144,13 +144,17 @@ export default function AiTrackerSection({ data }: { data: AiTrackerData }) {
       <div className="rounded-2xl border border-gray-200 bg-white p-5">
         <h3 className="text-lg font-bold text-[#062068] mb-1">Every question and answer</h3>
         <p className="text-sm text-gray-500 mb-4">
-          <Tick on /> mentions Moving Walls. Click a question to read the whole answer.{errors > 0 && ` ${errors} couldn't be answered this time and will be asked again next week.`}
+          <Tick on /> mentions Moving Walls. Click a group to see its questions, and a question to read the whole answer.{errors > 0 && ` ${errors} couldn't be answered this time and will be asked again next week.`}
         </p>
-        <div className="space-y-5">
+        <div className="space-y-2">
           {[...groupsByName.entries()].map(([group, rows]) => (
-            <div key={group}>
-              <h4 className="mb-1.5 text-sm font-bold text-gray-900">{group} <span className="font-normal text-gray-500">· mentions us in {rows.filter((r) => r.mentioned).length} of {rows.length}</span></h4>
-              <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200">
+            <details key={group} className="group/g">
+              <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-1 py-1.5 text-sm hover:bg-gray-50">
+                <span aria-hidden="true" className="text-gray-400 transition-transform group-open/g:rotate-90">›</span>
+                <span className="font-bold text-gray-900">{group}</span>
+                <span className="text-gray-500">· mentions us in {rows.filter((r) => r.mentioned).length} of {rows.length}</span>
+              </summary>
+              <ul className="mt-1.5 divide-y divide-gray-100 rounded-xl border border-gray-200">
                 {rows.map((a) => (
                   <li key={a.id}>
                     <details className="group">
@@ -182,7 +186,7 @@ export default function AiTrackerSection({ data }: { data: AiTrackerData }) {
                   </li>
                 ))}
               </ul>
-            </div>
+            </details>
           ))}
         </div>
       </div>

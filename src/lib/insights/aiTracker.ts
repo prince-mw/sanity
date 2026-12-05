@@ -64,6 +64,10 @@ export interface AiTrackerData {
   searchOn: boolean
 }
 
+// The first week of the full question set (141 questions in 6 languages). Earlier test runs asked far fewer
+// questions, so they aren't comparable: they're left out of the comparisons and the week-by-week table.
+const FIRST_WEEK = '2026-12-05'
+
 const yes = (v: string | undefined) => String(v || '').trim().toUpperCase() === 'TRUE'
 const list = (v: string | undefined) => String(v || '').split(',').map((s) => s.trim()).filter(Boolean)
 
@@ -115,7 +119,7 @@ async function build(): Promise<AiTrackerData> {
     if (i >= 0) rows[i] = a
     else rows.push(a)
   }
-  const dates = [...byDate.keys()].sort()
+  const dates = [...byDate.keys()].filter((d) => d >= FIRST_WEEK).sort()
   if (!dates.length) return { ...base, status: 'empty', activeQuestions: questions.length }
 
   const latestDate = dates[dates.length - 1]
@@ -159,7 +163,7 @@ async function build(): Promise<AiTrackerData> {
 }
 
 // Bump when the calculation changes so cached results are rebuilt. Refreshes every 10 minutes (one quick sheet read), so a finished weekly run shows soon after.
-const CACHE_VERSION = 't3'
+const CACHE_VERSION = 't4'
 
 export const getAiTrackerData = () =>
   unstable_cache(build, ['internal-insights-ai-tracker', CACHE_VERSION], { revalidate: 10 * 60, tags: ['internal-insights'] })()
