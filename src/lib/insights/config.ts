@@ -23,6 +23,8 @@ export interface InsightsConfig {
   infoLeadsSheetId: string | null
   /** "AI Visibility Tracker" sheet: weekly Gemini answers to buyer questions, written by a Google Apps Script (AI Visibility tab) */
   aiVisibilitySheetId: string | null
+  /** Zoho CRM org path (e.g. "org123…") for links to CRM lead records (Leads & Deals tab); Sanity only */
+  zohoCrmOrg: string | null
 }
 
 export interface GoogleOAuthConfig { clientId: string; clientSecret: string; allowedDomain: string }
@@ -37,7 +39,7 @@ async function fromSanity(): Promise<Partial<InsightsConfig>> {
   if (!token) return {}
   const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'u10im6di'
   const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production'
-  const query = encodeURIComponent('*[_id == "secrets.internalInsights"][0]{password, ga4PropertyId, gscSiteUrl, googleServiceAccount, zohoAnalytics, googleOAuth, pipelineViewers, googleAdsSheetId, infoLeadsSheetId, aiVisibilitySheetId}')
+  const query = encodeURIComponent('*[_id == "secrets.internalInsights"][0]{password, ga4PropertyId, gscSiteUrl, googleServiceAccount, zohoAnalytics, googleOAuth, pipelineViewers, googleAdsSheetId, infoLeadsSheetId, aiVisibilitySheetId, zohoCrmOrg}')
   try {
     const res = await fetch(`https://${projectId}.api.sanity.io/v2024-01-01/data/query/${dataset}?query=${query}`, {
       headers: { authorization: `Bearer ${token}` },
@@ -56,6 +58,7 @@ async function fromSanity(): Promise<Partial<InsightsConfig>> {
       googleAdsSheetId: doc.googleAdsSheetId || null,
       infoLeadsSheetId: doc.infoLeadsSheetId || null,
       aiVisibilitySheetId: doc.aiVisibilitySheetId || null,
+      zohoCrmOrg: doc.zohoCrmOrg || null,
     }
   } catch {
     return {}
@@ -99,6 +102,7 @@ export async function getInsightsConfig(): Promise<InsightsConfig> {
     googleAdsSheetId: process.env.GOOGLE_ADS_SHEET_ID || sanity.googleAdsSheetId || null,
     infoLeadsSheetId: process.env.INFO_LEADS_SHEET_ID || sanity.infoLeadsSheetId || null,
     aiVisibilitySheetId: process.env.AI_VISIBILITY_SHEET_ID || sanity.aiVisibilitySheetId || null,
+    zohoCrmOrg: sanity.zohoCrmOrg || null,
   }
   cached = { value, at: Date.now() }
   return value

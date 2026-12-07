@@ -19,17 +19,19 @@ import { periods, type RangeKey } from './ranges'
 // them in a Google Sheet (one tab per month, each row with the CRM lead link); a lead whose id is in that sheet
 // counts as an info@ email lead.
 
-const LEADS_TABLE = '2553974000069802824'
+export const LEADS_TABLE = '2553974000069802824'
 const DEALS_TABLE = '2553974000069802853'
 
-const INBOUND_SOURCES = ['Website / Webform', 'Social Media', 'Content Download', 'Web Download']
-const OUTBOUND_SOURCES = ['Prospecting Tools', 'Cold Call']
+export const INBOUND_SOURCES = ['Website / Webform', 'Social Media', 'Content Download', 'Web Download']
+export const OUTBOUND_SOURCES = ['Prospecting Tools', 'Cold Call']
 
 export type Channel = 'Inbound' | 'Outbound' | 'Other'
 const channelOf = (source: string): Channel => (INBOUND_SOURCES.includes(source) ? 'Inbound' : OUTBOUND_SOURCES.includes(source) ? 'Outbound' : 'Other')
 
 export interface Deal {
   id: string
+  /** The CRM lead it was converted from */
+  leadId: string
   name: string
   stage: string
   created: string
@@ -65,7 +67,7 @@ export interface InfoSheetStatus {
 export const INFO_LABEL = 'info@ email'
 
 /** Lead ids from the CRM links in every tab of the info@ email sheet */
-async function infoLeadIds(): Promise<{ ids: Set<string>; status: InfoSheetStatus['status'] }> {
+export async function infoLeadIds(): Promise<{ ids: Set<string>; status: InfoSheetStatus['status'] }> {
   const sheetId = (await getInsightsConfig()).infoLeadsSheetId
   if (!sheetId) return { ids: new Set(), status: 'off' }
   try {
@@ -80,13 +82,13 @@ async function infoLeadIds(): Promise<{ ids: Set<string>; status: InfoSheetStatu
 }
 
 /** Zoho dates come as "dd/MM/yyyy[ hh:mm AM]" */
-const isoDate = (s: string) => {
+export const isoDate = (s: string) => {
   const m = (s || '').match(/(\d{2})\/(\d{2})\/(\d{4})/)
   return m ? `${m[3]}-${m[2]}-${m[1]}` : ''
 }
 const money = (s: string) => Number(String(s || '').replace(/[^0-9.-]/g, '')) || 0
 /** The website form from the lead's first CRM tag, or '' when it didn't come through one (uploads, MW Science, events) */
-const formOf = (tag: string) => {
+export const formOf = (tag: string) => {
   const first = (tag || '').split(',')[0].trim()
   return /contact|demo|form|download|ebook|formula 1/i.test(first) && !/^test$/i.test(first) ? first : ''
 }
@@ -126,7 +128,7 @@ const getBase = unstable_cache(
       if (!lead) continue
       const inbound = inboundById.get(r['Converted from Lead'])
       deals.push({
-        id: r.Id, name: r['Deal Name'], stage: r.Stage, created: isoDate(r['Created Time']), closing: isoDate(r['Closing Date']),
+        id: r.Id, leadId: r['Converted from Lead'], name: r['Deal Name'], stage: r.Stage, created: isoDate(r['Created Time']), closing: isoDate(r['Closing Date']),
         amount: money(r.Amount), owner: r['Deal Owner Name'] || '', account: r['Account Name'] || '', channel: lead.channel,
         form: inbound?.form || '', info: !!inbound?.info, market: inbound?.market || '', leadDate: lead.date,
       })
@@ -134,9 +136,12 @@ const getBase = unstable_cache(
     const matched = [...info.ids].filter((id) => leadChannel.has(id)).length
     return { daily, inbound: [...inboundById.values()], deals, infoSheet: { status: info.status, listed: info.ids.size, matched } }
   },
-  ['internal-insights-zoho-crm', 'b3'],
+  ['internal-insights-zoho-crm', 'b4'],
   { revalidate: 6 * 60 * 60, tags: ['internal-insights'] },
 )
+
+/** Every deal converted from a lead (shared 6-hour cache); used by the Sales follow-up section */
+export const getLeadDeals = async () => (await getBase()).deals
 
 /** Ids of deals that came from an inbound (marketing) lead; used by the Pipeline & Targets tab */
 export const getMarketingDealIds = async () => new Set((await getBase()).deals.filter((d) => d.channel === 'Inbound').map((d) => d.id))
@@ -254,7 +259,7 @@ async function build(range: RangeKey): Promise<LeadsDashboard> {
 }
 
 // Bump when the calculation changes so cached results are rebuilt
-const CACHE_VERSION = 'l5'
+const CACHE_VERSION = 'l6'
 
 export const getLeadsDashboard = (range: RangeKey) =>
   unstable_cache(() => build(range), ['internal-insights-leads', CACHE_VERSION, range], { revalidate: 6 * 60 * 60, tags: ['internal-insights'] })()

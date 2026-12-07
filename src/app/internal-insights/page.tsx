@@ -24,6 +24,7 @@ import ContentTab from './ContentTab'
 import { getBlogAudit } from '@/lib/insights/blogAudit'
 import BlogTab from './BlogTab'
 import { getLeadsDashboard } from '@/lib/insights/leads'
+import { getFollowupDashboard } from '@/lib/insights/followup'
 import LeadsTab from './LeadsTab'
 import OverviewTab from './OverviewTab'
 import { getAiVisibilityDashboard } from '@/lib/insights/aiVisibility'
@@ -93,8 +94,14 @@ async function LeadsSection({ range }: { range: RangeKey }) {
   if (!(await isZohoConfigured())) return <Message title="Waiting for the Zoho Analytics connection." detail="Lead and deal data will appear here once read-only Zoho Analytics access is set up." />
   try {
     // Website leads by page come from the Location pages data (GA4); the tab still loads without them
-    const [data, site] = await Promise.all([getLeadsDashboard(range), getDashboard(range).catch(() => null)])
-    return <LeadsTab data={data} websiteLeads={site?.leadSources ?? null} />
+    // The follow-up section reuses the deals loaded for the tab, so it runs after it (Zoho rate-limits bursts);
+    // the tab still loads without it
+    const data = await getLeadsDashboard(range)
+    const [followup, site] = await Promise.all([
+      getFollowupDashboard(range).catch((e) => { console.error('[insights] follow-up:', e); return null }),
+      getDashboard(range).catch(() => null),
+    ])
+    return <LeadsTab data={data} followup={followup} websiteLeads={site?.leadSources ?? null} />
   } catch (err) {
     return <Message title="Could not load lead and deal data from Zoho Analytics." detail={err instanceof Error ? err.message : String(err)} />
   }

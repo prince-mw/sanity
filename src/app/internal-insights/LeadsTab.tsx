@@ -5,6 +5,8 @@ import type { BreakdownRow, Channel, LeadsDashboard } from '@/lib/insights/leads
 import type { LeadSource } from '@/lib/insights/data'
 import { Delta, Details, Kpi, TH, THR, fmtDate, nf, pct, usd } from './ui'
 import LeadCards from './LeadCards'
+import FollowupSection from './FollowupSection'
+import type { FollowupDashboard } from '@/lib/insights/followup'
 
 const STAGE_STYLE: Record<string, string> = {
   'Closed Won': 'bg-emerald-100 text-emerald-800',
@@ -69,13 +71,28 @@ function BreakdownTable({ rows: all, label, top = 12 }: { rows: BreakdownRow[]; 
   )
 }
 
-export default function LeadsTab({ data, websiteLeads }: { data: LeadsDashboard; websiteLeads: LeadSource[] | null }) {
+/** The tab has two parts: the team-wide leads and deals view, then the sales follow-up view */
+const PartHeader = ({ id, n, title, sub }: { id: string; n: number; title: string; sub: string }) => (
+  <header id={id} className="mb-6 scroll-mt-4 rounded-2xl bg-[#062068] px-5 py-4 text-white">
+    <p className="text-xs font-semibold uppercase tracking-wider text-sky-200">Part {n} of 2</p>
+    <h2 className="text-xl sm:text-2xl font-bold">{title}</h2>
+    <p className="mt-1 text-sm text-sky-100">{sub}</p>
+  </header>
+)
+
+export default function LeadsTab({ data, followup, websiteLeads }: { data: LeadsDashboard; followup: FollowupDashboard | null; websiteLeads: LeadSource[] | null }) {
   const { current: c, previous: p } = data
   const other = c.Other
   const monthLabel = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })
 
   return (
     <>
+      <nav aria-label="Parts of this tab" className="mb-6 flex flex-wrap gap-2 text-sm">
+        <a href="#part-leads" className="rounded-full border border-gray-200 bg-white px-3 py-1.5 font-semibold text-[#062068] hover:bg-gray-50">1 · Leads &amp; deals <span className="font-normal text-gray-500">(whole team)</span></a>
+        <a href="#part-followup" className="rounded-full border border-gray-200 bg-white px-3 py-1.5 font-semibold text-[#062068] hover:bg-gray-50">2 · Sales follow-up <span className="font-normal text-gray-500">(marketing &amp; sales leads)</span></a>
+      </nav>
+
+      <PartHeader id="part-leads" n={1} title="Leads & deals" sub="For the whole team: how many leads marketing and sales brought in, the deals they became, and where they came from." />
       <ChannelCards data={data} channel="Inbound" />
       <ChannelCards data={data} channel="Outbound" />
       {(other.leads > 0 || other.deals > 0) && (
@@ -215,6 +232,18 @@ export default function LeadsTab({ data, websiteLeads }: { data: LeadsDashboard;
           <li>Zoho Analytics syncs from Zoho CRM on its own schedule; this tab refreshes every 6 hours · last refreshed {new Date(data.generatedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}.</li>
         </ul>
       </section>
+
+      <div className="mt-14">
+        <PartHeader id="part-followup" n={2} title="Sales follow-up" sub="For marketing and sales leads: what happened to each website and info@ enquiry after it reached the CRM — owner, status, deals, and the ones that need attention." />
+        {followup ? <FollowupSection data={followup} /> : <p className="mb-8 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">The Sales follow-up section could not be loaded at the last refresh.</p>}
+        <section className="mt-6 rounded-2xl border border-gray-200 bg-white p-5">
+          <h2 className="font-semibold text-gray-900 mb-2">How the follow-up numbers work</h2>
+          <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-600">
+          <li><strong>Enquiries</strong> = website form and info@ email enquiries (not event or list uploads). <strong>Owner updated</strong> = the lead&apos;s owner is someone other than the user that created it (the website-form integration, or the marketer who added an info@ lead). Sales often reply without changing the owner, so this measures CRM upkeep, not follow-up. Zoho Analytics only has each lead&apos;s current owner and status; who replied and when (the 23-hour SLA, and follow-up after a prospect replies) is in the CRM&apos;s emails and timeline and comes in the next phase. Many leads keep the status &ldquo;Pre-Qualified&rdquo; even after a reply, so &ldquo;no status update&rdquo; means the CRM wasn&apos;t updated, not that nobody replied.</li>
+            <li>&ldquo;Closed (junk / lost)&rdquo; counts leads marked Junk Lead, Not Qualified or Lost Lead in the CRM, not won deals. &ldquo;Deals&rdquo; counts deals at any stage.</li>
+          </ul>
+        </section>
+      </div>
     </>
   )
 }
