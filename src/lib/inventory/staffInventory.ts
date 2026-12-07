@@ -11,7 +11,7 @@ import { englishNames } from './snapshot'
 import { listCorrections } from './corrections'
 import { applyCorrections, statusOf, type Correction, type CorrectionStatus } from './correctionsCore'
 import { issue, issuesOf, type Issue } from './hygiene'
-import { addressVerdicts, pointKey, withPinAddress } from './addressCheck'
+import { addressVerdicts, pointKey, withPinAddress, withPinState } from './addressCheck'
 import { sharedPins, type SharedPin } from './sharedPins'
 import { sitesFor } from './source'
 import type { InventoryRecord, PublicSite } from './types'
@@ -54,7 +54,7 @@ export async function staffSites(country: string): Promise<{ sites: StaffSite[];
     const list = bySite.get(raw.id) ?? []
     const applied = list.length ? applyCorrections(raw, list) : raw
     const locked = (applied as { placeLocked?: boolean }).placeLocked
-    const where = locked ? { record: applied, source: 'staff' as const, display: 'show' as Display, reason: null as HoldReason | null } : placementOf(applied, address, pins.has(applied.geoms?.[0] ?? '') && isOutdoorRecord(applied))
+    const where = locked ? { record: applied, source: 'staff' as const, display: 'show' as Display, reason: null as HoldReason | null } : placementOf(withPinState(country, applied), address, pins.has(applied.geoms?.[0] ?? '') && isOutdoorRecord(applied))
     // No photo: held until onboarding adds one (same rule as source.ts).
     const placed = needsPhoto(applied) ? { ...where, display: 'hold' as Display, reason: 'missing-photo' as HoldReason } : where
     const statuses = list.map(c => statusOf(c, raw))

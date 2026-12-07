@@ -7,6 +7,7 @@ import 'server-only'
 import { PLACE_PLANS } from '@/data/place-names'
 import { applyCorrections } from './correctionsCore'
 import { defaultPins, isOutdoorRecord, needsPhoto, parsePoint, placementOf, HOLD_REASONS } from './normalize'
+import { withPinState } from './addressCheck'
 import { countrySnapshot } from './snapshot'
 import { staffSites } from './staffInventory'
 
@@ -29,7 +30,7 @@ export async function missingPhotos(country: string) {
     const r = applyCorrections(s.raw, s.corrections)
     if (!needsPhoto(r)) return []
     // The photo rule hides the location verdict, so ask for it again.
-    const place = r.placeLocked ? null : placementOf(r, rules, pins.has(r.geoms?.[0] ?? '') && isOutdoorRecord(r))
+    const place = r.placeLocked ? null : placementOf(withPinState(country, r), rules, pins.has(r.geoms?.[0] ?? '') && isOutdoorRecord(r))
     const at = place?.record ?? r
     const held = place?.display === 'hold'
     const point = held || place?.display === 'no-pin' ? null : parsePoint(at.geoms?.[0])
