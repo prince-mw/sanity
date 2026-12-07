@@ -82,7 +82,8 @@ export function InventorySiteClient({ site, content, similar, pagedIds, faqs = [
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight">{site.name}</h1>
               <p className="mt-3 text-lg text-blue-100/90">{format} in {placeLabel(site)}</p>
               {keyFacts.length > 0 && (
-                <dl className="mt-7 grid grid-cols-2 gap-3 max-w-xl">
+                // Rows stay full (Rif): an odd last fact takes the whole row, never one tile alone.
+                <dl className="mt-7 grid grid-cols-2 gap-3 max-w-xl [&>*:last-child:nth-child(odd)]:col-span-2">
                   {keyFacts.map(f => (
                     <div key={f.label} className="flex items-center gap-3 rounded-xl bg-white/10 px-4 py-3 ring-1 ring-white/15">
                       <f.icon className="h-5 w-5 flex-shrink-0 text-cyan-300" aria-hidden="true" />
