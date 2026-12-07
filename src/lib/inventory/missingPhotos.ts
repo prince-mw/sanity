@@ -7,7 +7,7 @@ import 'server-only'
 import { PLACE_PLANS } from '@/data/place-names'
 import { applyCorrections } from './correctionsCore'
 import { defaultPins, isOutdoorRecord, needsPhoto, parsePoint, placementOf, HOLD_REASONS } from './normalize'
-import { withPinState } from './addressCheck'
+import { withPinState } from './pinStates'
 import { countrySnapshot } from './snapshot'
 import { staffSites } from './staffInventory'
 

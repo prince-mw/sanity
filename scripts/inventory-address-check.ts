@@ -44,7 +44,7 @@ async function main() {
     const point = pointKey(r)!, parts = partsOf(point), state = osmState(country, parts), line = lineOf(parts)
     if (state) out[r.id] = { address: r.address!.trim(), point, state, line: line ?? '', ...judge(r, parts, state, rules) }
   }
-  fs.writeFileSync(path.join(OUT, `address-check-${country}.json`), JSON.stringify(out))
+  fs.writeFileSync(path.join('src', 'data', `address-check-${country}.json`), JSON.stringify(out))
   const v = Object.values(out)
   console.log(`checked ${v.length} of ${sites.length}; wrong state: ${v.filter(x => x.wrong).length}, replaced (the site's name backs the pin): ${v.filter(x => x.replace && x.line).length}`)
 }

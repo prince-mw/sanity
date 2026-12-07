@@ -7,6 +7,7 @@ import { CITY_GUIDE_DRAFTS } from '../../data/city-guide-drafts'
 import { COUNTRY_GUIDE_DRAFTS } from '../../data/country-guide-drafts'
 import { PLACE_PLANS } from '../../data/place-names'
 import { isPublishable, placementOf, defaultPins, isOutdoorRecord, toPublicSite, placeOf, buildPlaceRules, assignAreas, uniqueSlugs, distanceKm } from './normalize'
+import { withPinState } from './pinStates'
 import type { InventoryRecord, PublicSite } from './types'
 
 const country = process.argv[2] ?? 'malaysia', sample = process.argv[3] === 'sample'
@@ -14,7 +15,7 @@ const rows: InventoryRecord[] = sample ? SAMPLE_RECORDS : JSON.parse(fs.readFile
 const levels = SAMPLE_LEVELS[country] ?? { city: 2, area: 3 }
 const pub = rows.filter(isPublishable)
 const pins = defaultPins(pub)
-const trusted = pub.map(raw => placementOf(raw, PLACE_PLANS[country]?.address ?? null, pins.has(raw.geoms?.[0] ?? '') && isOutdoorRecord(raw)))
+const trusted = pub.map(raw => placementOf(withPinState(country, raw), PLACE_PLANS[country]?.address ?? null, pins.has(raw.geoms?.[0] ?? '') && isOutdoorRecord(raw)))
 const kept = trusted.filter(t => t.display !== 'hold').map(t => t.record).flatMap(r => { const s = toPublicSite(r, levels); return s ? [{ r, s }] : [] })
 const src = trusted.reduce((m, t) => ({ ...m, [t.display]: (m[t.display] ?? 0) + 1 }), {} as Record<string, number>)
 const movedState = trusted.filter((t, i) => t.display !== 'hold' && t.record.adminLevel1Name !== pub[i].adminLevel1Name).length

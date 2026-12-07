@@ -10,10 +10,11 @@ import { CITY_GUIDE_DRAFTS } from '@/data/city-guide-drafts'
 import { COUNTRY_GUIDE_DRAFTS } from '@/data/country-guide-drafts'
 import { PLACE_PLANS } from '@/data/place-names'
 import { isPublishable, placementOf, defaultPins, isOutdoorRecord, needsPhoto, toPublicSite, areaPages, assignAreas, uniqueSlugs, placeOf, buildPlaceRules, slugify, type AreaPage, type AreaAnchor, type PlaceRules } from './normalize'
+import { withPinState } from './pinStates'
 import { countrySnapshot, snapshotIndex, snapshotVersion, englishNames } from './snapshot'
 import { listCorrections, correctionsStamp } from './corrections'
 import { applyCorrections, type Correction } from './correctionsCore'
-import { addressStamp, pinStamp, withPinAddress, withPinState } from './addressCheck'
+import { withPinAddress } from './addressCheck'
 import type { InventoryRecord, LevelMap, PublicSite } from './types'
 
 /** A snapshot of the live (production) API is in place. */
@@ -76,7 +77,7 @@ const placeRules = (countrySlug: string, kept: { r: InventoryRecord; s: PublicSi
 const normalised = new Map<string, { version: string; sites: PublicSite[] }>()
 
 function countrySites(countrySlug: string, corrections: Correction[] = []): PublicSite[] {
-  const version = `${snapshotVersion(countrySlug)}|${correctionsStamp(corrections)}|${Object.keys(englishNames(countrySlug)).length}|${addressStamp(countrySlug)}|${pinStamp(countrySlug)}`
+  const version = `${snapshotVersion(countrySlug)}|${correctionsStamp(corrections)}|${Object.keys(englishNames(countrySlug)).length}`
   const key = `${countrySlug}:${inventoryEnabled()}`
   const hit = normalised.get(key)
   if (hit && hit.version === version) return hit.sites
@@ -102,7 +103,7 @@ function countrySites(countrySlug: string, corrections: Correction[] = []): Publ
       // The built-in sample is hand-placed and never went through the pull's map-point check, so
       // the display bar would hold all of it (staging without a key showed no sites, 19 Nov 2026).
       if ((r as { placeLocked?: boolean }).placeLocked || !snapshotIndex()) return [r]
-      // Pins the API gave no state: OpenStreetMap's, Penang and Terengganu only (withPinState).
+      // Pins the API gave no state: Penang and Terengganu only (pinStates.ts).
       const p = placementOf(withPinState(countrySlug, r), address, pins.has(r.geoms?.[0] ?? '') && isOutdoorRecord(r))
       return p.display === 'hold' ? [] : [p.record]
     })
