@@ -27,6 +27,7 @@ import { ADDONS } from '@/lib/proposal/addons'
 import { autoShown } from '@/lib/proposal/shown'
 import type { PublicSite } from '@/lib/inventory/types'
 import type { ProposalView as View, Objective, Creative } from '@/lib/proposal/types'
+import { displayPhoto } from '@/lib/inventory/photo'
 
 type Row = { siteId: string; reason: string }
 type TabId = 'plan' | 'sites' | 'brief' | 'creative' | 'client'
@@ -199,7 +200,7 @@ export function ProposalEditor({ view, candidates, insights = {}, demo = false, 
                   <ol className="space-y-3">
                     {rows.map((r, i) => { const s = byId.get(r.siteId); if (!s || s.citySlug !== g.slug) return null; return (
                       <li key={r.siteId} className="flex gap-4 rounded-2xl border border-gray-200 bg-white p-4">
-                        <span className="relative h-20 w-28 flex-shrink-0 overflow-hidden rounded-lg bg-gray-100">{s.photos[0] && <Image src={s.photos[0]} alt="" fill sizes="112px" className="object-cover" />}</span>
+                        <span className="relative h-20 w-28 flex-shrink-0 overflow-hidden rounded-lg bg-gray-100">{s.photos[0] && <Image src={displayPhoto(s.photos[0])} alt="" fill sizes="112px" className="object-cover" />}</span>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">

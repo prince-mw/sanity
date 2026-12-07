@@ -181,7 +181,7 @@ function PeopleTopic({ t, list, lk }: { t: GuideTopic; list: { name: string; ico
   )
 }
 
-function CitiesTopic({ t, draft, data, country, linkBase, cityLinks, lk }: { t: GuideTopic; draft: GuideDraft | null; data: MarketData; country: string; linkBase: string; cityLinks: Record<string, string>; lk: Look }) {
+function CitiesTopic({ t, draft, data, country, linkBase, cityLinks, lk, cards }: { t: GuideTopic; draft: GuideDraft | null; data: MarketData; country: string; linkBase: string; cityLinks: Record<string, string>; lk: Look; cards: boolean }) {
   const stat = (name: string) => data.cities.find(c => key(c.name) === key(name)) ?? null
   // Written cities carry their own coordinates; without a written guide, the inventory's cities are used.
   const cities = draft?.audiences.cities ?? data.cities.filter(c => c.lat != null && c.lng != null).map(c => ({ name: c.name, lat: c.lat!, lng: c.lng!, body: '', bestFor: [] as string[] }))
@@ -196,7 +196,7 @@ function CitiesTopic({ t, draft, data, country, linkBase, cityLinks, lk }: { t: 
         </div>
         {pins.length > 0 && <div className="lg:col-span-7"><BrandMap pins={pins} title={`Map of where to advertise in ${country}`} className="h-72 sm:h-80 lg:h-[360px]" /></div>}
       </div>
-      {draft && (
+      {draft && cards && (
         <ul className={`mt-8 grid gap-5 ${fillRows(draft.audiences.cities.length, 3)}`}>
           {draft.audiences.cities.map((c, i) => { const s = stat(c.name); const href = hrefOf(c.name); return (
             <li key={c.name} className={`flex flex-col rounded-2xl p-6 ${lk.card('white')}`}>
@@ -220,7 +220,12 @@ function CitiesTopic({ t, draft, data, country, linkBase, cityLinks, lk }: { t: 
  * `country` is the place the guide is about (a country, or a city on the city template).
  * `linkBase` is where its place cards link under; `placeWord` names those places.
  */
-export function CountryGuide({ country, countrySlug, topics, data, draft = null, cityLinks = {}, proposalHref = null, tone = 'none', linkBase, placeWord = ['city', 'cities'] }: { country: string; countrySlug: string; topics: GuideTopic[]; data: MarketData; draft?: GuideDraft | null; cityLinks?: Record<string, string>; proposalHref?: string | null; tone?: Tone; linkBase?: string; placeWord?: [string, string] }) {
+/**
+ * `placeCards`: false when the page already has a card for every place (the country page's
+ * "Explore by city and state"), so the guide keeps its text and map and does not repeat the cards
+ * (Rif, 7 Dec 2026: one section per topic).
+ */
+export function CountryGuide({ country, countrySlug, topics, data, draft = null, cityLinks = {}, proposalHref = null, tone = 'none', linkBase, placeWord = ['city', 'cities'], placeCards = true }: { country: string; countrySlug: string; topics: GuideTopic[]; data: MarketData; draft?: GuideDraft | null; cityLinks?: Record<string, string>; proposalHref?: string | null; tone?: Tone; linkBase?: string; placeWord?: [string, string]; placeCards?: boolean }) {
   if (topics.length === 0) return null
   const lk = look(tone)
   const inventoryTiles = data.sites > 0 ? [
@@ -255,7 +260,7 @@ export function CountryGuide({ country, countrySlug, topics, data, draft = null,
           )
           if (t.id === 'audiences') return (
             <article key={t.id} id={`guide-${t.id}`} className="mt-12 scroll-mt-28 border-t border-gray-200 pt-12">
-              <CitiesTopic t={t} draft={draft} data={data} country={country} linkBase={linkBase ?? `/locations/${countrySlug}`} cityLinks={cityLinks} lk={lk} />
+              <CitiesTopic t={t} draft={draft} data={data} country={country} linkBase={linkBase ?? `/locations/${countrySlug}`} cityLinks={cityLinks} lk={lk} cards={placeCards} />
             </article>
           )
           if (t.id === 'formats' && draft?.formats.list.length) return (

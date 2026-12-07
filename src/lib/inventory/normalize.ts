@@ -8,6 +8,89 @@ export const slugify = (s: string) =>
   s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
     .replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 
+// ── Site names and links (Rif, 7 Dec 2026, Dinesh's SEO review) ─────────────────────────────
+// The API's names are written by media owners: quotes, ALL CAPS, "X - X", directions, and cut
+// off at a fixed length ("…, Bukit Damansara, Kual"). The public pages tidy them; staff pages
+// keep the raw name. Rules, not lists: they hold for every country the API adds.
+
+/** Short words kept in capitals inside an ALL CAPS name (road and transit acronyms). */
+const KEEP_CAPS = /^(?:[A-Z]{1,3}\d*|\d+[A-Z]{1,3})$/
+const SMALL = new Set(['and', 'of', 'the', 'to', 'at', 'in', 'on', 'by', 'for', 'from', 'ke', 'di', 'dan', 'near', 'opp'])
+const titleWord = (w: string, i: number) => {
+  if (KEEP_CAPS.test(w) && !SMALL.has(w.toLowerCase()) && !/^(?:ONE|TWO|NEW|OLD|BIG|SRI|SG|JLN|JL|TMN|LBH)$/.test(w)) return w
+  const l = w.toLowerCase()
+  return i > 0 && SMALL.has(l) ? l : l.replace(/(^|[-/(])([a-z])/g, (_, p: string, c: string) => p + c.toUpperCase())
+}
+
+/**
+ * The name a public page shows. `places` are the site's own place names (area, city, state,
+ * country): a last word that is only the start of one of them was cut off by the API and goes.
+ */
+export function displayName(raw: string, places: (string | null | undefined)[] = []): string {
+  let s = raw.replace(/[“”"]/g, '').replace(/\s+/g, ' ').trim()
+  // "Giant Sri Manja 1 - Giant Sri Manja 1" → once.
+  const halves = s.split(/\s+[-–]\s+/)
+  if (halves.length === 2 && halves[0].trim().toLowerCase() === halves[1].trim().toLowerCase()) s = halves[0].trim()
+  // A last word cut off mid-place ("Kual" of Kuala Lumpur).
+  const words = places.filter(Boolean).flatMap(p => p!.toLowerCase().split(/[^a-z0-9]+/)).filter(w => w.length > 3)
+  const m = s.match(/[\s,]+([A-Za-z]{2,})\s*$/)
+  if (m && words.some(w => w !== m[1].toLowerCase() && w.startsWith(m[1].toLowerCase()))) s = s.slice(0, m.index).trim()
+  s = s.replace(/[\s,–-]+$/, '')
+  // ALL CAPS (no lower-case letter at all) → title case, keeping short acronyms.
+  if (!/[a-z]/.test(s) && /[A-Z]{4}/.test(s)) s = s.split(' ').map(titleWord).join(' ')
+  return s || raw.trim()
+}
+
+/** Direction words that say where a board faces, not what it is: left out of the link. */
+const FILLER = new Set(['in', 'front', 'of', 'the', 'opposite', 'opp', 'near', 'next', 'to', 'beside', 'behind', 'along', 'facing', 'towards', 'toward', 'from', 'at', 'and', 'a', 'an', 'before', 'after', 'by', 'di', 'persimpangan', 'ke', 'menghala', 'dari', 'hadapan', 'depan', 'berhampiran', 'sebelum', 'selepas', 'arah', 'dan', 'site', 'traffic', 'direction', 'headed', 'heading', 'junction', 'with'])
+export const SLUG_WORDS = 6
+
+/**
+ * A site's link: at most six words of its name and about 40 characters, without direction words,
+ * repeats, or the city and country the link already names, then its reference code.
+ */
+export function siteSlug(name: string, code: string, places: (string | null | undefined)[] = []): string {
+  const placeWords = new Set(places.filter(Boolean).flatMap(p => slugify(p!).split('-')))
+  const seen = new Set<string>()
+  const all = slugify(name).split('-').filter(w => w && !FILLER.has(w) && !seen.has(w) && seen.add(w))
+  // Place words go only if enough of the name is left to say which site it is.
+  const own = all.filter(w => !placeWords.has(w))
+  const words = own.length >= 2 ? own : all
+  let body = ''
+  for (const w of words.slice(0, SLUG_WORDS)) { if (body && body.length + w.length + 1 > 40) break; body = body ? `${body}-${w}` : w }
+  body ||= slugify(name).split('-').slice(0, SLUG_WORDS).join('-')
+  return code ? `${body}-${code}` : body
+}
+
+/** The words a title needs from a long name: no leading direction ("In front of"), cut at a bracket or comma. */
+export function shortName(name: string, max = 40): string {
+  let s = name.replace(/^(?:in front of|in front|opposite of|opposite|opp\.?|near(?:by)?|next to|beside|facing|along|at|di persimpangan|di hadapan|di depan|berhampiran)\s+(?:the\s+)?/i, '')
+  s = s.charAt(0).toUpperCase() + s.slice(1)
+  // Cut at a bracket, comma or dash only when what is left still says something (not "LDP").
+  const head = s.split(/\s*[(,;]|\s+[-–/]\s+/)[0].trim()
+  if (s.length > max && head.length >= Math.min(14, max)) s = head
+  if (s.length > max) s = s.slice(0, max + 1).replace(/\s+\S*$/, '')
+  // Never end on a joining word or a half pair: "From Seremban Museum to", "Jalan Syed Putra / Jalan".
+  for (let i = 0; i < 3; i++) s = s.replace(/[\s,/&–-]+$/, '').replace(/\s+(?:to|from|and|at|of|the|near|opp\.?|opposite|next|in|on|by|di|ke|dan|jalan|jln|[\/&–-])$/i, '')
+  return s.replace(/[\s,/&–-]+$/, '') || name.slice(0, max)
+}
+
+/**
+ * The site page title, about 60 characters: short name, "Digital Billboard" or "Billboard", and one
+ * place (the area when it has its own, else the city). The page heading keeps the full name.
+ */
+export function siteTitle(s: { name: string; format?: string | null; areaName: string; cityName: string; areaSlug: string; citySlug: string; title?: string }, tag?: string): string {
+  if (s.title && !tag) return s.title
+  const kind = /digital|led/i.test(s.format ?? '') ? 'Digital Billboard' : 'Billboard'
+  const place = s.areaSlug === s.citySlug || s.areaName.toLowerCase() === s.cityName.toLowerCase() ? s.cityName : s.areaName
+  // tag: the site number ("#0123"), added by withTitle when another site would get the same title.
+  const end = `${tag ? ` ${tag}` : ''} | Moving Walls`
+  const tail = ` ${kind}, ${place}${end}`
+  const name = shortName(s.name, Math.max(tag ? 18 : 24, 66 - tail.length))
+  // "Bukit Bintang (A) Billboard, Bukit Bintang": the place is already in the name.
+  return name.toLowerCase().includes(place.toLowerCase()) ? `${name} ${kind}${end}` : `${name}${tail}`
+}
+
 /** "POINT(101.71 3.14)" → { lat: 3.14, lng: 101.71 } */
 export function parsePoint(wkt: string | null | undefined): { lat: number; lng: number } | null {
   const m = String(wkt ?? '').match(/POINT\s*\(\s*(-?[\d.]+)\s+(-?[\d.]+)\s*\)/i)
@@ -130,11 +213,15 @@ export function toPublicSite(r: InventoryRecord, levels: LevelMap): PublicSite |
   ].filter((u, i, a) => a.indexOf(u) === i)
   const d = r.digitalFields
   const where = addressOf(r, !!point)
+  const code = (slugify(r.referenceId || r.id).split('-').pop() ?? '').slice(-6)
+  const name = displayName(r.name, [areaName, cityName, level(r, 1), countryName])
   return {
     id: r.id,
-    // Name for search, plus a short stable code so two sites with the same name never collide.
-    slug: `${slugify(r.name)}-${(slugify(r.referenceId || r.id).split('-').pop() ?? '').slice(-6)}`,
-    name: r.name.trim(),
+    // A short name for search, plus a stable code so two sites with the same name never collide.
+    slug: siteSlug(name, code, [cityName, level(r, 1), countryName]),
+    // The link before 7 Dec 2026 (whole raw name), so old links redirect to the new one.
+    oldSlug: `${slugify(r.name)}-${code}`,
+    name,
     description: r.description?.trim() || null,
     format: r.typeName ?? null,
     displayFormat: r.displayFormatName ?? null,
@@ -392,19 +479,49 @@ export function assignAreas(sites: PublicSite[], anchors: AreaAnchor[], radiusKm
 }
 
 /**
- * Two sites can still share a URL (same name, same reference ending, same
- * area). The one with the lower id keeps the plain slug; the other gets its
- * own id ending, so both stay reachable and neither URL moves between runs.
+ * A site's link is /locations/{country}/{city}/{site} (Rif, 7 Dec 2026): no area, because half
+ * the sites have none of their own and areas move between pulls. Two sites can still share a
+ * slug in one city (same short name, same reference ending), and a slug must never be an area's.
+ * The one with the lower id keeps the plain slug; the other gets its own id ending, so both stay
+ * reachable and neither link moves between runs.
  */
 export function uniqueSlugs(sites: PublicSite[]): PublicSite[] {
-  const seen = new Set<string>()
-  return [...sites].sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0)).map(s => {
-    const key = `${s.citySlug}/${s.areaSlug}/${s.slug}`
+  const seen = new Set<string>(sites.map(s => `${s.citySlug}/${s.areaSlug}`))
+  return [...sites].sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0)).map(fitLink).map(s => {
+    const key = `${s.citySlug}/${s.slug}`
     if (!seen.has(key)) { seen.add(key); return s }
     const slug = `${s.slug}-${slugify(s.id).replace(/-/g, '').slice(-6)}`
-    seen.add(`${s.citySlug}/${s.areaSlug}/${slug}`)
+    seen.add(`${s.citySlug}/${slug}`)
     return { ...s, slug }
-  })
+  }).map(withTitle)
+}
+
+/** Whole site links stay at 70 characters or less (spec 4.18): the name part gives way, word by word, never the code. */
+export const SITE_LINK_MAX = 70
+function fitLink(s: PublicSite): PublicSite {
+  const prefix = `/locations/${s.countrySlug}/${s.citySlug}/`.length
+  if (prefix + s.slug.length <= SITE_LINK_MAX) return s
+  const words = s.slug.split('-'), code = words.pop()!
+  while (words.length > 1 && prefix + words.join('-').length + code.length + 1 > SITE_LINK_MAX) words.pop()
+  return { ...s, slug: `${words.join('-')}-${code}` }
+}
+
+/**
+ * Every site page gets its own title (Rif, 7 Dec 2026: no repeated content). Sites that share a name
+ * and place ("Pedestrian Bridge Billboard, Negeri Sembilan") get their site number added, which is
+ * the end of their link, so the title stays the same between pulls.
+ */
+function withTitle(s: PublicSite, _i: number, all: PublicSite[]): PublicSite {
+  const plain = siteTitle({ ...s, title: undefined })
+  const clash = (titleCounts.get(all) ?? countTitles(all)).get(plain)! > 1
+  return { ...s, title: clash ? siteTitle(s, `#${s.slug.split('-').pop()!.toUpperCase()}`) : plain }
+}
+const titleCounts = new WeakMap<PublicSite[], Map<string, number>>()
+function countTitles(all: PublicSite[]): Map<string, number> {
+  const m = new Map<string, number>()
+  for (const s of all) { const t = siteTitle({ ...s, title: undefined }); m.set(t, (m.get(t) ?? 0) + 1) }
+  titleCounts.set(all, m)
+  return m
 }
 
 /** An area earns its own buyer page at this many sites (owner, 26 Oct 2026). */
@@ -442,7 +559,7 @@ export function areaPages(sites: PublicSite[], famous: string[]): AreaPage[] {
  * and every byte here is repeated that many times in the page.
  */
 export function toSiteCard(s: PublicSite): PublicSite {
-  const card: Partial<PublicSite> = { ...s, photos: s.photos.slice(0, 1), specs: null, description: null }
+  const card: Partial<PublicSite> = { ...s, photos: s.photos.slice(0, 1), specs: null, description: null, oldSlug: undefined, title: undefined }
   for (const k of Object.keys(card) as (keyof PublicSite)[]) {
     const v = card[k]
     if (v == null || v === false) delete card[k]

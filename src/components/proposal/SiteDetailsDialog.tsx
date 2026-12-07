@@ -10,6 +10,7 @@ import { X, MapPin, ExternalLink, TrainFront, ShoppingBag, Camera, Briefcase, Us
 import type { PublicSite, SiteSpecs } from '@/lib/inventory/types'
 import type { Persona } from '@/lib/inventory/siteContent'
 import { OsmCredit, SampleTag, SitesMap } from '../inventory/InventoryShared'
+import { displayPhoto } from '@/lib/inventory/photo'
 
 export const PERSONA_ICONS: Record<string, LucideIcon> = { commuter: TrainFront, shopper: ShoppingBag, tourist: Camera, office: Briefcase, family: Users, student: GraduationCap, nightlife: Moon, traveller: Plane, driver: Car, resident: Home }
 
@@ -83,12 +84,12 @@ export function SiteDetailsDialog({ site, insights, onClose, action }: { site: P
                 {/* Photos: every one the site has; the row picks the big one */}
                 {photo && (
                   <section aria-label="Photos">
-                    <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-gray-100"><Image src={photo} alt={`${site.name}, ${site.areaName}`} fill sizes="(min-width: 768px) 560px, 94vw" className="object-cover" /></div>
+                    <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-gray-100"><Image src={displayPhoto(photo)} alt={`${site.name}, ${site.areaName}`} fill sizes="(min-width: 768px) 560px, 94vw" className="object-cover" /></div>
                     {site.photos.length > 1 && (
                       <div className="mt-2 flex flex-wrap gap-2">
                         {site.photos.slice(0, 8).map((p, i) => (
                           <button key={p} type="button" onClick={() => setShown(i)} aria-label={`Photo ${i + 1}`} className={`mw-tap relative h-12 w-16 flex-shrink-0 overflow-hidden rounded-lg ring-2 ${i === shown ? 'ring-[#2563eb]' : 'ring-transparent'}`}>
-                            <Image src={p} alt="" fill sizes="64px" className="object-cover" />
+                            <Image src={displayPhoto(p)} alt="" fill sizes="64px" className="object-cover" />
                           </button>
                         ))}
                       </div>

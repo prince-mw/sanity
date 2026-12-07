@@ -70,7 +70,7 @@ export default async function MockupIndexPage({ searchParams }: { searchParams: 
                   <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {c.sites.map(s => (
                       <li key={s.id}>
-                        <Link href={`/locations/${s.countrySlug}/${s.citySlug}/${s.areaSlug}/${s.slug}#see-your-ad`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-all hover:-translate-y-1 hover:border-mw-blue-200 hover:shadow-precision-lg">
+                        <Link href={`/locations/${s.countrySlug}/${s.citySlug}/${s.slug}#see-your-ad`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-all hover:-translate-y-1 hover:border-mw-blue-200 hover:shadow-precision-lg">
                           <span className="relative block aspect-[16/10] bg-gray-100"><Image src={s.photos[0]} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" /></span>
                           <span className="flex flex-1 flex-col p-5">
                             <span className="text-xs font-bold uppercase tracking-wider text-mw-blue-600">{s.displayFormat ?? s.format}{s.areaName ? ` · ${s.areaName}` : ''}</span>

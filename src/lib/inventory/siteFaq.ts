@@ -6,6 +6,7 @@
 // JSON-LD, so they can never disagree. No prices, ever.
 
 import type { PublicSite } from './types'
+import { placeLabel } from '@/lib/inventory/paths'
 
 export type Faq = { q: string; a: string }
 
@@ -13,7 +14,7 @@ const list = (xs: string[]) => xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1)
 
 export function siteFaqs(site: PublicSite, personaNames: string[] = []): Faq[] {
   const format = (site.displayFormat ?? site.format ?? 'outdoor advertising site').toLowerCase().replace(/\bled\b/g, 'LED').replace(/\bdooh\b/g, 'DOOH')
-  const where = `${site.areaName}, ${site.cityName}`
+  const where = placeLabel(site)
   const sp = site.specs
   const out: Faq[] = []
 

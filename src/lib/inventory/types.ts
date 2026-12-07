@@ -99,7 +99,11 @@ export interface LevelMap { city: 1 | 2 | 3 | 4; area: 1 | 2 | 3 | 4 }
 export interface PublicSite {
   id: string
   slug: string
+  /** The link used before 7 Dec 2026; old links redirect from it. Server only (toSiteCard drops it). */
+  oldSlug?: string
   name: string
+  /** The page title, unique in the country (uniqueSlugs). */
+  title?: string
   description: string | null
   format: string | null
   displayFormat: string | null

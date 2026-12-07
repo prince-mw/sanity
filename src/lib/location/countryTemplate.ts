@@ -12,6 +12,7 @@
 // A slot with no data hides; templateReport() lists what is missing.
 
 import type { PublicSite } from '@/lib/inventory/types'
+import type { RelatedItem } from '@/lib/inventory/siteContent'
 import { COUNTRY_GUIDE_DRAFTS, type GuideDraft } from '@/data/country-guide-drafts'
 import { CITY_GUIDE_DRAFTS } from '@/data/city-guide-drafts'
 
@@ -132,10 +133,55 @@ export function guideFor(countrySlug: string, countryName: string, sections: Tem
   }).filter((t): t is GuideTopic => !!t)
 }
 
-export function tailSections(sections: TemplateSection[], part: 'all' | 'proof' | 'cta' = 'all'): TemplateSection[] {
-  const order = part === 'proof' ? TAIL_ORDER.filter(t => t !== 'ctaBanner') : part === 'cta' ? ['ctaBanner'] : TAIL_ORDER
+/**
+ * The tail blocks, one of each. One section per topic (Rif, 7 Dec 2026, Dinesh's SEO review):
+ * the stories block never shows (its stories lead the case-study row, see pickedStories), and
+ * the old photo gallery never shows on a place with sites (the site cards are the real photos).
+ */
+export function tailSections(sections: TemplateSection[], part: 'all' | 'proof' | 'cta' = 'all', o: { hasSites?: boolean } = {}): TemplateSection[] {
+  const order = (part === 'proof' ? TAIL_ORDER.filter(t => t !== 'ctaBanner') : part === 'cta' ? ['ctaBanner'] : TAIL_ORDER)
+    .filter(t => t !== 'successStories' && !(o.hasSites && t === 'imageGallery'))
   return order.map(t => sections.find(s => s._type === t)).filter((s): s is TemplateSection => !!s)
 }
+
+/**
+ * The CMS blocks a templated page no longer shows, because the template already covers the topic
+ * (Rif, 7 Dec 2026). Featured sites ("High Visibility Billboards", reach typed by hand): never on a
+ * place with sites, the site list is the real one. Media types: never when the guide has a formats
+ * topic. Places without sites or without a formats topic keep their CMS blocks.
+ */
+export function withoutRepeats<T extends { highVisibilityBillboards?: unknown[]; mediaTypes?: unknown[] }>(page: T, o: { hasSites: boolean; topics: GuideTopic[] }): T {
+  return {
+    ...page,
+    highVisibilityBillboards: o.hasSites ? [] : page.highVisibilityBillboards,
+    mediaTypes: o.topics.some(t => t.id === 'formats') ? [] : page.mediaTypes,
+  }
+}
+
+type Story = { contentType?: 'caseStudy' | 'ebook'; description?: string; caseStudy?: StoryRef | null; ebook?: StoryRef | null }
+type StoryRef = { title?: string; image?: string; slug?: string; excerpt?: string }
+
+/**
+ * The page's hand-picked stories (its successStories block) as related items: case studies
+ * lead "Case studies from this market", e-books lead the reading row. Merged with the automatic
+ * lists (mergeRelated), so a story shows once, in one row.
+ */
+export function pickedStories(sections: TemplateSection[]): { caseStudies: RelatedItem[]; reading: RelatedItem[] } {
+  const stories = ((sections.find(s => s._type === 'successStories') as { stories?: Story[] } | undefined)?.stories ?? [])
+  const out = { caseStudies: [] as RelatedItem[], reading: [] as RelatedItem[] }
+  for (const s of stories) {
+    const isBook = s.contentType === 'ebook' || (!s.caseStudy?.slug && !!s.ebook?.slug)
+    const ref = isBook ? s.ebook : s.caseStudy
+    if (!ref?.slug || !ref.title) continue
+    const it: RelatedItem = { kind: isBook ? 'post' : 'caseStudy', id: `${isBook ? 'ebook' : 'case'}:${ref.slug}`, title: ref.title, href: isBook ? `/ebooks/${ref.slug}` : `/case-studies/${ref.slug}`, image: ref.image ?? null, excerpt: s.description || ref.excerpt || null, publishedAt: null, score: 100, reason: 'Picked for this page' }
+    ;(isBook ? out.reading : out.caseStudies).push(it)
+  }
+  return out
+}
+
+/** Picked items first, then the automatic ones not already there (same link = same item). */
+export const mergeRelated = (first: RelatedItem[], rest: RelatedItem[]): RelatedItem[] =>
+  [...first, ...rest].filter((x, i, a) => a.findIndex(y => y.href === x.href) === i)
 
 /**
  * Sections the template has no slot for (pasted HTML, a second text block…).
