@@ -10,6 +10,7 @@ import { CITY_GUIDE_DRAFTS } from '@/data/city-guide-drafts'
 import { COUNTRY_GUIDE_DRAFTS } from '@/data/country-guide-drafts'
 import { PLACE_PLANS } from '@/data/place-names'
 import { isPublishable, placementOf, defaultPins, isOutdoorRecord, needsPhoto, toPublicSite, areaPages, assignAreas, uniqueSlugs, placeOf, buildPlaceRules, slugify, type AreaPage, type AreaAnchor, type PlaceRules } from './normalize'
+import { withPinState } from './pinStates'
 import { countrySnapshot, snapshotIndex, snapshotVersion, englishNames } from './snapshot'
 import { listCorrections, correctionsStamp } from './corrections'
 import { applyCorrections, type Correction } from './correctionsCore'
@@ -101,7 +102,8 @@ function countrySites(countrySlug: string, corrections: Correction[] = []): Publ
       // The built-in sample is hand-placed and never went through the pull's map-point check, so
       // the display bar would hold all of it (staging without a key showed no sites, 19 Nov 2026).
       if ((r as { placeLocked?: boolean }).placeLocked || !snapshotIndex()) return [r]
-      const p = placementOf(r, address, pins.has(r.geoms?.[0] ?? '') && isOutdoorRecord(r))
+      // Pins the API gave no state: Penang and Terengganu only (pinStates.ts).
+      const p = placementOf(withPinState(countrySlug, r), address, pins.has(r.geoms?.[0] ?? '') && isOutdoorRecord(r))
       return p.display === 'hold' ? [] : [p.record]
     })
     .flatMap(r => { const s = toPublicSite(r, levels); return s ? [{ r, s }] : [] })

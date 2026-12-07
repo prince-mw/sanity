@@ -3,7 +3,9 @@
 import { SAMPLE_RECORDS, SAMPLE_LEVELS, FAMOUS_AREAS } from '../../data/inventory-sample'
 import { PLACE_PLANS } from '../../data/place-names'
 import { isPublishable, isTestRecord, trustedLevels, placementOf, needsPhoto, plausibleSize, toPublicSite, toSiteCard, areaPages, siteHasPage, parsePoint, assignAreas, distanceKm, AREA_MIN_SITES, weakAddress } from './normalize'
-import type { PublicSite } from './types'
+import type { InventoryRecord, PublicSite } from './types'
+import { withPinState, pointKey } from './pinStates'
+import pinStatesFile from '../../data/pin-states-malaysia.json'
 
 let bad = 0
 const check = (ok: boolean, m: string) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${m}`); if (!ok) bad++ }
@@ -121,6 +123,18 @@ check(at('Kuantan, Pahang, Malaysia', 'Jalan Besar, 25000 Kuantan, Pahang').addr
 check(at('transit', 'Jalan Pudu, KL', []).address === null, 'no trusted pin: no map address, and a one-word address is dropped')
 check(at('Kuantan, Pahang, Malaysia', null).address === 'Kuantan, Pahang, Malaysia', 'no map address: the town-only address stays')
 check(weakAddress('Malaysia') && weakAddress('55100, Kuala Lumpur, Malaysia') && !weakAddress('KM 6.8/FT26 KLIA HIGHWAY') && !weakAddress('SS7, 47301 Petaling Jaya, Selangor'), 'weak addresses: no street in them')
+
+// Pins the API gave no state (pinStates.ts; Rif, 3 Dec 2026: Penang and Terengganu only).
+const penPin: InventoryRecord = { ...api, adminLevel1Name: 'Penang', geoms: ['POINT(100.3 5.4)'], resolved: { adminLevel0Name: 'Malaysia', adminLevel1Name: null } }
+const penKey = pointKey(penPin)!
+check(withPinState('malaysia', penPin) === penPin, 'a pin missing from the file is left alone')
+check(Object.keys(pinStatesFile).length > 0 && Object.values(pinStatesFile).every(v => ['Pulau Pinang', 'Trengganu'].includes(v.adminLevel1Name)), 'the pin file holds Penang and Terengganu only')
+const [k0, v0] = Object.entries(pinStatesFile)[0]
+const [lat, lng] = k0.split(',')
+const known = { ...penPin, geoms: [`POINT(${lng} ${lat})`] }
+check(withPinState('malaysia', known).resolved?.adminLevel1Name === v0.adminLevel1Name && withPinState('malaysia', known).resolved?.adminLevel2Name === v0.adminLevel2Name, 'a blank pin in the file gets its state, district and area')
+check(withPinState('malaysia', { ...known, resolved: { adminLevel1Name: 'Kedah' } }).resolved?.adminLevel1Name === 'Kedah', "a pin the API placed keeps the API's state")
+check(withPinState('singapore', known) === known && penKey.length > 0, 'other countries are left alone')
 
 console.log(bad ? `\n${bad} FAILED` : '\nall passed')
 process.exit(bad ? 1 : 0)
