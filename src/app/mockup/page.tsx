@@ -4,14 +4,13 @@ import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { ArrowRight } from 'lucide-react'
 import { inventoryEnabled, sitesFor } from '@/lib/inventory/source'
-import { getSiteContent } from '@/lib/inventory/siteContent'
 import { ensureMarkets } from '@/lib/proposal/marketsData'
 import { MARKETS } from '@/lib/proposal/markets'
 import type { PublicSite } from '@/lib/inventory/types'
 import { SgSectionHeading } from '@/components/SingaporeShared'
 
-// "Pick a billboard, see your ad on it": every site whose screen has been
-// marked on its photo, so the mock-up works there. The entry point the
+// "Pick a billboard, see your ad on it": every site with a photo takes the
+// mock-up; a few per city are shown, the rest are on the city's page. The entry point the
 // promos send people to (Rif, 11 Nov 2026).
 export const revalidate = 300
 
@@ -20,7 +19,7 @@ export const metadata: Metadata = {
   description: 'Pick a billboard or digital screen, add your logo and a line or upload your creative, and see it on the real site photo in seconds. Image or video, free.',
 }
 
-type Group = { countryName: string; countrySlug: string; cities: { name: string; slug: string; sites: PublicSite[] }[] }
+type Group = { countryName: string; countrySlug: string; cities: { name: string; slug: string; total: number; sites: PublicSite[] }[] }
 
 async function sitesWithFaces(countryFilter?: string): Promise<Group[]> {
   await ensureMarkets()
@@ -31,9 +30,7 @@ async function sitesWithFaces(countryFilter?: string): Promise<Group[]> {
     for (const c of m.cities.filter(c => c.available)) {
       const all = await sitesFor(m.countrySlug, c.slug).catch(() => [] as PublicSite[])
       const withPhoto = all.filter(s => s.photos[0])
-      const contents = await Promise.all(withPhoto.map(s => getSiteContent(s).catch(() => null)))
-      const sites = withPhoto.filter((_, i) => contents[i]?.faceCorners?.length === 4)
-      if (sites.length) cities.push({ name: c.name, slug: c.slug, sites })
+      if (withPhoto.length) cities.push({ name: c.name, slug: c.slug, total: withPhoto.length, sites: withPhoto.slice(0, Math.max(3, Math.min(6, withPhoto.length - withPhoto.length % 3))) })
     }
     if (cities.length) out.push({ countryName: m.countryName, countrySlug: m.countrySlug, cities })
   }
@@ -44,7 +41,7 @@ export default async function MockupIndexPage({ searchParams }: { searchParams: 
   if (!inventoryEnabled()) notFound()
   const { country } = await searchParams
   const groups = await sitesWithFaces(country)
-  const total = groups.reduce((n, g) => n + g.cities.reduce((m, c) => m + c.sites.length, 0), 0)
+  const total = groups.reduce((n, g) => n + g.cities.reduce((m, c) => m + c.total, 0), 0)
   return (
     <div className="bg-white">
       <section className="bg-[#2563eb] text-white mw-hero-top pb-10 lg:pb-14">
@@ -60,15 +57,15 @@ export default async function MockupIndexPage({ searchParams }: { searchParams: 
 
       <section className="mw-section">
         <div className="mw-container">
-          <SgSectionHeading title={total ? `${total} ${total === 1 ? 'site' : 'sites'} ready for your ad` : 'Sites are being prepared'} intro="Each of these screens has been marked on its photo, so your creative lands exactly on it. More sites are added as their photos are prepared; any site page shows its specifications and the audience it reaches." />
+          <SgSectionHeading title={total ? `${total.toLocaleString('en-US')} ${total === 1 ? 'site' : 'sites'} ready for your ad` : 'Sites are being prepared'} intro="Pick one and your ad appears on that site’s own photo." />
           {groups.map(g => (
             <div key={g.countrySlug} className="mb-12 last:mb-0">
               {groups.length > 1 && <h3 className="mb-6 text-2xl font-bold text-[#2563eb]">{g.countryName}</h3>}
               {g.cities.map(c => (
                 <div key={c.slug} className="mb-10 last:mb-0">
-                  <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-gray-200 pb-3">
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 border-b border-gray-200 pb-1">
                     <h4 className="text-xl font-bold text-gray-900">{c.name}</h4>
-                    <Link href={`/locations/${g.countrySlug}/${c.slug}`} className="text-sm font-semibold text-[#2563eb] hover:underline">All sites in {c.name} →</Link>
+                    <Link href={`/locations/${g.countrySlug}/${c.slug}`} className="mw-tap inline-flex min-h-[44px] items-center text-sm font-semibold text-[#2563eb] hover:underline">All {c.total.toLocaleString('en-US')} {c.total === 1 ? 'site' : 'sites'} in {c.name} →</Link>
                   </div>
                   <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {c.sites.map(s => (
@@ -94,9 +91,9 @@ export default async function MockupIndexPage({ searchParams }: { searchParams: 
       </section>
 
       <section className="bg-gray-50 mw-section-sm">
-        <div className="mw-container grid gap-8 lg:grid-cols-3">
+        <div className="mw-container grid gap-8 md:grid-cols-3">
           {[
-            ['How the mock-up works', 'The screen in each photo is marked by hand or by our model, corner by corner. Your creative is warped onto it in perspective, lit by the screen’s own light in the photo, and softened to the photo’s sharpness, so it looks placed, not pasted. You can drag the corners yourself if the fit is not exact.'],
+            ['How the mock-up works', 'You place the ad on the screen in the photo, corner by corner, with zoom and snapping to help. Bent and curved screens have six points. Your creative is warped onto it in perspective, lit by the screen’s own light in the photo, and softened to the photo’s sharpness, so it looks placed, not pasted. You can drag the corners yourself if the fit is not exact.'],
             ['What you can upload', 'A logo (PNG, SVG or JPG) with a tagline, and we lay the ad out for you in your colour. Or your finished creative: an image, or a video up to 30 seconds. Each site page tells you the size the screen plays, with a blank template to download, and shows exactly how a different size would be fitted.'],
             ['What happens next', 'Register once and the mock-up unlocks on that site. Press “Send to our team” and we email you that exact version, with the details of the person who books the site. In an instant proposal, every site in your plan is mocked up with the same creative once you approve it.'],
           ].map(([h, b]) => <div key={h}><h3 className="font-bold text-gray-900">{h}</h3><p className="mt-2 text-sm leading-relaxed text-gray-600">{b}</p></div>)}

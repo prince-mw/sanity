@@ -10,6 +10,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { PublicSite } from '@/lib/inventory/types'
 import type { Creative, SiteFace } from '@/lib/proposal/types'
 import { aspectFromSize, composeOnSite, drawCreative, drawOwnCreative, faceAspect, loadImage, mediaSize, wordmark, type Face, type Media } from './compose'
+import { parseFace } from './screens'
+import { rememberFace, rememberedFace } from './placing'
 import { creativeSpec, fitReport, isDigitalSite, type CreativeSpec, type FitReport } from './spec'
 
 const proxied = (u: string) => u.startsWith('data:') || u.startsWith('blob:') ? u : `/api/mockup/photo?u=${encodeURIComponent(u)}`
@@ -28,14 +30,14 @@ function loadVideo(u: string): Promise<HTMLVideoElement> {
 }
 
 export const faceFor = (site: PublicSite, f: SiteFace | null | undefined): Face | null => f && f.corners.length === 4
-  ? { corners: f.corners as Face['corners'], edges: f.edges ?? null, seam: f.seam ?? null, kind: f.kind ?? (/led|digital|screen|panel|gantry/i.test(`${site.displayFormat} ${site.format}`) ? 'led' : 'print') }
+  ? { ...f, corners: f.corners as Face['corners'], edges: f.edges ?? null, seam: f.seam ?? null, kind: f.kind ?? (/led|digital|screen|panel|gantry/i.test(`${site.displayFormat} ${site.format}`) ? 'led' : 'print') }
   : null
 
 const portrait = (site: PublicSite) => /unipole|portrait|panel|kiosk/i.test(`${site.displayFormat} ${site.format}`) ? 0.6 : 2
 
 const luminance = (hex: string) => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255 }
 
-type Assets = { logo: HTMLImageElement | null; own: Media | null }
+type Assets = { logo: HTMLImageElement | null; own: Media | null; photo?: HTMLImageElement | null }
 
 /** The creative on a canvas, sized for the site: our layout at the face's shape, their file at the screen's spec. */
 export function creativeCanvas(c: Creative, a: Assets, spec: CreativeSpec, aspect: number, into = document.createElement('canvas')): HTMLCanvasElement {
@@ -43,7 +45,7 @@ export function creativeCanvas(c: Creative, a: Assets, spec: CreativeSpec, aspec
   const W = 1200, H = Math.max(300, Math.min(Math.round(1200 / aspect), 2000))
   const dark = luminance(c.accent) < 0.5
   const mark = a.logo ?? (c.brand ? wordmark(c.brand, dark ? '#ffffff' : '#111111') : null)
-  drawCreative(into, { width: W, height: H, photo: null, logo: mark, tagline: c.tagline || ' ', accent: c.accent, template: c.template })
+  drawCreative(into, { width: W, height: H, photo: a.photo ?? null, logo: mark, tagline: c.tagline || ' ', accent: c.accent, template: c.template })
   return into
 }
 
@@ -52,8 +54,14 @@ export function creativeCanvas(c: Creative, a: Assets, spec: CreativeSpec, aspec
  * the creative is a video and `play` is on. `png()` renders the clean file.
  */
 export function useSiteMockup(site: PublicSite, siteFace: SiteFace | null | undefined, creative: Creative | null, play = false) {
-  const face = useMemo(() => faceFor(site, siteFace), [site, siteFace])
   const [siteImg, setSiteImg] = useState<HTMLImageElement | null>(null)
+  // Always on the real photo. A screen nobody has marked is placed by whoever opens it (four taps, kept on
+  // their device until the proposal saves it); until then the photo stands without the ad.
+  const marked = useMemo(() => faceFor(site, siteFace), [site, siteFace])
+  const [placed, setPlaced] = useState<SiteFace | null>(null)
+  useEffect(() => { setPlaced(parseFace(rememberedFace(site.id))) }, [site.id])
+  const place = (f: Face) => { const sf = { ...f, edges: f.edges ?? null, kind: f.kind ?? null } as SiteFace; rememberFace(site.id, sf); setPlaced(sf) }
+  const face = useMemo(() => marked ?? faceFor(site, placed), [marked, placed, site])
   const [assets, setAssets] = useState<Assets | null>(null)
   const [still, setStill] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -66,7 +74,8 @@ export function useSiteMockup(site: PublicSite, siteFace: SiteFace | null | unde
     if (!creative) { setAssets(null); return }
     const logo = creative.mode === 'make' && creative.logoUrl ? cachedImage(creative.logoUrl).catch(() => null) : Promise.resolve(null)
     const own = creative.mode === 'own' && creative.own ? (creative.own.kind === 'video' ? loadVideo(creative.own.url).catch(() => null) : cachedImage(creative.own.url).catch(() => null)) : Promise.resolve(null)
-    Promise.all([logo, own]).then(([l, o]) => { if (!gone) setAssets({ logo: l, own: o as Media | null }) })
+    const photo = creative.mode === 'make' && creative.photoUrl ? cachedImage(creative.photoUrl).catch(() => null) : Promise.resolve(null)
+    Promise.all([logo, own, photo]).then(([l, o, ph]) => { if (!gone) setAssets({ logo: l, own: o as Media | null, photo: ph }) })
     return () => { gone = true }
   }, [creative])
 
@@ -77,7 +86,9 @@ export function useSiteMockup(site: PublicSite, siteFace: SiteFace | null | unde
     if (!creative || !assets || !siteImg) return null
     try {
       const cv = creativeCanvas(creative, assets, spec, aspect)
-      const out = face ? composeOnSite(siteImg, cv, face) : cv
+      let out = cv
+      if (face) out = composeOnSite(siteImg, cv, face)
+      else { out = document.createElement('canvas'); out.width = siteImg.width; out.height = siteImg.height; out.getContext('2d')!.drawImage(siteImg, 0, 0) }
       return quality === 'png' ? out.toDataURL('image/png') : out.toDataURL('image/jpeg', 0.9)
     } catch (e) { console.error(e); setError('Your browser could not build the preview.'); return null }
   }
@@ -115,5 +126,5 @@ export function useSiteMockup(site: PublicSite, siteFace: SiteFace | null | unde
     if (!creative || creative.mode !== 'own' || !assets?.own) return null
     const size = mediaSize(assets.own); return size.width > 0 ? fitReport(size, spec, creative.fit) : null
   }, [creative, assets, spec])
-  return { still, live, liveRef, error, spec, face, fit, digital, photoAspect: siteImg && face ? aspect : null, ready: !!siteImg && !!assets, png: () => render('png'), stillFromVideo: isVideo && !digital }
+  return { still, live, liveRef, error, spec, face, unplaced: !face, place, ratio: aspectFromSize(site.size, portrait(site)), fit, digital, photoShape: siteImg && siteImg.height ? siteImg.width / siteImg.height : 0, photoAspect: siteImg && face ? aspect : null, ready: !!siteImg && !!assets, png: () => render('png'), stillFromVideo: isVideo && !digital }
 }

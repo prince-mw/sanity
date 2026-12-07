@@ -7,12 +7,13 @@
 // from map pin" so onboarding can confirm it. An API address, when it arrives,
 // wins; a staff correction wins over both.
 //
-//   node scripts/inventory-addresses.mjs malaysia   (also run by inventory-pull.mjs)
+//   node scripts/inventory-addresses.mjs malaysia   look up the missing ones (by hand, never in a build)
+//   inventory-pull.mjs only attaches addresses already saved; it never calls OpenStreetMap.
 //
 // No key needed. Nominatim's usage policy: at most 1 request a second, an
-// application User-Agent, results cached. Answers are cached per point in
-// .inventory/addresses-<country>.json, so the first Malaysia run is ~40 minutes
-// and a daily pull only asks for new or moved points. Failures are retried
+// application User-Agent, results cached, and 4 requests a MINUTE for scripts run at
+// regular intervals (read 30 Nov 2026). So: one at a time, 15 seconds apart. Answers are cached per point in
+// .inventory/addresses-<country>.json, so a run only asks for new or moved points. Failures are retried
 // after 30 days.
 
 import fs from 'node:fs'
@@ -22,6 +23,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT = process.cwd()
 const OUT = process.env.INVENTORY_SNAPSHOT_DIR || path.join(ROOT, '.inventory')
 const RETRY_DAYS = 30
+const GAP_MS = 15_000
 const AGENT = 'inventory-address-fill/1.0'
 
 // Same rule as weakAddress in src/lib/inventory/normalize.ts: keep the two in sync.
@@ -51,15 +53,17 @@ export function lineOf(a) {
 
 const wait = ms => new Promise(res => setTimeout(res, ms))
 
-/** Look up and attach map addresses for the rows that need one. Returns how many have one. */
-export async function fillAddresses(slug, rows) {
+/** Attach saved map addresses; with `lookup`, first ask OpenStreetMap for the missing ones. Returns how many rows have one. */
+export async function fillAddresses(slug, rows, { lookup = false } = {}) {
   const file = path.join(OUT, `addresses-${slug}.json`)
   const cache = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}
   const keyOf = r => { const p = pointOf(r); return p ? `${p.lat.toFixed(6)},${p.lng.toFixed(6)}` : null }
   const want = rows.filter(r => weakAddress(r.address) && keyOf(r))
   const stale = e => !e || (!e.parts && Date.now() - Date.parse(e.checkedAt ?? 0) > RETRY_DAYS * 86_400_000)
-  const todo = [...new Set(want.map(keyOf))].filter(k => stale(cache[k]))
-  if (todo.length) console.log(`  addresses: looking up ${todo.length} map points on OpenStreetMap (1 a second, ~${Math.ceil(todo.length / 60)} min)…`)
+  const missing = [...new Set(want.map(keyOf))].filter(k => stale(cache[k]))
+  if (missing.length && !lookup) console.log(`  addresses: ${missing.length} map points without a saved address (look up separately: node scripts/inventory-addresses.mjs ${slug})`)
+  const todo = lookup ? missing : []
+  if (todo.length) console.log(`  addresses: looking up ${todo.length} map points on OpenStreetMap (4 a minute, ~${Math.ceil(todo.length / 4)} min)…`)
   let done = 0
   for (const k of todo) {
     const [lat, lng] = k.split(',')
@@ -68,12 +72,13 @@ export async function fillAddresses(slug, rows) {
       const u = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=en`
       const res = await fetch(u, { headers: { 'User-Agent': AGENT }, signal: AbortSignal.timeout(20_000) })
       if (res.status === 429 || res.status === 403) { console.error(`  addresses: OpenStreetMap said ${res.status}, stopping for today`); break }
+      if (!res.ok) throw new Error(String(res.status))
       const j = await res.json()
       // The raw parts are cached, so the wording can change without asking OpenStreetMap again.
       cache[k] = { parts: j.address ?? null, checkedAt: new Date().toISOString() }
     } catch { /* network hiccup: try again next pull */ }
-    if (++done % 100 === 0) { fs.writeFileSync(file, JSON.stringify(cache)); console.log(`  ${done} addresses looked up`) }
-    await wait(Math.max(0, 1100 - (Date.now() - t)))
+    if (++done % 10 === 0) { fs.writeFileSync(file, JSON.stringify(cache)); console.log(`  ${done} addresses looked up`) }
+    await wait(Math.max(0, GAP_MS - (Date.now() - t)))
   }
   if (todo.length) fs.writeFileSync(file, JSON.stringify(cache))
   let found = 0
@@ -90,7 +95,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const file = path.join(OUT, `${slug}.json`)
   if (!slug || !fs.existsSync(file)) { console.error('Usage: node scripts/inventory-addresses.mjs <country>  (pull the country first)'); process.exit(1) }
   const snap = JSON.parse(fs.readFileSync(file, 'utf8'))
-  const n = await fillAddresses(slug, snap.records)
+  const n = await fillAddresses(slug, snap.records, { lookup: true })
   // Re-read before writing: a pull may have replaced the snapshot meanwhile.
   const now = JSON.parse(fs.readFileSync(file, 'utf8'))
   const byId = new Map(snap.records.map(r => [r.id, r.mapAddress]))

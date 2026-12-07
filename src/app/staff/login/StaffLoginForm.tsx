@@ -31,7 +31,7 @@ export function StaffLoginForm({ back, expired }: { back?: string; expired?: boo
           </label>
           {error && <p className="mt-3 text-sm text-red-600" role="alert">{error}</p>}
           <button type="submit" disabled={state === 'busy'} className="mw-tap mt-5 inline-flex w-full items-center justify-center rounded-lg bg-[#2563eb] px-5 py-3 font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-60">{state === 'busy' ? 'Sending…' : 'Email me a sign-in link'}</button>
-          <p className="mt-4 text-xs text-gray-500">Only @movingwalls.com addresses. Registering on the proposal form with your company address signs you in as well.</p>
+          <p className="mt-4 text-xs text-gray-500">Only @movingwalls.com addresses.</p>
         </form>
       )}
     </div>

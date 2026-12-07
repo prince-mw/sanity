@@ -49,6 +49,7 @@ export async function readStaff(): Promise<Staff | null> {
   const s = decode(jar.get(STAFF_COOKIE)?.value, 'session')
   if (s) return { email: s.email, name: nameFor(s.email), via: 'link' }
   const g = await readProposalGrant()
-  if (g && isStaffEmail(g.email)) return { email: g.email.toLowerCase(), name: nameFor(g.email, g.name), via: 'grant' }
+  // A typed company address proves nothing: on a live site only the emailed sign-in link opens the staff pages.
+  if (process.env.NODE_ENV === 'development' && g && isStaffEmail(g.email)) return { email: g.email.toLowerCase(), name: nameFor(g.email, g.name), via: 'grant' }
   return null
 }

@@ -17,7 +17,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { translateNames } from './inventory-names.mjs'
-import { findStreetView } from './inventory-streetview.mjs'
 import { fillAddresses } from './inventory-addresses.mjs'
 
 const ROOT = process.cwd()
@@ -129,7 +128,7 @@ async function resolvePoints(slug, rows) {
     const m = String(r.geoms?.[0] ?? '').match(/POINT\s*\(\s*(-?[\d.]+)\s+(-?[\d.]+)/i)
     return m ? `${Number(m[2]).toFixed(6)},${Number(m[1]).toFixed(6)}` : null
   }
-  const todo = [...new Set(rows.map(keyOf).filter(Boolean))].filter(k => !cache[k])
+  const todo = [...new Set(rows.map(keyOf).filter(Boolean))].filter(k => !cache[k] || cache[k].error) // a failed check is tried again next pull
   if (todo.length) console.log(`  resolving ${todo.length} new map points…`)
   let done = 0
   await Promise.all(Array.from({ length: PARALLEL }, async () => {
@@ -175,7 +174,6 @@ async function main() {
       try {
         const rows = await resolvePoints(slug, await pullCountry(c))
         await translateNames(slug, rows)
-        await findStreetView(slug, rows)
         await fillAddresses(slug, rows)
         const file = path.join(OUT, `${slug}.json`)
         if (rows.length) {

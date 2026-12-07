@@ -11,6 +11,7 @@ import type { PublicSite } from '@/lib/inventory/types'
 import type { Creative, SiteFace } from '@/lib/proposal/types'
 import { useSiteMockup } from '@/lib/mockup/render'
 import { effectiveFor } from '@/lib/mockup/screens'
+import { ScreenPicker } from '../inventory/CornerEditor'
 
 type Tag = { label: string; tone: 'ok' | 'warn' | 'info' }
 
@@ -25,6 +26,7 @@ export function SiteMockup({ site, face, creative, play = true, download = false
   const m = useSiteMockup(site, eff.face, eff.creative, play)
   const save = () => { const u = m.png(); if (!u) return; const a = document.createElement('a'); a.href = u; a.download = `${site.slug}-mockup.png`; a.click() }
   const tag: Tag | null = !onAdjust || !eff.creative ? null
+    : m.unplaced ? { label: 'Place your ad', tone: 'info' }
     : eff.override ? { label: 'Adjusted', tone: 'info' }
     : m.stillFromVideo ? { label: 'Still from video', tone: 'warn' }
     : m.fit?.kind === 'bars' ? { label: 'Black bars', tone: 'warn' }
@@ -33,8 +35,10 @@ export function SiteMockup({ site, face, creative, play = true, download = false
   const toneCls = { ok: 'bg-emerald-50 text-emerald-800 ring-emerald-200', warn: 'bg-amber-50 text-amber-900 ring-amber-200', info: 'bg-mw-blue-50 text-[#1d4ed8] ring-mw-blue-200' }
   return (
     <figure className={className}>
-      <div className={`relative overflow-hidden rounded-2xl bg-gray-100 ring-1 ring-gray-200 ${cover ? 'aspect-[16/10]' : ''}`} style={!cover && !(m.face && m.still) ? { aspectRatio: '16 / 9' } : undefined}>
-        {m.live ? (
+      <div className={`relative overflow-hidden rounded-2xl bg-gray-100 ring-1 ring-gray-200 ${cover ? 'aspect-[16/10]' : ''}`} style={!cover && !m.still ? { aspectRatio: '16 / 9' } : undefined}>
+        {m.unplaced && m.still && !cover && !onAdjust && site.photos[0] ? (
+          <ScreenPicker photo={site.photos[0]} kind={m.digital ? 'led' : 'print'} ratio={m.ratio} alt={site.name} onPick={m.place} />
+        ) : m.live ? (
           <canvas ref={m.liveRef} className={cover ? 'absolute inset-0 h-full w-full object-cover' : 'block h-auto w-full'} aria-label={`Moving preview of the creative on ${site.name}`} />
         ) : m.still ? (
           // eslint-disable-next-line @next/next/no-img-element

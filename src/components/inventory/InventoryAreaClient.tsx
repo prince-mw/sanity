@@ -9,6 +9,7 @@ import type { PlaceContent } from '@/lib/inventory/placeContent'
 import { SG_NAVY, SgSectionHeading, SgClosingCta, SgFormButton } from '../SingaporeShared'
 import type { PublicSite } from '@/lib/inventory/types'
 import { SiteCard, areaPath } from './InventoryShared'
+import { fillRows } from '../fillRows'
 import { SiteFinder } from './SiteFinder'
 import type { SiteInsights } from '../proposal/SiteDetailsDialog'
 
@@ -143,7 +144,7 @@ export function InventoryAreaClient({
         <section className="bg-gray-50 mw-section">
           <div className="mw-container">
             <SgSectionHeading title={`Sites near ${areaName}`} />
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className={`grid gap-5 ${nearby.length % 2 ? 'md:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
               {nearby.map(s => <SiteCard key={s.id} site={s} linked={paged.has(s.id)} />)}
             </div>
           </div>
@@ -160,7 +161,7 @@ export function InventoryAreaClient({
         <section className="bg-gray-50 mw-section">
           <div className="mw-container">
             <SgSectionHeading title={`More areas in ${cityName}`} />
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className={`grid gap-4 ${fillRows(otherAreas.length + 1)}`}>
               <Link href={cityHref} className={`group flex flex-col rounded-2xl ${SG_NAVY} text-white p-5 hover:-translate-y-1 transition-all`}>
                 <span className="text-xs font-bold uppercase tracking-wider text-cyan-300">Overview</span>
                 <span className="mt-2 font-bold flex-1">All of {cityName}</span>

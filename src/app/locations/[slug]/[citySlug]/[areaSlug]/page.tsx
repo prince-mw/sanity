@@ -9,6 +9,7 @@ import { AreaFaq } from '@/components/location/AreaFaq'
 import { ProposalPromo } from '@/components/proposal/ProposalPromo'
 import { promoEnabled } from '@/lib/proposal/promo'
 import { marketOf } from '@/lib/proposal/markets'
+import { generatedAreaGuide } from '@/lib/location/generatedGuide'
 import { areaDraftFor, areaFaqJsonLd, areaGuideData, areaGuideFor } from '@/lib/location/areaTemplate'
 
 // Area page: every site in one area of a city, from the Inventory API.
@@ -55,8 +56,9 @@ export default async function AreaPage({ params }: Props) {
   const nearby = area.kind === 'supply' ? citySites.filter(s => s.areaSlug !== area.slug).slice(0, 6) : []
   const shown = [...area.sites, ...nearby]
   const content = await getPlaceContent({ kind: 'area', countrySlug: slug, countryName: first.countryName, citySlug, cityName: first.cityName, areaSlug, areaName: area.name })
-  // The area template: the written guide and FAQ where one exists (data/area-guide-drafts.ts).
-  const draft = areaDraftFor(slug, citySlug, areaSlug)
+  // The area template: the written guide and FAQ (data/area-guide-drafts.ts), else the same shape
+  // generated from the area's own sites, so every area page matches KLCC's (Rif, 30 Nov 2026).
+  const draft = areaDraftFor(slug, citySlug, areaSlug) ?? generatedAreaGuide(slug, citySlug, area.name, area.slug, first.cityName, area.sites)
   const topics = areaGuideFor(draft, area.name, first.cityName)
   const showPromo = promoEnabled() && !!marketOf(slug)
   const faqJsonLd = areaFaqJsonLd(draft)

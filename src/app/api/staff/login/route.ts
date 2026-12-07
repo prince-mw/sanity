@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { redirectTo, safePath, siteOrigin } from '@/lib/siteAddress'
 import { isStaffEmail } from '@/lib/mockup/access'
 import { loginToken, verifyLoginToken, staffCookie, STAFF_COOKIE } from '@/lib/staff/auth'
 import { mailConfigured, sendEmail } from '@/lib/staff/email'
@@ -21,12 +22,12 @@ export async function POST(req: NextRequest) {
   const now = Date.now(), hist = (recent.get(email) ?? []).filter(t => now - t < 3600_000)
   if (hist.length >= 5) return NextResponse.json({ error: 'Too many links requested. Check your inbox, or try again in an hour.' }, { status: 429 })
   recent.set(email, [...hist, now])
-  const back = typeof b.back === 'string' && b.back.startsWith('/') ? b.back : '/staff/proposals'
-  const origin = (process.env.NEXT_PUBLIC_SITE_URL || req.nextUrl.origin).replace(/\/$/, '')
+  const back = safePath(typeof b.back === 'string' ? b.back : null, '/staff/proposals')
+  const origin = siteOrigin(req)
   const link = `${origin}/api/staff/login?t=${encodeURIComponent(loginToken(email))}&back=${encodeURIComponent(back)}`
   if (!mailConfigured()) {
     if (process.env.NODE_ENV === 'development') { console.log(`[staff/login] dev link for ${email}: ${link}`); return NextResponse.json({ ok: true, dev: true, link }) }
-    return NextResponse.json({ error: 'Sign-in email is not set up on this site yet. Register on the proposal form with your company address instead; that signs you in too.' }, { status: 503 })
+    return NextResponse.json({ error: 'Sign-in email is not set up on this site yet. Ask the website team to turn it on.' }, { status: 503 })
   }
   try {
     await sendEmail({ to: email, subject: 'Your Moving Walls sign-in link', text: `Sign in to the Moving Walls website tools:\n\n${link}\n\nThe link works for 20 minutes. If you did not ask for it, ignore this email.`,
@@ -36,16 +37,15 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
-  const back = req.nextUrl.searchParams.get('back') || '/staff/proposals'
-  const url = new URL(back.startsWith('/') ? back : '/staff/proposals', req.nextUrl.origin)
+  const back = safePath(req.nextUrl.searchParams.get('back'), '/staff/proposals')
   if (req.nextUrl.searchParams.get('off')) {
-    const res = NextResponse.redirect(new URL('/staff/login', req.nextUrl.origin))
+    const res = redirectTo('/staff/login')
     res.cookies.set({ name: STAFF_COOKIE, value: '', path: '/', maxAge: 0 })
     return res
   }
   const v = verifyLoginToken(req.nextUrl.searchParams.get('t'))
-  if (!v) return NextResponse.redirect(new URL('/staff/login?expired=1', req.nextUrl.origin))
-  const res = NextResponse.redirect(url)
+  if (!v) return redirectTo('/staff/login?expired=1')
+  const res = redirectTo(back)
   res.cookies.set(staffCookie(v.email))
   return res
 }

@@ -10,6 +10,7 @@ import Link from 'next/link'
 import type { PublicSite } from '@/lib/inventory/types'
 import { BrandMap, type MapPin } from './BrandMap'
 import { AddToProposalButton } from '../proposal/AddToProposalButton'
+import { photoCols } from '../fillRows'
 
 export const MY_CONTACT_FORM =
   'https://forms.zohopublic.com/movingwallsholdingpteltd/form/MalaysiaContact/formperma/9-GOVijT9HZ4uHR9214Y08-UQX1HA8mAzZSjfcDMMeY'
@@ -30,8 +31,9 @@ export function OsmCredit({ className = '', lead = 'Address from the map point.'
   return <p className={`text-xs text-gray-500 ${className}`}>{lead} © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener nofollow" className="underline hover:text-gray-700">OpenStreetMap contributors</a></p>
 }
 
-export function SampleTag({ className = '' }: { className?: string }) {
-  return <span className={`inline-block rounded-lg bg-amber-400 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-amber-950 ${className}`}>Sample</span>
+/** Retired (Rif, 30 Nov 2026: "I already know it is the staging API and everybody knows it"). Test data still carries noindex. */
+export function SampleTag(_props: { className?: string }) { // eslint-disable-line @typescript-eslint/no-unused-vars
+  return null
 }
 
 function Photo({ site, className = '', sizes = '100vw', priority = false }: { site: PublicSite; className?: string; sizes?: string; priority?: boolean }) {
@@ -191,7 +193,7 @@ export function SiteGrid({ sites, hasPage, mapTitle, renderAction, filters = tru
         {map && <BrandMap pins={pins} activeId={active} onPinClick={pick} title={mapTitle}
           className={`${view === 'map' ? 'h-[70vh]' : 'h-64 sm:h-80'} ${mapHeight}`} />}
         {cards.some(s => s.addressFromMap) && <OsmCredit className={view === 'map' ? 'hidden lg:block -mb-3' : '-mb-3'} lead="Some addresses are looked up from the site's map point." />}
-        <div ref={gridRef} className={`${view === 'map' ? 'hidden lg:grid' : 'grid'} scroll-mt-28 sm:grid-cols-2 lg:grid-cols-3 gap-5`}>
+        <div ref={gridRef} className={`${view === 'map' ? 'hidden lg:grid' : 'grid'} scroll-mt-28 ${photoCols(cards.length)} gap-5`}>
           {cards.map(s => (
             <div key={s.id} id={`site-${s.id}`} onMouseEnter={() => setActive(s.id)}
               className={`scroll-mt-28 rounded-2xl transition-shadow ${active === s.id ? 'ring-2 ring-mw-blue-500 ring-offset-2' : ''}`}>

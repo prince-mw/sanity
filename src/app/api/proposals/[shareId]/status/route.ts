@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { siteOrigin } from '@/lib/siteAddress'
 import { getProposalByShareId, setStatus, addParticipant, CRM_FIELDS } from '@/lib/proposal/store'
 import { readProposalGrant, canEdit } from '@/lib/proposal/access'
 import { crmConfigured, updateLead } from '@/lib/zoho-crm'
@@ -35,7 +36,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ sha
   if (by) await addParticipant(doc._id, by).catch(() => {})
 
   if (doc.leadId && crmConfigured()) {
-    const url = `${(process.env.NEXT_PUBLIC_SITE_URL || req.nextUrl.origin).replace(/\/$/, '')}/proposals/${shareId}`
+    const url = `${siteOrigin(req)}/proposals/${shareId}`
     updateLead(doc.leadId, { [CRM_FIELDS.status]: action === 'approve' ? 'Approved' : 'Changes requested', [CRM_FIELDS.note]: [by ? `${by.action} by ${by.name || by.email} (${by.email})` : null, message || null].filter(Boolean).join(' — ') || undefined, [CRM_FIELDS.url]: url })
       .catch(e => console.error('[proposals/status] CRM update failed', e))
   }

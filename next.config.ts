@@ -1,6 +1,15 @@
 import type { NextConfig } from "next";
 
+// Set by amplify.yml on the staging branch only.
+const STAGING_SITE = process.env.INVENTORY_PREVIEW === '1';
+
 const nextConfig: NextConfig = {
+  // The inventory pull (.inventory, git-ignored) has to travel with the server: area, site and
+  // hourly-refreshed pages read it at run time. Not the lookup caches. No files, no effect.
+  outputFileTracingIncludes: {
+    '/**': ['./.inventory/index.json', './.inventory/malaysia.json', './.inventory/names-en-malaysia.json'],
+  },
+
   // Allow middleware to handle trailing slash redirects for CMS redirect rules
   skipTrailingSlashRedirect: true,
 
@@ -22,6 +31,7 @@ const nextConfig: NextConfig = {
     STAFF_MAIL_REGION: process.env.STAFF_MAIL_REGION,
     PEXELS_API_KEY: process.env.PEXELS_API_KEY,
     ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
+    INVENTORY_PREVIEW: process.env.INVENTORY_PREVIEW,
   },
 
   /* Performance Optimizations */
@@ -72,6 +82,8 @@ const nextConfig: NextConfig = {
   // SEO-Friendly Cache Headers
   async headers() {
     return [
+      // The staging site is never indexed (robots.txt must keep allowing it, or Google never sees this).
+      ...(STAGING_SITE ? [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }] : []),
       // Internal dashboard: never index (deliberately not listed in robots.txt)
       {
         source: '/internal-insights/:path*',

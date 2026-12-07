@@ -75,9 +75,9 @@ export function SiteFinder({ sites, hasPage, mapTitle, insights = {}, showAreas 
 
   const action = (s: PublicSite) => (
     // One row of two equal buttons: Details outlined, Add to proposal solid (the lead CTA).
-    <span className="grid w-full grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2">
-      <button type="button" onClick={e => { e.preventDefault(); e.stopPropagation(); openDetail(s) }} className="mw-tap inline-flex h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-2 border-gray-300 bg-white px-3 text-xs font-semibold text-gray-700 hover:border-[#2563eb] hover:text-[#2563eb]"><Info className="h-3.5 w-3.5" aria-hidden="true" />Details</button>
-      <AddToProposalButton site={s} variant="card" className="h-11 w-full" />
+    <span className="flex w-full flex-wrap gap-2">
+      <button type="button" onClick={e => { e.preventDefault(); e.stopPropagation(); openDetail(s) }} className="mw-tap inline-flex h-11 flex-[2_1_88px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-2 border-gray-300 bg-white px-2 text-xs font-semibold text-gray-700 hover:border-[#2563eb] hover:text-[#2563eb]"><Info className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />Details</button>
+      <AddToProposalButton site={s} variant="card" className="h-11 flex-[3_1_142px] !px-2" />
     </span>
   )
 

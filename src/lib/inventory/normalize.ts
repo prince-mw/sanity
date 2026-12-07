@@ -1,6 +1,7 @@
 // Inventory pages: turning API records into what a page may show, and the
 // rules for which places get a page of their own. Pure — no fetching.
 
+import { isTestReference } from '../../data/test-records'
 import type { InventoryRecord, LevelMap, PublicSite, PriceQuote } from './types'
 
 export const slugify = (s: string) =>
@@ -25,8 +26,8 @@ const level = (r: InventoryRecord, n: number) =>
  * "FLEET CLASSIC CHECK", "Classic Check 7508", "test123", "… qa …", "digital invnetory", "single board", and names ending in a random hex code ("Kelantan Rive1d562").
  * Keep this pattern the same as the scan's (skills/inventory-hygiene/scripts/scan.py).
  */
-export const TEST_NAME = /^\s*(test(\b|\d)|displayinventory[0-9a-f]+\s*$|import (classic|digital)\b|qa\b|sample\b|dummy\b|.*\bcheck\b\s*\d*\s*$|.*\b(qa|invnetory)\b|single board\b|tes[a-z]\s*-|trasntic\b|.*\buat\d*\b|.*[a-z](?=[0-9a-f]*\d)[0-9a-f]{5,6}\s*$)/i
-export const isTestRecord = (r: InventoryRecord) => TEST_NAME.test(r.name ?? '')
+export const TEST_NAME = /^\s*(test(\b|\d)|displayinventory[0-9a-f]+\s*$|import (classic|digital)\b|qa\b|sample\b|dummy\b|.*\bcheck\b\s*\d*\s*$|.*\b(qa|invnetory)\b|single board\b|tes[a-z]\s*-|trasntic\b|.*\buat\d*\b|.*\btest\b|.*(\b|_)testing([\d_]|\b(?!.*\b(mall|plaza|park|centre|center|tower|station)\b))|test(inventory|july)|.*[a-z](?=[0-9a-f]*\d)[0-9a-f]{5,6}\s*$)/i
+export const isTestRecord = (r: InventoryRecord) => TEST_NAME.test(r.name ?? '') || isTestReference(r.referenceId)
 
 /**
  * Only active, public, unarchived sites ever reach the website (Sandeep, 13 Nov
@@ -189,7 +190,24 @@ export type PlaceSource = 'point' | 'stored' | 'no-point'
  * that's wrong, so the stored levels stay. No resolved point: stored levels.
  * Never drops a site.
  */
-export function trustedLevels(r: InventoryRecord, address?: AddressRules | null): { record: InventoryRecord; source: PlaceSource } {
+/**
+ * One spelling per state. The API changed its own between pulls ("Pulau Pinang" became "Penang",
+ * "Trengganu" became "Terengganu", Nov 2026); two spellings of one state must not count as a
+ * disagreement. The spellings are the ones the address rules already list.
+ */
+export function oneStateName(r: InventoryRecord, rules?: AddressRules | null): InventoryRecord {
+  if (!rules) return r
+  const canon = (n: string | null | undefined) => {
+    const t = n?.trim().toLowerCase()
+    return t ? Object.entries(rules.states).find(([k, names]) => k.toLowerCase() === t || names.includes(t))?.[0] ?? n : n
+  }
+  const s = canon(r.adminLevel1Name), p = canon(r.resolved?.adminLevel1Name)
+  if (s === r.adminLevel1Name && p === r.resolved?.adminLevel1Name) return r
+  return { ...r, adminLevel1Name: s, resolved: r.resolved ? { ...r.resolved, adminLevel1Name: p } : r.resolved }
+}
+
+export function trustedLevels(r0: InventoryRecord, address?: AddressRules | null): { record: InventoryRecord; source: PlaceSource } {
+  const r = oneStateName(r0, address)
   const p = r.resolved
   if (!p?.adminLevel1Name) return { record: r, source: 'no-point' }
   // A point in another country (or the sea) is a broken pin: keep the stored place.
@@ -250,7 +268,8 @@ export type HoldReason = keyof typeof HOLD_REASONS
  * Malaysia, 14 Nov: 6,761 of 7,047 real sites show (146 without a pin), 286 held.
  * A place staff corrected skips this (see source.ts).
  */
-export function placementOf(r: InventoryRecord, address: AddressRules | null, defaultPin: boolean): { record: InventoryRecord; display: Display; reason: HoldReason | null; source: PlaceSource } {
+export function placementOf(r0: InventoryRecord, address: AddressRules | null, defaultPin: boolean): { record: InventoryRecord; display: Display; reason: HoldReason | null; source: PlaceSource } {
+  const r = oneStateName(r0, address)
   const S = r.adminLevel1Name?.trim() || null
   const res = r.resolved
   const inCountry = !res?.adminLevel0Name || !r.adminLevel0Name || res.adminLevel0Name.trim() === r.adminLevel0Name.trim()

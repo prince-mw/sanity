@@ -1,7 +1,8 @@
 // Checks for the inventory rules. No test runner in this repo, so run directly:
 //   npx -y tsx src/lib/inventory/normalize.check.ts
 import { SAMPLE_RECORDS, SAMPLE_LEVELS, FAMOUS_AREAS } from '../../data/inventory-sample'
-import { isPublishable, trustedLevels, placementOf, needsPhoto, plausibleSize, toPublicSite, toSiteCard, areaPages, siteHasPage, parsePoint, assignAreas, distanceKm, AREA_MIN_SITES, weakAddress } from './normalize'
+import { PLACE_PLANS } from '../../data/place-names'
+import { isPublishable, isTestRecord, trustedLevels, placementOf, needsPhoto, plausibleSize, toPublicSite, toSiteCard, areaPages, siteHasPage, parsePoint, assignAreas, distanceKm, AREA_MIN_SITES, weakAddress } from './normalize'
 import type { PublicSite } from './types'
 
 let bad = 0
@@ -94,6 +95,15 @@ check(bar('Kedah', 'Kedah', 'Sungai Petani, Kedah', true).display === 'no-pin', 
 check(bar('Kedah', 'Negeri Sembilan', null).display === 'hold' && bar('Kedah', 'Negeri Sembilan', null).reason === 'no-tiebreak', 'stored and point disagree with no address: held')
 check(bar('Kedah', null, null, true).reason === 'single-signal', 'default pin and no address: held')
 check(bar('Kedah', 'Selangor', 'Balok, Pahang').reason === 'three-way', 'all three disagree: held')
+
+// One state, two spellings (the API renamed Penang and Terengganu, Nov 2026).
+const pen = placementOf({ ...api, adminLevel1Name: 'Penang', address: null, geoms: ['POINT(100.3 5.4)'], resolved: { adminLevel0Name: api.adminLevel0Name, adminLevel1Name: 'Pulau Pinang' } }, PLACE_PLANS.malaysia!.address!, false)
+check(pen.display === 'show' && pen.record.adminLevel1Name === 'Pulau Pinang', 'Penang and Pulau Pinang are one state')
+check(isTestRecord({ ...api, name: '50OSL - Screen B TEST' }), 'a name ending in TEST is a test record')
+check(isTestRecord({ ...api, name: 'testing in production' }) && isTestRecord({ ...api, name: 'A13 Test Classic' }), 'the word test or testing anywhere is a test record')
+check(isTestRecord({ ...api, name: 'Eric Dunn', referenceId: 'MYS-JUM-C-00000-11910' }) && isTestRecord({ ...api, name: 'Nova Billboard', referenceId: 'MYS-OUT-C-00000-15986' }), 'invented people and companies are test records, by reference')
+check(!isTestRecord({ ...api, name: 'Spectacular Gantry', referenceId: 'MYS-LIB-C-00000-11942' }) && !isTestRecord({ ...api, name: 'Ampang Point', referenceId: 'MYS-ERA-D-00000-12271' }), 'real sites beside them are not')
+check(!isTestRecord({ ...api, name: 'Jalan Protest Corner' }), 'a word containing test is not')
 
 // Photos (Rif, 30 Nov 2026): no photo, not on the website, indoor or outdoor.
 const bare = { ...api, medias: [], thumbnailUrl: null, thumbnailUrlOriginal: null }

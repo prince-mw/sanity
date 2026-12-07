@@ -34,11 +34,23 @@ function readJson<T>(file: string): T | null {
   }
 }
 
-export const snapshotIndex = () => readJson<SnapshotIndex>(path.join(dir(), 'index.json'))
+/**
+ * Data pulled from the staging API is never live, whatever flag the file carries: a hand-marked
+ * copy must not switch inventory on at movingwalls.com (30 Nov 2026). INVENTORY_SHOW_AS_LIVE=1
+ * is for previewing the live look on a developer's machine; never set it on a server.
+ */
+const isStaging = (f: { staging?: boolean; source?: string }) =>
+  !!f.staging || (/-stg\./.test(f.source ?? '') && process.env.INVENTORY_SHOW_AS_LIVE !== '1')
+
+export const snapshotIndex = (): SnapshotIndex | null => {
+  const i = readJson<SnapshotIndex>(path.join(dir(), 'index.json'))
+  return i && { ...i, staging: isStaging(i) }
+}
 
 export function countrySnapshot(countrySlug: string): CountrySnapshot | null {
   if (!/^[a-z0-9-]+$/.test(countrySlug)) return null
-  return readJson<CountrySnapshot>(path.join(dir(), `${countrySlug}.json`))
+  const s = readJson<CountrySnapshot>(path.join(dir(), `${countrySlug}.json`))
+  return s && { ...s, staging: isStaging(s) }
 }
 
 /** Changes whenever a country's file is re-pulled; used to key derived caches. */

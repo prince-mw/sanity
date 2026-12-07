@@ -11,12 +11,13 @@ import { ChevronLeft, ChevronRight, Download, Film, Monitor, Move, Check, Rotate
 import type { PublicSite } from '@/lib/inventory/types'
 import type { Creative, ScreenOverride, SiteFace } from '@/lib/proposal/types'
 import { useSiteMockup, faceFor } from '@/lib/mockup/render'
-import { effectiveFor, faceToJson } from '@/lib/mockup/screens'
+import { effectiveFor, faceToJson, parseFace } from '@/lib/mockup/screens'
 import { fitReport, isDigitalSite, ratioLabel, specSentence, templatePng, type Fit } from '@/lib/mockup/spec'
 import { compressVideo } from '@/lib/mockup/compressVideo'
 import type { Face } from '@/lib/mockup/compose'
-import { CornerEditor } from '../inventory/CornerEditor'
+import { CornerEditor, ScreenPicker } from '../inventory/CornerEditor'
 import { fileToDataUrl } from './CreativePanel'
+import { rememberedFace } from '@/lib/mockup/placing'
 
 /** What Save sends: the face (or null = keep the marked one), the file for this screen (or null = the plan's), the fit. */
 export type ScreenSave = { siteId: string; face: SiteFace | null; own: Creative['own']; ownFile?: string; fit: Fit | null; reset?: boolean }
@@ -32,7 +33,7 @@ export function ScreenAdjuster({ sites, faces, creative, index, onIndex, onClose
   const eff = effectiveFor(site.id, faces[site.id], creative)
   const digital = isDigitalSite(site)
   // drafts, reset whenever the screen changes
-  const [face, setFace] = useState<SiteFace | null>(eff.face)
+  const [face, setFace] = useState<SiteFace | null>(eff.face ?? null)
   const [source, setSource] = useState<'plan' | 'own'>(eff.override?.own ? 'own' : 'plan')
   const [own, setOwn] = useState<Creative['own']>(eff.override?.own ?? null)
   const [ownFile, setOwnFile] = useState<string | undefined>(undefined)
@@ -44,7 +45,7 @@ export function ScreenAdjuster({ sites, faces, creative, index, onIndex, onClose
   const [dirty, setDirty] = useState(false)
   useEffect(() => {
     const e = effectiveFor(site.id, faces[site.id], creative)
-    setFace(e.face); setSource(e.override?.own ? 'own' : 'plan'); setOwn(e.override?.own ?? null); setOwnFile(undefined)
+    setFace(e.face ?? parseFace(rememberedFace(site.id))); setSource(e.override?.own ? 'own' : 'plan'); setOwn(e.override?.own ?? null); setOwnFile(undefined)
     setFit(e.override?.fit ?? creative.fit); setAdjusting(false); setNote(null); setError(null); setDirty(false)
   }, [site.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -57,10 +58,13 @@ export function ScreenAdjuster({ sites, faces, creative, index, onIndex, onClose
   const m = useSiteMockup(site, face, draft, !adjusting)
   const planFile = creative.mode === 'own' && creative.own ? creative.own : null
   const report = (() => { const f = source === 'own' ? own : planFile; return f && f.width > 0 ? fitReport(f, m.spec, fit) : null })()
-  const engineFace: Face | null = face ? faceFor(site, face) : null
+  const engineFace: Face | null = face ? faceFor(site, face) : m.face
   // the listed size and the screen in the photo should have the same shape; when they clearly don't
   // (e.g. a tall unipole listed as 2:1), say so: the artwork brief would be wrong, not just the mock-up
   const mismatch = m.photoAspect && m.spec.source !== 'photo' && Math.max(m.photoAspect, m.spec.ratio) / Math.min(m.photoAspect, m.spec.ratio) > 1.6
+
+  // the photo and its buttons stay in one window
+  const stage = { maxWidth: `calc(58vh * ${(m.photoShape || 1.5).toFixed(4)})` }
 
   const onFile = async (file: File | undefined) => {
     if (!file) return
@@ -82,7 +86,7 @@ export function ScreenAdjuster({ sites, faces, creative, index, onIndex, onClose
   const download = () => { const a = document.createElement('a'); a.href = templatePng(m.spec, site.name); a.download = `${site.slug}-template-${m.spec.width}x${m.spec.height}.png`; a.click() }
   const save = async (reset = false) => {
     setBusy(reset ? 'reset' : 'save'); setError(null)
-    const faceChanged = !!face && faceToJson(face) !== faceToJson(faces[site.id] ?? face)
+    const faceChanged = !!face && (!faces[site.id] || faceToJson(face) !== faceToJson(faces[site.id]))
     const ok = await onSave(reset ? { siteId: site.id, face: null, own: null, fit: null, reset: true }
       : { siteId: site.id, face: faceChanged ? face : null, own: source === 'own' ? own : null, ownFile: source === 'own' ? ownFile : undefined, fit: fit !== creative.fit ? fit : null })
     setBusy(null)
@@ -104,8 +108,10 @@ export function ScreenAdjuster({ sites, faces, creative, index, onIndex, onClose
         {/* the mock-up */}
         <div className="lg:col-span-8">
           <div className="overflow-hidden rounded-2xl bg-gray-100 ring-1 ring-gray-200">
-            {adjusting && engineFace && site.photos[0] && m.still ? (
-              <CornerEditor photo={site.photos[0]} face={engineFace} onChange={f => { setFace({ corners: f.corners as [number, number][], edges: f.edges ?? null, seam: f.seam ?? null, kind: face?.kind ?? null }); setDirty(true) }}>
+            {!engineFace && site.photos[0] ? (
+              <ScreenPicker key={site.id} photo={site.photos[0]} kind={digital ? 'led' : 'print'} ratio={m.ratio} alt={site.name} stage={stage} onPick={f => { m.place(f); setFace({ ...f, corners: f.corners as [number, number][], edges: null, kind: f.kind ?? null }); setAdjusting(true); setDirty(true) }} />
+            ) : adjusting && engineFace && site.photos[0] && m.still ? (
+              <CornerEditor key={site.id} photo={site.photos[0]} face={engineFace} stage={stage} onDone={() => setAdjusting(false)} onChange={f => { setFace({ ...f, corners: f.corners as [number, number][], edges: f.edges ?? null, seam: f.seam ?? null, kind: face?.kind ?? null }); setDirty(true) }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={m.still} alt={`The creative on ${site.name}`} className="block h-auto w-full" draggable={false} />
               </CornerEditor>
@@ -116,13 +122,13 @@ export function ScreenAdjuster({ sites, faces, creative, index, onIndex, onClose
               <img src={m.still} alt={`The creative on ${site.name}`} className="block h-auto w-full" />
             ) : <div className="flex aspect-video items-center justify-center text-sm text-gray-500">{m.error ?? 'Building the preview…'}</div>}
           </div>
-          {engineFace && (
+          {engineFace && !adjusting && (
             <button type="button" onClick={() => setAdjusting(a => !a)} aria-expanded={adjusting}
               className={`mw-tap mt-4 flex w-full items-center gap-3 rounded-xl px-5 py-4 text-left text-white shadow-lg transition-colors ${adjusting ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-[#2563eb] hover:bg-[#1d4ed8]'}`}>
               <span className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-white/15">{adjusting ? <Check className="h-5 w-5" aria-hidden="true" /> : <Move className="h-5 w-5" aria-hidden="true" />}</span>
               <span className="flex-1">
                 <span className="block text-base font-bold">{adjusting ? 'Looks right — preview without the points' : 'Fit the ad to the screen'}</span>
-                <span className="block text-sm text-white/80">{adjusting ? 'Tick “curved screen” or “bent screen (6 points)” under the photo if this screen needs it.' : 'Shows the points on this photo: drag the corners, curve an edge, or use 6 points for a bent screen.'}</span>
+                <span className="block text-sm text-white/80">{adjusting ? 'Choose 6 points under the photo for a bent or curved screen.' : 'Shows the points on this photo: drag the corners, curve an edge, or use 6 points for a bent screen.'}</span>
               </span>
             </button>
           )}
