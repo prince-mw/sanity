@@ -35,7 +35,8 @@ async function main() {
     const byCity = new Map<string, Site[]>()
     for (const s of sites) byCity.set(s.citySlug, [...(byCity.get(s.citySlug) ?? []), s])
     const centre = (list: Site[]) => { const p = list.filter(s => s.lat != null); return p.length ? { lat: p.reduce((a, s) => a + s.lat!, 0) / p.length, lng: p.reduce((a, s) => a + s.lng!, 0) / p.length } : null }
-    const regionNames = new Set(records.flatMap(r => ['state', 'region'].map(k => r.mapParts?.[k]).filter(Boolean).map(n => key(String(n).replace(/\s+region$/i, '')))))
+    // Region names: OpenStreetMap's state/region, and the API's own level 1 (Singapore's "Central", "North").
+    const regionNames = new Set(records.flatMap(r => [...['state', 'region'].map(k => r.mapParts?.[k]), r.adminLevel1Name]).filter(Boolean).map(n => key(String(n).replace(/\s+region$/i, ''))))
 
     // 1. A region as a city: the city's name is a state or region and its sites name several other cities.
     // A compact metro (Metro Manila: 80% of sites within 25 km) is a place people search for, not a region.

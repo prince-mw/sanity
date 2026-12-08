@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "inventory:pull": "node scripts/inventory-pull.mjs",
-    "inventory:check": "tsx --tsconfig tsconfig.json scripts/inventory-consistency.ts"
+    "inventory:check": "npx -y tsx --tsconfig tsconfig.json scripts/inventory-consistency.ts"
   },
   "dependencies": {
     "@aws-sdk/client-ses": "^3.1166.0",
