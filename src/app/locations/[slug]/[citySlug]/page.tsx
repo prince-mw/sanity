@@ -40,7 +40,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const seo = city.seo
   const country = city.country?.country || ''
   // Places made by the inventory have no SEO fields: name the search phrase in the title.
-  const title = seo?.metaTitle || `Billboard & Outdoor Advertising in ${city.city}${country ? `, ${country}` : ''} | Moving Walls`
+  // A city named like its country (Singapore) is named once (Dinesh, 8 Dec 2026: "Singapore, Singapore").
+  const title = seo?.metaTitle || `Billboard & Outdoor Advertising in ${city.city}${country && country.toLowerCase() !== String(city.city).toLowerCase() ? `, ${country}` : ''} | Moving Walls`
   const description = seo?.metaDescription || city.description || `Explore OOH advertising opportunities in ${city.city}.`
   const ogImage = seo?.ogImage
     ? getSanityImageUrl(seo.ogImage, { width: 1200 })
@@ -131,8 +132,15 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
   // blocks by role and the rest of the old content stays (legacySections).
   const cityName = placeName
   const ownSections = ((cityData as { sections?: TemplateSection[] }).sections ?? []) as TemplateSection[]
-  const countrySections = standIn ? (((await getLocationBySlug(slug, isPreview)) as { sections?: TemplateSection[] } | null)?.sections ?? []) : []
-  const borrowed = countrySections.filter(s => ['logoCarousel', 'successStories', 'ctaBanner'].includes(s._type) && !ownSections.some(o => o._type === s._type))
+  const sectionsOf = async (country: string) => (((await getLocationBySlug(country, isPreview)) as { sections?: TemplateSection[] } | null)?.sections ?? [])
+  const BORROWED = ['logoCarousel', 'successStories', 'ctaBanner']
+  const countrySections = standIn ? await sectionsOf(slug) : []
+  // A country page without the logo strip or closing banner (Singapore's has no banner) borrows Malaysia's,
+  // the approved ones; never its case studies, which are Malaysian campaigns.
+  const SHARED = ['logoCarousel', 'ctaBanner']
+  const fallback = standIn && slug !== 'malaysia' && SHARED.some(t => !countrySections.some(s => s._type === t)) ? await sectionsOf('malaysia') : []
+  const borrowed = [...countrySections, ...fallback.filter(f => SHARED.includes(f._type) && !countrySections.some(s => s._type === f._type))]
+    .filter(s => BORROWED.includes(s._type) && !ownSections.some(o => o._type === s._type))
     .map(s => s._type === 'ctaBanner' ? { ...s, heading: `Ready to plan your ${cityName} campaign?`, subheading: `Tell us your dates and audience, and we will come back with availability across the ${inventory.length.toLocaleString('en-US')} ${inventory.length === 1 ? 'site' : 'sites'} in ${cityName}.` } : s)
   // The same for the closing banner's "all 71 Kuala Lumpur sites".
   const counted = standIn ? ownSections.map(s => s._type === 'ctaBanner' && typeof s.subheading === 'string'

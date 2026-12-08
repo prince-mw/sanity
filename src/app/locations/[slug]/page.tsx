@@ -14,7 +14,9 @@ import { CountryGuide } from '@/components/location/CountryGuide'
 import { sitesFor, inventoryEnabled } from '@/lib/inventory/source'
 import { guideFor, legacySections, marketData, mergeRelated, pickedStories, tailSections, withoutRepeats, type TemplateSection } from '@/lib/location/countryTemplate'
 import { getCountryContent } from '@/lib/inventory/placeContent'
-import { inventoryCityCards } from '@/lib/location/inventoryPlaces'
+import { inventoryCityCards, oneCityCards } from '@/lib/location/inventoryPlaces'
+import { getSingaporeVenues } from '@/sanity/lib/singapore'
+import { SG_BASE_PATH } from '@/data/singapore'
 import { PLACE_PLANS } from '@/data/place-names'
 import { RelatedContent } from '@/components/inventory/ContentBlocks'
 import { COUNTRY_GUIDE_DRAFTS } from '@/data/country-guide-drafts'
@@ -115,7 +117,19 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
     const hideCards = !!(sanityLocation as { hideCityCards?: boolean }).hideCityCards && !inventoryEnabled()
     const cmsCities = hideCards ? [] : (await getCitiesByCountry(slug, isPreview)).map(transformCityForList)
     // Cities the inventory has but the CMS does not list yet still get a card (and a page).
-    const cities = hideCards ? cmsCities : await inventoryCityCards(slug, cmsCities)
+    const placeCards = hideCards ? cmsCities : await inventoryCityCards(slug, cmsCities)
+    // A one-city country (Singapore) shows its areas; Singapore's venue pages (MRT, Airport…) keep
+    // their cards, as they have on movingwalls.com (Dinesh, 8 Dec 2026).
+    const oneCity = inventoryEnabled() ? await oneCityCards(slug, placeCards) : placeCards
+    const venues = slug === 'singapore' && inventoryEnabled() ? (await getSingaporeVenues(isPreview)).map(v => ({
+      country: sanityLocation.country || locationData.name, city: v.breadcrumbLabel || v.tabLabel, href: `${SG_BASE_PATH}/${v.slug}`,
+      description: v.tabDescription, billboards: '', image: v.image?.src ?? '', imageAlt: v.image?.alt,
+    })) : []
+    const cities = [...venues, ...oneCity]
+    if (oneCity !== placeCards && !locationData.citiesHeading) {
+      locationData.citiesHeading = venues.length ? 'Explore by venue and area' : 'Explore by area'
+      locationData.citiesSubheading ||= `Out-of-home advertising across ${sanityLocation.country || locationData.name}`
+    }
     const faqJsonLd = buildFaqJsonLd(locationData.faqs)
     const locationJsonLd = buildLocationJsonLd({ countrySlug: slug, countryName: sanityLocation.country || locationData.name })
     // The country template (approved by Rif, 11 Nov 2026), on EVERY country since 12 Nov: fixed slot order, the

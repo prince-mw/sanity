@@ -159,8 +159,10 @@ const formatFaq = (place: string, sites: PublicSite[]) => ({ q: `Which outdoor a
 
 /** A city's guide, in the shape of Kuala Lumpur's. Null without sites. */
 export function generatedCityGuide(countrySlug: string, citySlug: string, city: string, sites: PublicSite[]): GuideDraft | null {
-  if (!sites.length || !COUNTRY_GUIDE_DRAFTS[countrySlug]) return null
-  const written = COUNTRY_GUIDE_DRAFTS[countrySlug].audiences.cities.find(c => c.name.toLowerCase() === city.toLowerCase())?.body
+  // Every city with sites gets a guide, written country guide or not (Singapore and Vietnam have
+  // none; without this their city pages lost the guide, FAQ, logos and closing banner. Dinesh, 8 Dec 2026).
+  if (!sites.length) return null
+  const written = COUNTRY_GUIDE_DRAFTS[countrySlug]?.audiences.cities.find(c => c.name.toLowerCase() === city.toLowerCase())?.body
   const note = written ?? PLACE_NOTES[`${countrySlug}/${citySlug}`]
   const areas = count(sites.filter(s => s.areaSlug !== citySlug && confirmed(s)).map(s => s.areaName)).filter(([, c]) => c >= 3)
   const roads = roadsOf(sites).filter(r => r.sites.length >= 2).slice(0, 3).map(r => r.name)

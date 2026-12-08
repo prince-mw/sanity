@@ -5,8 +5,9 @@ import 'server-only'
 // Sanity has a page for it. Sanity content attaches when the slugs meet; it is
 // never a condition for showing inventory.
 
-import { sitesFor } from '@/lib/inventory/source'
+import { areasFor, sitesFor } from '@/lib/inventory/source'
 import type { PublicSite } from '@/lib/inventory/types'
+import { AREA_MIN_SITES } from '@/lib/inventory/normalize'
 import { PLACE_PHOTOS } from '@/data/place-photos'
 
 export type CityCard = { country: string; city: string; href: string; description: string; billboards: string; image: string; imageAlt?: string; imageCredit?: { by: string; license: string; source: string } }
@@ -56,7 +57,7 @@ export async function inventoryCity(countrySlug: string, citySlug: string) {
   const sites = await sitesFor(countrySlug, citySlug)
   if (!sites.length) return null
   const name = sites[0].cityName, country = sites[0].countryName
-  const description = `Billboard and digital out-of-home advertising in ${name}, ${country}: ${sites.length} ${sites.length === 1 ? 'site' : 'sites'} to plan, with their audiences and screen specifications.`
+  const description = `Billboard and digital out-of-home advertising in ${name}${name.toLowerCase() === country.toLowerCase() ? '' : `, ${country}`}: ${sites.length} ${sites.length === 1 ? 'site' : 'sites'} to plan, with their audiences and screen specifications.`
   return {
     _id: `inventory-${countrySlug}-${citySlug}`,
     city: name, slug: { current: citySlug }, country: { country, slug: { current: countrySlug } },
@@ -64,3 +65,22 @@ export async function inventoryCity(countrySlug: string, citySlug: string) {
     highVisibilityBillboards: [], mediaTypes: [], faqs: [], sections: [], isActive: true,
   }
 }
+
+/**
+ * A country that is one city (Singapore): its page shows that city's areas instead of one card
+ * leading to /singapore/singapore (Dinesh, 8 Dec 2026). The city card stays first, as "All of …".
+ * Areas need AREA_MIN_SITES sites, the same rule as an area page.
+ */
+export async function oneCityCards(countrySlug: string, cards: CityCard[]): Promise<CityCard[]> {
+  if (cards.length !== 1) return cards
+  const city = cards[0], citySlug = city.href.split('/').pop() ?? ''
+  const areas = (await areasFor(countrySlug, citySlug)).filter(a => a.slug !== citySlug && a.sites.length >= AREA_MIN_SITES)
+  if (areas.length < 2) return cards
+  const used = new Set([city.image].filter(Boolean))
+  return [{ ...city, city: `All of ${city.city}` }, ...areas.map(a => {
+    const image = a.sites.flatMap(s => s.photos).find(u => !used.has(u)) ?? ''
+    if (image) used.add(image)
+    return { country: city.country, city: a.name, href: `${city.href}/${a.slug}`, description: `${a.sites.length} advertising ${a.sites.length === 1 ? 'site' : 'sites'} in ${a.name}, ${city.city}.`, billboards: String(a.sites.length), image }
+  })]
+}
+
