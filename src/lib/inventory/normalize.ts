@@ -509,6 +509,9 @@ function fitLink(s: PublicSite, ends = 1): PublicSite {
   // ends: the code, plus the id ending uniqueSlugs adds when two sites share a slug.
   const words = s.slug.split('-'), code = words.splice(-ends).join('-')
   while (words.length > 1 && prefix + words.join('-').length + code.length + 1 > SITE_LINK_MAX) words.pop()
+  // One long word left (a name that is a code, "bangphlee111106kiosk06bc…"): cut the word itself.
+  const room = SITE_LINK_MAX - prefix - code.length - 1
+  if (words.length === 1 && words[0].length > room && room >= 8) words[0] = words[0].slice(0, room)
   return { ...s, slug: `${words.join('-')}-${code}` }
 }
 
