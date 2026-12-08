@@ -138,5 +138,15 @@ check(withPinState('malaysia', known).resolved?.adminLevel1Name === v0.adminLeve
 check(withPinState('malaysia', { ...known, resolved: { adminLevel1Name: 'Kedah' } }).resolved?.adminLevel1Name === 'Kedah', "a pin the API placed keeps the API's state")
 check(withPinState('singapore', known) === known && penKey.length > 0, 'other countries are left alone')
 
+// Wrong addresses swapped for the pin's (addressCheck.ts), but not across the KL / Selangor border hold.
+{
+  const [id, v] = Object.entries(addressVerdictsFile).find(([, x]) => x.replace)!
+  const [la, ln] = v.point.split(',')
+  const base = { ...api, id, address: v.address, geoms: [`POINT(${ln} ${la})`] }
+  check(withPinAddress('malaysia', { ...base, resolved: { adminLevel1Name: v.state } }).mapAddress === v.line, "a wrong address is swapped for the pin's when the API agrees on the state")
+  check(withPinAddress('malaysia', { ...base, resolved: { adminLevel1Name: v.state === 'Kedah' ? 'Perlis' : 'Kedah' } }).address === v.address, 'it is kept when the API puts the pin in another state')
+  check(withPinAddress('malaysia', { ...base, address: 'something else' }).address === 'something else', 'a changed address is left alone')
+}
+
 console.log(bad ? `\n${bad} FAILED` : '\nall passed')
 process.exit(bad ? 1 : 0)
