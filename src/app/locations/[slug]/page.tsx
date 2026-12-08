@@ -12,7 +12,7 @@ import { promoEnabled } from '@/lib/proposal/promo'
 import { LandingPageRenderer } from '@/components/landing'
 import { CountryGuide } from '@/components/location/CountryGuide'
 import { sitesFor } from '@/lib/inventory/source'
-import { guideFor, handPickedSlugs, legacySections, marketData, tailSections, type TemplateSection } from '@/lib/location/countryTemplate'
+import { guideFor, legacySections, marketData, mergeRelated, pickedStories, tailSections, withoutRepeats, type TemplateSection } from '@/lib/location/countryTemplate'
 import { getCountryContent } from '@/lib/inventory/placeContent'
 import { inventoryCityCards } from '@/lib/location/inventoryPlaces'
 import { PLACE_PLANS } from '@/data/place-names'
@@ -130,24 +130,30 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
       const sections = (locationData.sections ?? []) as TemplateSection[]
       const [sites, related] = await Promise.all([sitesFor(slug), getCountryContent(countryName, cities.map(c => c.city))])
       const data = marketData(sites)
-      const picked = handPickedSlugs(sections)
-      const caseStudies = related.caseStudies.filter(c => !picked.some(p => c.href.endsWith(`/${p}`)))
+      // One section per topic (Rif, 7 Dec 2026): hand-picked stories lead the one case-study row.
+      const picked = pickedStories(sections)
+      const caseStudies = mergeRelated(picked.caseStudies, related.caseStudies)
+      const posts = mergeRelated(picked.reading, related.posts)
+      const topics = guideFor(slug, countryName, sections)
+      // The guide's written city paragraphs become the city cards' text, so each city is one card.
+      const written = new Map((draft?.audiences.cities ?? []).map(c => [c.name.trim().toLowerCase(), c.body]))
+      const cards = cities.map(c => written.get(c.city.trim().toLowerCase()) ? { ...c, description: written.get(c.city.trim().toLowerCase())! } : c)
       return (
         <>
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(locationJsonLd) }} />
           {faqJsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />}
           <LocationDetailClient
-            initialData={{ ...locationData, sectionsPosition: 'before-faqs' }}
-            cities={cities}
+            initialData={{ ...withoutRepeats(locationData, { hasSites: sites.length > 0, topics }), sectionsPosition: 'before-faqs' }}
+            cities={cards}
             pageType="country"
             lang={getLocationPageLang(slug)}
             accents
             afterHero={promo}
             sectionsOverride={<>
-              <CountryGuide country={countryName} countrySlug={slug} topics={guideFor(slug, countryName, sections)} data={data} draft={draft} cityLinks={Object.fromEntries(cities.map(c => [c.city.trim().toLowerCase(), c.href]))} proposalHref={promo ? '/proposals/new' : null} tone="brand" />
+              <CountryGuide country={countryName} countrySlug={slug} topics={topics} data={data} draft={draft} cityLinks={Object.fromEntries(cities.map(c => [c.city.trim().toLowerCase(), c.href]))} proposalHref={promo ? '/proposals/new' : null} tone="brand" placeCards={cities.length === 0} />
               <LandingPageRenderer sections={legacySections(sections, !!draft)} />
-              <LandingPageRenderer sections={tailSections(sections, 'proof')} />
-              <RelatedContent cityName={countryName} countryName={countryName} caseStudies={caseStudies} posts={related.posts} firstBg="bg-white" />
+              <LandingPageRenderer sections={tailSections(sections, 'proof', { hasSites: sites.length > 0 })} />
+              <RelatedContent cityName={countryName} countryName={countryName} caseStudies={caseStudies} posts={posts} firstBg="bg-white" />
               <LandingPageRenderer sections={tailSections(sections, 'cta')} />
             </>}
           />

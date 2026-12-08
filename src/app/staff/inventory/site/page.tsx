@@ -25,7 +25,7 @@ export default async function StaffSitePage({ searchParams }: { searchParams: Pr
   const [savedField, savedNote] = (sp.saved ?? '').split(':')
   const [errField, ...errMsg] = (sp.error ?? '').split(':')
   const shownValue = (f: CorrectionField) => f === 'hidden' ? (s.hidden ? 'yes' : 'no') : apiValueOf(s.shown, f)
-  const pageHref = s.page && !s.hidden ? `/locations/${sp.country}/${s.page.citySlug}/${s.page.areaSlug}/${s.page.slug}` : null
+  const pageHref = s.page && !s.hidden ? `/locations/${sp.country}/${s.page.citySlug}/${s.page.slug}` : null
   const m = String(s.shown.geoms?.[0] ?? '').match(/POINT\s*\(\s*(-?[\d.]+)\s+(-?[\d.]+)/i)
   const maps = m ? `https://www.google.com/maps/search/?api=1&query=${m[2]},${m[1]}` : null
 

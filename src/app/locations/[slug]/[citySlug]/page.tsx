@@ -12,8 +12,8 @@ import { CityInventorySection } from '@/components/inventory/CityInventorySectio
 import { ProposalPromo } from '@/components/proposal/ProposalPromo'
 import { LandingPageRenderer } from '@/components/landing'
 import { CountryGuide } from '@/components/location/CountryGuide'
-import { cityGuideFor, dataGuideFor, guideFromDraft, legacySections, marketData, tailSections, type TemplateSection } from '@/lib/location/countryTemplate'
-import { generatedBillboards, generatedCityFaqs, generatedCityGuide, generatedMediaTypes } from '@/lib/location/generatedGuide'
+import { cityGuideFor, dataGuideFor, guideFromDraft, legacySections, marketData, mergeRelated, pickedStories, tailSections, withoutRepeats, type TemplateSection } from '@/lib/location/countryTemplate'
+import { generatedCityFaqs, generatedCityGuide } from '@/lib/location/generatedGuide'
 import { CITY_GUIDE_DRAFTS } from '@/data/city-guide-drafts'
 import { promoEnabled } from '@/lib/proposal/promo'
 import { marketOf } from '@/lib/proposal/markets'
@@ -106,8 +106,6 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
     // A count written by hand goes stale ("71 sites" beside 847): the "how many" answer is always the inventory's.
     const howMany = ownFaqs.find(f => /^how many/i.test(f.question))
     cityData.faqs = cityData.faqs?.length ? cityData.faqs.map(f => howMany && /^how many\b.*\b(screens?|sites?|billboards?)\b/i.test(f.question) ? { ...f, answer: howMany.answer } : f) : ownFaqs
-    if (!cityData.mediaTypes?.length) cityData.mediaTypes = generatedMediaTypes(inventory)
-    if (!cityData.highVisibilityBillboards?.length) cityData.highVisibilityBillboards = generatedBillboards(inventory) as typeof cityData.highVisibilityBillboards
   }
 
   const faqJsonLd = cityData.faqs && cityData.faqs.length > 0 ? {
@@ -123,7 +121,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
     })),
   } : null
 
-  const placeContent = await getPlaceContent({ kind: 'city', countrySlug: slug, countryName: city.country?.country || slug, citySlug, cityName: city.city || citySlug })
+  const autoContent = await getPlaceContent({ kind: 'city', countrySlug: slug, countryName: city.country?.country || slug, citySlug, cityName: city.city || citySlug })
 
   // The city template (Rif, 11 Nov 2026), on EVERY city since 12 Nov: hero, proposal band, every site,
   // the city guide, related content, proof, FAQ. Without a written guide the topics come from the CMS
@@ -137,6 +135,9 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
   const counted = standIn ? ownSections.map(s => s._type === 'ctaBanner' && typeof s.subheading === 'string'
     ? { ...s, subheading: s.subheading.replace(/\ball \d[\d,]*\+?(?= (?:[\w-]+ ){0,4}(?:sites|screens|billboards)\b)/i, `all ${inventory.length.toLocaleString('en-US')}`) } : s) : ownSections
   const citySections = [...counted, ...borrowed]
+  // One section per topic (Rif, 7 Dec 2026): the stories block's picks lead the one case-study row.
+  const picked = pickedStories(citySections)
+  const placeContent = { ...autoContent, caseStudies: mergeRelated(picked.caseStudies, autoContent.caseStudies), posts: mergeRelated(picked.reading, autoContent.posts) }
   const handWritten = CITY_GUIDE_DRAFTS[`${slug}/${citySlug}`] ?? null
   const writtenTopics = !handWritten && standIn ? guideFromDraft(standIn, cityName) : cityGuideFor(slug, citySlug, cityName, citySections)
   // No written guide and no CMS text (most places the inventory makes): a guide from the data.
@@ -144,6 +145,8 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
   const cityDraft = handWritten ?? standIn
   const templated = cityTemplated
   const showPromo = promoEnabled() && !!marketOf(slug)
+  // Featured sites and media types repeat the site list and the formats topic: not on templated pages with sites.
+  const shownData = templated ? withoutRepeats(cityData, { hasSites: inventory.length > 0, topics: guideTopics }) : cityData
   const guide = templated && guideTopics.length > 0 ? (
     <CountryGuide key="guide" country={cityName} countrySlug={slug} topics={guideTopics} data={marketData(inventory, 'area')} draft={cityDraft}
       cityLinks={Object.fromEntries(inventoryAreas.map(a => [a.name.trim().toLowerCase(), `/locations/${slug}/${citySlug}/${a.slug}`]))}
@@ -167,7 +170,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
         />
       )}
       <LocationDetailClient
-        initialData={cityData}
+        initialData={shownData}
         backHref={`/locations/${slug}`}
         backLabel={getLocationPageLang(slug) === 'zh' ? '返回中国市场页面' : (t('ui.locations.backTo') as string).replace('{name}', city.country?.country || 'Country')}
         lang={getLocationPageLang(slug)}
@@ -177,7 +180,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
         relatedHeading={(city.country as { relatedPagesHeading?: string } | undefined)?.relatedPagesHeading || (PLACE_PLANS[slug] ? `Explore other cities and states in ${city.country?.country || slug}` : undefined)}
         heroCredit={heroCredit}
         accents={templated}
-        sectionsOverride={templated ? <><LandingPageRenderer sections={legacySections(citySections, !!cityDraft)} /><LandingPageRenderer sections={tailSections(citySections)} /></> : undefined}
+        sectionsOverride={templated ? <><LandingPageRenderer sections={legacySections(citySections, !!cityDraft)} /><LandingPageRenderer sections={tailSections(citySections, 'all', { hasSites: inventory.length > 0 })} /></> : undefined}
         afterHero={inventory.length > 0 ? (<>
           <ProposalPromo key="promo" variant="band" market={city.country?.country || slug} place={city.city || citySlug} />
           <CityInventorySection key="inventory"

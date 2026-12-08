@@ -372,13 +372,14 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
             </motion.div>
 
             <div className="flex flex-wrap justify-center gap-8">
+              {/* Reveals start within 0.3s (playbook): the stagger runs inside a row, never down the list. */}
               {cities.map((city, index) => (
                 <motion.div
                   key={index}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
+                  transition={{ delay: (index % 3) * 0.1 }}
                   className="w-full sm:w-[calc(50%-16px)] lg:w-[calc(33.333%-22px)]"
                 >
                   <Link
@@ -473,7 +474,7 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
+                  transition={{ delay: (index % 3) * 0.1 }}
                   className={`w-full ${location.highVisibilityBillboards!.length % 3 === 0 ? 'md:w-[calc(33.333%-22px)]' : 'md:w-[calc(50%-16px)] lg:w-[calc(33.333%-22px)]'} bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-xl transition-shadow`}
                 >
                   {billboard.image && (
@@ -540,7 +541,7 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
+                    transition={{ delay: (index % 4) * 0.1 }}
                   >
                     {media.link ? (
                       <Link href={media.link} className={`${cardClassName} block`}>

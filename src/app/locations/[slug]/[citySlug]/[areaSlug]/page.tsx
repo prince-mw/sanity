@@ -1,5 +1,5 @@
 import { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { areasFor, sitesFor, usingSample } from '@/lib/inventory/source'
 import { siteHasPage, toSiteCard } from '@/lib/inventory/normalize'
 import { InventoryAreaClient } from '@/components/inventory/InventoryAreaClient'
@@ -11,9 +11,13 @@ import { promoEnabled } from '@/lib/proposal/promo'
 import { marketOf } from '@/lib/proposal/markets'
 import { generatedAreaGuide } from '@/lib/location/generatedGuide'
 import { areaDraftFor, areaFaqJsonLd, areaGuideData, areaGuideFor } from '@/lib/location/areaTemplate'
+import { findSite, siteMetadata, SitePageView } from '@/lib/inventory/sitePage'
+import { sitePath } from '@/lib/inventory/paths'
 
 // Area page: every site in one area of a city, from the Inventory API.
 // Famous areas with fewer than 3 sites become "media owners wanted" pages.
+// The same segment is a site's page when no area has that slug (Rif, 7 Dec 2026: site links are
+// /{country}/{city}/{site}); uniqueSlugs never gives a site an area's slug.
 
 type Props = { params: Promise<{ slug: string; citySlug: string; areaSlug: string }> }
 
@@ -21,7 +25,8 @@ export const revalidate = 86400 // inventory updates daily
 
 async function load(country: string, city: string, areaSlug: string) {
   const [areas, citySites] = await Promise.all([areasFor(country, city), sitesFor(country, city)])
-  const area = areas.find(a => a.slug === areaSlug)
+  // An "area" named like its city is the city's sites without an area of their own: never a page.
+  const area = areas.find(a => a.slug === areaSlug && a.slug !== city)
   if (!area || !citySites.length) return null
   return { area, areas, citySites }
 }
@@ -29,7 +34,10 @@ async function load(country: string, city: string, areaSlug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, citySlug, areaSlug } = await params
   const d = await load(slug, citySlug, areaSlug)
-  if (!d) return {}
+  if (!d) {
+    const { site } = await findSite({ slug, citySlug, siteSlug: areaSlug })
+    return site ? siteMetadata(site) : {}
+  }
   const city = d.citySites[0].cityName
   const title = d.area.kind === 'buyer'
     ? `Billboard Advertising in ${d.area.name}, ${city} | ${d.area.sites.length} Sites | Moving Walls`
@@ -50,7 +58,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function AreaPage({ params }: Props) {
   const { slug, citySlug, areaSlug } = await params
   const d = await load(slug, citySlug, areaSlug)
-  if (!d) notFound()
+  if (!d) {
+    if (areaSlug === citySlug) permanentRedirect(`/locations/${slug}/${citySlug}`)
+    const { sites, site, moved } = await findSite({ slug, citySlug, siteSlug: areaSlug })
+    if (site) return <SitePageView site={site} sites={sites} />
+    if (moved) permanentRedirect(sitePath(moved))
+    notFound()
+  }
   const { area, areas, citySites } = d
   const first = citySites[0]
   const nearby = area.kind === 'supply' ? citySites.filter(s => s.areaSlug !== area.slug).slice(0, 6) : []
