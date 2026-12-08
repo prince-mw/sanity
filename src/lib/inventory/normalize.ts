@@ -86,10 +86,13 @@ export function siteTitle(s: { name: string; format?: string | null; areaName: s
   // tag: the site number ("#0123"), added by withTitle when another site would get the same title.
   const end = `${tag ? ` ${tag}` : ''} | Moving Walls`
   const tail = ` ${kind}, ${place}${end}`
-  const name = shortName(s.name, Math.max(tag ? 18 : 24, 66 - tail.length))
+  const name = shortName(s.name, Math.max(14, 66 - tail.length))
   // "Bukit Bintang (A) Billboard, Bukit Bintang": the place is already in the name.
-  return name.toLowerCase().includes(place.toLowerCase()) ? `${name} ${kind}${end}` : `${name}${tail}`
+  const title = name.toLowerCase().includes(place.toLowerCase()) ? `${name} ${kind}${end}` : `${name}${tail}`
+  // A long area name ("Seberang Perai Tengah") can still push it past 70: "Digital" goes last.
+  return title.length > TITLE_MAX && kind !== 'Billboard' ? title.replace(` ${kind}`, ' Billboard') : title
 }
+const TITLE_MAX = 70
 
 /** "POINT(101.71 3.14)" → { lat: 3.14, lng: 101.71 } */
 export function parsePoint(wkt: string | null | undefined): { lat: number; lng: number } | null {
@@ -487,10 +490,10 @@ export function assignAreas(sites: PublicSite[], anchors: AreaAnchor[], radiusKm
  */
 export function uniqueSlugs(sites: PublicSite[]): PublicSite[] {
   const seen = new Set<string>(sites.map(s => `${s.citySlug}/${s.areaSlug}`))
-  return [...sites].sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0)).map(fitLink).map(s => {
+  return [...sites].sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0)).map(s => fitLink(s)).map(s => {
     const key = `${s.citySlug}/${s.slug}`
     if (!seen.has(key)) { seen.add(key); return s }
-    const slug = `${s.slug}-${slugify(s.id).replace(/-/g, '').slice(-6)}`
+    const slug = fitLink({ ...s, slug: `${s.slug}-${slugify(s.id).replace(/-/g, '').slice(-6)}` }, 2).slug
     seen.add(`${s.citySlug}/${slug}`)
     return { ...s, slug }
   }).map(withTitle)
@@ -498,10 +501,11 @@ export function uniqueSlugs(sites: PublicSite[]): PublicSite[] {
 
 /** Whole site links stay at 70 characters or less (spec 4.18): the name part gives way, word by word, never the code. */
 export const SITE_LINK_MAX = 70
-function fitLink(s: PublicSite): PublicSite {
+function fitLink(s: PublicSite, ends = 1): PublicSite {
   const prefix = `/locations/${s.countrySlug}/${s.citySlug}/`.length
   if (prefix + s.slug.length <= SITE_LINK_MAX) return s
-  const words = s.slug.split('-'), code = words.pop()!
+  // ends: the code, plus the id ending uniqueSlugs adds when two sites share a slug.
+  const words = s.slug.split('-'), code = words.splice(-ends).join('-')
   while (words.length > 1 && prefix + words.join('-').length + code.length + 1 > SITE_LINK_MAX) words.pop()
   return { ...s, slug: `${words.join('-')}-${code}` }
 }
