@@ -79,6 +79,12 @@ const normalised = new Map<string, { version: string; sites: PublicSite[] }>()
 /** Sites on one map point from which it counts as a shared (default) pin for areas. */
 export const SHARED_PIN_SITES = 10
 
+/** A map pin in a reservoir, water catchment, forest or nature reserve is a wrong pin, not a place
+ *  (Singapore's 4 Indian cinemas sat in "Central Water Catchment"). Hidden until onboarding moves the
+ *  pin (Rif, 8 Dec 2026): a rule for every country, not a list of sites. */
+export const WATER_OR_RESERVE = /catchment|reservoir|forest|nature reserve/i
+const inWaterOrReserve = (s: PublicSite) => WATER_OR_RESERVE.test(s.areaName ?? '')
+
 function countrySites(countrySlug: string, corrections: Correction[] = []): PublicSite[] {
   const version = `${snapshotVersion(countrySlug)}|${correctionsStamp(corrections)}|${Object.keys(englishNames(countrySlug)).length}`
   const key = `${countrySlug}:${inventoryEnabled()}`
@@ -128,8 +134,9 @@ function countrySites(countrySlug: string, corrections: Correction[] = []): Publ
       .map(s => (noArea.has(s.id) ? { ...s, areaName: s.cityName, areaSlug: s.citySlug } : s))]
     : kept.map(({ s }) => s)
   const byCity = new Map<string, PublicSite[]>()
-  for (const s of base) byCity.set(s.citySlug, [...(byCity.get(s.citySlug) ?? []), s])
+  for (const s of base.filter(s => !inWaterOrReserve(s))) byCity.set(s.citySlug, [...(byCity.get(s.citySlug) ?? []), s])
   const sites = uniqueSlugs(Array.from(byCity.entries()).flatMap(([city, list]) => assignAreas(list, areaAnchors(countrySlug, city))))
+    .filter(s => !inWaterOrReserve(s))
     .map(s => (test ? { ...s, sample: true } : s))
     // Sites with a photo lead every list; the API's own order is kept within each group.
     .sort((a, b) => Number(b.photos.length > 0) - Number(a.photos.length > 0))
