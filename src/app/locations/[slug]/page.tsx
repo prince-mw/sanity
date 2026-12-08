@@ -11,7 +11,7 @@ import { marketOf } from '@/lib/proposal/markets'
 import { promoEnabled } from '@/lib/proposal/promo'
 import { LandingPageRenderer } from '@/components/landing'
 import { CountryGuide } from '@/components/location/CountryGuide'
-import { sitesFor } from '@/lib/inventory/source'
+import { sitesFor, inventoryEnabled } from '@/lib/inventory/source'
 import { guideFor, legacySections, marketData, mergeRelated, pickedStories, tailSections, withoutRepeats, type TemplateSection } from '@/lib/location/countryTemplate'
 import { getCountryContent } from '@/lib/inventory/placeContent'
 import { inventoryCityCards } from '@/lib/location/inventoryPlaces'
@@ -110,12 +110,12 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
       locationData.citiesHeading = 'Explore by city and state'
       locationData.citiesSubheading ||= `Out-of-home advertising across ${sanityLocation.country || locationData.name}'s cities and states`
     }
-    // Pages that link to their sub-pages from their own sections (e.g. Philippines) hide the automatic city grid
-    const cmsCities = (sanityLocation as { hideCityCards?: boolean }).hideCityCards
-      ? []
-      : (await getCitiesByCountry(slug, isPreview)).map(transformCityForList)
+    // Pages that link to their sub-pages from their own sections (e.g. Philippines) hide the automatic city grid,
+    // except where the inventory pages are on: there every country shows its city cards (Rif, 8 Dec 2026).
+    const hideCards = !!(sanityLocation as { hideCityCards?: boolean }).hideCityCards && !inventoryEnabled()
+    const cmsCities = hideCards ? [] : (await getCitiesByCountry(slug, isPreview)).map(transformCityForList)
     // Cities the inventory has but the CMS does not list yet still get a card (and a page).
-    const cities = (sanityLocation as { hideCityCards?: boolean }).hideCityCards ? cmsCities : await inventoryCityCards(slug, cmsCities)
+    const cities = hideCards ? cmsCities : await inventoryCityCards(slug, cmsCities)
     const faqJsonLd = buildFaqJsonLd(locationData.faqs)
     const locationJsonLd = buildLocationJsonLd({ countrySlug: slug, countryName: sanityLocation.country || locationData.name })
     // The country template (approved by Rif, 11 Nov 2026), on EVERY country since 12 Nov: fixed slot order, the

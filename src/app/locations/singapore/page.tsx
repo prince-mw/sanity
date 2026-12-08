@@ -4,6 +4,8 @@ import SingaporeLandingClient from '@/components/SingaporeLandingClient'
 import { getLocationBySlug } from '@/sanity/lib/fetch'
 import { getSingaporeMain, getSingaporeVenues } from '@/sanity/lib/singapore'
 import { sgFaqJsonLd, SG_CONTACT_FORM_URL } from '@/data/singapore'
+import { inventoryEnabled } from '@/lib/inventory/source'
+import LocationPage, { generateMetadata as locationMetadata } from '../[slug]/page'
 
 // Dedicated Singapore page — takes precedence over the generic /locations/[slug] route.
 // Content comes from the Sanity `singaporePage` + `singaporeVenuePage` docs (falling back to
@@ -12,7 +14,13 @@ import { sgFaqJsonLd, SG_CONTACT_FORM_URL } from '@/data/singapore'
 
 const url = 'https://www.movingwalls.com/locations/singapore'
 
+// Where the inventory pages are on (stg.movingwalls.com, Rif 8 Dec 2026), Singapore uses the same
+// country template as every other country, so the import can be compared. movingwalls.com keeps
+// this page until the inventory goes live there.
+const template = { params: Promise.resolve({ slug: 'singapore' }) }
+
 export async function generateMetadata(): Promise<Metadata> {
+  if (inventoryEnabled()) return locationMetadata(template)
   const { isEnabled: isPreview } = await draftMode()
   const { main } = await getSingaporeMain(isPreview)
   return {
@@ -38,6 +46,7 @@ async function getSingaporeShared() {
 }
 
 export default async function SingaporePage() {
+  if (inventoryEnabled()) return LocationPage(template)
   const { isEnabled: isPreview } = await draftMode()
   const [{ formUrl, logoSection }, { main }, venues] = await Promise.all([
     getSingaporeShared(),
