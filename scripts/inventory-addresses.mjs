@@ -8,6 +8,11 @@
 // wins; a staff correction wins over both.
 //
 //   node scripts/inventory-addresses.mjs malaysia   look up the missing ones (by hand, never in a build)
+//   node scripts/inventory-addresses.mjs malaysia --code   then save them to src/data/map-addresses-malaysia.json
+//
+// The staging build starts with no .inventory, so the saved addresses also live in the code
+// (src/data/map-addresses-<country>.json, Rif 8 Dec 2026): OpenStreetMap's address parts per map
+// point, only the fields lineOf and the state checks read. No prices, nothing from the API.
 //   inventory-pull.mjs only attaches addresses already saved; it never calls OpenStreetMap.
 //
 // No key needed. Nominatim's usage policy: at most 1 request a second, an
@@ -53,10 +58,38 @@ export function lineOf(a) {
 
 const wait = ms => new Promise(res => setTimeout(res, ms))
 
+const ISO_STATE = { 'MY-01': 'Johor', 'MY-02': 'Kedah', 'MY-03': 'Kelantan', 'MY-04': 'Melaka', 'MY-05': 'Negeri Sembilan', 'MY-06': 'Pahang', 'MY-07': 'Pulau Pinang', 'MY-08': 'Perak', 'MY-09': 'Perlis', 'MY-10': 'Selangor', 'MY-11': 'Trengganu', 'MY-12': 'Sabah', 'MY-13': 'Sarawak', 'MY-14': 'Kuala Lumpur', 'MY-15': 'Labuan', 'MY-16': 'Putrajaya' }
+// Same spellings as stateKey in src/lib/inventory/addressCheck.ts.
+const ALIASES = { penang: 'pulau pinang', terengganu: 'trengganu', malacca: 'melaka', 'wilayah persekutuan kuala lumpur': 'kuala lumpur', 'wilayah persekutuan putrajaya': 'putrajaya', 'wilayah persekutuan labuan': 'labuan' }
+const stateKey = s => { const t = (s ?? '').trim().toLowerCase(); return ALIASES[t] ?? t }
+
+const KEEP = ['house_number', 'road', 'pedestrian', 'highway', 'building', 'amenity', 'shop', 'tourism', 'railway', 'aeroway', 'suburb', 'neighbourhood', 'quarter', 'residential', 'city_district', 'city', 'town', 'village', 'municipality', 'county', 'postcode', 'state', 'ISO3166-2-lvl4']
+const codeFile = slug => path.join(ROOT, 'src', 'data', `map-addresses-${slug}.json`)
+const readJson = f => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {})
+
+/** Saved answers: the copy in the code, then this machine's own (newer) ones on top. */
+function savedAddresses(slug) {
+  const inCode = Object.fromEntries(Object.entries(readJson(codeFile(slug))).map(([k, parts]) => [k, { parts }]))
+  return { ...inCode, ...readJson(path.join(OUT, `addresses-${slug}.json`)) }
+}
+
+/** Writes the code copy from this machine's saved answers (the address fill's and the one-time pin lookup's). */
+export function saveToCode(slug) {
+  const all = { ...readJson(path.join(OUT, `pin-lookups-${slug}.json`)), ...savedAddresses(slug) }
+  const out = {}
+  for (const k of Object.keys(all).sort()) {
+    const p = all[k]?.parts
+    if (!p) continue
+    out[k] = Object.fromEntries(KEEP.filter(f => p[f] != null).map(f => [f, p[f]]))
+  }
+  fs.writeFileSync(codeFile(slug), JSON.stringify(out).replace(/\},"/g, '},\n"') + '\n')
+  return Object.keys(out).length
+}
+
 /** Attach saved map addresses; with `lookup`, first ask OpenStreetMap for the missing ones. Returns how many rows have one. */
 export async function fillAddresses(slug, rows, { lookup = false } = {}) {
   const file = path.join(OUT, `addresses-${slug}.json`)
-  const cache = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}
+  const cache = savedAddresses(slug)
   const keyOf = r => { const p = pointOf(r); return p ? `${p.lat.toFixed(6)},${p.lng.toFixed(6)}` : null }
   const want = rows.filter(r => weakAddress(r.address) && keyOf(r))
   const stale = e => !e || (!e.parts && Date.now() - Date.parse(e.checkedAt ?? 0) > RETRY_DAYS * 86_400_000)
@@ -84,6 +117,10 @@ export async function fillAddresses(slug, rows, { lookup = false } = {}) {
   let found = 0
   for (const r of rows) {
     const e = want.includes(r) ? cache[keyOf(r)] : null
+    // Not where OpenStreetMap and the API put the pin in different states: the KL / Selangor
+    // border is on hold (Rif, 3 Dec 2026), so no address that names the other state.
+    const osm = ISO_STATE[e?.parts?.['ISO3166-2-lvl4'] ?? ''], api = r.resolved?.adminLevel1Name
+    if (osm && api && stateKey(osm) !== stateKey(api)) { r.mapAddress = null; continue }
     r.mapAddress = e?.parts ? lineOf(e.parts) : null
     if (r.mapAddress) found++
   }
@@ -92,6 +129,7 @@ export async function fillAddresses(slug, rows, { lookup = false } = {}) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const slug = (process.argv[2] ?? '').toLowerCase()
+  if (process.argv.includes('--code')) { console.log(`${slug}: ${saveToCode(slug)} map addresses saved to src/data/map-addresses-${slug}.json`); process.exit(0) }
   const file = path.join(OUT, `${slug}.json`)
   if (!slug || !fs.existsSync(file)) { console.error('Usage: node scripts/inventory-addresses.mjs <country>  (pull the country first)'); process.exit(1) }
   const snap = JSON.parse(fs.readFileSync(file, 'utf8'))
