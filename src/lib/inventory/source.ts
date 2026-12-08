@@ -137,7 +137,10 @@ export async function areasFor(countrySlug: string, citySlug: string): Promise<A
     ...areaAnchors(countrySlug, citySlug).map(a => a.name),
     ...(snapshotIndex() ? [] : FAMOUS_AREAS[`${countrySlug}/${citySlug}`] ?? []),
   ].filter((n, i, a) => a.indexOf(n) === i)
-  return areaPages(await sitesFor(countrySlug, citySlug), famous)
+  const pages = areaPages(await sitesFor(countrySlug, citySlug), famous)
+  // With the inventory, a guide area with no sites is not a page: it would show the media-owner
+  // version and random sites from elsewhere in the city (Dinesh, 8 Dec 2026). Inventory decides places.
+  return snapshotIndex() ? pages.filter(a => a.sites.length > 0) : pages
 }
 
 /**

@@ -6,7 +6,7 @@ import { getServerT } from '@/i18n/serverT'
 import { getCityBySlug, getLocationBySlug, getAllCitySlugPairs, transformCityFull, getSanityImageUrl, getCitiesByCountry, transformCityForList } from '@/sanity/lib/fetch'
 import { buildLocationJsonLd } from '@/lib/locationSchema'
 import { LOCATION_LANGUAGE_GROUPS, getLocationPageLang } from '@/lib/locationLanguageGroups'
-import { areasFor, sitesFor, usingSample } from '@/lib/inventory/source'
+import { areasFor, inventoryEnabled, sitesFor, usingSample } from '@/lib/inventory/source'
 import { siteHasPage, toSiteCard } from '@/lib/inventory/normalize'
 import { CityInventorySection } from '@/components/inventory/CityInventorySection'
 import { ProposalPromo } from '@/components/proposal/ProposalPromo'
@@ -90,9 +90,12 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
   // Countries grouped into big cities and states link the biggest other places (two full rows),
   // the same set the country page shows; others keep their CMS city list.
   const cmsRelated = (await getCitiesByCountry(slug, isPreview)).map(transformCityForList)
-  const relatedCities = (PLACE_PLANS[slug] ? (await inventoryCityCards(slug, cmsRelated)).slice(0, 9) : cmsRelated)
+  // Every country with inventory: the same biggest places as its country page (Dinesh, 8 Dec 2026:
+  // Jakarta linked only the 4 CMS cities, Bangkok none).
+  const inventoryCards = inventoryEnabled() ? await inventoryCityCards(slug, cmsRelated) : []
+  const relatedCities = (inventoryCards.length ? inventoryCards.slice(0, 9) : cmsRelated)
     .filter((c) => c.href !== `/locations/${slug}/${citySlug}`)
-    .slice(0, PLACE_PLANS[slug] ? 8 : undefined)
+    .slice(0, inventoryCards.length ? 8 : undefined)
 
   // Inventory from the Inventory API (sample until the key is set): only cities that have some.
   const [inventory, inventoryAreas] = await Promise.all([sitesFor(slug, citySlug), areasFor(slug, citySlug)])
@@ -142,11 +145,18 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
   const writtenTopics = !handWritten && standIn ? guideFromDraft(standIn, cityName) : cityGuideFor(slug, citySlug, cityName, citySections)
   // No written guide and no CMS text (most places the inventory makes): a guide from the data.
   const guideTopics = writtenTopics.length ? writtenTopics : dataGuideFor(cityName, inventory)
-  const cityDraft = handWritten ?? standIn
+  // A written area card with no sites in the inventory is not shown (it led to an empty page; Dinesh, 8 Dec 2026).
+  const withSites = new Set(inventoryAreas.filter(a => a.sites.length > 0).map(a => a.name.trim().toLowerCase()))
+  const draftIn = handWritten ?? standIn
+  const cityDraft = draftIn && inventory.length > 0 && inventoryEnabled()
+    ? { ...draftIn, audiences: { ...draftIn.audiences, cities: draftIn.audiences.cities.filter(c => withSites.has(c.name.trim().toLowerCase())) } }
+    : draftIn
   const templated = cityTemplated
   const showPromo = promoEnabled() && !!marketOf(slug)
   // Featured sites and media types repeat the site list and the formats topic: not on templated pages with sites.
-  const shownData = templated ? withoutRepeats(cityData, { hasSites: inventory.length > 0, topics: guideTopics }) : cityData
+  // Templated pages share one order (Kuala Lumpur's): logos and the closing banner, then the FAQ.
+  // Before, it followed each city's own CMS setting, so Metro Manila put the FAQ first (Dinesh, 8 Dec 2026).
+  const shownData = templated ? { ...withoutRepeats(cityData, { hasSites: inventory.length > 0, topics: guideTopics }), sectionsPosition: 'before-faqs' as const } : cityData
   const guide = templated && guideTopics.length > 0 ? (
     <CountryGuide key="guide" country={cityName} countrySlug={slug} topics={guideTopics} data={marketData(inventory, 'area')} draft={cityDraft}
       cityLinks={Object.fromEntries(inventoryAreas.map(a => [a.name.trim().toLowerCase(), `/locations/${slug}/${citySlug}/${a.slug}`]))}
@@ -177,7 +187,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
         pageType="city"
         relatedCities={relatedCities}
         countryName={city.country?.country || undefined}
-        relatedHeading={(city.country as { relatedPagesHeading?: string } | undefined)?.relatedPagesHeading || (PLACE_PLANS[slug] ? `Explore other cities and states in ${city.country?.country || slug}` : undefined)}
+        relatedHeading={(city.country as { relatedPagesHeading?: string } | undefined)?.relatedPagesHeading || (PLACE_PLANS[slug] ? `Explore other cities and states in ${city.country?.country || slug}` : inventoryCards.length ? `Explore other cities in ${city.country?.country || slug}` : undefined)}
         heroCredit={heroCredit}
         accents={templated}
         sectionsOverride={templated ? <><LandingPageRenderer sections={legacySections(citySections, !!cityDraft)} /><LandingPageRenderer sections={tailSections(citySections, 'all', { hasSites: inventory.length > 0 })} /></> : undefined}

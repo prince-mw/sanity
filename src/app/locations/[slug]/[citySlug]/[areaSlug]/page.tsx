@@ -105,7 +105,7 @@ export default async function AreaPage({ params }: Props) {
         sites={area.sites.map(toSiteCard)}
         pagedIds={shown.filter(siteHasPage).map(s => s.id)}
         nearby={nearby}
-        otherAreas={areas.filter(a => a.slug !== area.slug).map(a => ({ name: a.name, slug: a.slug, kind: a.kind, count: a.sites.length }))}
+        otherAreas={areas.filter(a => a.slug !== area.slug && a.slug !== citySlug).map(a => ({ name: a.name, slug: a.slug, kind: a.kind, count: a.sites.length }))}
         sample={usingSample()}
         /* Descriptions load with Details (api/inventory/site), not for every site up front. */
         heroImage={[...area.sites, ...nearby].find(s => s.photos[0])?.photos[0] ?? null}

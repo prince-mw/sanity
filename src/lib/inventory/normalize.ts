@@ -85,12 +85,20 @@ export function siteTitle(s: { name: string; format?: string | null; areaName: s
   const place = s.areaSlug === s.citySlug || s.areaName.toLowerCase() === s.cityName.toLowerCase() ? s.cityName : s.areaName
   // tag: the site number ("#0123"), added by withTitle when another site would get the same title.
   const end = `${tag ? ` ${tag}` : ''} | Moving Walls`
+  // The site's own words come first (Dinesh, 8 Dec 2026: "Jalan Bukit Digital Billboard" lost
+  // "Bintang"): before any name word goes, "Digital" goes, then the place when the name has it.
+  const full = shortName(s.name, 48)
+  const named = full.toLowerCase().includes(place.toLowerCase())
+  const whole = (named ? [`${full} ${kind}${end}`, `${full} Billboard${end}`]
+    : [`${full} ${kind}, ${place}${end}`, `${full} Billboard, ${place}${end}`, `${full} Billboard${end}`]).find(t => t.length <= TITLE_MAX)
+  if (whole) return whole
   const tail = ` ${kind}, ${place}${end}`
   const name = shortName(s.name, Math.max(14, 66 - tail.length))
   // "Bukit Bintang (A) Billboard, Bukit Bintang": the place is already in the name.
   const title = name.toLowerCase().includes(place.toLowerCase()) ? `${name} ${kind}${end}` : `${name}${tail}`
   // A long area name ("Seberang Perai Tengah") can still push it past 70: "Digital" goes last.
-  return title.length > TITLE_MAX && kind !== 'Billboard' ? title.replace(` ${kind}`, ' Billboard') : title
+  const shorter = title.length > TITLE_MAX && kind !== 'Billboard' ? title.replace(` ${kind}`, ' Billboard') : title
+  return shorter.length > TITLE_MAX ? `${shortName(s.name, Math.max(14, TITLE_MAX - ` Billboard${end}`.length))} Billboard${end}` : shorter
 }
 const TITLE_MAX = 70
 
@@ -479,9 +487,24 @@ export function assignAreas(sites: PublicSite[], anchors: AreaAnchor[], radiusKm
       const km = distanceKm({ lat: s.lat, lng: s.lng }, a)
       if (km <= bestKm) { best = a; bestKm = km }
     }
+    // A raw district a guide area already names ("Chatuchak" beside "Chatuchak and Mo Chit",
+    // "South Jakarta" beside "Kemang and South Jakarta") joins that area when it is near, so one
+    // place never has two pages (Dinesh, 8 Dec 2026).
+    if (!best && s.areaName) {
+      const own = areaWords(s.areaName)
+      let named = NAMED_AREA_KM
+      for (const a of anchors) {
+        const km = distanceKm({ lat: s.lat, lng: s.lng }, a)
+        if (km <= named && own.length && own.every(w => areaWords(a.name).includes(w))) { best = a; named = km }
+      }
+    }
     return best ? { ...s, areaName: best.name, areaSlug: slugify(best.name) } : s
   })
 }
+
+/** How far a district named inside a guide area may sit from that area's point and still join it. */
+export const NAMED_AREA_KM = 8
+const areaWords = (name: string) => name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter(w => w && !['and', 'the', 'of'].includes(w))
 
 /**
  * A site's link is /locations/{country}/{city}/{site} (Rif, 7 Dec 2026): no area, because half

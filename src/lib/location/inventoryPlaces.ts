@@ -43,7 +43,10 @@ export async function inventoryCityCards(countrySlug: string, have: CityCard[]):
     const photo = PLACE_PHOTOS[`${countrySlug}/${c.href.split('/').pop()}`]
     return photo ? { ...c, image: photo.image, imageAlt: photo.alt, imageCredit: { by: photo.by, license: photo.license, source: photo.source } } : c
   }
-  return [...have.map(c => (count(c.href) ? { ...c, billboards: String(count(c.href)) } : c)), ...added]
+  // The inventory decides places: a CMS card with no sites (an old topic page such as the
+  // Philippines' "EDSA" or "Universities", or a second spelling of a city) is not a city card
+  // (Dinesh, 8 Dec 2026). Its page still exists.
+  return [...have.filter(c => count(c.href) > 0).map(c => ({ ...c, billboards: String(count(c.href)) })), ...added]
     .map(withPhoto)
     .sort((a, b) => count(b.href) - count(a.href))
 }

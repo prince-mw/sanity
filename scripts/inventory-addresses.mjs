@@ -28,7 +28,9 @@ import { fileURLToPath } from 'node:url'
 const ROOT = process.cwd()
 const OUT = process.env.INVENTORY_SNAPSHOT_DIR || path.join(ROOT, '.inventory')
 const RETRY_DAYS = 30
-const GAP_MS = 15_000
+// One-off backfills may use Nominatim's normal 1 request a second (Rif, 8 Dec 2026):
+// INVENTORY_OSM_GAP_MS=1000. Never below that.
+const GAP_MS = Math.max(1000, Number(process.env.INVENTORY_OSM_GAP_MS) || 15_000)
 const AGENT = 'inventory-address-fill/1.0'
 
 // Same rule as weakAddress in src/lib/inventory/normalize.ts: keep the two in sync.
@@ -87,16 +89,17 @@ export function saveToCode(slug) {
 }
 
 /** Attach saved map addresses; with `lookup`, first ask OpenStreetMap for the missing ones. Returns how many rows have one. */
-export async function fillAddresses(slug, rows, { lookup = false } = {}) {
+export async function fillAddresses(slug, rows, { lookup = false, allPoints = false } = {}) {
   const file = path.join(OUT, `addresses-${slug}.json`)
   const cache = savedAddresses(slug)
   const keyOf = r => { const p = pointOf(r); return p ? `${p.lat.toFixed(6)},${p.lng.toFixed(6)}` : null }
-  const want = rows.filter(r => weakAddress(r.address) && keyOf(r))
+  // `allPoints`: every shown site's point, for its city and area (mapCities), not only weak addresses.
+  const want = rows.filter(r => (allPoints || weakAddress(r.address)) && keyOf(r))
   const stale = e => !e || (!e.parts && Date.now() - Date.parse(e.checkedAt ?? 0) > RETRY_DAYS * 86_400_000)
   const missing = [...new Set(want.map(keyOf))].filter(k => stale(cache[k]))
   if (missing.length && !lookup) console.log(`  addresses: ${missing.length} map points without a saved address (look up separately: node scripts/inventory-addresses.mjs ${slug})`)
   const todo = lookup ? missing : []
-  if (todo.length) console.log(`  addresses: looking up ${todo.length} map points on OpenStreetMap (4 a minute, ~${Math.ceil(todo.length / 4)} min)…`)
+  if (todo.length) console.log(`  addresses: looking up ${todo.length} map points on OpenStreetMap (one every ${GAP_MS / 1000} s, ~${Math.ceil(todo.length * GAP_MS / 60000)} min)…`)
   let done = 0
   for (const k of todo) {
     const [lat, lng] = k.split(',')
@@ -133,10 +136,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const file = path.join(OUT, `${slug}.json`)
   if (!slug || !fs.existsSync(file)) { console.error('Usage: node scripts/inventory-addresses.mjs <country>  (pull the country first)'); process.exit(1) }
   const snap = JSON.parse(fs.readFileSync(file, 'utf8'))
-  const n = await fillAddresses(slug, snap.records, { lookup: true })
+  // --points <file>: only these records (ids of the sites the website shows), every one of their points.
+  const pi = process.argv.indexOf('--points')
+  const only = pi > 0 ? new Set(JSON.parse(fs.readFileSync(process.argv[pi + 1], 'utf8'))) : null
+  const rows = only ? snap.records.filter(r => only.has(r.id)) : snap.records
+  const n = await fillAddresses(slug, rows, { lookup: true, allPoints: !!only })
   // Re-read before writing: a pull may have replaced the snapshot meanwhile.
   const now = JSON.parse(fs.readFileSync(file, 'utf8'))
-  const byId = new Map(snap.records.map(r => [r.id, r.mapAddress]))
+  const byId = new Map(rows.map(r => [r.id, r.mapAddress]))
   for (const r of now.records) r.mapAddress = byId.get(r.id) ?? r.mapAddress ?? null
   fs.writeFileSync(file, JSON.stringify(now))
   console.log(`${slug}: ${n} sites have an address from the map pin`)
