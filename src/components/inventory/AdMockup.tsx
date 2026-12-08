@@ -277,7 +277,7 @@ export function AdMockup({ site, content }: { site: PublicSite; content: Pick<Si
   const chip = (on: boolean) => `mw-tap rounded-full border px-4 py-1.5 text-sm font-semibold ${on ? 'border-[#2563eb] bg-[#2563eb] text-white' : 'border-gray-200 bg-white text-gray-700'}`
 
   // The photo stays within the window: while placing the ad there is room for its buttons underneath.
-  const stage = { maxWidth: `min(100%, calc(${unlocked && (adjusting || !face) ? 58 : 72}vh * ${shape.toFixed(4)}))` }
+  const stage = { maxWidth: `min(100%, calc(${unlocked && (adjusting || !face) ? 58 : 64}vh * ${shape.toFixed(4)}))` }
   const picking = unlocked && !face && !!site.photos[0] && !!siteImg
   const editing = !!(unlocked && adjusting && face && preview && site.photos[0])
 

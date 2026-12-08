@@ -205,7 +205,7 @@ function CitiesTopic({ t, draft, data, country, linkBase, cityLinks, lk, cards }
                 <h4 className="text-lg font-bold text-gray-900">{c.name}</h4>
                 {s && <span className="flex-shrink-0 text-xs font-semibold text-[#2563eb]">{s.sites} {s.sites === 1 ? 'site' : 'sites'}{s.impressions > 0 ? ` · ${short(s.impressions)} / mo` : ''}</span>}
               </div>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-gray-700">{c.body}</p>
+              <p className="mt-2 max-w-prose flex-1 text-sm leading-relaxed text-gray-700">{c.body}</p>
               <ul className="mt-4 flex flex-wrap gap-1.5" aria-label={`${c.name} is best for`}>{c.bestFor.map(b => <li key={b} className={`rounded-full px-2.5 py-1 text-xs font-semibold ${lk.chip()}`}>{b}</li>)}</ul>
               {href && <Link href={href} className="mw-tap mt-4 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-[#2563eb] hover:underline">Advertising in {c.name} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}
             </li>
