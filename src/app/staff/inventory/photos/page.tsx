@@ -26,7 +26,7 @@ const Need = ({ r }: { r: PhotoSite }) => r.alsoNeeds
   : <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-mw-blue-50 px-2.5 py-1 text-xs font-semibold text-[#1d4ed8] ring-1 ring-blue-200"><Camera className="h-3.5 w-3.5" aria-hidden="true" />Photo only</span>
 
 const Name = ({ r, country }: { r: PhotoSite; country: string }) => (
-  <><Link href={`/staff/inventory/site?country=${country}&id=${r.id}`} className="font-semibold text-gray-900 underline-offset-2 [overflow-wrap:anywhere] hover:text-[#2563eb] hover:underline">{r.name}</Link>
+  <><Link href={`/staff/inventory/site?country=${country}&id=${r.id}`} className="flex min-h-11 items-center font-semibold text-gray-900 underline-offset-2 [overflow-wrap:anywhere] hover:text-[#2563eb] hover:underline">{r.name}</Link>
     {r.apiName && <span className="mt-0.5 block text-xs text-gray-600 [overflow-wrap:anywhere]">In the API: {r.apiName}</span>}
     <span className="mt-0.5 block text-xs text-gray-600">{r.ref}</span></>
 )

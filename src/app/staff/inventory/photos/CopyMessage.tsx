@@ -20,7 +20,7 @@ export function CopyMessage({ text }: { text: string }) {
   }
   return (
     <div>
-      <p className="whitespace-pre-line break-words rounded-xl bg-gray-50 p-4 text-sm leading-relaxed text-gray-700 ring-1 ring-gray-200">{text}</p>
+      <p className="max-w-[75ch] whitespace-pre-line break-words rounded-xl bg-gray-50 p-4 text-sm leading-relaxed text-gray-700 ring-1 ring-gray-200">{text}</p>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button type="button" onClick={copy} className="inline-flex h-11 items-center gap-2 rounded-full border-2 border-[#2563eb] px-5 text-sm font-semibold text-[#2563eb] hover:bg-mw-blue-50">
           {state === 'done' ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}{state === 'done' ? 'Copied' : 'Copy message'}

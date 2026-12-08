@@ -53,9 +53,9 @@ export default async function StaffInventoryPage({ searchParams }: { searchParam
         <div className="mw-container">
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-sm font-bold uppercase tracking-wider text-cyan-300">Moving Walls team</span>
-            <Link href={`/staff/inventory/photos?country=${country}`} className="text-sm text-blue-100 underline">Sites without a photo</Link>
-            <Link href="/staff/proposals" className="text-sm text-blue-100 underline">Proposals</Link>
-            <span className="ml-auto text-sm text-blue-100">{staff.name} · <Link href="/api/staff/login?off=1" prefetch={false} className="underline">Sign out</Link></span>
+            <Link href={`/staff/inventory/photos?country=${country}`} className="inline-flex min-h-11 items-center text-sm text-blue-100 underline">Sites without a photo</Link>
+            <Link href="/staff/proposals" className="inline-flex min-h-11 items-center text-sm text-blue-100 underline">Proposals</Link>
+            <span className="ml-auto text-sm text-blue-100">{staff.name} · <Link href="/api/staff/login?off=1" prefetch={false} className="inline-flex min-h-11 items-center underline">Sign out</Link></span>
           </div>
           <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Inventory hygiene</h1>
           <p className="mt-2 max-w-[70ch] text-blue-100/90">Sites with a problem in the latest pull from the Inventory API. A site shows on the website only when two of its stored state, map point and address agree; the rest are held for onboarding. A correction you make here replaces the API&apos;s value and survives every pull, and retires itself once onboarding fixes the source.</p>
