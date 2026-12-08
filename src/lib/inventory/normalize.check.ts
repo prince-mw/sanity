@@ -2,7 +2,7 @@
 //   npx -y tsx src/lib/inventory/normalize.check.ts
 import { SAMPLE_RECORDS, SAMPLE_LEVELS, FAMOUS_AREAS } from '../../data/inventory-sample'
 import { PLACE_PLANS } from '../../data/place-names'
-import { isPublishable, isTestRecord, trustedLevels, placementOf, needsPhoto, plausibleSize, toPublicSite, toSiteCard, areaPages, siteHasPage, parsePoint, assignAreas, distanceKm, AREA_MIN_SITES, weakAddress, mapCities, mapLevels, withMapLevels } from './normalize'
+import { isPublishable, isTestRecord, trustedLevels, placementOf, needsPhoto, plausibleSize, toPublicSite, toSiteCard, areaPages, siteHasPage, parsePoint, assignAreas, distanceKm, AREA_MIN_SITES, weakAddress, mapCities, mapLevels, withMapLevels, regionBelowState, shortName, siteTitle } from './normalize'
 import type { InventoryRecord, PublicSite } from './types'
 import { withPinState, pointKey } from './pinStates'
 import pinStatesFile from '../../data/pin-states-malaysia.json'
@@ -190,6 +190,18 @@ check(withPinState('singapore', known) === known && penKey.length > 0, 'other co
   const visayas = mapCities([0, 1, 2, 3, 4, 5].map(i => rec(`c${i}`, 10.31 + i * 0.002, 123.89, { region: 'Central Visayas', city: i < 4 ? 'Cebu City' : 'Mandaue' })).concat([0, 1, 2, 3, 4, 5].map(i => rec(`m${i}`, 14.55 + i * 0.002, 121.02, { region: 'Metro Manila', city: i < 2 ? 'Makati' : i < 4 ? 'Taguig' : 'Pasig' }))))
   check(visayas.filter(s => s.id.startsWith('m')).every(s => s.cityName === 'Metro Manila'), 'a region spread over several cities keeps its name')
   check(visayas.filter(s => s.id.startsWith('c')).every(s => s.cityName === 'Cebu City'), 'a compact region mostly in one city is that city')
+}
+
+// Indonesia and Vietnam (8 Dec 2026): place names from the map that are not cities.
+{
+  const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+  check(mapLevels({ city: 'Desa Pamijen Kecamatan Sokaraja', municipality: 'Sokaraja', state: 'Central Java' })?.[1] === 'Sokaraja', 'a "Desa … Kecamatan …" name is not a city')
+  check(eq(mapLevels({ municipality: 'Kecamatan Ulujadi', region: 'Palu', state: 'Central Sulawesi' }, true)?.slice(0, 3), ['Central Sulawesi', 'Palu', 'Ulujadi']), 'a kota below the state is the city, its kecamatan the district')
+  check(mapLevels({ city: 'City of Medan', state: 'North Sumatra' })?.[1] === 'Medan', '"City of Medan" is Medan')
+  check(regionBelowState([{ region: 'Palu', state: 'Central Sulawesi' }, { region: 'Badung', state: 'Bali' }]), 'Indonesia: the region is below the state')
+  check(!regionBelowState([{ region: 'Western Visayas', state: 'Iloilo' }, { region: 'Western Visayas', state: 'Aklan' }]), 'the Philippines: one region holds several provinces')
+  check(shortName('Cross-Floor_LCD_Doubleside_16/00:03:2D:44:22:BB:CC:DD:EE:FF', 40).length <= 40, 'a name with no spaces is still cut to fit')
+  check(siteTitle({ name: 'Cross-Floor_LCD_Doubleside_16/00:03:2D:44:22:BB:CC:DD:EE:FF:00:11', format: null, areaName: 'Hà Nội', cityName: 'Hà Nội', areaSlug: 'ha-noi', citySlug: 'ha-noi' }).length <= 70, 'its title stays within 70 characters')
 }
 
 console.log(bad ? `\n${bad} FAILED` : '\nall passed')

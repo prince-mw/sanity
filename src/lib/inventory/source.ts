@@ -9,7 +9,7 @@ import { SAMPLE_RECORDS, SAMPLE_LEVELS, FAMOUS_AREAS } from '@/data/inventory-sa
 import { CITY_GUIDE_DRAFTS } from '@/data/city-guide-drafts'
 import { COUNTRY_GUIDE_DRAFTS } from '@/data/country-guide-drafts'
 import { PLACE_PLANS, PLACE_NAMES } from '@/data/place-names'
-import { isPublishable, placementOf, defaultPins, isOutdoorRecord, needsPhoto, toPublicSite, areaPages, assignAreas, uniqueSlugs, placeOf, buildPlaceRules, mapCities, withMapLevels, slugify, type AreaPage, type AreaAnchor, type PlaceRules } from './normalize'
+import { isPublishable, placementOf, defaultPins, isOutdoorRecord, needsPhoto, toPublicSite, areaPages, assignAreas, uniqueSlugs, placeOf, buildPlaceRules, mapCities, withMapLevels, regionBelowState, regionNameKeys, slugify, type AreaPage, type AreaAnchor, type PlaceRules } from './normalize'
 import { withPinState } from './pinStates'
 import { countrySnapshot, snapshotIndex, snapshotVersion, englishNames } from './snapshot'
 import { listCorrections, correctionsStamp } from './corrections'
@@ -129,14 +129,21 @@ function countrySites(countrySlug: string, corrections: Correction[] = []): Publ
   for (const { r } of kept) { const g = r.geoms?.[0]; if (g) perPoint.set(g, (perPoint.get(g) ?? 0) + 1) }
   const sharedPin = (r: InventoryRecord) => (perPoint.get(r.geoms?.[0] ?? '') ?? 0) >= SHARED_PIN_SITES
   const noArea = new Set(kept.filter(k => sharedPin(k.r)).map(k => k.r.id))
+  // Where OpenStreetMap's "region" is below the state (Indonesia's kota), it can name the city.
+  const regionIsCity = regionBelowState(kept.map(k => k.r.mapParts))
+  // An area named after a state or region (the API's "Hai Duong" for sites in Thái Bình, "Bến Tre" in
+  // Mỹ Tho) is a wrong address level: those sites are the city's (the consistency check's rule 3).
+  const regions = regionNameKeys(rows)
+  const regionArea = (s: PublicSite) => s.areaSlug !== s.citySlug && regions.has(s.areaSlug.replace(/-/g, ''))
   const base = rules ? kept.map(({ r, s }) => placeOf(r, s, rules))
-    : snapshotIndex() ? [...kept.filter(k => locked(k.r)).map(k => k.s), ...mapCities(kept.filter(k => !locked(k.r)).map(k => ({ r: withMapLevels(k.r), s: k.s })), PLACE_NAMES[countrySlug])
-      .map(s => (noArea.has(s.id) ? { ...s, areaName: s.cityName, areaSlug: s.citySlug } : s))]
+    : snapshotIndex() ? [...kept.filter(k => locked(k.r)).map(k => k.s), ...mapCities(kept.filter(k => !locked(k.r)).map(k => ({ r: withMapLevels(k.r, regionIsCity), s: k.s })), PLACE_NAMES[countrySlug])
+      .map(s => (noArea.has(s.id) || regionArea(s) ? { ...s, areaName: s.cityName, areaSlug: s.citySlug } : s))]
     : kept.map(({ s }) => s)
   const byCity = new Map<string, PublicSite[]>()
   for (const s of base.filter(s => !inWaterOrReserve(s))) byCity.set(s.citySlug, [...(byCity.get(s.citySlug) ?? []), s])
   const sites = uniqueSlugs(Array.from(byCity.entries()).flatMap(([city, list]) => assignAreas(list, areaAnchors(countrySlug, city))))
     .filter(s => !inWaterOrReserve(s))
+    .map(s => (snapshotIndex() && regionArea(s) ? { ...s, areaName: s.cityName, areaSlug: s.citySlug } : s))
     .map(s => (test ? { ...s, sample: true } : s))
     // Sites with a photo lead every list; the API's own order is kept within each group.
     .sort((a, b) => Number(b.photos.length > 0) - Number(a.photos.length > 0))

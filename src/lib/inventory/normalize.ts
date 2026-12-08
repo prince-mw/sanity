@@ -64,12 +64,14 @@ export function siteSlug(name: string, code: string, places: (string | null | un
 
 /** The words a title needs from a long name: no leading direction ("In front of"), cut at a bracket or comma. */
 export function shortName(name: string, max = 40): string {
-  let s = name.replace(/^(?:in front of|in front|opposite of|opposite|opp\.?|near(?:by)?|next to|beside|facing|along|at|di persimpangan|di hadapan|di depan|berhampiran)\s+(?:the\s+)?/i, '')
+  let s = name.replace(/_+/g, ' ').replace(/^(?:in front of|in front|opposite of|opposite|opp\.?|near(?:by)?|next to|beside|facing|along|at|di persimpangan|di hadapan|di depan|berhampiran)\s+(?:the\s+)?/i, '')
   s = s.charAt(0).toUpperCase() + s.slice(1)
   // Cut at a bracket, comma or dash only when what is left still says something (not "LDP").
   const head = s.split(/\s*[(,;]|\s+[-–/]\s+/)[0].trim()
   if (s.length > max && head.length >= Math.min(14, max)) s = head
   if (s.length > max) s = s.slice(0, max + 1).replace(/\s+\S*$/, '')
+  // One long word ("…/00:03:2D:44:22:BB") has no space to cut at.
+  if (s.length > max) s = s.slice(0, max)
   // Never end on a joining word or a half pair: "From Seremban Museum to", "Jalan Syed Putra / Jalan".
   for (let i = 0; i < 3; i++) s = s.replace(/[\s,/&–-]+$/, '').replace(/\s+(?:to|from|and|at|of|the|near|opp\.?|opposite|next|in|on|by|di|ke|dan|jalan|jln|[\/&–-])$/i, '')
   return s.replace(/[\s,/&–-]+$/, '') || name.slice(0, max)
@@ -659,20 +661,27 @@ const levelOf = (r: InventoryRecord, n: number) => {
  * itself, and its districts become level 2. Names that are not in Latin letters are skipped.
  * Null when there are no parts: the API's levels stay.
  */
-export function mapLevels(parts: Record<string, string> | null | undefined): [string | null, string | null, string | null] | null {
+export function mapLevels(parts: Record<string, string> | null | undefined, regionIsCity = false): [string | null, string | null, string | null] | null {
   if (!parts) return null
   const tidy = (v?: string) => {
     if (!v || /[^\u0000-\u024f\u1e00-\u1eff\s\-–'’.,()]/.test(v)) return null
-    const t = v.replace(/^(?:special capital region of|daerah khusus ibukota|kota|kabupaten|mueang)\s+/i, '')
+    const t = v.replace(/^(?:special capital region of|daerah khusus ibukota|city of|kota|kabupaten|mueang|kecamatan|kelurahan|desa)\s+/i, '')
       .replace(/\s+(?:city municipality|town municipality|subdistrict municipality|municipality|subdistrict|district|province|regency|region)$/i, '').trim()
     // Not a place name: "District I", "Delineation of Pateros' Boundary Claim".
-    return t && !/^district\s+[ivx\d]+$|boundary|delineation/i.test(t) ? t : null
+    // "Desa Pamijen Kecamatan Sokaraja" is a village and its district in one: not a place name.
+    return t && !/^district\s+[ivx\d]+$|boundary|delineation|bkecamatanb/i.test(t) ? t : null
   }
   const first = (...ks: string[]) => ks.map(k => tidy(parts[k])).find(Boolean) ?? null
   // A Thai "Subdistrict Municipality" is a council inside a district, not the city people search
   // for: Chiang Mai's sites sit in "Nong Pa Khrang", whose district is Mueang Chiang Mai.
-  const city = ['city', 'municipality', 'county', 'town', 'village'].filter(k => !/subdistrict|tambon/i.test(parts[k] ?? '')).map(k => tidy(parts[k])).find(Boolean) ?? null
-  const district = first('suburb', 'quarter', 'city_district')
+  // An Indonesian "Kecamatan" (district), "Kelurahan" or "Desa" (village) is not a city either.
+  // regionIsCity: where OpenStreetMap's "region" sits below the state (Indonesia's kota and kabupaten:
+  // "Palu" in Central Sulawesi), it is the city when the point names none; never where it sits above
+  // (the Philippines' "Western Visayas"). The caller decides from the whole country (regionBelowState).
+  const notCity = (v?: string) => /subdistrict|tambon|^\s*(?:kecamatan|kelurahan|desa)\s/i.test(v ?? '')
+  const cityKeys = ['city', 'municipality', 'county', 'town', ...(regionIsCity && parts.state && parts.region !== parts.state ? ['region'] : []), 'village']
+  const city = cityKeys.filter(k => !notCity(parts[k])).map(k => tidy(parts[k])).find(Boolean) ?? null
+  const district = first('suburb', 'quarter', 'city_district') ?? (/^\s*kecamatan\s/i.test(parts.municipality ?? '') ? tidy(parts.municipality) : null)
   const state = first('state', 'province', 'region')
   if (state) return [state, city, district ?? first('village', 'neighbourhood')]
   // No state: the city is level 1 ("North Jakarta" → Jakarta), its districts level 2.
@@ -681,13 +690,28 @@ export function mapLevels(parts: Record<string, string> | null | undefined): [st
 }
 
 /** The record with OpenStreetMap's levels in place of the API's, when it has them. */
-export function withMapLevels(r: InventoryRecord): InventoryRecord {
-  const m = mapLevels(r.mapParts)
+export function withMapLevels(r: InventoryRecord, regionIsCity = false): InventoryRecord {
+  const m = mapLevels(r.mapParts, regionIsCity)
   if (!m?.[0]) return r
   // mapRegion: level 1 is a state or region, not a city (mapCities may name a compact one after its city).
   // A province (Thailand's) is itself the name people search for: never renamed.
   const mapRegion = !r.mapParts?.province && ['state', 'region'].some(k => r.mapParts?.[k])
   return { ...r, adminLevel1Name: m[0], adminLevel2Name: m[1], adminLevel3Name: m[2], stored: undefined, mapRegion } as InventoryRecord
+}
+
+/** Whether OpenStreetMap's "region" sits below the state in this country (Indonesia: a kota or
+ *  kabupaten) rather than above it (the Philippines: one region holds several provinces). */
+export function regionBelowState(parts: (Record<string, string> | null | undefined)[]): boolean {
+  const states = new Map<string, Set<string>>()
+  for (const p of parts) if (p?.region && p.state && p.region !== p.state) states.set(p.region, (states.get(p.region) ?? new Set()).add(p.state))
+  return states.size > 0 && [...states.values()].every(s => s.size === 1)
+}
+
+/** Names that are a state or region in this country (OpenStreetMap's, and the API's level 1), as
+ *  place keys: an area with one of these names beside real areas is a wrong address level. */
+export function regionNameKeys(records: InventoryRecord[]): Set<string> {
+  const key = (s: string) => slugify(s).replace(/-/g, '')
+  return new Set(records.flatMap(r => [r.mapParts?.state, r.mapParts?.region, r.adminLevel1Name]).filter((n): n is string => !!n).map(n => key(n.replace(/\s+region$/i, ''))))
 }
 
 export function mapCities(sites: { r: InventoryRecord; s: PublicSite }[], names: Record<string, string> = {}): PublicSite[] {
@@ -720,9 +744,16 @@ export function mapCities(sites: { r: InventoryRecord; s: PublicSite }[], names:
     if (g.r80 <= CITY_KM) {
       // A compact region whose sites are mostly in one city is that city ("Central Visayas" → Cebu City;
       // Dinesh, 8 Dec 2026). Only a real region: Bangkok and Jakarta are cities with no state above them.
-      const top = (list.some(x => (x.r as { mapRegion?: boolean }).mapRegion) ? [...bucket(g.members.filter(m => m.area), m => m.area!).entries()] : [])
-        .sort((a, b) => b[1].length - a[1].length)[0]
-      groups.push(top && top[1].length * 2 >= list.length ? build(placeKey(top[0]), top[0], g.members) : g)
+      // A region named after its city ("Special Region of Yogyakarta") is that city, even where a
+      // neighbouring regency (Sleman) has more of its sites (Dinesh's check, 8 Dec 2026).
+      const areas = list.some(x => (x.r as { mapRegion?: boolean }).mapRegion) ? [...bucket(g.members.filter(m => m.area), m => m.area!).entries()] : []
+      // Of its spellings, the one most sites use ("Bắc Ninh City", not "Bac Ninh City").
+      const own = areas.filter(([a]) => placeKey(a, true) === placeKey(region, true)).sort((a, b) => b[1].length - a[1].length)[0]
+      const top = own ?? areas.sort((a, b) => b[1].length - a[1].length)[0]
+      // The region's own name stays when it is already a city's ("Bắc Ninh City"); "Special Region of
+      // Yogyakarta" becomes "Yogyakarta".
+      const plain = slugify(region).split('-').every(w => !GENERIC.has(w))
+      groups.push(own && plain && placeKey(own[0]) === placeKey(region) ? g : top && (own || top[1].length * 2 >= list.length) ? build(placeKey(top[0]), top[0], g.members) : g)
       continue
     }
     for (const [k2, sub] of bucket(list, x => placeKey(nameOf(levelOf(x.r, 2)) ?? ''))) {
@@ -781,9 +812,15 @@ export function mapCities(sites: { r: InventoryRecord; s: PublicSite }[], names:
   }
   const placed: PublicSite[] = []
   const put = (city: string, m: Group['members'][number], area: string | null) => placed.push(withPlace(m.s, city, area ?? city))
+  // Small places with no city near them keep their own page, but two of them within 5 km are one
+  // (the consistency check's rule): Sokaraja's one site goes with Purwokerto's.
+  const lone: Group[] = []
   for (const g of groups) {
     const own = g.members.length >= MIN_CITY_SITES || !g.c
+    const twin = own || nearest(g.c) ? null : lone.find(l => distanceKm(l.c!, g.c!) <= 5)
+    if (!own && !nearest(g.c) && !twin) lone.push(g)
     for (const m of g.members) {
+      if (twin) { put(twin.name, m, m.area ?? g.name); continue }
       const to = own ? null : nearest(ptOf(m.s))
       // A small place that joins a city stays named as its area ("Vadhana" inside Bangkok).
       if (to) put(to.name, m, m.area ?? g.name)

@@ -20,7 +20,7 @@ type Site = { id: string; name: string; cityName: string; citySlug: string; area
 async function main() {
   const { sitesFor, areasFor, SHARED_PIN_SITES } = await import('../src/lib/inventory/source')
   const { countrySnapshot } = await import('../src/lib/inventory/snapshot')
-  const { mapLevels, distanceKm, siteTitle, shortName, slugify } = await import('../src/lib/inventory/normalize')
+  const { mapLevels, distanceKm, siteTitle, shortName, slugify, regionNameKeys } = await import('../src/lib/inventory/normalize')
   const { inventoryCityCards } = await import('../src/lib/location/inventoryPlaces')
 
   let failed = 0
@@ -36,7 +36,7 @@ async function main() {
     for (const s of sites) byCity.set(s.citySlug, [...(byCity.get(s.citySlug) ?? []), s])
     const centre = (list: Site[]) => { const p = list.filter(s => s.lat != null); return p.length ? { lat: p.reduce((a, s) => a + s.lat!, 0) / p.length, lng: p.reduce((a, s) => a + s.lng!, 0) / p.length } : null }
     // Region names: OpenStreetMap's state/region, and the API's own level 1 (Singapore's "Central", "North").
-    const regionNames = new Set(records.flatMap(r => [...['state', 'region'].map(k => r.mapParts?.[k]), r.adminLevel1Name]).filter(Boolean).map(n => key(String(n).replace(/\s+region$/i, ''))))
+    const regionNames = regionNameKeys(records)
 
     // 1. A region as a city: the city's name is a state or region and its sites name several other cities.
     // A compact metro (Metro Manila: 80% of sites within 25 km) is a place people search for, not a region.
