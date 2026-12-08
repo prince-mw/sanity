@@ -124,6 +124,15 @@ async function pullCountry(country) {
 async function resolvePoints(slug, rows) {
   const file = path.join(OUT, `resolved-${slug}.json`)
   const cache = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}
+  // The staging build starts with no .inventory: the answers saved in the code
+  // (src/data/map-places-<country>.json, place names per map point only) save it the first
+  // ~50 minutes of lookups. Made from .inventory/resolved-<country>.json (8 Dec 2026); refresh the same way.
+  const codeFile = path.join(ROOT, 'src', 'data', `map-places-${slug}.json`)
+  if (fs.existsSync(codeFile)) {
+    for (const [k, a] of Object.entries(JSON.parse(fs.readFileSync(codeFile, 'utf8')))) {
+      if (!cache[k] || cache[k].error) cache[k] = { adminLevel0Name: a[0] ?? null, adminLevel1Name: a[1] ?? null, adminLevel2Name: a[2] ?? null, adminLevel3Name: a[3] ?? null }
+    }
+  }
   const keyOf = r => {
     const m = String(r.geoms?.[0] ?? '').match(/POINT\s*\(\s*(-?[\d.]+)\s+(-?[\d.]+)/i)
     return m ? `${Number(m[2]).toFixed(6)},${Number(m[1]).toFixed(6)}` : null

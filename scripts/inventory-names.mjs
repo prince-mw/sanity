@@ -66,6 +66,7 @@ export async function translateNames(slug, rows) {
   const cache = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}
   const todo = [...new Set(rows.map(r => (r.name ?? '').trim()).filter(n => n && MALAY.test(n) && !(n in cache)))]
   if (!todo.length) return 0
+  if (process.env.INVENTORY_NO_NAMES === "1") { console.log(`  ${todo.length} Malay names not translated (INVENTORY_NO_NAMES)`); return 0 }
   if (!apiKey) { console.log(`  ${todo.length} Malay names not translated (no ANTHROPIC_API_KEY)`); return 0 }
   console.log(`  translating ${todo.length} names…`)
   let done = 0
