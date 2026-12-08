@@ -48,6 +48,8 @@ export interface AiTrackerData {
   latestDate: string | null
   /** The latest run is still being written */
   inProgress: boolean
+  /** A newer run that hasn't finished yet, while the numbers show the last full run */
+  running: { date: string; answered: number } | null
   activeQuestions: number
   answers: TrackerAnswer[]
   /** Totals for the latest run and the one before it (buyer questions only) */
@@ -89,7 +91,7 @@ function summarise(date: string, rows: TrackerAnswer[]): TrackerRun {
 
 async function build(): Promise<AiTrackerData> {
   const base: AiTrackerData = {
-    generatedAt: new Date().toISOString(), status: 'ok', engine: 'Gemini', models: [], latestDate: null, inProgress: false, activeQuestions: 0,
+    generatedAt: new Date().toISOString(), status: 'ok', engine: 'Gemini', models: [], latestDate: null, inProgress: false, running: null, activeQuestions: 0,
     answers: [], latest: null, previous: null, history: [], groups: [], malaysiaCount: 0, positioning: {}, mentionAnswers: 0, othersNamed: [], searchOn: false,
   }
   const sheetId = (await getInsightsConfig()).aiVisibilitySheetId
@@ -122,12 +124,18 @@ async function build(): Promise<AiTrackerData> {
   const dates = [...byDate.keys()].filter((d) => d >= FIRST_WEEK).sort()
   if (!dates.length) return { ...base, status: 'empty', activeQuestions: questions.length }
 
-  const latestDate = dates[dates.length - 1]
   const finished = new Set(records(tabs.runs).map((r) => String(r.run_date).slice(0, 10)))
+  const newest = dates[dates.length - 1]
+  const newestRunning = !finished.has(newest) && byDate.get(newest)!.length < questions.length
+  // While this week's questions are still being asked, keep showing the last full run (a part-run reads as 1 of 1 = 100%)
+  const lastFull = [...dates].reverse().find((d) => d < newest && finished.has(d))
+  const latestDate = newestRunning && lastFull ? lastFull : newest
+  const running = newestRunning && latestDate !== newest ? { date: newest, answered: byDate.get(newest)!.length } : null
+  const shown = dates.filter((d) => d <= latestDate)
   const answers = byDate.get(latestDate)!.sort((a, b) => (order.get(a.id) ?? 999) - (order.get(b.id) ?? 999))
-  const history = dates.map((d) => summarise(d, byDate.get(d)!))
-  // Compare with the last finished run before this one
-  const prevDate = [...dates].reverse().find((d) => d < latestDate)
+  const history = shown.map((d) => summarise(d, byDate.get(d)!))
+  // Compare with the last run before this one
+  const prevDate = [...shown].reverse().find((d) => d < latestDate)
 
   const groups = new Map<string, TrackerGroup>()
   for (const a of answers) {
@@ -147,11 +155,12 @@ async function build(): Promise<AiTrackerData> {
     ...base,
     models: [...new Set(answers.map((a) => a.model).filter(Boolean))],
     latestDate,
-    inProgress: !finished.has(latestDate) && answers.length < questions.length,
+    inProgress: !running && newestRunning,
+    running,
     activeQuestions: questions.length,
     answers,
     latest: history[history.length - 1],
-    previous: prevDate ? history[dates.indexOf(prevDate)] : null,
+    previous: prevDate ? history[shown.indexOf(prevDate)] : null,
     history,
     groups: [...groups.values()].sort((a, b) => (a.group === BRAND_GROUP ? -1 : b.group === BRAND_GROUP ? 1 : 0)),
     malaysiaCount: mentioning.filter((a) => a.malaysia).length,
@@ -163,7 +172,7 @@ async function build(): Promise<AiTrackerData> {
 }
 
 // Bump when the calculation changes so cached results are rebuilt. Refreshes every 10 minutes (one quick sheet read), so a finished weekly run shows soon after.
-const CACHE_VERSION = 't4'
+const CACHE_VERSION = 't5'
 
 export const getAiTrackerData = () =>
   unstable_cache(build, ['internal-insights-ai-tracker', CACHE_VERSION], { revalidate: 10 * 60, tags: ['internal-insights'] })()

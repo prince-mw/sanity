@@ -32,6 +32,11 @@ export default function AiTrackerSection({ data }: { data: AiTrackerData }) {
       <p className="mb-4 text-sm text-gray-500">
         {data.engine}&apos;s answers to {data.activeQuestions} questions · asked {fmtDate(data.latestDate)}{data.models.length ? ` · model ${data.models.join(', ')}` : ''} · asked again every Monday
       </p>
+      {data.running && (
+        <p className="mb-4 rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm text-sky-900">
+          This week&apos;s questions (started {fmtDate(data.running.date)}) are still being asked: {data.running.answered} of {data.activeQuestions} answered so far. The numbers below are from the last full run, {fmtDate(data.latestDate)}, until this week&apos;s finishes.
+        </p>
+      )}
       {data.inProgress && (
         <p className="mb-4 rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm text-sky-900">
           This week&apos;s questions are still being asked: {data.answers.length} of {data.activeQuestions} answered so far. The numbers below cover those answered so far.
