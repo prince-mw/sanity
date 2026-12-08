@@ -29,3 +29,19 @@ export function photoFromKey(key: string): string | null {
     return u.protocol === 'https:' && INVENTORY_PHOTO_HOSTS.has(u.hostname) ? url : null
   } catch { return null }
 }
+
+const ROUTE = '/api/inventory/photo/'
+
+/**
+ * next/image loader for our photo route: the route trims and resizes itself. Next's own resizer
+ * (/_next/image) cannot read an API route on Amplify (it answered 404 on staging, 8 Dec 2026), so
+ * these photos must never go through it.
+ */
+export const photoLoader = ({ src, width, quality }: { src: string; width: number; quality?: number }) =>
+  `${src}?w=${width}&q=${quality ?? 75}`
+
+/** Props for next/image: `<Image {...photoImage(url)} … />`. Inventory photos get the route and its loader. */
+export function photoImage(url: string | null | undefined): { src: string; loader?: typeof photoLoader } {
+  const src = displayPhoto(url)
+  return src.startsWith(ROUTE) ? { src, loader: photoLoader } : { src }
+}

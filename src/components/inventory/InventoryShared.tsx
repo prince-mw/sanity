@@ -11,7 +11,7 @@ import type { PublicSite } from '@/lib/inventory/types'
 import { BrandMap, type MapPin } from './BrandMap'
 import { AddToProposalButton } from '../proposal/AddToProposalButton'
 import { photoCols } from '../fillRows'
-import { displayPhoto } from '@/lib/inventory/photo'
+import { photoImage } from '@/lib/inventory/photo'
 
 export const MY_CONTACT_FORM =
   'https://forms.zohopublic.com/movingwallsholdingpteltd/form/MalaysiaContact/formperma/9-GOVijT9HZ4uHR9214Y08-UQX1HA8mAzZSjfcDMMeY'
@@ -42,7 +42,7 @@ function Photo({ site, className = '', sizes = '100vw', priority = false }: { si
   return (
     <div className={`relative overflow-hidden bg-gray-100 ${className}`}>
       {src ? (
-        <Image src={displayPhoto(src)} alt={`${site.name} — ${site.displayFormat ?? site.format ?? 'outdoor advertising'} in ${placeLabel(site)}`} fill sizes={sizes} priority={priority} className="object-cover" />
+        <Image {...photoImage(src)} alt={`${site.name} — ${site.displayFormat ?? site.format ?? 'outdoor advertising'} in ${placeLabel(site)}`} fill sizes={sizes} priority={priority} className="object-cover" />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">Photo coming soon</div>
       )}

@@ -26,7 +26,7 @@ import { OsmCredit, SitesMap, SampleTag, SiteCard, sitePath } from './InventoryS
 import { AddToProposalButton } from '../proposal/AddToProposalButton'
 import { fillRows } from '../fillRows'
 import { PERSONA_ICONS, SiteDetailsDialog, specRows, type SiteInsights } from '../proposal/SiteDetailsDialog'
-import { displayPhoto } from '@/lib/inventory/photo'
+import { photoImage } from '@/lib/inventory/photo'
 import { placeLabel } from '@/lib/inventory/paths'
 
 // The gradients the site's product cards use (Brands / Solutions pages).
@@ -99,7 +99,7 @@ export function InventorySiteClient({ site, content, similar, pagedIds, faqs = [
             </div>
             <div className="min-w-0 lg:col-span-6">
               <div className="relative aspect-[16/10] overflow-hidden rounded-2xl ring-1 ring-white/15 shadow-2xl bg-white/10">
-                {site.photos[photo] && <Image src={displayPhoto(site.photos[photo])} alt={`${site.name} — ${format} in ${placeLabel(site)}`} fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />}
+                {site.photos[photo] && <Image {...photoImage(site.photos[photo])} alt={`${site.name} — ${format} in ${placeLabel(site)}`} fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />}
               </div>
               {site.photos.length > 1 && (
                 // API sites can carry six or more photos: the row wraps instead of
@@ -107,7 +107,7 @@ export function InventorySiteClient({ site, content, similar, pagedIds, faqs = [
                 <div className="mt-3 flex flex-wrap gap-2">
                   {site.photos.map((p, i) => (
                     <button key={p} type="button" onClick={() => setPhoto(i)} aria-label={`Photo ${i + 1}`} className={`mw-tap relative h-14 w-20 flex-shrink-0 overflow-hidden rounded-lg ring-2 ${i === photo ? 'ring-cyan-300' : 'ring-transparent'}`}>
-                      <Image src={displayPhoto(p)} alt="" fill sizes="80px" className="object-cover" />
+                      <Image {...photoImage(p)} alt="" fill sizes="80px" className="object-cover" />
                     </button>
                   ))}
                 </div>

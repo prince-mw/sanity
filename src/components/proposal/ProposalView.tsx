@@ -28,7 +28,7 @@ import { faceToJson } from '@/lib/mockup/screens'
 import { isDigitalSite } from '@/lib/mockup/spec'
 import type { ProposalView as View, ProposalStatus, TierId, Creative } from '@/lib/proposal/types'
 import type { SiteSpecs } from '@/lib/inventory/types'
-import { displayPhoto } from '@/lib/inventory/photo'
+import { photoImage } from '@/lib/inventory/photo'
 
 
 /** Rif's wording (26 Oct 2026), shown with every estimate. */
@@ -245,7 +245,7 @@ export function ProposalView({ view, canEdit, pagedIds, demo = false }: { view: 
             {sites.map((s, i) => (
               <li key={s.id} className="w-40 flex-shrink-0">
                 <button type="button" onClick={() => { pickTab('sites'); setTimeout(() => document.getElementById(`site-${s.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50) }} className="mw-tap block w-full !justify-start text-left">
-                  <span className="relative block aspect-[16/10] w-full overflow-hidden rounded-lg bg-white/10 ring-1 ring-white/15">{s.photos[0] && <Image src={displayPhoto(s.photos[0])} alt="" fill sizes="160px" className="object-cover" />}<span className="absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-white text-xs font-bold text-[#2563eb]">{i + 1}</span></span>
+                  <span className="relative block aspect-[16/10] w-full overflow-hidden rounded-lg bg-white/10 ring-1 ring-white/15">{s.photos[0] && <Image {...photoImage(s.photos[0])} alt="" fill sizes="160px" className="object-cover" />}<span className="absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-white text-xs font-bold text-[#2563eb]">{i + 1}</span></span>
                   <span className="mt-1.5 block truncate text-sm font-semibold">{s.name}</span>
                   <span className="block truncate text-xs text-blue-100/80">{[s.displayFormat ?? s.format, s.areaName].filter(Boolean).join(' · ')}</span>
                 </button>
@@ -294,7 +294,7 @@ export function ProposalView({ view, canEdit, pagedIds, demo = false }: { view: 
                 <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
                   {sites.slice(1, 5).map((s, i) => (
                     <li key={s.id} className="relative aspect-[16/10] overflow-hidden rounded-xl bg-gray-200 ring-1 ring-gray-200">
-                      {s.photos[0] && <Image src={displayPhoto(s.photos[0])} alt="" fill sizes="(min-width: 640px) 25vw, 50vw" className="scale-110 object-cover blur-[3px] brightness-90" />}
+                      {s.photos[0] && <Image {...photoImage(s.photos[0])} alt="" fill sizes="(min-width: 640px) 25vw, 50vw" className="scale-110 object-cover blur-[3px] brightness-90" />}
                       <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-white/35 p-2 text-center">
                         <Lock className="h-5 w-5 text-[#1d4ed8]" aria-hidden="true" />
                         <span className="text-xs font-bold text-gray-900">{i === 3 && sites.length > 5 ? `+${sites.length - 4} more` : s.name}</span>
