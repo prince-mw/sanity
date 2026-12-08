@@ -8,8 +8,8 @@
 import { SAMPLE_RECORDS, SAMPLE_LEVELS, FAMOUS_AREAS } from '@/data/inventory-sample'
 import { CITY_GUIDE_DRAFTS } from '@/data/city-guide-drafts'
 import { COUNTRY_GUIDE_DRAFTS } from '@/data/country-guide-drafts'
-import { PLACE_PLANS } from '@/data/place-names'
-import { isPublishable, placementOf, defaultPins, isOutdoorRecord, needsPhoto, toPublicSite, areaPages, assignAreas, uniqueSlugs, placeOf, buildPlaceRules, slugify, type AreaPage, type AreaAnchor, type PlaceRules } from './normalize'
+import { PLACE_PLANS, PLACE_NAMES } from '@/data/place-names'
+import { isPublishable, placementOf, defaultPins, isOutdoorRecord, needsPhoto, toPublicSite, areaPages, assignAreas, uniqueSlugs, placeOf, buildPlaceRules, mapCities, slugify, type AreaPage, type AreaAnchor, type PlaceRules } from './normalize'
 import { withPinState } from './pinStates'
 import { countrySnapshot, snapshotIndex, snapshotVersion, englishNames } from './snapshot'
 import { listCorrections, correctionsStamp } from './corrections'
@@ -111,7 +111,12 @@ function countrySites(countrySlug: string, corrections: Correction[] = []): Publ
     .map(r => withPinAddress(countrySlug, r))
     .flatMap(r => { const s = toPublicSite(r, levels); return s ? [{ r, s }] : [] })
   const rules = placeRules(countrySlug, kept)
-  const base = rules ? kept.map(({ r, s }) => placeOf(r, s, rules)) : kept.map(({ s }) => s)
+  // Malaysia: its approved place plan. Every other country: cities by map point (mapCities), the
+  // same rule for all; a place staff corrected keeps it.
+  const locked = (r: InventoryRecord) => !!(r as { placeLocked?: boolean }).placeLocked
+  const base = rules ? kept.map(({ r, s }) => placeOf(r, s, rules))
+    : snapshotIndex() ? [...kept.filter(k => locked(k.r)).map(k => k.s), ...mapCities(kept.filter(k => !locked(k.r)), PLACE_NAMES[countrySlug])]
+    : kept.map(({ s }) => s)
   const byCity = new Map<string, PublicSite[]>()
   for (const s of base) byCity.set(s.citySlug, [...(byCity.get(s.citySlug) ?? []), s])
   const sites = uniqueSlugs(Array.from(byCity.entries()).flatMap(([city, list]) => assignAreas(list, areaAnchors(countrySlug, city))))

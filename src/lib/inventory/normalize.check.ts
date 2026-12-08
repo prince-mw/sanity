@@ -2,7 +2,7 @@
 //   npx -y tsx src/lib/inventory/normalize.check.ts
 import { SAMPLE_RECORDS, SAMPLE_LEVELS, FAMOUS_AREAS } from '../../data/inventory-sample'
 import { PLACE_PLANS } from '../../data/place-names'
-import { isPublishable, isTestRecord, trustedLevels, placementOf, needsPhoto, plausibleSize, toPublicSite, toSiteCard, areaPages, siteHasPage, parsePoint, assignAreas, distanceKm, AREA_MIN_SITES, weakAddress } from './normalize'
+import { isPublishable, isTestRecord, trustedLevels, placementOf, needsPhoto, plausibleSize, toPublicSite, toSiteCard, areaPages, siteHasPage, parsePoint, assignAreas, distanceKm, AREA_MIN_SITES, weakAddress, mapCities } from './normalize'
 import type { InventoryRecord, PublicSite } from './types'
 import { withPinState, pointKey } from './pinStates'
 import pinStatesFile from '../../data/pin-states-malaysia.json'
@@ -146,6 +146,35 @@ check(withPinState('singapore', known) === known && penKey.length > 0, 'other co
   check(withPinAddress('malaysia', { ...base, resolved: { adminLevel1Name: v.state } }).mapAddress === v.line, "a wrong address is swapped for the pin's when the API agrees on the state")
   check(withPinAddress('malaysia', { ...base, resolved: { adminLevel1Name: v.state === 'Kedah' ? 'Perlis' : 'Kedah' } }).address === v.address, 'it is kept when the API puts the pin in another state')
   check(withPinAddress('malaysia', { ...base, address: 'something else' }).address === 'something else', 'a changed address is left alone')
+}
+
+// Cities by map point for countries without a place plan (mapCities, 8 Dec 2026).
+{
+  const mk = (id: string, l1: string | null, l2: string | null, lat: number, lng: number) => {
+    const r = { id, name: `Site ${id}`, adminLevel0Name: 'Testland', adminLevel1Name: l1, adminLevel2Name: l2 } as unknown as InventoryRecord
+    const s = { id, countryName: 'Testland', cityName: l1 ?? '', citySlug: '', areaName: '', areaSlug: '', lat, lng } as unknown as PublicSite
+    return { r, s }
+  }
+  const city = (lat: number, lng: number, l1: string | null, l2: string | null, n: number, p: string) =>
+    Array.from({ length: n }, (_, i) => mk(`${p}${i}`, l1, l2, lat + (i % 5) * 0.01, lng + Math.floor(i / 5) * 0.01))
+  const placed = mapCities([
+    ...city(13.75, 100.5, 'Bangkok', 'Pathum Wan', 10, 'a'),
+    ...city(13.76, 100.51, 'Bangkok Metropolis', 'Sathorn', 3, 'b'),
+    ...city(-6.9, 107.6, 'West Java', 'Bandung', 8, 'c'),
+    ...city(-6.6, 106.8, 'West Java', 'Bogor', 6, 'd'),
+    ...city(-6.91, 107.61, 'Jawa Barat', 'Kota Bandung', 2, 'e'),
+    ...city(13.8, 100.55, 'Bangkok', 'GEYLANG', 1, 'f'),
+    ...city(13.74, 100.52, null, null, 1, 'g'),
+  ])
+  const at = (id: string) => placed.find(s => s.id === id)!
+  check(placed.length === 31, 'mapCities never drops a site')
+  check(at('a0').citySlug === 'bangkok' && at('b0').citySlug === 'bangkok', 'two spellings of one city in one place are one city')
+  check(at('c0').citySlug === 'bandung' && at('d0').citySlug === 'bogor', 'a wide region splits into its own places')
+  check(at('e0').citySlug === 'bandung', '"Kota Bandung" under another region name joins Bandung')
+  check(at('g0').citySlug === 'bangkok', 'a site with no place name joins the nearest city')
+  check(at('a0').areaName === 'Pathum Wan' && at('f0').areaName === 'Geylang', 'the area is the next level down, without ALL CAPS')
+  const tiny = mapCities(city(1.3, 103.8, 'Central', 'Tampines', 6, 's').concat(city(1.35, 103.9, 'East', 'Bedok', 6, 't')))
+  check(tiny.every(s => s.citySlug === 'testland'), 'a city-sized country is one city')
 }
 
 console.log(bad ? `\n${bad} FAILED` : '\nall passed')

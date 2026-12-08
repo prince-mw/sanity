@@ -56,3 +56,11 @@ export const PLACE_PLANS: Record<string, PlacePlan> = {
     },
   },
 }
+
+/**
+ * English names for the address names of countries grouped by map point (mapCities in
+ * normalize.ts). Names only: which places get a page still comes from the inventory.
+ */
+export const PLACE_NAMES: Record<string, Record<string, string>> = {
+  philippines: { 'National Capital Region': 'Metro Manila', 'Metropolitan Manila': 'Metro Manila' },
+}

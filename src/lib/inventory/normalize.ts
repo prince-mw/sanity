@@ -365,7 +365,9 @@ export function placementOf(r0: InventoryRecord, address: AddressRules | null, d
   const inCountry = !res?.adminLevel0Name || !r.adminLevel0Name || res.adminLevel0Name.trim() === r.adminLevel0Name.trim()
   const P = !defaultPin && inCountry && r.geoms?.length ? res?.adminLevel1Name ?? null : null
   const A = address ? addressState(r.address, address) : null
-  const byPoint = (): InventoryRecord => ({ ...r, adminLevel0Name: res?.adminLevel0Name ?? r.adminLevel0Name, adminLevel1Name: P, adminLevel2Name: res?.adminLevel2Name ?? null, adminLevel3Name: res?.adminLevel3Name ?? null, adminLevel4Name: null })
+  const byPoint = (): InventoryRecord => ({ ...r, adminLevel0Name: res?.adminLevel0Name ?? r.adminLevel0Name, adminLevel1Name: P, adminLevel2Name: res?.adminLevel2Name ?? null, adminLevel3Name: res?.adminLevel3Name ?? null, adminLevel4Name: null,
+    // The stored levels, for mapCities where the point names only the region (levelOf).
+    stored: { adminLevel1Name: r.adminLevel1Name ?? null, adminLevel2Name: r.adminLevel2Name ?? null, adminLevel3Name: r.adminLevel3Name ?? null } } as InventoryRecord)
   if (P && (P === S || P === A)) return { record: byPoint(), display: 'show', reason: null, source: 'point' }
   if (S && A && S === A) return { record: { ...r, geoms: [] }, display: 'no-pin', reason: null, source: 'stored' }
   // No address table for this country: nothing to break a tie, so keep the old rule (point, else stored).
@@ -577,3 +579,157 @@ export function toSiteCard(s: PublicSite): PublicSite {
 export const siteHasPage = (s: PublicSite) => s.photos.length > 0 && s.lat != null
 
 export const formatCount = (n: number) => n.toLocaleString('en-US')
+
+// ── Cities by map point, for every country without a place plan (Rif, 8 Dec 2026) ─────────────
+// Malaysia's cities come from its approved place plan (src/data/place-names.ts). Every other
+// country is grouped by one rule, so a new country needs no list: the address levels give the
+// names, the map points decide which names are cities. Checked on Thailand, Indonesia, the
+// Philippines, Singapore and Vietnam (8 Dec 2026), whose address levels all mean different things.
+//   1. A region whose sites sit within CITY_KM of their middle (most of them) is one city
+//      (Bangkok, Jakarta, Metro Manila); a wider region (West Java) splits into its level-2 places.
+//      A country that small (Singapore) is one city.
+//   2. Two spellings of one place (Bangkok / Bangkok Metropolis, Jakarta / Jakarta Raya, "Kota
+//      Bandung" / Bandung) are one city: the smaller joins the bigger when its middle lies inside it,
+//      or when their names match without generic words (kota, province, metropolis, raya).
+//   3. A place with fewer than MIN_CITY_SITES sites, or a site with no place name, joins the
+//      nearest city within JOIN_KM; otherwise it keeps its own page. No site is ever dropped.
+//   4. Inside a city the area is the next address level down (districts), else the city.
+export const CITY_KM = 25
+export const JOIN_KM = 30
+export const MIN_CITY_SITES = 5
+const GENERIC = new Set(['kota', 'kabupaten', 'regency', 'province', 'provinsi', 'changwat', 'metropolis', 'metropolitan', 'raya', 'special', 'capital', 'region', 'daerah', 'khusus', 'ibukota', 'dki', 'of', 'the'])
+/** A place's name without generic words or spaces: "Chon Buri" and "Chonburi", "Kota Bandung" and "Bandung" match. */
+const placeKey = (n: string, dropCity = false) => {
+  const words = slugify(n).split('-').filter(w => w && !GENERIC.has(w) && !(dropCity && w === 'city'))
+  return words.join('') || slugify(n).replace(/-/g, '')
+}
+/** "GEYLANG" → "Geylang"; mixed case is kept as the API wrote it. */
+const tidyPlace = (n: string) => {
+  const s = n.replace(/\s+/g, ' ').trim()
+  return s === s.toUpperCase() && /[A-Z]/.test(s) ? s.toLowerCase().replace(/(^|[\s\-/(])([a-z])/g, (_, p: string, c: string) => p + c.toUpperCase()) : s
+}
+type Pt = { lat: number; lng: number }
+const middle = (pts: Pt[]): Pt => ({ lat: pts.reduce((a, p) => a + p.lat, 0) / pts.length, lng: pts.reduce((a, p) => a + p.lng, 0) / pts.length })
+/** How far from the middle 80% of the points are: a place's size, ignoring a few stray pins. */
+const reach = (pts: Pt[], c: Pt, share = 0.8) => {
+  const d = pts.map(p => distanceKm(p, c)).sort((a, b) => a - b)
+  return d.length ? d[Math.floor(share * (d.length - 1))] : 0
+}
+/**
+ * An address level for mapCities. Where the map point named only the region (Singapore's points
+ * stop at "Central"), the stored lower levels are kept when the stored region is the same one.
+ */
+const levelOf = (r: InventoryRecord, n: number) => {
+  const own = level(r, n)
+  if (own || n < 2) return own
+  const st = (r as { stored?: Record<string, string | null> }).stored
+  const same = st?.adminLevel1Name && level(r, 1) && placeKey(st.adminLevel1Name) === placeKey(level(r, 1)!)
+  return same ? st?.[`adminLevel${n}Name`]?.trim() || null : null
+}
+
+export function mapCities(sites: { r: InventoryRecord; s: PublicSite }[], names: Record<string, string> = {}): PublicSite[] {
+  if (!sites.length) return []
+  const nameOf = (n: string | null) => (n ? tidyPlace(names[n.trim()] ?? n) : null)
+  const ptOf = (s: PublicSite): Pt | null => (s.lat != null && s.lng != null ? { lat: s.lat, lng: s.lng } : null)
+  const all = sites.map(x => ptOf(x.s)).filter((p): p is Pt => !!p)
+  const country = sites[0].s.countryName
+
+  // A city-sized country (nearly every site within CITY_KM) is one city; its areas are its places.
+  if (all.length && reach(all, middle(all), 0.98) <= CITY_KM) {
+    return tidyAreas(sites.map(({ r, s }) => withPlace(s, country, nameOf(levelOf(r, 2)) ?? nameOf(levelOf(r, 1)) ?? country)))
+  }
+
+  type Group = { key: string; name: string; members: { r: InventoryRecord; s: PublicSite; area: string | null }[]; c: Pt | null; r80: number }
+  const build = (key: string, name: string, members: Group['members']): Group => {
+    const pts = members.map(m => ptOf(m.s)).filter((p): p is Pt => !!p)
+    const c = pts.length ? middle(pts) : null
+    return { key, name, members, c, r80: c ? reach(pts, c) : 0 }
+  }
+  const bucket = <T,>(xs: T[], k: (x: T) => string) => { const m = new Map<string, T[]>(); for (const x of xs) m.set(k(x), [...(m.get(k(x)) ?? []), x]); return m }
+
+  // 1. Regions, then wide regions split into their level-2 places.
+  let groups: Group[] = []
+  const loose: Group['members'] = []
+  for (const [key, list] of bucket(sites, x => placeKey(nameOf(levelOf(x.r, 1)) ?? ''))) {
+    const region = nameOf(levelOf(list[0].r, 1))
+    if (!key || !region) { loose.push(...list.map(x => ({ ...x, area: nameOf(levelOf(x.r, 2)) }))); continue }
+    const g = build(key, region, list.map(x => ({ ...x, area: nameOf(levelOf(x.r, 2)) ?? nameOf(levelOf(x.r, 3)) })))
+    if (g.r80 <= CITY_KM) { groups.push(g); continue }
+    for (const [k2, sub] of bucket(list, x => placeKey(nameOf(levelOf(x.r, 2)) ?? ''))) {
+      const place = nameOf(levelOf(sub[0].r, 2))
+      const members = sub.map(x => ({ ...x, area: nameOf(levelOf(x.r, 3)) }))
+      if (!k2 || !place) loose.push(...members)
+      else groups.push(build(k2, place, members))
+    }
+  }
+
+  // 2. One place, two spellings. Biggest first, so the smaller always joins the bigger.
+  const merge = () => {
+    groups.sort((a, b) => b.members.length - a.members.length)
+    const out: Group[] = []
+    for (const g of groups) {
+      const into = out.find(b => b.key === g.key || (b.c && g.c && b.r80 <= CITY_KM && g.r80 <= CITY_KM && distanceKm(g.c, b.c) <= Math.max(b.r80, 3)))
+      if (into) out[out.indexOf(into)] = build(into.key, into.name, [...into.members, ...g.members])
+      else out.push(g)
+    }
+    groups = out
+  }
+  merge()
+  // A site filed under a region whose own place is another city ("Jawa Barat" / "Kota Bandung")
+  // belongs to that city.
+  const byKey = new Map(groups.map(g => [g.key, g]))
+  for (const g of [...groups]) {
+    const stay: Group['members'] = []
+    for (const m of g.members) {
+      const other = m.area ? byKey.get(placeKey(m.area)) : undefined
+      if (other && other !== g && other.members.length >= MIN_CITY_SITES) other.members.push({ ...m, area: nameOf(levelOf(m.r, 3)) })
+      else stay.push(m)
+    }
+    g.members = stay
+  }
+  groups = groups.filter(g => g.members.length).map(g => build(g.key, g.name, g.members))
+  merge()
+
+  // 3. Small places and nameless sites join the nearest city within JOIN_KM.
+  const cities = groups.filter(g => g.members.length >= MIN_CITY_SITES && g.c)
+  const nearest = (p: Pt | null) => {
+    if (!p) return null
+    let best: Group | null = null, km = JOIN_KM
+    for (const c of cities) { const d = distanceKm(p, c.c!); if (d <= km) { best = c; km = d } }
+    return best
+  }
+  const placed: PublicSite[] = []
+  const put = (city: string, m: Group['members'][number], area: string | null) => placed.push(withPlace(m.s, city, area ?? city))
+  for (const g of groups) {
+    const own = g.members.length >= MIN_CITY_SITES || !g.c
+    for (const m of g.members) {
+      const to = own ? null : nearest(ptOf(m.s))
+      // A small place that joins a city stays named as its area ("Vadhana" inside Bangkok).
+      if (to) put(to.name, m, m.area ?? g.name)
+      else put(g.name, m, m.area)
+    }
+  }
+  for (const m of loose) {
+    const to = nearest(ptOf(m.s))
+    put(to?.name ?? nameOf(levelOf(m.r, 1)) ?? m.s.cityName, m, m.area)
+  }
+  return tidyAreas(placed)
+}
+
+function withPlace(s: PublicSite, city: string, area: string): PublicSite {
+  return { ...s, cityName: city, citySlug: slugify(city), areaName: area, areaSlug: slugify(area) }
+}
+
+/** Inside one city, "Makati" and "Makati City" are one area: the spelling with more sites wins. An area never takes its city's link. */
+function tidyAreas(sites: PublicSite[]): PublicSite[] {
+  const count = new Map<string, Map<string, number>>()
+  for (const s of sites) {
+    const k = `${s.citySlug}|${placeKey(s.areaName, true)}`
+    const m = count.get(k) ?? new Map<string, number>()
+    m.set(s.areaName, (m.get(s.areaName) ?? 0) + 1); count.set(k, m)
+  }
+  return sites.map(s => {
+    const best = [...count.get(`${s.citySlug}|${placeKey(s.areaName, true)}`)!].sort((a, b) => b[1] - a[1])[0][0]
+    return placeKey(best, true) === placeKey(s.cityName, true) ? withPlace(s, s.cityName, s.cityName) : withPlace(s, s.cityName, best)
+  })
+}
