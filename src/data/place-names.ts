@@ -63,4 +63,5 @@ export const PLACE_PLANS: Record<string, PlacePlan> = {
  */
 export const PLACE_NAMES: Record<string, Record<string, string>> = {
   philippines: { 'National Capital Region': 'Metro Manila', 'Metropolitan Manila': 'Metro Manila' },
+  vietnam: { 'Hồ Chí Minh': 'Ho Chi Minh City', 'Hà Nội': 'Hanoi', 'Đà Nẵng': 'Da Nang' },
 }

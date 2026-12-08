@@ -5,7 +5,7 @@ import { isTestReference } from '../../data/test-records'
 import type { InventoryRecord, LevelMap, PublicSite, PriceQuote } from './types'
 
 export const slugify = (s: string) =>
-  s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  s.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase()
     .replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 
 // ── Site names and links (Rif, 7 Dec 2026, Dinesh's SEO review) ─────────────────────────────
@@ -608,7 +608,7 @@ const placeKey = (n: string, dropCity = false) => {
 }
 /** "GEYLANG" → "Geylang"; mixed case is kept as the API wrote it. */
 const tidyPlace = (n: string) => {
-  const s = n.replace(/\s+/g, ' ').trim()
+  const s = n.replace(/\s+/g, ' ').trim().replace(/\s+Province$/i, '')
   return s === s.toUpperCase() && /[A-Z]/.test(s) ? s.toLowerCase().replace(/(^|[\s\-/(])([a-z])/g, (_, p: string, c: string) => p + c.toUpperCase()) : s
 }
 type Pt = { lat: number; lng: number }
@@ -672,7 +672,14 @@ export function mapCities(sites: { r: InventoryRecord; s: PublicSite }[], names:
     const out: Group[] = []
     for (const g of groups) {
       const into = out.find(b => b.key === g.key || (b.c && g.c && b.r80 <= CITY_KM && g.r80 <= CITY_KM && distanceKm(g.c, b.c) <= Math.max(b.r80, 3)))
-      if (into) out[out.indexOf(into)] = build(into.key, into.name, [...into.members, ...g.members])
+      if (into) {
+        // The merged city keeps the bigger one's name, unless the smaller one's name is where its
+        // sites say they are: Vietnam files Ho Chi Minh City under "Southeast" (Rif, 8 Dec 2026).
+        const members = [...into.members, ...g.members]
+        const says = (n: string) => members.filter(m => m.area && placeKey(m.area, true) === placeKey(n, true)).length
+        const name = says(g.name) > Math.max(says(into.name), members.length / 10) ? g.name : into.name
+        out[out.indexOf(into)] = build(into.key, name, members)
+      }
       else out.push(g)
     }
     groups = out
@@ -684,8 +691,12 @@ export function mapCities(sites: { r: InventoryRecord; s: PublicSite }[], names:
   for (const g of [...groups]) {
     const stay: Group['members'] = []
     for (const m of g.members) {
-      const other = m.area ? byKey.get(placeKey(m.area)) : undefined
-      if (other && other !== g && other.members.length >= MIN_CITY_SITES) other.members.push({ ...m, area: nameOf(levelOf(m.r, 3)) })
+      // "Ho Chi Minh City" filed under "Southeast" joins "Hồ Chí Minh": names match without "City",
+      // and only when the site is within JOIN_KM of that city (Quezon City is not Quezon province).
+      const other = m.area ? byKey.get(placeKey(m.area)) ?? byKey.get(placeKey(m.area, true)) : undefined
+      const p = ptOf(m.s)
+      const near = !p || !other?.c || distanceKm(p, other.c) <= JOIN_KM
+      if (other && other !== g && near && other.members.length >= MIN_CITY_SITES) other.members.push({ ...m, area: nameOf(levelOf(m.r, 3)) })
       else stay.push(m)
     }
     g.members = stay
