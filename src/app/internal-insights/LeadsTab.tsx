@@ -3,7 +3,7 @@
 // Leads & Deals tab: CRM leads and the deals they became, from the marketing team's Zoho Analytics report.
 import type { BreakdownRow, Channel, LeadsDashboard } from '@/lib/insights/leads'
 import type { LeadSource } from '@/lib/insights/data'
-import { Delta, Details, Kpi, TH, THR, fmtDate, nf, pct, usd } from './ui'
+import { Delta, Details, Kpi, TH, THR, fmtDate, nf, pct, usd, LocalTime, RefreshButton } from './ui'
 import LeadCards from './LeadCards'
 import FollowupSection from './FollowupSection'
 import type { FollowupDashboard } from '@/lib/insights/followup'
@@ -91,6 +91,7 @@ export default function LeadsTab({ data, followup, websiteLeads }: { data: Leads
         <a href="#part-leads" className="rounded-full border border-gray-200 bg-white px-3 py-1.5 font-semibold text-[#062068] hover:bg-gray-50">1 · Leads &amp; deals <span className="font-normal text-gray-500">(whole team)</span></a>
         <a href="#part-followup" className="rounded-full border border-gray-200 bg-white px-3 py-1.5 font-semibold text-[#062068] hover:bg-gray-50">2 · Sales follow-up <span className="font-normal text-gray-500">(marketing &amp; sales leads)</span></a>
       </nav>
+      <div className="-mt-3 mb-6"><RefreshButton generatedAt={data.generatedAt} /></div>
 
       <PartHeader id="part-leads" n={1} title="Leads & deals" sub="For the whole team: how many leads marketing and sales brought in, the deals they became, and where they came from." />
       <ChannelCards data={data} channel="Inbound" />
@@ -231,7 +232,7 @@ export default function LeadsTab({ data, followup, websiteLeads }: { data: Leads
           <li><strong>Inbound leads</strong> include more than website forms: the team also files event and list uploads, info@movingwalls.com enquiries and other leads under &ldquo;Website / Webform&rdquo;. &ldquo;From website forms&rdquo; counts only the leads whose CRM tag names a website form.</li>
           <li><strong>info@ email leads</strong> are the CRM leads listed in the marketing team&apos;s &ldquo;Info Moving walls Lead&rdquo; Google Sheet (one tab per month; each row&apos;s CRM link identifies the lead). Everything else about them (date, market, deals) comes from the CRM. {data.infoSheet.status === 'ok' ? `${data.infoSheet.matched} of the ${data.infoSheet.listed} leads linked in the sheet were found in the CRM data; a lead without a CRM link in the sheet can't be counted.` : data.infoSheet.status === 'error' ? 'The sheet could not be read at the last refresh.' : 'The sheet is not connected.'}</li>
           <li><strong>Leads by city page</strong> come from Google Analytics: each form carries the name of the page it was sent from. The CRM has the form but not the page, so deals and deal value can&apos;t be split by city yet. GA4 and the CRM can differ by a few leads (spam, tests, blocked tracking).</li>
-          <li>Zoho Analytics syncs from Zoho CRM on its own schedule; this tab refreshes every 6 hours · last refreshed {new Date(data.generatedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}.</li>
+          <li>Zoho Analytics syncs from Zoho CRM on its own schedule; this tab refreshes every 6 hours · last refreshed <LocalTime iso={data.generatedAt} />.</li>
         </ul>
       </section>
 

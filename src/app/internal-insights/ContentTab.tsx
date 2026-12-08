@@ -2,7 +2,7 @@
 
 // Content effectiveness tab: website content (GA4 + Sanity) and LinkedIn / Facebook / Instagram (Zoho Analytics).
 import type { ContentDashboard, ContentPage, SocialChannel } from '@/lib/insights/content'
-import { ActionList, Delta, Details, FindingList, Kpi, TH, THR, fmtDate, nf, pct, type StatusMap } from './ui'
+import { ActionList, Delta, Details, FindingList, Kpi, TH, THR, fmtDate, nf, pct, type StatusMap, LocalTime } from './ui'
 
 const secs = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}m ${String(Math.round(s % 60)).padStart(2, '0')}s` : `${Math.round(s)}s`)
 const fmtFormat = (f: string) => (/^none$/i.test(f) ? 'text only' : f.toLowerCase().replace(/_/g, ' '))
@@ -266,7 +266,7 @@ export default function ContentTab({ data, statuses }: { data: ContentDashboard;
           <li><strong>Enquiries from content</strong> = form submissions in visits that started on that blog or case study.</li>
           <li><strong>Content published</strong> comes from the website&apos;s Sanity CMS (English versions only, so translations aren&apos;t double-counted).</li>
           <li><strong>Social</strong> comes from the Zoho Analytics LinkedIn, Facebook and Instagram connectors, the same as the &ldquo;05 Content Effectiveness&rdquo; tab. Numbers are for posts published in the period. Instagram uses reach (accounts reached) instead of impressions.</li>
-          <li>Refreshes every 6 hours · last refreshed {new Date(data.generatedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}.</li>
+          <li>Refreshes every 6 hours · last refreshed <LocalTime iso={data.generatedAt} />.</li>
         </ul>
       </section>
     </>

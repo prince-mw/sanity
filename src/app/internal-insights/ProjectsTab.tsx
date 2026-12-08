@@ -2,7 +2,7 @@
 
 // Roadmap & execution tab: marketing team planned vs logged hours, task status and projects (Zoho Projects data).
 import type { ProjectsDashboard, TaskStatus } from '@/lib/insights/projects'
-import { ActionList, Details, FindingList, Kpi, TH, THR, fmtDate, nf, type StatusMap } from './ui'
+import { ActionList, Details, FindingList, Kpi, TH, THR, fmtDate, nf, type StatusMap, LocalTime } from './ui'
 
 const TASK_STATUSES: TaskStatus[] = ['Closed', 'In Progress', 'ON HOLD', 'Open']
 const STATUS_COLOR: Record<TaskStatus, string> = {
@@ -172,7 +172,7 @@ export default function ProjectsTab({ data, statuses }: { data: ProjectsDashboar
           <li><strong>Periods are whole calendar periods</strong> ({fmtDate(data.period.start)} – {fmtDate(data.period.end)}), so planned hours include days still to come. Logged hours only grow as the period goes on.</li>
           <li><strong>Tasks &amp; status</strong> count each task once per owner when it has planned hours in the period, by its current status. &ldquo;Overdue&rdquo; = past due date and not closed.</li>
           <li>Everyone in the team is included everywhere. (The Zoho report&apos;s &ldquo;Log Time by Tasks&rdquo; and &ldquo;Involvement in Projects&rdquo; charts currently leave out Navneeth, so their totals are lower.)</li>
-          <li>Refreshes every 6 hours · last refreshed {new Date(data.generatedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}.</li>
+          <li>Refreshes every 6 hours · last refreshed <LocalTime iso={data.generatedAt} />.</li>
         </ul>
       </section>
     </>

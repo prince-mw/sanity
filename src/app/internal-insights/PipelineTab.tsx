@@ -2,7 +2,7 @@
 
 // Pipeline & Targets tab: Zoho CRM deals closing this year against each region's yearly revenue target.
 import type { PipelineDashboard, RegionRow } from '@/lib/insights/pipeline'
-import { Details, Kpi, TH, THR, fmtDate, nf, pct, usd } from './ui'
+import { Details, Kpi, TH, THR, fmtDate, nf, pct, usd, LocalTime, RefreshButton } from './ui'
 
 const STATUS_STYLE: Record<RegionRow['status'], string> = {
   'On track': 'bg-emerald-100 text-emerald-800',
@@ -46,6 +46,7 @@ export default function PipelineTab({ data, warning = '' }: { data: PipelineDash
 
   return (
     <>
+      <div className="mb-4"><RefreshButton generatedAt={data.generatedAt} /></div>
       {warning && <div className="mb-4"><TargetsWarning text={warning} /></div>}
 
       {/* Company totals */}
@@ -200,7 +201,7 @@ export default function PipelineTab({ data, warning = '' }: { data: PipelineDash
           <li><strong>Expected</strong> = won + each open deal&apos;s amount × its win probability in the CRM.</li>
           <li><strong>Region</strong> comes from the deal&apos;s Country of Execution, else its Country of Origin, else its sales territory. South Asia (Sri Lanka, Maldives, Bangladesh, Pakistan) counts as India; South Africa, Kenya and Nigeria count as Africa; Hong Kong, China, Taiwan and South Korea count as Rest of East Asia.</li>
           <li>Test deals and single deals worth more than half their region&apos;s yearly target are left out and listed under &ldquo;Please check in the CRM&rdquo;.</li>
-          <li>Zoho data refreshes every 6 hours · last refreshed {new Date(data.generatedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}.</li>
+          <li>Zoho data refreshes every 6 hours · last refreshed <LocalTime iso={data.generatedAt} />.</li>
         </ul>
       </section>
     </>

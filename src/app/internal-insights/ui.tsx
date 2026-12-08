@@ -1,7 +1,7 @@
 'use client'
 
 // Building blocks shared by the /internal-insights tabs
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 export type Priority = 'High' | 'Medium' | 'Low'
 export interface Finding { title: string; detail: string; page?: string }
@@ -16,6 +16,46 @@ export const pct = (n: number, d = 1) => `${(n * 100).toFixed(d)}%`
 /** $1.89M, $442k, $9,515 */
 export const usd = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : n >= 1e5 ? `$${Math.round(n / 1000)}k` : `$${nf(n)}`)
 export const fmtDate = (s: string) => new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+
+/** A refresh time in the viewer's own time zone ("8 Dec 2026, 18:19 GMT+5:30"); the server's first render shows UTC */
+// Browsers reject dateStyle/timeStyle together with timeZoneName, so the parts are spelled out
+const TIME_PARTS: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
+export function LocalTime({ iso }: { iso: string }) {
+  const d = new Date(iso)
+  const [text, setText] = useState(`${d.toLocaleString('en-GB', { ...TIME_PARTS, timeZone: 'UTC' })} UTC`)
+  useEffect(() => {
+    try {
+      setText(d.toLocaleString('en-GB', { ...TIME_PARTS, timeZoneName: 'short' }))
+    } catch {
+      // keep the UTC time
+    }
+  }, [iso]) // eslint-disable-line react-hooks/exhaustive-deps
+  return <time dateTime={iso}>{text}</time>
+}
+
+/** Reloads the CRM data (Leads & Deals, Pipeline) now instead of waiting for the 6-hour refresh, e.g. right after a Zoho Analytics sync */
+export function RefreshButton({ generatedAt }: { generatedAt: string }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'error'>('idle')
+  async function refresh() {
+    setState('busy')
+    try {
+      const res = await fetch('/api/internal-insights/refresh', { method: 'POST' })
+      if (!res.ok) throw new Error(String(res.status))
+      window.location.reload()
+    } catch {
+      setState('error')
+    }
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
+      <span>CRM data last refreshed <LocalTime iso={generatedAt} /></span>
+      <button type="button" onClick={refresh} disabled={state === 'busy'} className="rounded-full border border-gray-300 bg-white px-3 py-1 font-semibold text-[#062068] hover:bg-gray-50 disabled:opacity-60">
+        {state === 'busy' ? 'Refreshing… (up to a minute)' : 'Refresh now'}
+      </button>
+      {state === 'error' && <span className="text-red-600">Couldn&apos;t refresh. Try again in a minute.</span>}
+    </div>
+  )
+}
 
 export const PRIORITY_STYLE: Record<Priority, string> = {
   High: 'bg-red-100 text-red-800',

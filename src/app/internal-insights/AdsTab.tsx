@@ -4,7 +4,7 @@
 // with the website visits and leads they brought.
 import type { AdsBreakdown, AdsDashboard } from '@/lib/insights/ads'
 import type { LeadSource } from '@/lib/insights/data'
-import { Delta, Kpi, TH, THR, nf, pct } from './ui'
+import { Delta, Kpi, TH, THR, nf, pct, LocalTime } from './ui'
 import LeadCards from './LeadCards'
 
 const fmtMoney = (currency: string, n: number, decimals = 0) => `${currency} ${n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`
@@ -20,13 +20,12 @@ export default function AdsTab({ data, websiteLeads }: { data: AdsDashboard; web
   const ads = data.source === 'google-ads'
   // Leads from paid-ad visits only, as on the Hyperlocal tab
   const paidLeads = (websiteLeads || []).filter((s) => s.paid > 0).map((s) => ({ ...s, leads: s.paid }))
-  const updated = data.adsUpdatedAt ? new Date(data.adsUpdatedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : null
 
   return (
     <>
       <p className="mb-4 text-sm text-gray-500">
         {data.accounts.length > 0 && <>Google Ads account: <b className="text-gray-700">{data.accounts.join(', ')}</b> · </>}
-        amounts in {data.currency} · {ads ? <>numbers from <b className="text-gray-700">Google Ads</b>{updated && <> (updated {updated})</>}</> : <>numbers from <b className="text-gray-700">Google Analytics</b></>}
+        amounts in {data.currency} · {ads ? <>numbers from <b className="text-gray-700">Google Ads</b>{data.adsUpdatedAt && <> (updated <LocalTime iso={data.adsUpdatedAt} />)</>}</> : <>numbers from <b className="text-gray-700">Google Analytics</b></>}
       </p>
       {data.sourceNote && <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">⚠ {data.sourceNote}</p>}
 
@@ -191,7 +190,7 @@ export default function AdsTab({ data, websiteLeads }: { data: AdsDashboard; web
           )}
           <li>The market and city lead cards also count other paid channels (e.g. paid social), as on the Hyperlocal tab.</li>
           <li>Deals from ad leads aren&apos;t shown yet: the CRM doesn&apos;t record which campaign a lead came from.</li>
-          <li>Refreshes every 6 hours · last refreshed {new Date(data.generatedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}.</li>
+          <li>Refreshes every 6 hours · last refreshed <LocalTime iso={data.generatedAt} />.</li>
         </ul>
       </section>
     </>

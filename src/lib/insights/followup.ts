@@ -4,7 +4,7 @@ import { zohoTableRows } from './zoho'
 import { getInsightsConfig } from './config'
 import { periods, type RangeKey } from './ranges'
 import { GROUP_ORDER, REASON_ORDER, type AttentionReason, type FollowupGroup } from './followupShared'
-import { LEADS_TABLE, INBOUND_SOURCES, OUTBOUND_SOURCES, formOf, getLeadDeals, infoLeadIds, isoDate } from './leads'
+import { LEADS_TABLE, INBOUND_SOURCES, OUTBOUND_SOURCES, formOf, getLeadDeals, infoLeadIds, isoDate, CRM_TAG } from './leads'
 
 // Leads & Deals tab, "Sales follow-up" section (phase 1 of the marketing team's Sales Follow-up & SLA request):
 // what happened to each marketing enquiry after it reached the CRM — who owns it, whether it was handed over,
@@ -124,7 +124,7 @@ const getFollowupBase = unstable_cache(
     return { enquiries, formUser: userName.get(formUserId) || 'the website-form integration', outbound, since }
   },
   ['internal-insights-followup-base', 'f2'],
-  { revalidate: 6 * 60 * 60, tags: ['internal-insights'] },
+  { revalidate: 6 * 60 * 60, tags: ['internal-insights', CRM_TAG] },
 )
 
 export interface FollowupTotals { enquiries: number; handedOver: number; updated: number; deals: number; dealValue: number }
@@ -240,4 +240,4 @@ async function build(range: RangeKey): Promise<FollowupDashboard> {
 const CACHE_VERSION = 'fd3'
 
 export const getFollowupDashboard = (range: RangeKey) =>
-  unstable_cache(() => build(range), ['internal-insights-followup', CACHE_VERSION, range], { revalidate: 6 * 60 * 60, tags: ['internal-insights'] })()
+  unstable_cache(() => build(range), ['internal-insights-followup', CACHE_VERSION, range], { revalidate: 6 * 60 * 60, tags: ['internal-insights', CRM_TAG] })()

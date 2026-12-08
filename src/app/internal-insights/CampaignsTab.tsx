@@ -2,7 +2,7 @@
 
 // Email campaign performance tab: data from the marketing team's Zoho Analytics report + GA4.
 import type { CampaignDashboard, CampaignRow, CampaignTotals } from '@/lib/insights/campaigns'
-import { ActionList, Delta, Details, FindingList, Kpi, TH, THR, fmtDate, nf, pct, type StatusMap } from './ui'
+import { ActionList, Delta, Details, FindingList, Kpi, TH, THR, fmtDate, nf, pct, type StatusMap, LocalTime } from './ui'
 
 const ISSUE_STYLE: Record<string, string> = {
   'High bounce rate': 'bg-red-100 text-red-800',
@@ -206,7 +206,7 @@ export default function CampaignsTab({ data, statuses }: { data: CampaignDashboa
           <li><strong>Delivered</strong> is Zoho&apos;s estimate (sent minus bounces).</li>
           <li><strong>A campaign counts in a period</strong> when it was sent in that period.</li>
           <li><strong>Website visitors and leads</strong> are all Google Analytics traffic in the &ldquo;Email&rdquo; channel during the period, the same as the Zoho &ldquo;04 Channel Performance&rdquo; tab: visitors are counted per day and added up; leads are form submissions (generate_lead). Each visit is credited to the campaign in its utm_campaign, whenever that campaign was sent, so a market can show visitors from an earlier newsletter.</li>
-          <li>Zoho Analytics syncs from Zoho Campaigns on its own schedule; this tab refreshes every 6 hours · last refreshed {new Date(data.generatedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}.</li>
+          <li>Zoho Analytics syncs from Zoho Campaigns on its own schedule; this tab refreshes every 6 hours · last refreshed <LocalTime iso={data.generatedAt} />.</li>
         </ul>
       </section>
     </>

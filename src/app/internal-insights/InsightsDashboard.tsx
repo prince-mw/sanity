@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import type { Dashboard, PageRow, Status, Totals } from '@/lib/insights/data'
-import { ActionList, Delta, Details, FindingList, Kpi, TH, THR, fmtDate, nf, pct, type StatusMap } from './ui'
+import { ActionList, Delta, Details, FindingList, Kpi, TH, THR, fmtDate, nf, pct, type StatusMap, LocalTime } from './ui'
 import LeadCards from './LeadCards'
 
 const STATUS_STYLE: Record<Status, string> = {
@@ -286,7 +286,7 @@ export default function InsightsDashboard({ data, statuses }: { data: Dashboard;
             <li><strong>Google clicks, impressions and position</strong> come from Search Console, which lags 2–3 days.</li>
             <li><strong>Not enough traffic</strong> = no leads and fewer than 20 real visits per 4 weeks (scaled to the selected dates: about 2 for two days, 20 for a month). <strong>Leaking</strong> = no leads despite 50+ real visits per 4 weeks. Its advice is specific to each page: how long it has been live, whether Google has indexed it (Search Console, checked weekly), and what Google showed it for over the last 90 days, whatever dates are selected.</li>
             <li><strong>Semrush</strong> keywords are a monthly snapshot{data.semrushDate ? ` (last: ${fmtDate(data.semrushDate)})` : ''}; positions are for each market&apos;s Google.</li>
-            <li>Data refreshes every 6 hours · last refreshed {new Date(data.generatedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}.</li>
+            <li>Data refreshes every 6 hours · last refreshed <LocalTime iso={data.generatedAt} />.</li>
           </ul>
         </section>
     </>

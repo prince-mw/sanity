@@ -1,7 +1,7 @@
 import 'server-only'
 import { unstable_cache } from 'next/cache'
 import { zohoTableRows } from './zoho'
-import { getMarketingDealIds } from './leads'
+import { getMarketingDealIds, CRM_TAG } from './leads'
 import type { Dashboard } from './data'
 
 // Pipeline & Targets tab: every Zoho CRM deal closing in the target year (not only deals from marketing
@@ -203,7 +203,7 @@ const build = unstable_cache(
     }
   },
   ['internal-insights-pipeline', 'p3'],
-  { revalidate: 6 * 60 * 60, tags: ['internal-insights'] },
+  { revalidate: 6 * 60 * 60, tags: ['internal-insights', CRM_TAG] },
 )
 
 export const getPipelineDashboard = () => build()

@@ -22,6 +22,9 @@ import { periods, type RangeKey } from './ranges'
 // them in a Google Sheet (one tab per month, each row with the CRM lead link); a lead whose id is in that sheet
 // counts as an info@ email lead.
 
+/** Cache tag for the CRM data (Leads & Deals and Pipeline tabs): the "Refresh now" button clears it */
+export const CRM_TAG = 'internal-insights-crm'
+
 export const LEADS_TABLE = '2553974000069802824'
 const DEALS_TABLE = '2553974000069802853'
 
@@ -161,7 +164,7 @@ const getBase = unstable_cache(
     return { daily, inbound: [...inboundById.values()], deals, infoSheet: { status: info.status, listed: info.ids.size, matched } }
   },
   ['internal-insights-zoho-crm', 'b5'],
-  { revalidate: 6 * 60 * 60, tags: ['internal-insights'] },
+  { revalidate: 6 * 60 * 60, tags: ['internal-insights', CRM_TAG] },
 )
 
 /** Every deal converted from a lead (shared 6-hour cache); used by the Sales follow-up section */
@@ -286,4 +289,4 @@ async function build(range: RangeKey): Promise<LeadsDashboard> {
 const CACHE_VERSION = 'l7'
 
 export const getLeadsDashboard = (range: RangeKey) =>
-  unstable_cache(() => build(range), ['internal-insights-leads', CACHE_VERSION, range], { revalidate: 6 * 60 * 60, tags: ['internal-insights'] })()
+  unstable_cache(() => build(range), ['internal-insights-leads', CACHE_VERSION, range], { revalidate: 6 * 60 * 60, tags: ['internal-insights', CRM_TAG] })()

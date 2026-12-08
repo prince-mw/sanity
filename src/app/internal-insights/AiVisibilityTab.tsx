@@ -5,7 +5,7 @@ import type { AiVisibilityDashboard } from '@/lib/insights/aiVisibility'
 import { AI_QUESTIONS } from '@/lib/insights/aiQuestions'
 import type { AiTrackerData } from '@/lib/insights/aiTracker'
 import AiTrackerSection from './AiTrackerSection'
-import { Delta, Kpi, TH, THR, fmtDate, nf, pct } from './ui'
+import { Delta, Kpi, TH, THR, fmtDate, nf, pct, LocalTime } from './ui'
 
 const questionCount = AI_QUESTIONS.reduce((n, g) => n + g.questions.length, 0)
 const pendingCount = AI_QUESTIONS.reduce((n, g) => n + g.questions.filter((x) => x.pending).length, 0)
@@ -203,7 +203,7 @@ export default function AiVisibilityTab({ data, tracker }: { data: AiVisibilityD
           <li><strong>Only clicks are counted.</strong> Most people read an AI answer without clicking, so these numbers show the visible part of our AI presence, not how often we&apos;re mentioned. Some apps don&apos;t pass their name on, so those visits show as direct.</li>
           <li><strong>&ldquo;Opened directly&rdquo;</strong> means the AI answer linked straight to our Zoho contact or demo form rather than to a page on our site.</li>
           <li><strong>Enquiries</strong> are website form fills counted by Google Analytics, so they include occasional spam or job enquiries.</li>
-          <li>Refreshes every 6 hours · last refreshed {new Date(data.generatedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}.</li>
+          <li>Refreshes every 6 hours · last refreshed <LocalTime iso={data.generatedAt} />.</li>
         </ul>
       </section>
     </>
