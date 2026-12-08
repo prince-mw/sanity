@@ -92,13 +92,12 @@ export function siteTitle(s: { name: string; format?: string | null; areaName: s
   const whole = (named ? [`${full} ${kind}${end}`, `${full} Billboard${end}`]
     : [`${full} ${kind}, ${place}${end}`, `${full} Billboard, ${place}${end}`, `${full} Billboard${end}`]).find(t => t.length <= TITLE_MAX)
   if (whole) return whole
-  const tail = ` ${kind}, ${place}${end}`
-  const name = shortName(s.name, Math.max(14, 66 - tail.length))
-  // "Bukit Bintang (A) Billboard, Bukit Bintang": the place is already in the name.
-  const title = name.toLowerCase().includes(place.toLowerCase()) ? `${name} ${kind}${end}` : `${name}${tail}`
-  // A long area name ("Seberang Perai Tengah") can still push it past 70: "Digital" goes last.
-  const shorter = title.length > TITLE_MAX && kind !== 'Billboard' ? title.replace(` ${kind}`, ' Billboard') : title
-  return shorter.length > TITLE_MAX ? `${shortName(s.name, Math.max(14, TITLE_MAX - ` Billboard${end}`.length))} Billboard${end}` : shorter
+  // The name is longer than the room: cut it, keeping the place only while the name keeps 24+ characters
+  // (a numbered twin had become "California Digital Billboard, Mandaluyong #2865").
+  const fit = (after: string) => shortName(s.name, Math.max(14, TITLE_MAX - after.length))
+  const withPlace = named ? null : `${fit(` Billboard, ${place}${end}`)} Billboard, ${place}${end}`
+  const bare = `${fit(` Billboard${end}`)} Billboard${end}`
+  return withPlace && withPlace.length <= TITLE_MAX && withPlace.length - ` Billboard, ${place}${end}`.length >= 24 ? withPlace : bare
 }
 const TITLE_MAX = 70
 
