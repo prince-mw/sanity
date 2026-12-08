@@ -518,7 +518,8 @@ function fitLink(s: PublicSite, ends = 1): PublicSite {
 function withTitle(s: PublicSite, _i: number, all: PublicSite[]): PublicSite {
   const plain = siteTitle({ ...s, title: undefined })
   const clash = (titleCounts.get(all) ?? countTitles(all)).get(plain)! > 1
-  return { ...s, title: clash ? siteTitle(s, `#${s.slug.split('-').pop()!.toUpperCase()}`) : plain }
+  // The heading: the same short name the title starts with, a little longer (Rif, 8 Dec 2026).
+  return { ...s, title: clash ? siteTitle(s, `#${s.slug.split('-').pop()!.toUpperCase()}`) : plain, heading: shortName(s.name, 48) }
 }
 const titleCounts = new WeakMap<PublicSite[], Map<string, number>>()
 function countTitles(all: PublicSite[]): Map<string, number> {
@@ -563,7 +564,7 @@ export function areaPages(sites: PublicSite[], famous: string[]): AreaPage[] {
  * and every byte here is repeated that many times in the page.
  */
 export function toSiteCard(s: PublicSite): PublicSite {
-  const card: Partial<PublicSite> = { ...s, photos: s.photos.slice(0, 1), specs: null, description: null, oldSlug: undefined, title: undefined }
+  const card: Partial<PublicSite> = { ...s, photos: s.photos.slice(0, 1), specs: null, description: null, oldSlug: undefined, title: undefined, heading: undefined }
   for (const k of Object.keys(card) as (keyof PublicSite)[]) {
     const v = card[k]
     if (v == null || v === false) delete card[k]

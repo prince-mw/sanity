@@ -80,7 +80,7 @@ export async function SitePageView({ site, sites }: { site: PublicSite; sites: P
     { name: site.countryName, item: `${BASE}/locations/${site.countrySlug}` },
     { name: site.cityName, item: `${BASE}/locations/${site.countrySlug}/${site.citySlug}` },
     ...(areaHref ? [{ name: site.areaName, item: BASE + areaHref }] : []),
-    { name: site.name, item: url },
+    { name: site.heading ?? site.name, item: url },
   ]
   const jsonLd = [
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, ...c })) },

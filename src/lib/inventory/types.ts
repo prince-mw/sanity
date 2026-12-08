@@ -104,6 +104,8 @@ export interface PublicSite {
   name: string
   /** The page title, unique in the country (uniqueSlugs). */
   title?: string
+  /** The short name for the page heading and its sections (no "Di persimpangan…", cut at a dash or comma). */
+  heading?: string
   description: string | null
   format: string | null
   displayFormat: string | null

@@ -20,21 +20,21 @@ export function siteFaqs(site: PublicSite, personaNames: string[] = []): Faq[] {
 
   if (site.audience?.reach || site.audience?.impressions) {
     const parts = [site.audience.reach ? `a monthly reach of ${site.audience.reach} people` : null, site.audience.impressions ? `${site.audience.impressions} monthly impressions` : null].filter(Boolean) as string[]
-    out.push({ q: `How many people see ${site.name}?`, a: `${site.name} has ${list(parts)}, as published by the media owner. Moving Walls confirms the latest audience figures for your dates when you book.` })
+    out.push({ q: `How many people see ${site.heading ?? site.name}?`, a: `${site.heading ?? site.name} has ${list(parts)}, as published by the media owner. Moving Walls confirms the latest audience figures for your dates when you book.` })
   }
   if (personaNames.length) {
-    out.push({ q: `Who does ${site.name} reach?`, a: `The main audiences at this ${format} in ${where} are ${list(personaNames.slice(0, 4).map(n => n.toLowerCase()))}.` })
+    out.push({ q: `Who does ${site.heading ?? site.name} reach?`, a: `The main audiences at this ${format} in ${where} are ${list(personaNames.slice(0, 4).map(n => n.toLowerCase()))}.` })
   }
   const size = [site.size, sp?.resolution ? `${sp.resolution} resolution` : null].filter(Boolean) as string[]
-  if (size.length) out.push({ q: `What size is ${site.name}?`, a: `${site.name} is ${list(size)}${sp?.panels != null || sp?.screens != null ? `, with ${[sp?.panels != null ? `${sp.panels} panel${sp.panels === 1 ? '' : 's'}` : null, sp?.screens != null ? `${sp.screens} screen${sp.screens === 1 ? '' : 's'}` : null].filter(Boolean).join(' and ')}` : ''}.` })
+  if (size.length) out.push({ q: `What size is ${site.heading ?? site.name}?`, a: `${site.heading ?? site.name} is ${list(size)}${sp?.panels != null || sp?.screens != null ? `, with ${[sp?.panels != null ? `${sp.panels} panel${sp.panels === 1 ? '' : 's'}` : null, sp?.screens != null ? `${sp.screens} screen${sp.screens === 1 ? '' : 's'}` : null].filter(Boolean).join(' and ')}` : ''}.` })
 
   const files = [sp?.videoFormats?.length ? `video as ${sp.videoFormats.join(' or ')}` : null, sp?.imageFormats?.length ? `images as ${sp.imageFormats.join(' or ')}` : null].filter(Boolean) as string[]
   const loop = site.digital?.spotSeconds ? `Each spot runs ${site.digital.spotSeconds} seconds${site.digital.spotsPerLoop ? `, with ${site.digital.spotsPerLoop} spots in the loop` : ''}.` : ''
-  if (files.length || loop) out.push({ q: `What artwork does ${site.name} need?`, a: [files.length ? `The screen takes ${list(files)}${sp?.resolution ? ` at ${sp.resolution}` : ''}.` : '', loop, sp?.contentApproval ? 'Artwork is approved by the media owner before it goes live.' : ''].filter(Boolean).join(' ') })
+  if (files.length || loop) out.push({ q: `What artwork does ${site.heading ?? site.name} need?`, a: [files.length ? `The screen takes ${list(files)}${sp?.resolution ? ` at ${sp.resolution}` : ''}.` : '', loop, sp?.contentApproval ? 'Artwork is approved by the media owner before it goes live.' : ''].filter(Boolean).join(' ') })
 
-  if (sp?.leadTimeDays != null) out.push({ q: `How far ahead should I book ${site.name}?`, a: `Allow at least ${sp.leadTimeDays} days between booking and the start date, for availability, artwork checks and approval. Festive periods fill earlier, so book those well ahead.` })
+  if (sp?.leadTimeDays != null) out.push({ q: `How far ahead should I book ${site.heading ?? site.name}?`, a: `Allow at least ${sp.leadTimeDays} days between booking and the start date, for availability, artwork checks and approval. Festive periods fill earlier, so book those well ahead.` })
 
-  out.push({ q: `How do I book ${site.name}?`, a: `Add it to an instant proposal or send an enquiry from this page. A Moving Walls planner checks availability for your dates, confirms the cost and sends the next steps. Nothing is booked until you confirm.` })
+  out.push({ q: `How do I book ${site.heading ?? site.name}?`, a: `Add it to an instant proposal or send an enquiry from this page. A Moving Walls planner checks availability for your dates, confirms the cost and sends the next steps. Nothing is booked until you confirm.` })
   return out
 }
 
@@ -61,7 +61,7 @@ export function siteOverview(site: PublicSite, description: string | null): stri
   const s: string[] = []
   // Some addresses are directions ("Located on Pudu Sentral building", "In front of…"): those go in brackets, not after "at".
   const where = !site.address ? '' : /^(located|in front|opposite|next to|near|along|beside|facing|from|towards|at )/i.test(site.address) ? ` (${site.address.charAt(0).toLowerCase()}${site.address.slice(1)})` : `, at ${site.address}`
-  s.push(`${site.name} is ${article} ${f} in ${place}${where}.`)
+  s.push(`${site.heading ?? site.name} is ${article} ${f} in ${place}${where}.`)
   if (venue) s.push(/mall|concourse|retail|shop/.test(venue) ? `It sits inside a shopping mall, where people are close to the point of purchase.`
     : /road|highway|outdoor|spectacular|billboard|bridge/.test(venue) ? `It faces road traffic, so drivers and passengers see it on their daily routes through ${site.areaName}.`
     : `It is ${/^[aeiou]/.test(venue) ? 'an' : 'a'} ${venue} site, seen by the people who use it every day.`)
@@ -71,7 +71,7 @@ export function siteOverview(site: PublicSite, description: string | null): stri
   if (site.audience?.reach || site.audience?.impressions) s.push(`Media-owner figures put its monthly ${[site.audience.reach ? `reach at ${site.audience.reach}` : null, site.audience.impressions ? `impressions at ${site.audience.impressions}` : null].filter(Boolean).join(' and ')}.`)
   const files = [sp?.videoFormats?.length ? sp.videoFormats.join(' or ') : null, sp?.imageFormats?.length ? sp.imageFormats.join(' or ') : null].filter(Boolean)
   if (files.length || sp?.leadTimeDays != null) s.push(`${files.length ? `Artwork is supplied as ${files.join(', or ')}` : 'Artwork is checked against the site specification'}${sp?.leadTimeDays != null ? `, and bookings need at least ${sp.leadTimeDays} days before the start date` : ''}.`)
-  s.push(`Moving Walls can plan ${site.name} together with other sites ${site.areaSlug === site.citySlug ? `across ${site.cityName}` : `in ${site.areaName} and across ${site.cityName}`}, check availability for your dates and report on delivery once the campaign is live.`)
+  s.push(`Moving Walls can plan ${site.heading ?? site.name} together with other sites ${site.areaSlug === site.citySlug ? `across ${site.cityName}` : `in ${site.areaName} and across ${site.cityName}`}, check availability for your dates and report on delivery once the campaign is live.`)
   return s.join(' ')
 }
 
