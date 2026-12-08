@@ -2,7 +2,7 @@
 //   npx -y tsx src/lib/inventory/normalize.check.ts
 import { SAMPLE_RECORDS, SAMPLE_LEVELS, FAMOUS_AREAS } from '../../data/inventory-sample'
 import { PLACE_PLANS } from '../../data/place-names'
-import { isPublishable, isTestRecord, trustedLevels, placementOf, needsPhoto, plausibleSize, toPublicSite, toSiteCard, areaPages, siteHasPage, parsePoint, assignAreas, distanceKm, AREA_MIN_SITES, weakAddress, mapCities } from './normalize'
+import { isPublishable, isTestRecord, trustedLevels, placementOf, needsPhoto, plausibleSize, toPublicSite, toSiteCard, areaPages, siteHasPage, parsePoint, assignAreas, distanceKm, AREA_MIN_SITES, weakAddress, mapCities, mapLevels, withMapLevels } from './normalize'
 import type { InventoryRecord, PublicSite } from './types'
 import { withPinState, pointKey } from './pinStates'
 import pinStatesFile from '../../data/pin-states-malaysia.json'
@@ -175,6 +175,21 @@ check(withPinState('singapore', known) === known && penKey.length > 0, 'other co
   check(at('a0').areaName === 'Pathum Wan' && at('f0').areaName === 'Geylang', 'the area is the next level down, without ALL CAPS')
   const tiny = mapCities(city(1.3, 103.8, 'Central', 'Tampines', 6, 's').concat(city(1.35, 103.9, 'East', 'Bedok', 6, 't')))
   check(tiny.every(s => s.citySlug === 'testland'), 'a city-sized country is one city')
+}
+
+// Levels from the map point's OpenStreetMap address (Dinesh's check, 8 Dec 2026).
+{
+  const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+  check(eq(mapLevels({ city: 'Bangkok', suburb: 'Phra Nakhon District', quarter: 'Wat Ratchabophit Subdistrict' }), ['Bangkok', 'Phra Nakhon', 'Wat Ratchabophit']), 'a city with no state is level 1, its districts level 2')
+  check(eq(mapLevels({ city: 'North Jakarta', suburb: 'Kelapa Gading' })?.slice(0, 2), ['Jakarta', 'Kelapa Gading']), 'North Jakarta is Jakarta')
+  check(eq(mapLevels({ region: 'Metro Manila', city: 'Taguig', city_district: 'District I', quarter: 'Fort Bonifacio' }), ['Metro Manila', 'Taguig', 'Fort Bonifacio']), 'Metro Manila: its cities are level 2, never "District I"')
+  check(mapLevels({ province: 'Chiang Mai Province', city: 'Nong Pa Khrang Subdistrict Municipality', county: 'Mueang Chiang Mai District' })?.[1] === 'Chiang Mai', 'a Thai subdistrict council is not the city')
+  check(mapLevels({ province: 'Nakhon Pathom Province', city: 'Nakhon Pathom City Municipality' })?.[0] === 'Nakhon Pathom', 'Province and Municipality are left off')
+  check(mapLevels({ city: 'กรุงเทพ' }) === null && mapLevels(null) === null, 'no Latin name or no parts: the API levels stay')
+  const rec = (id: string, lat: number, lng: number, parts: Record<string, string>) => ({ r: withMapLevels({ id, name: id, adminLevel0Name: 'Philippines', mapParts: parts } as unknown as InventoryRecord), s: { id, countryName: 'Philippines', cityName: '', citySlug: '', areaName: '', areaSlug: '', lat, lng } as unknown as PublicSite })
+  const visayas = mapCities([0, 1, 2, 3, 4, 5].map(i => rec(`c${i}`, 10.31 + i * 0.002, 123.89, { region: 'Central Visayas', city: i < 4 ? 'Cebu City' : 'Mandaue' })).concat([0, 1, 2, 3, 4, 5].map(i => rec(`m${i}`, 14.55 + i * 0.002, 121.02, { region: 'Metro Manila', city: i < 2 ? 'Makati' : i < 4 ? 'Taguig' : 'Pasig' }))))
+  check(visayas.filter(s => s.id.startsWith('m')).every(s => s.cityName === 'Metro Manila'), 'a region spread over several cities keeps its name')
+  check(visayas.filter(s => s.id.startsWith('c')).every(s => s.cityName === 'Cebu City'), 'a compact region mostly in one city is that city')
 }
 
 console.log(bad ? `\n${bad} FAILED` : '\nall passed')

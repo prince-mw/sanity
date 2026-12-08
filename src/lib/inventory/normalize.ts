@@ -653,6 +653,44 @@ const levelOf = (r: InventoryRecord, n: number) => {
   return same ? st?.[`adminLevel${n}Name`]?.trim() || null : null
 }
 
+/**
+ * The place levels OpenStreetMap gives for a site's map point (Dinesh, 8 Dec 2026: the API's levels
+ * put Singapore's regions beside its areas, BGC in Makati, Bekasi and Depok in Jakarta). Level 1 is
+ * the state or region; where there is none (Bangkok, Jakarta, Singapore are their own), the city
+ * itself, and its districts become level 2. Names that are not in Latin letters are skipped.
+ * Null when there are no parts: the API's levels stay.
+ */
+export function mapLevels(parts: Record<string, string> | null | undefined): [string | null, string | null, string | null] | null {
+  if (!parts) return null
+  const tidy = (v?: string) => {
+    if (!v || /[^\u0000-\u024f\u1e00-\u1eff\s\-–'’.,()]/.test(v)) return null
+    const t = v.replace(/^(?:special capital region of|daerah khusus ibukota|kota|kabupaten|mueang)\s+/i, '')
+      .replace(/\s+(?:city municipality|town municipality|subdistrict municipality|municipality|subdistrict|district|province|regency|region)$/i, '').trim()
+    // Not a place name: "District I", "Delineation of Pateros' Boundary Claim".
+    return t && !/^district\s+[ivx\d]+$|boundary|delineation/i.test(t) ? t : null
+  }
+  const first = (...ks: string[]) => ks.map(k => tidy(parts[k])).find(Boolean) ?? null
+  // A Thai "Subdistrict Municipality" is a council inside a district, not the city people search
+  // for: Chiang Mai's sites sit in "Nong Pa Khrang", whose district is Mueang Chiang Mai.
+  const city = ['city', 'municipality', 'county', 'town', 'village'].filter(k => !/subdistrict|tambon/i.test(parts[k] ?? '')).map(k => tidy(parts[k])).find(Boolean) ?? null
+  const district = first('suburb', 'quarter', 'city_district')
+  const state = first('state', 'province', 'region')
+  if (state) return [state, city, district ?? first('village', 'neighbourhood')]
+  // No state: the city is level 1 ("North Jakarta" → Jakarta), its districts level 2.
+  const stem = city?.replace(/^(?:north|south|east|west|central)\s+|\s+(?:utara|selatan|timur|barat|pusat)$/gi, '').trim() || null
+  return stem ? [stem, district ?? (stem !== city ? city : null), first('quarter', 'neighbourhood')] : null
+}
+
+/** The record with OpenStreetMap's levels in place of the API's, when it has them. */
+export function withMapLevels(r: InventoryRecord): InventoryRecord {
+  const m = mapLevels(r.mapParts)
+  if (!m?.[0]) return r
+  // mapRegion: level 1 is a state or region, not a city (mapCities may name a compact one after its city).
+  // A province (Thailand's) is itself the name people search for: never renamed.
+  const mapRegion = !r.mapParts?.province && ['state', 'region'].some(k => r.mapParts?.[k])
+  return { ...r, adminLevel1Name: m[0], adminLevel2Name: m[1], adminLevel3Name: m[2], stored: undefined, mapRegion } as InventoryRecord
+}
+
 export function mapCities(sites: { r: InventoryRecord; s: PublicSite }[], names: Record<string, string> = {}): PublicSite[] {
   if (!sites.length) return []
   const nameOf = (n: string | null) => (n ? tidyPlace(names[n.trim()] ?? n) : null)
@@ -680,7 +718,14 @@ export function mapCities(sites: { r: InventoryRecord; s: PublicSite }[], names:
     const region = nameOf(levelOf(list[0].r, 1))
     if (!key || !region) { loose.push(...list.map(x => ({ ...x, area: nameOf(levelOf(x.r, 2)) }))); continue }
     const g = build(key, region, list.map(x => ({ ...x, area: nameOf(levelOf(x.r, 2)) ?? nameOf(levelOf(x.r, 3)) })))
-    if (g.r80 <= CITY_KM) { groups.push(g); continue }
+    if (g.r80 <= CITY_KM) {
+      // A compact region whose sites are mostly in one city is that city ("Central Visayas" → Cebu City;
+      // Dinesh, 8 Dec 2026). Only a real region: Bangkok and Jakarta are cities with no state above them.
+      const top = (list.some(x => (x.r as { mapRegion?: boolean }).mapRegion) ? [...bucket(g.members.filter(m => m.area), m => m.area!).entries()] : [])
+        .sort((a, b) => b[1].length - a[1].length)[0]
+      groups.push(top && top[1].length * 2 >= list.length ? build(placeKey(top[0]), top[0], g.members) : g)
+      continue
+    }
     for (const [k2, sub] of bucket(list, x => placeKey(nameOf(levelOf(x.r, 2)) ?? ''))) {
       const place = nameOf(levelOf(sub[0].r, 2))
       const members = sub.map(x => ({ ...x, area: nameOf(levelOf(x.r, 3)) }))

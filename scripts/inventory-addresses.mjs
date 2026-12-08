@@ -65,7 +65,11 @@ const ISO_STATE = { 'MY-01': 'Johor', 'MY-02': 'Kedah', 'MY-03': 'Kelantan', 'MY
 const ALIASES = { penang: 'pulau pinang', terengganu: 'trengganu', malacca: 'melaka', 'wilayah persekutuan kuala lumpur': 'kuala lumpur', 'wilayah persekutuan putrajaya': 'putrajaya', 'wilayah persekutuan labuan': 'labuan' }
 const stateKey = s => { const t = (s ?? '').trim().toLowerCase(); return ALIASES[t] ?? t }
 
-const KEEP = ['house_number', 'road', 'pedestrian', 'highway', 'building', 'amenity', 'shop', 'tourism', 'railway', 'aeroway', 'suburb', 'neighbourhood', 'quarter', 'residential', 'city_district', 'city', 'town', 'village', 'municipality', 'county', 'postcode', 'state', 'ISO3166-2-lvl4']
+const KEEP = ['house_number', 'road', 'pedestrian', 'highway', 'building', 'amenity', 'shop', 'tourism', 'railway', 'aeroway', 'suburb', 'neighbourhood', 'quarter', 'residential', 'city_district', 'city', 'town', 'village', 'municipality', 'county', 'state_district', 'province', 'region', 'postcode', 'state', 'ISO3166-2-lvl4']
+// The parts that name places, attached to each record as `mapParts` for its city and area
+// (src/lib/inventory/normalize.ts mapLevels; Dinesh's check, 8 Dec 2026). Place names only.
+const PLACE_KEEP = ['suburb', 'quarter', 'city_district', 'city', 'town', 'village', 'municipality', 'county', 'state_district', 'province', 'region', 'state', 'ISO3166-2-lvl4']
+const placeParts = p => (p ? Object.fromEntries(PLACE_KEEP.filter(f => p[f] != null).map(f => [f, p[f]])) : null)
 const codeFile = slug => path.join(ROOT, 'src', 'data', `map-addresses-${slug}.json`)
 const readJson = f => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {})
 
@@ -118,8 +122,10 @@ export async function fillAddresses(slug, rows, { lookup = false, allPoints = fa
   }
   if (todo.length) fs.writeFileSync(file, JSON.stringify(cache))
   let found = 0
+  for (const r of rows) r.mapParts = placeParts(cache[keyOf(r)]?.parts) ?? r.mapParts ?? null
+  const wanted = new Set(want)
   for (const r of rows) {
-    const e = want.includes(r) ? cache[keyOf(r)] : null
+    const e = wanted.has(r) ? cache[keyOf(r)] : null
     // Not where OpenStreetMap and the API put the pin in different states: the KL / Selangor
     // border is on hold (Rif, 3 Dec 2026), so no address that names the other state.
     const osm = ISO_STATE[e?.parts?.['ISO3166-2-lvl4'] ?? ''], api = r.resolved?.adminLevel1Name
@@ -140,11 +146,17 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const pi = process.argv.indexOf('--points')
   const only = pi > 0 ? new Set(JSON.parse(fs.readFileSync(process.argv[pi + 1], 'utf8'))) : null
   const rows = only ? snap.records.filter(r => only.has(r.id)) : snap.records
-  const n = await fillAddresses(slug, rows, { lookup: true, allPoints: !!only })
+  // --places: no lookups, only attach the place parts already saved (for every record).
+  const placesOnly = process.argv.includes('--places')
+  const n = await fillAddresses(slug, placesOnly ? snap.records : rows, { lookup: !placesOnly, allPoints: !!only })
   // Re-read before writing: a pull may have replaced the snapshot meanwhile.
   const now = JSON.parse(fs.readFileSync(file, 'utf8'))
-  const byId = new Map(rows.map(r => [r.id, r.mapAddress]))
-  for (const r of now.records) r.mapAddress = byId.get(r.id) ?? r.mapAddress ?? null
+  const byId = new Map((placesOnly ? snap.records : rows).map(r => [r.id, r]))
+  for (const r of now.records) {
+    const d = byId.get(r.id)
+    r.mapAddress = d?.mapAddress ?? r.mapAddress ?? null
+    r.mapParts = d?.mapParts ?? r.mapParts ?? null
+  }
   fs.writeFileSync(file, JSON.stringify(now))
   console.log(`${slug}: ${n} sites have an address from the map pin`)
 }

@@ -31,6 +31,8 @@ export interface InventoryRecord {
   address?: string | null
   /** The address OpenStreetMap gives for the map point, when the API's is missing or only a town (scripts/inventory-addresses.mjs). */
   mapAddress?: string | null
+  /** OpenStreetMap's place names for the map point (scripts/inventory-addresses.mjs): state, city, district. */
+  mapParts?: Record<string, string> | null
   postalCode?: string | null
   /** WKT, e.g. "POINT(101.7123 3.1466)" — longitude first. */
   geoms?: string[] | null

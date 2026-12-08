@@ -9,7 +9,7 @@ import { SAMPLE_RECORDS, SAMPLE_LEVELS, FAMOUS_AREAS } from '@/data/inventory-sa
 import { CITY_GUIDE_DRAFTS } from '@/data/city-guide-drafts'
 import { COUNTRY_GUIDE_DRAFTS } from '@/data/country-guide-drafts'
 import { PLACE_PLANS, PLACE_NAMES } from '@/data/place-names'
-import { isPublishable, placementOf, defaultPins, isOutdoorRecord, needsPhoto, toPublicSite, areaPages, assignAreas, uniqueSlugs, placeOf, buildPlaceRules, mapCities, slugify, type AreaPage, type AreaAnchor, type PlaceRules } from './normalize'
+import { isPublishable, placementOf, defaultPins, isOutdoorRecord, needsPhoto, toPublicSite, areaPages, assignAreas, uniqueSlugs, placeOf, buildPlaceRules, mapCities, withMapLevels, slugify, type AreaPage, type AreaAnchor, type PlaceRules } from './normalize'
 import { withPinState } from './pinStates'
 import { countrySnapshot, snapshotIndex, snapshotVersion, englishNames } from './snapshot'
 import { listCorrections, correctionsStamp } from './corrections'
@@ -76,6 +76,9 @@ const placeRules = (countrySlug: string, kept: { r: InventoryRecord; s: PublicSi
 // result per country until its snapshot file changes.
 const normalised = new Map<string, { version: string; sites: PublicSite[] }>()
 
+/** Sites on one map point from which it counts as a shared (default) pin for areas. */
+export const SHARED_PIN_SITES = 10
+
 function countrySites(countrySlug: string, corrections: Correction[] = []): PublicSite[] {
   const version = `${snapshotVersion(countrySlug)}|${correctionsStamp(corrections)}|${Object.keys(englishNames(countrySlug)).length}`
   const key = `${countrySlug}:${inventoryEnabled()}`
@@ -114,8 +117,15 @@ function countrySites(countrySlug: string, corrections: Correction[] = []): Publ
   // Malaysia: its approved place plan. Every other country: cities by map point (mapCities), the
   // same rule for all; a place staff corrected keeps it.
   const locked = (r: InventoryRecord) => !!(r as { placeLocked?: boolean }).placeLocked
+  // One map point under many sites (taxi tops and other moving screens: 440 in Bangkok on two
+  // default pins) says the city, not the area: those sites are the city's, with no area of their own.
+  const perPoint = new Map<string, number>()
+  for (const { r } of kept) { const g = r.geoms?.[0]; if (g) perPoint.set(g, (perPoint.get(g) ?? 0) + 1) }
+  const sharedPin = (r: InventoryRecord) => (perPoint.get(r.geoms?.[0] ?? '') ?? 0) >= SHARED_PIN_SITES
+  const noArea = new Set(kept.filter(k => sharedPin(k.r)).map(k => k.r.id))
   const base = rules ? kept.map(({ r, s }) => placeOf(r, s, rules))
-    : snapshotIndex() ? [...kept.filter(k => locked(k.r)).map(k => k.s), ...mapCities(kept.filter(k => !locked(k.r)), PLACE_NAMES[countrySlug])]
+    : snapshotIndex() ? [...kept.filter(k => locked(k.r)).map(k => k.s), ...mapCities(kept.filter(k => !locked(k.r)).map(k => ({ r: withMapLevels(k.r), s: k.s })), PLACE_NAMES[countrySlug])
+      .map(s => (noArea.has(s.id) ? { ...s, areaName: s.cityName, areaSlug: s.citySlug } : s))]
     : kept.map(({ s }) => s)
   const byCity = new Map<string, PublicSite[]>()
   for (const s of base) byCity.set(s.citySlug, [...(byCity.get(s.citySlug) ?? []), s])
