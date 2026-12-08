@@ -12,6 +12,9 @@ import { periods, type RangeKey } from './ranges'
 // - Inbound / Outbound by lead source; deals take the type of the lead they were converted from.
 // - Everything is dated by the LEAD's created date: a period's deals are the deals from that period's leads.
 // - Every deal converted from a lead counts, with or without an amount.
+// - Sales also mark deals as marketing's by name ("… (Marketing)" or "Marketing lead - …"), e.g. a second deal with a
+//   company that first came in as a marketing lead, typed in directly rather than converted. These count as inbound
+//   too, dated by the deal's created date, with the form and market of an earlier marketing deal for the same account.
 // "Website / Webform" also holds event and list uploads and other leads the team files there, so only some
 // inbound leads are website form fills. A lead counts as a website form lead when its first CRM tag names a
 // website form (set by the Zoho Forms → CRM integration).
@@ -26,12 +29,16 @@ export const INBOUND_SOURCES = ['Website / Webform', 'Social Media', 'Content Do
 export const OUTBOUND_SOURCES = ['Prospecting Tools', 'Cold Call']
 
 export type Channel = 'Inbound' | 'Outbound' | 'Other'
+/** Deal names sales use to credit a deal to marketing */
+export const MARKETING_TAG = /\(\s*marketing\s*\)|^\s*marketing lead\b/i
 const channelOf = (source: string): Channel => (INBOUND_SOURCES.includes(source) ? 'Inbound' : OUTBOUND_SOURCES.includes(source) ? 'Outbound' : 'Other')
 
 export interface Deal {
   id: string
-  /** The CRM lead it was converted from */
+  /** The CRM lead it was converted from ('' for a deal only marked as marketing's by name) */
   leadId: string
+  /** Counted as a marketing deal because of its name */
+  tagged: boolean
   name: string
   stage: string
   created: string
@@ -121,22 +128,39 @@ const getBase = unstable_cache(
       return [r.Id, { date: isoDate(r['Created Time']), form, market: r['Operating Country'] || r.Country || 'Unknown', info: !form && info.ids.has(r.Id) }]
     }))
 
-    // Only deals converted from a lead, as in the Zoho report
+    // Deals converted from a lead, as in the Zoho report, plus deals sales marked as marketing's by name
     const deals: Deal[] = []
+    const tagged: Record<string, string>[] = []
     for (const r of dealRows) {
       const lead = leadChannel.get(r['Converted from Lead'])
-      if (!lead) continue
+      const marked = MARKETING_TAG.test(r['Deal Name'] || '')
+      if (!lead) {
+        if (marked) tagged.push(r)
+        continue
+      }
       const inbound = inboundById.get(r['Converted from Lead'])
       deals.push({
-        id: r.Id, leadId: r['Converted from Lead'], name: r['Deal Name'], stage: r.Stage, created: isoDate(r['Created Time']), closing: isoDate(r['Closing Date']),
-        amount: money(r.Amount), owner: r['Deal Owner Name'] || '', account: r['Account Name'] || '', channel: lead.channel,
+        id: r.Id, leadId: r['Converted from Lead'], tagged: marked && lead.channel !== 'Inbound', name: r['Deal Name'], stage: r.Stage, created: isoDate(r['Created Time']), closing: isoDate(r['Closing Date']),
+        amount: money(r.Amount), owner: r['Deal Owner Name'] || '', account: r['Account Name'] || '', channel: marked ? 'Inbound' : lead.channel,
         form: inbound?.form || '', info: !!inbound?.info, market: inbound?.market || '', leadDate: lead.date,
+      })
+    }
+    // A marked deal borrows the form and market of the account's earliest marketing deal
+    const byAccount = new Map<string, Deal>()
+    for (const d of [...deals].sort((a, b) => a.leadDate.localeCompare(b.leadDate))) if (d.channel === 'Inbound' && d.account && !byAccount.has(d.account)) byAccount.set(d.account, d)
+    for (const r of tagged) {
+      const created = isoDate(r['Created Time'])
+      const first = byAccount.get(r['Account Name'] || '')
+      deals.push({
+        id: r.Id, leadId: '', tagged: true, name: r['Deal Name'], stage: r.Stage, created, closing: isoDate(r['Closing Date']),
+        amount: money(r.Amount), owner: r['Deal Owner Name'] || '', account: r['Account Name'] || '', channel: 'Inbound',
+        form: first?.form || '', info: !!first?.info, market: first?.market || '', leadDate: created,
       })
     }
     const matched = [...info.ids].filter((id) => leadChannel.has(id)).length
     return { daily, inbound: [...inboundById.values()], deals, infoSheet: { status: info.status, listed: info.ids.size, matched } }
   },
-  ['internal-insights-zoho-crm', 'b4'],
+  ['internal-insights-zoho-crm', 'b5'],
   { revalidate: 6 * 60 * 60, tags: ['internal-insights'] },
 )
 
@@ -167,7 +191,7 @@ export interface LeadsDashboard {
 }
 
 const CLOSED = /closed/i
-/** Every deal in base.deals came from a lead; kept as one place to change the rule */
+/** Every deal in base.deals counts (converted from a lead, or marked as marketing's); kept as one place to change the rule */
 const counts = (_d: Deal) => true
 const isWon = (d: Deal) => /closed won/i.test(d.stage)
 const STAGE_ORDER = ['Discovery', 'Qualification', 'Proposal', 'Negotiation', 'Stalled', 'Closed Won', 'Closed Lost']
@@ -259,7 +283,7 @@ async function build(range: RangeKey): Promise<LeadsDashboard> {
 }
 
 // Bump when the calculation changes so cached results are rebuilt
-const CACHE_VERSION = 'l6'
+const CACHE_VERSION = 'l7'
 
 export const getLeadsDashboard = (range: RangeKey) =>
   unstable_cache(() => build(range), ['internal-insights-leads', CACHE_VERSION, range], { revalidate: 6 * 60 * 60, tags: ['internal-insights'] })()

@@ -13,7 +13,7 @@ import type { Dashboard } from './data'
 // - A deal's region comes from Country of Execution, else Country of Origin, else its sales territory.
 // - Test deals and single deals worth more than half their region's yearly target are left out of the
 //   totals and listed for checking.
-// - "From marketing" = deals converted from an inbound lead (the deals' own Lead Source field is empty).
+// - "From marketing" = deals converted from an inbound lead (the deals' own Lead Source field is empty), or named "(Marketing)" by sales.
 
 const TARGETS_TABLE = '2553974000072206020'
 const DEALS_TABLE = '2553974000069802853'
@@ -202,7 +202,7 @@ const build = unstable_cache(
       targetsNote: targets.find((t) => /^note/i.test(t['Region / Country'] || ''))?.['Region / Country'] || '',
     }
   },
-  ['internal-insights-pipeline', 'p2'],
+  ['internal-insights-pipeline', 'p3'],
   { revalidate: 6 * 60 * 60, tags: ['internal-insights'] },
 )
 

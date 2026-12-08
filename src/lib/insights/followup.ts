@@ -79,6 +79,7 @@ const getFollowupBase = unstable_cache(
     for (const r of inboundRows) if (r['Lead Owner'] && r['Lead Owner Name']) userName.set(r['Lead Owner'], r['Lead Owner Name'])
     const dealByLead = new Map<string, { value: number; stage: string }>()
     for (const d of deals) {
+      if (!d.leadId) continue
       const cur = dealByLead.get(d.leadId)
       dealByLead.set(d.leadId, { value: (cur?.value || 0) + d.amount, stage: cur?.stage || d.stage })
     }
@@ -122,7 +123,7 @@ const getFollowupBase = unstable_cache(
     }
     return { enquiries, formUser: userName.get(formUserId) || 'the website-form integration', outbound, since }
   },
-  ['internal-insights-followup-base', 'f1'],
+  ['internal-insights-followup-base', 'f2'],
   { revalidate: 6 * 60 * 60, tags: ['internal-insights'] },
 )
 
@@ -236,7 +237,7 @@ async function build(range: RangeKey): Promise<FollowupDashboard> {
 }
 
 // Bump when the calculation changes so cached results are rebuilt
-const CACHE_VERSION = 'fd2'
+const CACHE_VERSION = 'fd3'
 
 export const getFollowupDashboard = (range: RangeKey) =>
   unstable_cache(() => build(range), ['internal-insights-followup', CACHE_VERSION, range], { revalidate: 6 * 60 * 60, tags: ['internal-insights'] })()

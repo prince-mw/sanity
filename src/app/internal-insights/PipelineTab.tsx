@@ -119,7 +119,7 @@ export default function PipelineTab({ data, warning = '' }: { data: PipelineDash
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-gray-500">On track = expected at least 90% of target · At risk = 60–90% · Behind = under 60%. &ldquo;From marketing&rdquo; = won and open deals that came from an inbound lead (website, social or a download), as on the Leads &amp; Deals tab. Location-page leads and visits are for {data.year} so far, from that region&apos;s country and city pages (homepage and contact-page leads aren&apos;t tied to a region).</p>
+        <p className="mt-2 text-xs text-gray-500">On track = expected at least 90% of target · At risk = 60–90% · Behind = under 60%. &ldquo;From marketing&rdquo; = won and open deals that came from an inbound lead (website, social or a download) or that sales named &ldquo;(Marketing)&rdquo;, as on the Leads &amp; Deals tab. Location-page leads and visits are for {data.year} so far, from that region&apos;s country and city pages (homepage and contact-page leads aren&apos;t tied to a region).</p>
       </section>
 
       {/* Where marketing can help */}
