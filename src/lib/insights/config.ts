@@ -2,7 +2,7 @@ import 'server-only'
 
 // Where the dashboard's settings come from, in order:
 // 1. Environment variables (INSIGHTS_PASSWORD, GOOGLE_SA_KEY_B64, GA4_PROPERTY_ID, GSC_SITE_URL, ZOHO_ANALYTICS_*,
-//    INSIGHTS_GOOGLE_CLIENT_ID / _SECRET, INSIGHTS_PIPELINE_VIEWERS = comma-separated emails, GOOGLE_ADS_SHEET_ID, INFO_LEADS_SHEET_ID)
+//    INSIGHTS_GOOGLE_CLIENT_ID / _SECRET, ZOHO_CRM_REFRESH_TOKEN, INSIGHTS_PIPELINE_VIEWERS = comma-separated emails, GOOGLE_ADS_SHEET_ID, INFO_LEADS_SHEET_ID)
 // 2. The private Sanity document `secrets.internalInsights`. Documents whose _id contains a dot
 //    are not readable by the public API; the server reads it with its existing Sanity token.
 
@@ -25,6 +25,8 @@ export interface InsightsConfig {
   aiVisibilitySheetId: string | null
   /** Zoho CRM org path (e.g. "org123…") for links to CRM lead records (Leads & Deals tab); Sanity only */
   zohoCrmOrg: string | null
+  /** Read-only Zoho CRM refresh token (leads/deals/emails/coql/users READ), same Self Client as zohoAnalytics; CRM emails for the Sales follow-up SLA */
+  zohoCrmRefreshToken: string | null
 }
 
 export interface GoogleOAuthConfig { clientId: string; clientSecret: string; allowedDomain: string }
@@ -39,7 +41,7 @@ async function fromSanity(): Promise<Partial<InsightsConfig>> {
   if (!token) return {}
   const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'u10im6di'
   const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production'
-  const query = encodeURIComponent('*[_id == "secrets.internalInsights"][0]{password, ga4PropertyId, gscSiteUrl, googleServiceAccount, zohoAnalytics, googleOAuth, pipelineViewers, googleAdsSheetId, infoLeadsSheetId, aiVisibilitySheetId, zohoCrmOrg}')
+  const query = encodeURIComponent('*[_id == "secrets.internalInsights"][0]{password, ga4PropertyId, gscSiteUrl, googleServiceAccount, zohoAnalytics, googleOAuth, pipelineViewers, googleAdsSheetId, infoLeadsSheetId, aiVisibilitySheetId, zohoCrmOrg, zohoCrmRefreshToken}')
   try {
     const res = await fetch(`https://${projectId}.api.sanity.io/v2024-01-01/data/query/${dataset}?query=${query}`, {
       headers: { authorization: `Bearer ${token}` },
@@ -59,6 +61,7 @@ async function fromSanity(): Promise<Partial<InsightsConfig>> {
       infoLeadsSheetId: doc.infoLeadsSheetId || null,
       aiVisibilitySheetId: doc.aiVisibilitySheetId || null,
       zohoCrmOrg: doc.zohoCrmOrg || null,
+      zohoCrmRefreshToken: doc.zohoCrmRefreshToken || null,
     }
   } catch {
     return {}
@@ -103,6 +106,7 @@ export async function getInsightsConfig(): Promise<InsightsConfig> {
     infoLeadsSheetId: process.env.INFO_LEADS_SHEET_ID || sanity.infoLeadsSheetId || null,
     aiVisibilitySheetId: process.env.AI_VISIBILITY_SHEET_ID || sanity.aiVisibilitySheetId || null,
     zohoCrmOrg: sanity.zohoCrmOrg || null,
+    zohoCrmRefreshToken: process.env.ZOHO_CRM_REFRESH_TOKEN || sanity.zohoCrmRefreshToken || null,
   }
   cached = { value, at: Date.now() }
   return value

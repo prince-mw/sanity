@@ -7,6 +7,8 @@ import { Delta, Details, Kpi, TH, THR, fmtDate, nf, pct, usd, LocalTime, Refresh
 import LeadCards from './LeadCards'
 import FollowupSection from './FollowupSection'
 import type { FollowupDashboard } from '@/lib/insights/followup'
+import ReplyTimesSection from './ReplyTimesSection'
+import type { EmailSla } from '@/lib/insights/crmEmails'
 
 const STAGE_STYLE: Record<string, string> = {
   'Closed Won': 'bg-emerald-100 text-emerald-800',
@@ -80,7 +82,7 @@ const PartHeader = ({ id, n, title, sub }: { id: string; n: number; title: strin
   </header>
 )
 
-export default function LeadsTab({ data, followup, websiteLeads }: { data: LeadsDashboard; followup: FollowupDashboard | null; websiteLeads: LeadSource[] | null }) {
+export default function LeadsTab({ data, followup, emails, websiteLeads }: { data: LeadsDashboard; followup: FollowupDashboard | null; emails: EmailSla | null; websiteLeads: LeadSource[] | null }) {
   const { current: c, previous: p } = data
   const other = c.Other
   const monthLabel = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })
@@ -237,12 +239,15 @@ export default function LeadsTab({ data, followup, websiteLeads }: { data: Leads
       </section>
 
       <div className="mt-14">
-        <PartHeader id="part-followup" n={2} title="Sales follow-up" sub="For marketing and sales leads: what happened to each website and info@ enquiry after it reached the CRM — owner, status, deals, and the ones that need attention." />
+        <PartHeader id="part-followup" n={2} title="Sales follow-up" sub="For marketing and sales leads: what happened to each website and info@ enquiry after it reached the CRM — reply times, owner, status, deals, and the ones that need attention." />
+        {emails && <ReplyTimesSection data={emails} crmLeadUrl={followup?.crmLeadUrl ?? null} />}
         {followup ? <FollowupSection data={followup} /> : <p className="mb-8 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">The Sales follow-up section could not be loaded at the last refresh.</p>}
         <section className="mt-6 rounded-2xl border border-gray-200 bg-white p-5">
           <h2 className="font-semibold text-gray-900 mb-2">How the follow-up numbers work</h2>
           <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-600">
-          <li><strong>Enquiries</strong> = website form and info@ email enquiries (not event or list uploads). <strong>Owner updated</strong> = the lead&apos;s owner is someone other than the user that created it (the website-form integration, or the marketer who added an info@ lead). Sales often reply without changing the owner, so this measures CRM upkeep, not follow-up. Zoho Analytics only has each lead&apos;s current owner and status; who replied and when (the 23-hour SLA, and follow-up after a prospect replies) is in the CRM&apos;s emails and timeline and comes in the next phase. Many leads keep the status &ldquo;Pre-Qualified&rdquo; even after a reply, so &ldquo;no status update&rdquo; means the CRM wasn&apos;t updated, not that nobody replied.</li>
+          <li><strong>Enquiries</strong> = website form and info@ email enquiries (not event or list uploads). <strong>Owner updated</strong> = the lead&apos;s owner is someone other than the user that created it (the website-form integration, or the marketer who added an info@ lead). Sales often reply without changing the owner, so this measures CRM upkeep, not follow-up. Zoho Analytics only has each lead&apos;s current owner and status; who replied and when comes from the CRM&apos;s emails (see the reply-time notes below). Many leads keep the status &ldquo;Pre-Qualified&rdquo; even after a reply, so &ldquo;no status update&rdquo; means the CRM wasn&apos;t updated, not that nobody replied.</li>
+            <li><strong>Reply times</strong> come from the emails on each lead in the CRM (read-only; only the time, sender and whether we sent or received it, never the content). 23 hours are counted Monday to Friday in India time, so Saturday and Sunday don&apos;t count. Any Moving Walls person&apos;s email counts as the reply, Sales or Marketing. Emails sent up to 3 days before the lead was added count too (info@ enquiries are often answered before they go into the CRM); anything in the first minute is treated as an automatic acknowledgement. When the customer writes back, our next email is due within 23 working hours too. Junk leads are left out.</li>
+            <li>Only emails from mailboxes connected to the CRM show up, so a reply sent from a mailbox that isn&apos;t connected (or by phone or WhatsApp) shows as &ldquo;no reply&rdquo;. Once a lead becomes a deal, later emails usually sit on the contact or deal, so a converted lead&apos;s email trail may stop early. Enquiries from 1 May 2026 are checked; new ones appear after the daily Zoho Analytics sync (3 am India time).</li>
             <li>&ldquo;Closed (junk / lost)&rdquo; counts leads marked Junk Lead, Not Qualified or Lost Lead in the CRM, not won deals. &ldquo;Deals&rdquo; counts deals at any stage.</li>
           </ul>
         </section>

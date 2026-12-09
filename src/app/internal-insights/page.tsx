@@ -25,6 +25,7 @@ import { getBlogAudit } from '@/lib/insights/blogAudit'
 import BlogTab from './BlogTab'
 import { getLeadsDashboard } from '@/lib/insights/leads'
 import { getFollowupDashboard } from '@/lib/insights/followup'
+import { getEmailSla } from '@/lib/insights/crmEmails'
 import LeadsTab from './LeadsTab'
 import OverviewTab from './OverviewTab'
 import { getAiVisibilityDashboard } from '@/lib/insights/aiVisibility'
@@ -97,11 +98,12 @@ async function LeadsSection({ range }: { range: RangeKey }) {
     // The follow-up section reuses the deals loaded for the tab, so it runs after it (Zoho rate-limits bursts);
     // the tab still loads without it
     const data = await getLeadsDashboard(range)
-    const [followup, site] = await Promise.all([
+    const [followup, site, emails] = await Promise.all([
       getFollowupDashboard(range).catch((e) => { console.error('[insights] follow-up:', e); return null }),
       getDashboard(range).catch(() => null),
+      getEmailSla(range).catch((e) => { console.error('[insights] CRM emails:', e); return null }),
     ])
-    return <LeadsTab data={data} followup={followup} websiteLeads={site?.leadSources ?? null} />
+    return <LeadsTab data={data} followup={followup} emails={emails} websiteLeads={site?.leadSources ?? null} />
   } catch (err) {
     return <Message title="Could not load lead and deal data from Zoho Analytics." detail={err instanceof Error ? err.message : String(err)} />
   }

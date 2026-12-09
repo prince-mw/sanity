@@ -22,10 +22,10 @@ export default function FollowupSection({ data }: { data: FollowupDashboard }) {
 
   return (
     <section className="mb-10" aria-labelledby="followup">
-      <h3 id="followup" className="text-lg font-bold text-[#062068] mb-1">What happened to marketing enquiries</h3>
+      <h3 id="followup" className="text-lg font-bold text-[#062068] mb-1">Where enquiries stand in the CRM</h3>
       <p className="text-sm text-gray-500 mb-4">
         Website form and info@ email enquiries in this period (event and list uploads left out): who owns them in the CRM, their CRM status and whether they became a deal.
-        Reply times (the 23-hour SLA) and handover times come next, once the CRM emails can be read.
+        Reply times are in the section above.
       </p>
 
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4 mb-6">
@@ -85,9 +85,9 @@ export default function FollowupSection({ data }: { data: FollowupDashboard }) {
       </div>
 
       <div className="mb-6 rounded-2xl border border-gray-200 bg-white p-5">
-        <h3 className="text-lg font-bold text-[#062068] mb-1">Needs attention now</h3>
+        <h3 className="text-lg font-bold text-[#062068] mb-1">CRM upkeep: needs attention</h3>
         <p className="text-sm text-gray-500 mb-3">
-          Open enquiries (not a deal, not closed) that match a rule today. Draft rules, to be confirmed: still &ldquo;Pre-Qualified&rdquo; / &ldquo;New Lead&rdquo; after 7 days; contacted or qualified but no deal after 30 days; owner still the user that created the lead after 1 day. Enquiries older than 60 days (180 for contacted/qualified) are left out. These show what the CRM records; whether Sales actually replied on time needs the CRM emails (next phase).
+          Open enquiries (not a deal, not closed) that match a rule today. Draft rules, to be confirmed: still &ldquo;Pre-Qualified&rdquo; / &ldquo;New Lead&rdquo; after 7 days; contacted or qualified but no deal after 30 days; owner still the user that created the lead after 1 day. Enquiries older than 60 days (180 for contacted/qualified) are left out. These are about keeping the CRM up to date; whether we replied on time is in the reply-times section above.
         </p>
         <div className="flex flex-wrap gap-2 mb-3" role="group" aria-label="Filter by reason">
           <button type="button" onClick={() => setReason('all')} aria-pressed={reason === 'all'} className={`rounded-full px-3 py-1 text-xs font-semibold border ${reason === 'all' ? 'bg-[#062068] text-white border-[#062068]' : 'bg-white text-gray-700 border-gray-300'}`}>All · {nf(data.attention.length)}</button>

@@ -30,9 +30,11 @@ const groupOf = (status: string, converted: boolean): FollowupGroup =>
     : status === 'Contacted' ? 'Contacted'
     : 'No status update'
 
-interface Enquiry {
+export interface Enquiry {
   id: string
   date: string
+  /** Exact created time (ms) */
+  createdAt: number
   name: string
   company: string
   market: string
@@ -45,6 +47,17 @@ interface Enquiry {
   group: FollowupGroup
   dealValue: number
   dealStage: string
+  /** Closed Lost deals: the CRM's Reason For Loss */
+  lossReason: string
+}
+
+/** "dd/MM/yyyy hh:mm AM" (Zoho Analytics shows times in Malaysia/Singapore time, UTC+8; checked against the CRM) → ms */
+export function zohoTime(s: string): number {
+  const m = (s || '').match(/(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AP]M)?)?/i)
+  if (!m) return NaN
+  let h = Number(m[4] || 0)
+  if (m[7]) h = (h % 12) + (/p/i.test(m[7]) ? 12 : 0)
+  return Date.parse(`${m[3]}-${m[2]}-${m[1]}T${String(h).padStart(2, '0')}:${m[5] || '00'}:${m[6] || '00'}+08:00`)
 }
 
 interface FollowupBase {
@@ -59,7 +72,7 @@ interface FollowupBase {
 /** Two calendar years back, enough for "this year vs last year" and the 12-month table */
 const sinceDate = () => `${new Date().getUTCFullYear() - 2}-01-01`
 
-const getFollowupBase = unstable_cache(
+export const getFollowupBase = unstable_cache(
   async (): Promise<FollowupBase> => {
     const since = sinceDate()
     const quote = (xs: string[]) => xs.map((s) => `'${s}'`).join(',')
@@ -77,11 +90,11 @@ const getFollowupBase = unstable_cache(
 
     const userName = new Map<string, string>()
     for (const r of inboundRows) if (r['Lead Owner'] && r['Lead Owner Name']) userName.set(r['Lead Owner'], r['Lead Owner Name'])
-    const dealByLead = new Map<string, { value: number; stage: string }>()
+    const dealByLead = new Map<string, { value: number; stage: string; loss: string }>()
     for (const d of deals) {
       if (!d.leadId) continue
       const cur = dealByLead.get(d.leadId)
-      dealByLead.set(d.leadId, { value: (cur?.value || 0) + d.amount, stage: cur?.stage || d.stage })
+      dealByLead.set(d.leadId, { value: (cur?.value || 0) + d.amount, stage: cur?.stage || d.stage, loss: cur?.loss || d.lossReason })
     }
 
     // The integration user = whoever created the most website-form leads
@@ -98,11 +111,11 @@ const getFollowupBase = unstable_cache(
       const deal = dealByLead.get(r.Id)
       const converted = r['Is Converted'] === 'Yes' || !!deal
       enquiries.push({
-        id: r.Id, date, name: r['Full Name'] || '', company: r.Company || '', market: r['Operating Country'] || r.Country || 'Unknown', form,
+        id: r.Id, date, createdAt: zohoTime(r['Created Time']), name: r['Full Name'] || '', company: r.Company || '', market: r['Operating Country'] || r.Country || 'Unknown', form,
         owner: r['Lead Owner Name'] || 'No owner', creator: userName.get(r['Created By']) || 'Another user',
         handedOver: !!r['Lead Owner'] && r['Lead Owner'] !== r['Created By'],
         status: r['Lead Status'] || '', group: groupOf(r['Lead Status'] || '', converted),
-        dealValue: deal?.value || 0, dealStage: deal?.stage || '',
+        dealValue: deal?.value || 0, dealStage: deal?.stage || '', lossReason: deal?.loss || '',
       })
     }
 
@@ -123,7 +136,7 @@ const getFollowupBase = unstable_cache(
     }
     return { enquiries, formUser: userName.get(formUserId) || 'the website-form integration', outbound, since }
   },
-  ['internal-insights-followup-base', 'f2'],
+  ['internal-insights-followup-base', 'f3'],
   { revalidate: 6 * 60 * 60, tags: ['internal-insights', CRM_TAG] },
 )
 

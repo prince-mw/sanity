@@ -56,6 +56,8 @@ export interface Deal {
   info: boolean
   market: string
   leadDate: string
+  /** Closed Lost deals: the CRM's Reason For Loss (plus its 'other' detail) */
+  lossReason: string
 }
 
 interface Base {
@@ -96,6 +98,7 @@ export const isoDate = (s: string) => {
   const m = (s || '').match(/(\d{2})\/(\d{2})\/(\d{4})/)
   return m ? `${m[3]}-${m[2]}-${m[1]}` : ''
 }
+const lossOf = (r: Record<string, string>) => [r['Reason For Loss'], r['Other Reason for Loss']].filter((x) => x && x !== 'Other').join(': ') || r['Reason For Loss'] || ''
 const money = (s: string) => Number(String(s || '').replace(/[^0-9.-]/g, '')) || 0
 /** The website form from the lead's first CRM tag, or '' when it didn't come through one (uploads, MW Science, events) */
 export const formOf = (tag: string) => {
@@ -112,7 +115,7 @@ const getBase = unstable_cache(
       columns: ['Id', 'Created Time', 'Tag', 'Operating Country', 'Country'],
     })
     const dealRows = await zohoTableRows(DEALS_TABLE, {
-      columns: ['Id', 'Deal Name', 'Stage', 'Created Time', 'Closing Date', 'Amount', 'Deal Owner Name', 'Account Name', 'Converted from Lead'],
+      columns: ['Id', 'Deal Name', 'Stage', 'Created Time', 'Closing Date', 'Amount', 'Deal Owner Name', 'Account Name', 'Converted from Lead', 'Reason For Loss', 'Other Reason for Loss'],
     })
     const info = await infoLeadIds()
 
@@ -145,7 +148,7 @@ const getBase = unstable_cache(
       deals.push({
         id: r.Id, leadId: r['Converted from Lead'], tagged: marked && lead.channel !== 'Inbound', name: r['Deal Name'], stage: r.Stage, created: isoDate(r['Created Time']), closing: isoDate(r['Closing Date']),
         amount: money(r.Amount), owner: r['Deal Owner Name'] || '', account: r['Account Name'] || '', channel: marked ? 'Inbound' : lead.channel,
-        form: inbound?.form || '', info: !!inbound?.info, market: inbound?.market || '', leadDate: lead.date,
+        form: inbound?.form || '', info: !!inbound?.info, market: inbound?.market || '', leadDate: lead.date, lossReason: lossOf(r),
       })
     }
     // A marked deal borrows the form and market of the account's earliest marketing deal
@@ -157,13 +160,13 @@ const getBase = unstable_cache(
       deals.push({
         id: r.Id, leadId: '', tagged: true, name: r['Deal Name'], stage: r.Stage, created, closing: isoDate(r['Closing Date']),
         amount: money(r.Amount), owner: r['Deal Owner Name'] || '', account: r['Account Name'] || '', channel: 'Inbound',
-        form: first?.form || '', info: !!first?.info, market: first?.market || '', leadDate: created,
+        form: first?.form || '', info: !!first?.info, market: first?.market || '', leadDate: created, lossReason: lossOf(r),
       })
     }
     const matched = [...info.ids].filter((id) => leadChannel.has(id)).length
     return { daily, inbound: [...inboundById.values()], deals, infoSheet: { status: info.status, listed: info.ids.size, matched } }
   },
-  ['internal-insights-zoho-crm', 'b5'],
+  ['internal-insights-zoho-crm', 'b6'],
   { revalidate: 6 * 60 * 60, tags: ['internal-insights', CRM_TAG] },
 )
 
@@ -286,7 +289,7 @@ async function build(range: RangeKey): Promise<LeadsDashboard> {
 }
 
 // Bump when the calculation changes so cached results are rebuilt
-const CACHE_VERSION = 'l7'
+const CACHE_VERSION = 'l8'
 
 export const getLeadsDashboard = (range: RangeKey) =>
   unstable_cache(() => build(range), ['internal-insights-leads', CACHE_VERSION, range], { revalidate: 6 * 60 * 60, tags: ['internal-insights', CRM_TAG] })()
