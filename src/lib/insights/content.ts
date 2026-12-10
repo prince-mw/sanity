@@ -98,7 +98,10 @@ const contentFilter = (field: string) => ({
 const leadFilter = { filter: { fieldName: 'eventName', stringFilter: { matchType: 'BEGINS_WITH', value: 'generate_lead' } } }
 // Ebook downloads: the Zoho form opens in a popup and GA4 records its page views, so no custom events are needed.
 // Opened = a view of the form; downloaded = a view of its Zoho "thankyou" page after submitting (only for forms set
-// to show that page). The old download_* events were removed in Oct 2026 (GA4 event limit) and count only before then.
+// to show that page). The download_* GA4 events (sent by GTM, GTM-W8SDQPG) are still live — and since 10 Dec 2026 more
+// ebook forms send them from GTM inside the Zoho form — so they would double-count the thank-you-page downloads. They are
+// counted only before LEGACY_DOWNLOADS_UNTIL, when the thank-you pages weren't tracked yet.
+const LEGACY_DOWNLOADS_UNTIL = '2026-10-31'
 const zohoPageViews = {
   andGroup: {
     expressions: [
@@ -149,7 +152,15 @@ async function website(start: string, end: string) {
     // Enquiries: each lead event with the page its form was sent from (the form URL's referrername, on every form since
     // 29 Oct 2026) and the visit's landing page (for older leads without it)
     ga4Report({ dateRanges, dimensions: [{ name: 'landingPage' }, { name: 'pageLocation' }], metrics: [{ name: 'eventCount' }], dimensionFilter: leadFilter, limit: 100000 }),
-    ga4Report({ dateRanges, dimensions: [{ name: 'eventName' }], metrics: [{ name: 'eventCount' }], dimensionFilter: { filter: { fieldName: 'eventName', stringFilter: { matchType: 'BEGINS_WITH', value: 'download_' } } } }),
+    // Older download_* events: only the part of the period before 1 Nov 2026 (see LEGACY_DOWNLOADS_UNTIL)
+    start > LEGACY_DOWNLOADS_UNTIL
+      ? Promise.resolve([] as Awaited<ReturnType<typeof ga4Report>>)
+      : ga4Report({
+          dateRanges: [{ startDate: start, endDate: end < LEGACY_DOWNLOADS_UNTIL ? end : LEGACY_DOWNLOADS_UNTIL }],
+          dimensions: [{ name: 'eventName' }],
+          metrics: [{ name: 'eventCount' }],
+          dimensionFilter: { filter: { fieldName: 'eventName', stringFilter: { matchType: 'BEGINS_WITH', value: 'download_' } } },
+        }),
     ga4Report({ dateRanges, dimensions: [{ name: 'pagePath' }], metrics: [{ name: 'eventCount' }], dimensionFilter: zohoPageViews, limit: 5000 }),
   ])
   const forms = new Map<string, { opened: number; downloaded: number }>()
@@ -316,7 +327,7 @@ async function build(range: RangeKey): Promise<ContentDashboard> {
     }
   }
   if (web.legacyDownloads || prevWeb.legacyDownloads) {
-    ebookRows.set('legacy', { name: 'Older download events (removed Oct 2026)', path: '', opened: 0, downloaded: web.legacyDownloads, prevOpened: 0, prevDownloaded: prevWeb.legacyDownloads })
+    ebookRows.set('legacy', { name: 'Older download events (before Nov 2026)', path: '', opened: 0, downloaded: web.legacyDownloads, prevOpened: 0, prevDownloaded: prevWeb.legacyDownloads })
   }
   const ebooks = [...ebookRows.values()].sort((a, b) => b.opened - a.opened || b.downloaded - a.downloaded || b.prevOpened - a.prevOpened)
   const ebookTotal = (k: 'opened' | 'downloaded' | 'prevOpened' | 'prevDownloaded') => ebooks.reduce((n, e) => n + e[k], 0)
@@ -385,7 +396,7 @@ async function build(range: RangeKey): Promise<ContentDashboard> {
 }
 
 // Bump when the calculation changes so cached results are rebuilt
-const CACHE_VERSION = 'k7'
+const CACHE_VERSION = 'k8'
 
 export const getContentDashboard = (range: RangeKey) =>
   unstable_cache(() => build(range), ['internal-insights-content', CACHE_VERSION, range], { revalidate: 6 * 60 * 60, tags: ['internal-insights'] })()
