@@ -14,6 +14,7 @@ import { ModelsSection } from './_components/ModelsSection';
 import { WhyUsSection } from './_components/WhyUsSection';
 import { BriefSection } from './_components/BriefSection';
 import { QuizSection } from './_components/QuizSection';
+import { BridgingLinkSection } from './_components/BridgingLinkSection';
 
 export default function URLToIRLClient() {
   return (
@@ -32,6 +33,8 @@ export default function URLToIRLClient() {
       <ModelsSection />
       <WhyUsSection />
       <BriefSection />
+      {/* Companion page under MW Science */}
+      <BridgingLinkSection />
     </div>
   );
 }

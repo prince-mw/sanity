@@ -461,7 +461,13 @@ export default function MWScienceClient({ product }: { product?: SanityProduct |
         {/* Full-width bar under the text and photo. The full story and proof live on the
             URL2IRL Insights Report page; its figures stay there (the MW Science copy brief
             keeps Reindex study numbers off this page). */}
-        <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 md:px-8 py-8 flex justify-center">
+        <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 md:px-8 py-8 flex flex-wrap justify-center gap-3">
+          <Link
+            href="/mw-science/url2irl"
+            className={`inline-flex items-center justify-center px-6 py-3.5 rounded-full border border-[#1A2B5F] text-[#1A2B5F] ${T.labelLg} transition-all duration-150 hover:bg-[#1A2B5F] hover:text-white hover:-translate-y-0.5 active:scale-95`}
+          >
+            {tr('Bridging the Feed and the Street')}
+          </Link>
           <Link href="/url-to-irl#get-the-report" className={`${BTN_PRIMARY} ${T.labelLg}`}>
             <span>{tr('Get the URL2IRL Insights Report')}</span>
           </Link>

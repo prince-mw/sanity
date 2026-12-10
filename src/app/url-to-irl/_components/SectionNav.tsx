@@ -17,7 +17,8 @@ export const NAV_ITEMS = [
 // CSS `position: sticky` can't work on this site: globals.css sets overflow-x:hidden on both
 // html and body, which makes body the scroll container. So the bar pins itself with
 // position:fixed once its slot reaches the bottom of the fixed site header.
-export const SectionNav: React.FC = () => {
+// Also used by /mw-science/url2irl with its own section list.
+export const SectionNav: React.FC<{ items?: { id: string; label: string }[] }> = ({ items = NAV_ITEMS }) => {
   const [active, setActive] = useState<string>('');
   const [progress, setProgress] = useState(0);
   const [pinned, setPinned] = useState(false);
@@ -27,7 +28,7 @@ export const SectionNav: React.FC = () => {
   const listRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
-    const sections = NAV_ITEMS.map((n) => document.getElementById(n.id)).filter(Boolean) as HTMLElement[];
+    const sections = items.map((n) => document.getElementById(n.id)).filter(Boolean) as HTMLElement[];
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
@@ -53,7 +54,7 @@ export const SectionNav: React.FC = () => {
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
     };
-  }, []);
+  }, [items]);
 
   // Keep the active tab visible inside the horizontally scrolling bar on small screens.
   useEffect(() => {
@@ -71,7 +72,7 @@ export const SectionNav: React.FC = () => {
       >
         <div className="max-w-[1300px] mx-auto px-4 sm:px-8 lg:px-12">
           <ul ref={listRef} className="flex items-center gap-1 overflow-x-auto py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {NAV_ITEMS.map((item) => (
+            {items.map((item) => (
               <li key={item.id} data-id={item.id} className="flex-none">
                 <a
                   href={`#${item.id}`}
