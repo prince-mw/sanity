@@ -497,7 +497,14 @@ export default function MWScienceUrl2IrlClient() {
           <div className="mws-enter-1" id="hero-badge">
             <ProductLogo product="science" priority className="h-9 sm:h-10 w-auto" />
           </div>
-          <span className={`mws-enter-2 ${T.labelSm} uppercase tracking-[0.12em] text-[#66C9F3]`}>URL → IRL</span>
+          <p
+            aria-label="URL to IRL"
+            className="mws-enter-2 inline-flex items-center gap-2 px-4 h-9 sm:h-10 rounded-full bg-[#0B132B]/55 backdrop-blur-sm border border-white/20 font-extrabold tracking-tight leading-none text-xl sm:text-2xl drop-shadow-lg"
+          >
+            <span className="text-[#66C9F3]">URL</span>
+            <span aria-hidden="true" className="text-white/80 text-lg sm:text-xl">→</span>
+            <span className="text-[#5EE29A]">IRL</span>
+          </p>
           <h1 className={`mws-enter-3 ${T.display} text-balance drop-shadow-lg`}>Bridging the Gap Between the Feed and the Street</h1>
           <div className="mws-enter-4 flex flex-wrap justify-center gap-3 pt-2">
             <CTAButton href="/contact" className={BOOK_DEMO_BTN}>
