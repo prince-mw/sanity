@@ -59,6 +59,18 @@ async function call(pathname, init = {}, tries = 4) {
   }
 }
 
+/**
+ * 'public', 'specific' or null. Since about 14 Dec 2026 the API has no `publication` field; it lists
+ * `exposures: { public: [platforms], specific: [platforms] }` instead. Public = open to everyone on a
+ * platform (Sandeep, 15 Dec 2026: "public means public to every[one]"); specific/private never shows.
+ */
+export function publicationOf(r) {
+  if (typeof r.publication === 'string') return r.publication
+  if (r.exposures?.public?.length) return 'public'
+  if (r.exposures?.specific?.length) return 'specific'
+  return null
+}
+
 /** Keep only what the website uses. The media owner is left behind on purpose. */
 function slim(r) {
   const panels = (r.panels ?? []).map(p => ({
@@ -87,7 +99,7 @@ function slim(r) {
     address: r.address ?? null, postalCode: r.postalCode ?? null, geoms: r.geoms ?? null,
     medias: (r.medias ?? []).map(m => ({ mediaType: m.mediaType ?? null, url: m.url ?? null })),
     thumbnailUrl: r.thumbnailUrl ?? null, thumbnailUrlOriginal: r.thumbnailUrlOriginal ?? null,
-    status: r.status ?? null, publication: r.publication ?? null, archived: r.archived ?? null,
+    status: r.status ?? null, publication: publicationOf(r), archived: r.archived ?? null,
     requiresContentApproval: r.requiresContentApproval ?? null,
     panels, prices,
     updatedAt: r.updatedAt ?? null,
@@ -182,6 +194,9 @@ async function main() {
       const slug = slugify(c.name), t = Date.now()
       try {
         const rows = await resolvePoints(slug, await pullCountry(c))
+        // A pull where no site reads as public means the API's format changed again: keep the last
+        // good snapshot rather than publish a country with no sites (14 Dec 2026, see publicationOf).
+        if (rows.length && !rows.some(r => r.publication === 'public')) throw new Error(`none of ${rows.length} sites reads as public`)
         await translateNames(slug, rows)
         await fillAddresses(slug, rows)
         const file = path.join(OUT, `${slug}.json`)
