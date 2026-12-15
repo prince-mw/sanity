@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useZohoPopup } from './ZohoPopupProvider'
 import { useLocale } from '@/i18n/LocaleContext'
-import { LandingPageRenderer } from './landing'
+import { LandingPageRenderer } from './location/landing'
 import { type SgFaq, type SgImage, type SgLandmark, type SgScience, type SgSite } from '@/data/singapore'
 
 export const SG_NAVY = 'bg-[#2563eb]'

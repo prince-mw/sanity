@@ -7,6 +7,7 @@ import type { ZohoFormData } from '@/sanity/lib/fetch'
 import { ZohoFormEmbed } from './ZohoFormEmbed'
 import { getUTMCookies } from '@/lib/utmCookies'
 import { useLocale } from '@/i18n/LocaleContext'
+import { trackFormOpen } from '@/lib/formTracking'
 
 interface FormPopupContextType {
   /** Whether a popup form is available for the current page */
@@ -85,8 +86,10 @@ export function FormPopupProvider({ children, forms }: FormPopupProviderProps) {
   const hasForm = currentForm !== null
 
   const openFormPopup = useCallback(() => {
-    if (hasForm) setIsOpen(true)
-  }, [hasForm])
+    if (!currentForm) return
+    trackFormOpen(currentForm.formUrl || `https://forms.zohopublic.com/form/${currentForm.zohoFormLinkName || currentForm.name}/`, 'popup')
+    setIsOpen(true)
+  }, [currentForm])
 
   const closeFormPopup = useCallback(() => {
     setIsOpen(false)
@@ -129,6 +132,7 @@ export function FormPopupProvider({ children, forms }: FormPopupProviderProps) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+            data-form-popup
             role="dialog"
             aria-modal="true"
             aria-label={currentForm.name || t('ui.shared.form.formLabel')}

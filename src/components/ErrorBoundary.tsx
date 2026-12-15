@@ -27,7 +27,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('ErrorBoundary caught an error:', error, errorInfo)
-    if (this.props.onError) this.props.onError(error, errorInfo)
+    this.props.onError?.(error, errorInfo)
   }
 
   render() {
@@ -93,7 +93,7 @@ export function CardErrorBoundary({ children }: { children: ReactNode }) {
   return (
     <ErrorBoundary
       fallback={
-        <div className="bg-mw-gray-100 rounded-2xl p-6 flex items-center justify-center min-h-[200px]">
+        <div className="bg-mw-gray-100 rounded-xl p-6 flex items-center justify-center min-h-[200px]">
           <p className="text-mw-gray-500 text-sm">Content unavailable</p>
         </div>
       }

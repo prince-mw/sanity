@@ -3,8 +3,9 @@
 import React from 'react';
 import Image from 'next/image';
 import { CTAButton } from '@/components/CTAButton';
-import { MeasureGeometry } from './brand/MeasureGeometry';
 import { useLocale } from '@/i18n/LocaleContext';
+import { ProductLogo } from '@/components/ProductLogo';
+import { usePageTr } from '@/i18n/usePageTr';
 
 const HERO_IMAGE_URL = 'https://cdn.sanity.io/images/u10im6di/production/670221eb1688190722ae99c3a30204f5690cb59b-1200x1200.png?w=1200&q=90&auto=format';
 
@@ -15,11 +16,15 @@ interface HeroSectionProps {
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   badge = 'MW Measure',
-  title = "Don't Just Deliver OOH Campaign. Prove It.",
-  subtitle = 'Convert campaign delivery data into actionable proof. MW Measure is the command center for Out-of-Home advertising, providing real-time reach, frequency, saturation analysis, and verified attribution analytics.',
+  title: titleProp,
+  subtitle: subtitleProp,
 }) => {
   const { t } = useLocale();
+  const { tr } = usePageTr();
+  const title = titleProp ?? tr("Don't Just Deliver OOH Campaign. Prove It.");
+  const subtitle = subtitleProp ?? tr('Convert campaign delivery data into actionable proof. MW Measure is the command center for Out-of-Home advertising, providing real-time reach, frequency, saturation analysis, and verified attribution analytics.');
   // Splits the title into the mockup's original 3-line layout, with the closing
   // "Prove It." phrase rendered in its own cyan-to-blue gradient — matching the AI
   // Studio design. Falls back to the plain title if it doesn't match that shape
@@ -56,26 +61,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const renderSubtitle = () => subtitle.replaceAll('MW Measure', 'MW Measure');
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#0f1d4a] via-[#13245d] to-[#2563eb] text-white pb-12 lg:pb-16 mw-hero-top">
+    <section className="relative overflow-hidden bg-gradient-to-b from-[#0f1d4a] via-[#13245d] to-[#182b6e] text-white pt-20 sm:pt-16 lg:pt-20 pb-12 lg:pb-16">
 
       {/* The right-side ambient glow was removed — it showed through the circle image's
           transparent corners (a circle inscribed in a square always leaves its corners
           transparent), creating a visibly different background shade than the left side. */}
       <div className="absolute top-1/4 left-10 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
-      <div className="relative z-10 mw-container">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-center">
 
           <div className="md:col-span-6 space-y-6 sm:space-y-8 text-center md:text-left">
 
-            {/* Pill Badge with MW Measure Geometry */}
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-blue-950/80 border border-blue-400/30 text-blue-200 text-xs font-semibold tracking-wide shadow-sm">
-              <div className="w-5 h-5 rounded-full bg-[#0b162c] flex items-center justify-center">
-                <MeasureGeometry size="xs" />
-              </div>
-              <span className="font-sans uppercase tracking-wider text-xs text-blue-100">
-                {badge}
-              </span>
+            <div className="flex justify-center md:justify-start" id="hero-badge">
+              <ProductLogo product="measure" priority className="h-9 sm:h-10 w-auto" />
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.2] font-sans">
@@ -89,7 +88,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center md:justify-start gap-4">
               <CTAButton
                 href="/contact"
-                className="inline-flex items-center justify-center px-7 py-3.5 sm:py-4 rounded-2xl bg-white text-[#121f56] text-xs sm:text-sm font-bold tracking-wider uppercase shadow-xl shadow-blue-950/40 hover:bg-slate-100 hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
+                className="inline-flex items-center justify-center px-7 py-3.5 sm:py-4 rounded-xl bg-white text-[#121f56] text-xs sm:text-sm font-bold tracking-wider uppercase shadow-xl shadow-blue-950/40 hover:bg-slate-100 hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
                 id="hero-prove-campaign-btn"
               >
                 <span>{t('ui.products.proveYourCampaign')}</span>

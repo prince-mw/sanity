@@ -98,7 +98,10 @@ const contentFilter = (field: string) => ({
 const leadFilter = { filter: { fieldName: 'eventName', stringFilter: { matchType: 'BEGINS_WITH', value: 'generate_lead' } } }
 // Ebook downloads: the Zoho form opens in a popup and GA4 records its page views, so no custom events are needed.
 // Opened = a view of the form; downloaded = a view of its Zoho "thankyou" page after submitting (only for forms set
-// to show that page). The old download_* events were removed in Oct 2026 (GA4 event limit) and count only before then.
+// to show that page). The download_* GA4 events (sent by GTM, GTM-W8SDQPG) are still live — and since 10 Dec 2026 more
+// ebook forms send them from GTM inside the Zoho form — so they would double-count the thank-you-page downloads. They are
+// counted only before LEGACY_DOWNLOADS_UNTIL, when the thank-you pages weren't tracked yet.
+const LEGACY_DOWNLOADS_UNTIL = '2026-10-31'
 const zohoPageViews = {
   andGroup: {
     expressions: [
@@ -118,6 +121,23 @@ const FORM_NAMES: Record<string, string> = {
 }
 const EBOOK_FORM = /ebook|e-book|whitepaper|guide|playbook|report|download|getyourcopy|bestpractices|cms|roadmap|security/i
 
+/** The article a lead came from: the form's referrername ("blog/<slug>", "casestudies/<slug>") when it has one,
+ *  else the visit's landing page when that was an article. Leads sent from other pages don't count. */
+function leadContentPath(landingPage: string, pageLocation: string): string | null {
+  let ref: string | null = null
+  try {
+    ref = new URL(pageLocation).searchParams.get('referrername')
+  } catch {
+    // not a full URL
+  }
+  if (ref) {
+    const m = ref.match(/^(blog|casestudies)\/(.+)$/)
+    return m ? `/${m[1] === 'blog' ? 'blog' : 'case-studies'}/${m[2]}` : null
+  }
+  const path = cleanPath(landingPage)
+  return /^\/(blog|case-studies)\//.test(path) ? path : null
+}
+
 async function website(start: string, end: string) {
   const dateRanges = [{ startDate: start, endDate: end }]
   const [pages, leads, ebooks, zohoViews] = await Promise.all([
@@ -129,9 +149,18 @@ async function website(start: string, end: string) {
       dimensionFilter: contentFilter('pagePath'),
       limit: 100000,
     }),
-    // Enquiries in sessions that started on an article (form events fire inside the Zoho iframe, so credit the landing page)
-    ga4Report({ dateRanges, dimensions: [{ name: 'landingPage' }], metrics: [{ name: 'eventCount' }], dimensionFilter: { andGroup: { expressions: [contentFilter('landingPage'), leadFilter] } } }),
-    ga4Report({ dateRanges, dimensions: [{ name: 'eventName' }], metrics: [{ name: 'eventCount' }], dimensionFilter: { filter: { fieldName: 'eventName', stringFilter: { matchType: 'BEGINS_WITH', value: 'download_' } } } }),
+    // Enquiries: each lead event with the page its form was sent from (the form URL's referrername, on every form since
+    // 29 Oct 2026) and the visit's landing page (for older leads without it)
+    ga4Report({ dateRanges, dimensions: [{ name: 'landingPage' }, { name: 'pageLocation' }], metrics: [{ name: 'eventCount' }], dimensionFilter: leadFilter, limit: 100000 }),
+    // Older download_* events: only the part of the period before 1 Nov 2026 (see LEGACY_DOWNLOADS_UNTIL)
+    start > LEGACY_DOWNLOADS_UNTIL
+      ? Promise.resolve([] as Awaited<ReturnType<typeof ga4Report>>)
+      : ga4Report({
+          dateRanges: [{ startDate: start, endDate: end < LEGACY_DOWNLOADS_UNTIL ? end : LEGACY_DOWNLOADS_UNTIL }],
+          dimensions: [{ name: 'eventName' }],
+          metrics: [{ name: 'eventCount' }],
+          dimensionFilter: { filter: { fieldName: 'eventName', stringFilter: { matchType: 'BEGINS_WITH', value: 'download_' } } },
+        }),
     ga4Report({ dateRanges, dimensions: [{ name: 'pagePath' }], metrics: [{ name: 'eventCount' }], dimensionFilter: zohoPageViews, limit: 5000 }),
   ])
   const forms = new Map<string, { opened: number; downloaded: number }>()
@@ -161,7 +190,8 @@ async function website(start: string, end: string) {
     channelMap.set(r.dims[2], c)
   }
   for (const r of leads) {
-    const e = byPath.get(cleanPath(r.dims[0]))
+    const path = leadContentPath(r.dims[0], r.dims[1])
+    const e = path && byPath.get(path)
     if (e) e.leads += r.mets[0]
   }
   return {
@@ -297,7 +327,7 @@ async function build(range: RangeKey): Promise<ContentDashboard> {
     }
   }
   if (web.legacyDownloads || prevWeb.legacyDownloads) {
-    ebookRows.set('legacy', { name: 'Older download events (removed Oct 2026)', path: '', opened: 0, downloaded: web.legacyDownloads, prevOpened: 0, prevDownloaded: prevWeb.legacyDownloads })
+    ebookRows.set('legacy', { name: 'Older download events (before Nov 2026)', path: '', opened: 0, downloaded: web.legacyDownloads, prevOpened: 0, prevDownloaded: prevWeb.legacyDownloads })
   }
   const ebooks = [...ebookRows.values()].sort((a, b) => b.opened - a.opened || b.downloaded - a.downloaded || b.prevOpened - a.prevOpened)
   const ebookTotal = (k: 'opened' | 'downloaded' | 'prevOpened' | 'prevDownloaded') => ebooks.reduce((n, e) => n + e[k], 0)
@@ -323,7 +353,7 @@ async function build(range: RangeKey): Promise<ContentDashboard> {
   else if (previous.readers && current.readers < previous.readers * 0.9) notWorking.push({ title: `Content readers down: ${nf(current.readers)} vs ${nf(previous.readers)}`, detail: 'Blogs and case studies together.' })
   if (all[0]) working.push({ title: `Most read: ${all[0].title}`, detail: `${nf(all[0].readers)} readers, ${Math.round(all[0].readSeconds)}s average visit time.` })
   const converting = pages.filter((x) => x.leads > 0).sort((a, b) => b.leads - a.leads)
-  if (converting.length) working.push({ title: `${current.leads} enquir${current.leads === 1 ? 'y' : 'ies'} started on content`, detail: converting.slice(0, 3).map((x) => `${x.title} (${x.leads})`).join('; ') + '.' })
+  if (converting.length) working.push({ title: `${current.leads} enquir${current.leads === 1 ? 'y' : 'ies'} came from content`, detail: converting.slice(0, 3).map((x) => `${x.title} (${x.leads})`).join('; ') + '.' })
   const bestSocial = socialChannels.flatMap((c) => c.top.slice(0, 1).map((t) => ({ c, t }))).sort((a, b) => b.t.engagements - a.t.engagements)[0]
   if (bestSocial && bestSocial.t.engagements > 0) working.push({ title: `Top social post (${bestSocial.c.name}): ${nf(bestSocial.t.engagements)} engagements`, detail: `“${bestSocial.t.text.slice(0, 90)}…”` })
 
@@ -366,7 +396,7 @@ async function build(range: RangeKey): Promise<ContentDashboard> {
 }
 
 // Bump when the calculation changes so cached results are rebuilt
-const CACHE_VERSION = 'k6'
+const CACHE_VERSION = 'k8'
 
 export const getContentDashboard = (range: RangeKey) =>
   unstable_cache(() => build(range), ['internal-insights-content', CACHE_VERSION, range], { revalidate: 6 * 60 * 60, tags: ['internal-insights'] })()

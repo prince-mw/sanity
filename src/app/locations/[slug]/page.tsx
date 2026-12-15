@@ -1,15 +1,17 @@
 import { Metadata } from 'next'
+import { withXDefault } from '@/lib/hreflang'
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 import LocationDetailClient from '@/components/LocationDetailClient'
-import { getLocationBySlug, transformLocationFull, getCitiesByCountry, transformCityForList, getSanityImageUrl } from '@/sanity/lib/fetch'
+import { getLocationBySlug, transformLocationFull, getCitiesByCountry, transformCityForList, getSanityImageUrl, getLocationCardsBySlugs } from '@/sanity/lib/fetch'
+import { NEARBY_MARKETS, NEARBY_MARKETS_COPY } from '@/lib/nearbyMarkets'
 import { getStaticLocationData, STATIC_LOCATION_SLUGS, LocationData } from '@/data/staticLocationData'
 import { LOCATION_LANGUAGE_GROUPS, getLocationPageLang } from '@/lib/locationLanguageGroups'
 import { buildLocationJsonLd } from '@/lib/locationSchema'
 import { ProposalPromo } from '@/components/proposal/ProposalPromo'
 import { marketOf } from '@/lib/proposal/markets'
 import { promoEnabled } from '@/lib/proposal/promo'
-import { LandingPageRenderer } from '@/components/landing'
+import { LandingPageRenderer } from '@/components/location/landing'
 import { CountryGuide } from '@/components/location/CountryGuide'
 import { sitesFor, inventoryEnabled } from '@/lib/inventory/source'
 import { guideFor, legacySections, marketData, mergeRelated, pickedStories, tailSections, withoutRepeats, type TemplateSection } from '@/lib/location/countryTemplate'
@@ -31,9 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     const seo = sanityLocation.seo
     const title = seo?.metaTitle || sanityLocation.country
     const description = seo?.metaDescription || sanityLocation.description || `Explore OOH advertising opportunities in ${sanityLocation.country}.`
-    const ogImage = seo?.ogImage 
-      ? getSanityImageUrl(seo.ogImage, { width: 1200 })
-      : getSanityImageUrl(sanityLocation.heroImage, { width: 1200 })
+    const ogImage = getSanityImageUrl(seo?.ogImage || sanityLocation.heroImage, { width: 1200, height: 630, fit: 'crop' })
     
     return {
       title,
@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       },
       alternates: {
         canonical: `https://www.movingwalls.com/locations/${slug}`,
-        languages: LOCATION_LANGUAGE_GROUPS[slug] ?? undefined,
+        languages: withXDefault(LOCATION_LANGUAGE_GROUPS[slug]),
       },
       robots: seo?.noIndex || process.env.INVENTORY_PREVIEW === '1' ? { index: false, follow: false } : undefined,
     }
@@ -126,6 +126,9 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
       description: v.tabDescription, billboards: '', image: v.image?.src ?? '', imageAlt: v.image?.alt,
     })) : []
     const cities = [...venues, ...oneCity]
+    // Country pages without city pages (e.g. Egypt) link neighbouring markets at the bottom instead
+    const useNearby = cities.length === 0 && Boolean(NEARBY_MARKETS[slug])
+    const nearby = useNearby ? await getLocationCardsBySlugs(NEARBY_MARKETS[slug], isPreview) : []
     if (oneCity !== placeCards && !locationData.citiesHeading) {
       locationData.citiesHeading = venues.length ? 'Explore by venue and area' : 'Explore by area'
       locationData.citiesSubheading ||= `Out-of-home advertising across ${sanityLocation.country || locationData.name}`
@@ -183,7 +186,15 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
             dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
           />
         )}
-        <LocationDetailClient initialData={locationData} cities={cities} pageType="country" lang={getLocationPageLang(slug)} afterHero={promoEnabled() && marketOf(slug) ? <ProposalPromo variant="band" market={marketOf(slug)!.countryName} /> : null} />
+        <LocationDetailClient
+          initialData={locationData}
+          cities={cities}
+          pageType="country"
+          lang={getLocationPageLang(slug)}
+          relatedCities={nearby}
+          nearbyMarkets={useNearby ? NEARBY_MARKETS_COPY : undefined}
+          afterHero={promoEnabled() && marketOf(slug) ? <ProposalPromo variant="band" market={marketOf(slug)!.countryName} /> : null}
+        />
       </>
     )
   }

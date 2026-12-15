@@ -76,11 +76,26 @@ export default defineType({
       description: 'Custom H1 heading for the hero section. Leave empty to use the default "OOH Advertising in {City}" template.',
     }),
     defineField({
+      name: 'heroSubtitle',
+      title: 'Hero Subtitle',
+      type: 'string',
+      group: 'basic',
+      description: 'Optional line shown in smaller text directly under the hero heading.',
+    }),
+    defineField({
       name: 'heroImage',
       title: 'Hero Image',
       type: 'image',
       group: 'basic',
       options: { hotspot: true },
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alt text',
+          type: 'string',
+          description: 'Describe what the photo shows (e.g. Digital billboard beside a highway in Dubai at night). Used by screen readers and Google Images.',
+        }),
+      ],
     }),
     defineField({
       name: 'ctaButtonText',

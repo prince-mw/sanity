@@ -2,7 +2,7 @@
 
 // Email campaign performance tab: data from the marketing team's Zoho Analytics report + GA4.
 import type { CampaignDashboard, CampaignRow, CampaignTotals } from '@/lib/insights/campaigns'
-import { ActionList, Delta, Details, FindingList, Kpi, TH, THR, fmtDate, nf, pct, type StatusMap } from './ui'
+import { ActionList, Delta, Details, FindingList, Kpi, TH, THR, fmtDate, nf, pct, type StatusMap, LocalTime } from './ui'
 
 const ISSUE_STYLE: Record<string, string> = {
   'High bounce rate': 'bg-red-100 text-red-800',
@@ -25,7 +25,7 @@ const COLUMNS: { key: keyof CampaignTotals; label: string; fmt: (n: number) => s
 
 function CampaignTable({ rows }: { rows: CampaignRow[] }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-gray-200">
+    <div className="overflow-x-auto rounded-xl border border-gray-200">
       <table className="w-full text-sm">
         <thead className="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
           <tr>
@@ -79,7 +79,7 @@ export default function CampaignsTab({ data, statuses }: { data: CampaignDashboa
   return (
     <>
       {c.campaigns === 0 && (
-        <p className="mb-6 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <p className="mb-6 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
           No campaigns were sent in this period. The Zoho report covers campaigns sent from {fmtDate(data.coverage.first)} to {fmtDate(data.coverage.last)}; try a longer date range.
         </p>
       )}
@@ -106,7 +106,7 @@ export default function CampaignsTab({ data, statuses }: { data: CampaignDashboa
 
       {/* By market */}
       <section className="mb-8">
-        <h2 className="text-lg font-bold text-[#2563eb] mb-3">By market</h2>
+        <h2 className="text-lg font-bold text-[#062068] mb-3">By market</h2>
         <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
@@ -163,12 +163,12 @@ export default function CampaignsTab({ data, statuses }: { data: CampaignDashboa
 
       {/* Actions */}
       <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 mb-8">
-        <h2 className="text-lg font-bold text-[#2563eb]">→ Action items</h2>
+        <h2 className="text-lg font-bold text-[#062068]">→ Action items</h2>
         <p className="text-sm text-gray-500 mb-4">Based on the issue flags in the Zoho report and website results from Google Analytics.</p>
         <ActionList actions={data.actions} initial={statuses} />
       </section>
 
-      <h2 className="text-lg font-bold text-[#2563eb] mb-3">Details</h2>
+      <h2 className="text-lg font-bold text-[#062068] mb-3">Details</h2>
       <Details title="All campaigns" summary={`${data.campaigns.length} campaigns sent in this period, newest first, with the Zoho report's feedback`}>
         {data.campaigns.length ? <CampaignTable rows={data.campaigns} /> : <p className="text-sm text-gray-500">No campaigns in this period.</p>}
       </Details>
@@ -176,7 +176,7 @@ export default function CampaignsTab({ data, statuses }: { data: CampaignDashboa
         {data.emailTraffic.length === 0 ? (
           <p className="text-sm text-gray-500">No email traffic recorded in this period.</p>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-gray-200">
+          <div className="overflow-x-auto rounded-xl border border-gray-200">
             <table className="w-full text-sm">
               <thead className="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
                 <tr><th scope="col" className={TH}>utm_campaign</th><th scope="col" className={TH}>Source / medium</th><th scope="col" className={THR}>Visitors</th><th scope="col" className={THR}>Leads</th><th scope="col" className={TH}>Matched campaign</th></tr>
@@ -206,7 +206,7 @@ export default function CampaignsTab({ data, statuses }: { data: CampaignDashboa
           <li><strong>Delivered</strong> is Zoho&apos;s estimate (sent minus bounces).</li>
           <li><strong>A campaign counts in a period</strong> when it was sent in that period.</li>
           <li><strong>Website visitors and leads</strong> are all Google Analytics traffic in the &ldquo;Email&rdquo; channel during the period, the same as the Zoho &ldquo;04 Channel Performance&rdquo; tab: visitors are counted per day and added up; leads are form submissions (generate_lead). Each visit is credited to the campaign in its utm_campaign, whenever that campaign was sent, so a market can show visitors from an earlier newsletter.</li>
-          <li>Zoho Analytics syncs from Zoho Campaigns on its own schedule; this tab refreshes every 6 hours · last refreshed {new Date(data.generatedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}.</li>
+          <li>Zoho Analytics syncs from Zoho Campaigns on its own schedule; this tab refreshes every 6 hours · last refreshed <LocalTime iso={data.generatedAt} />.</li>
         </ul>
       </section>
     </>

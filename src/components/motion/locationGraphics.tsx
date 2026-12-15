@@ -1,6 +1,6 @@
 "use client";
 
-import type { GraphicSlot } from "../landing/SectionGraphic";
+import type { GraphicSlot } from "../location/landing/SectionGraphic";
 import { KlangValleyAtAGlance } from "./KlangValleyAtAGlance";
 import { KualaLumpurHighlights } from "./KualaLumpurHighlights";
 import { MalaysiaMarketMap } from "./MalaysiaMarketMap";

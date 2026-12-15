@@ -6,6 +6,7 @@ import type { LocationData } from '@/data/staticLocationData'
 import { defaultRetailMediaContent, type RetailMediaContent } from '@/data/retail-media-page'
 import { defaultPartners, type PartnerPageContent } from '@/data/partners'
 import type { LocaleValue, LocaleTranslations } from '@/i18n/config'
+import { buildPageTranslations, type PageTranslations } from '@/lib/pageTranslations'
 
 // Per-request deduplication: identical query+params won't fire twice within the same render tree
 // (e.g. generateMetadata + page body both calling getBlogPostBySlug for the same slug)
@@ -53,18 +54,22 @@ export interface SanitySEO {
 // Helper function to get Sanity image URL with optional transformations
 export function getSanityImageUrl(
   image: any,
-  options?: { width?: number; height?: number; quality?: number }
+  options?: { width?: number; height?: number; quality?: number; fit?: 'crop' }
 ): string {
   if (!image || !image.asset) return ''
-  
+
   try {
     let builder = urlFor(image)
-    
+
     if (options?.width) {
       builder = builder.width(options.width)
     }
     if (options?.height) {
       builder = builder.height(options.height)
+    }
+    // Without fit=crop, width+height only bounds the image (e.g. 1092x630), it doesn't fill the box
+    if (options?.fit) {
+      builder = builder.fit(options.fit)
     }
     if (options?.quality) {
       builder = builder.quality(options.quality)
@@ -458,7 +463,7 @@ function formatDate(isoDate: string): string {
 function portableTextToHtml(blocks: any[] | undefined): string {
   if (!blocks || !Array.isArray(blocks)) return ''
   
-  const rawHtml = blocks.map(block => {
+  const rawParts: Array<string | { listTag: string; html: string }> = blocks.map(block => {
     if (block._type === 'block') {
       // Process children with marks (bold, italic, links, etc.)
       const processChildren = (children: any[]): string => {
@@ -503,7 +508,13 @@ function portableTextToHtml(blocks: any[] | undefined): string {
       }
       
       const content = processChildren(block.children)
-      
+
+      // Bullet / numbered list items: emitted as <li> and wrapped in <ul>/<ol> below
+      if (block.listItem) {
+        const tag = block.listItem === 'number' ? 'ol' : 'ul'
+        return { listTag: tag, html: `<li class="text-mw-gray-700 leading-relaxed">${content}</li>` }
+      }
+
       switch (block.style) {
         case 'h1': return `<h1 class="text-4xl font-bold text-mw-gray-900 mt-12 mb-6">${content}</h1>`
         case 'h2': return `<h2 class="text-3xl font-bold text-mw-gray-900 mt-10 mb-5">${content}</h2>`
@@ -658,10 +669,14 @@ function portableTextToHtml(blocks: any[] | undefined): string {
         dark: 'not-prose no-underline hover:no-underline bg-mw-gray-900 hover:bg-mw-gray-800 text-white px-6 py-3 rounded-lg font-semibold',
         link: 'not-prose no-underline hover:no-underline text-mw-blue-600 hover:text-mw-blue-700 font-semibold',
       }
-      const btnClass = styleMap[block.style] || styleMap.primary
       const align = block.alignment === 'center' ? 'justify-center' : block.alignment === 'right' ? 'justify-end' : 'justify-start'
-      const isExternal = (block.url || '').startsWith('http')
-      return `<div class="my-6 flex ${align}"><a href="${block.url || '#'}" class="${btnClass}"${isExternal ? ' target="_blank" rel="noopener noreferrer"' : ''}>${block.text || ''}</a></div>`
+      const btn = (text: string, url: string, style: string) => {
+        const isExternal = (url || '').startsWith('http')
+        return `<a href="${url || '#'}" class="${styleMap[style] || styleMap.primary}"${isExternal ? ' target="_blank" rel="noopener noreferrer"' : ''}>${text || ''}</a>`
+      }
+      // Optional second button shown beside the first
+      const second = block.secondaryText && block.secondaryUrl ? btn(block.secondaryText, block.secondaryUrl, block.secondaryStyle || 'secondary') : ''
+      return `<div class="my-6 flex flex-wrap items-center gap-3 ${align}">${btn(block.text, block.url, block.style)}${second}</div>`
     }
 
     // Handle table blocks
@@ -696,10 +711,27 @@ function portableTextToHtml(blocks: any[] | undefined): string {
       ).join('')
       return `<div class="my-8">${title}<div class="space-y-3">${items}</div></div>`
     }
-    
+
     return ''
-  }).join('\n')
-  
+  })
+
+  // Wrap consecutive list items in a single <ul>/<ol>
+  const parts: string[] = []
+  let openList: string | null = null
+  for (const piece of rawParts) {
+    const listTag = typeof piece === 'object' ? piece.listTag : null
+    if (openList && listTag !== openList) { parts.push(`</${openList}>`); openList = null }
+    if (listTag && !openList) {
+      parts.push(listTag === 'ol'
+        ? '<ol class="list-decimal pl-6 space-y-2 my-6 text-mw-gray-700">'
+        : '<ul class="list-disc pl-6 space-y-2 my-6 text-mw-gray-700">')
+      openList = listTag
+    }
+    parts.push(typeof piece === 'object' ? piece.html : piece)
+  }
+  if (openList) parts.push(`</${openList}>`)
+  const rawHtml = parts.join('\n')
+
   return sanitizeHtml(rawHtml)
 }
 
@@ -900,7 +932,7 @@ export async function getPressReleases(limit?: number): Promise<SanityPressRelea
   return safeFetch(query, { limit: limit ? limit - 1 : undefined })
 }
 
-export async function getPressReleaseBySlug(slug: string): Promise<SanityPressRelease | null> {
+export async function getPressReleaseBySlug(slug: string, preview: boolean = false): Promise<SanityPressRelease | null> {
   const query = `
     *[_type == "pressRelease" && slug.current == $slug][0] {
       _id,
@@ -928,6 +960,10 @@ export async function getPressReleaseBySlug(slug: string): Promise<SanityPressRe
       }
     }
   `
+  // Preview mode needs the draft-aware `previewClient` (same pattern as getBlogPostBySlug).
+  if (preview) {
+    return previewClient.fetch(query, { slug })
+  }
   return safeFetch(query, { slug })
 }
 
@@ -1858,6 +1894,7 @@ export function transformLocationFull(location: SanityLocation) {
     description: location.fullDescription || location.description || '',
     heroTitle: location.heroTitle || '',
     heroImage: getSanityImageUrl(location.heroImage, { width: 1200 }) || '',
+    heroImageAlt: location.heroImage?.alt || '',
     ctaButtonText: location.ctaButtonText || '',
     showAllLocationsButton: location.showAllLocationsButton !== false,
     contactFormUrl: location.contactFormUrl || '',
@@ -1891,6 +1928,7 @@ export interface SanityLocationCity {
   city: string
   slug: { current: string }
   heroTitle?: string
+  heroSubtitle?: string
   heroImage?: any
   ctaButtonText?: string
   showAllLocationsButton?: boolean
@@ -1926,6 +1964,7 @@ const locationCityProjection = `
   city,
   slug,
   heroTitle,
+  heroSubtitle,
   heroImage,
   ctaButtonText,
   showAllLocationsButton,
@@ -2025,6 +2064,28 @@ export async function getAllCitySlugPairs(): Promise<Array<{ countrySlug: string
   return safeFetch(query)
 }
 
+/** Country pages by slug, as link cards (used for the "nearby markets" block). Keeps the order of `slugs`. */
+export async function getLocationCardsBySlugs(slugs: string[], preview: boolean = false) {
+  if (!slugs.length) return []
+  const query = `
+    *[_type == "location" && isActive == true && slug.current in $slugs] {
+      country, slug, description, heroImage
+    }
+  `
+  const docs: SanityLocation[] = (preview ? await previewClient.fetch(query, { slugs }) : await safeFetch(query, { slugs })) || []
+  return slugs
+    .map((s) => docs.find((d) => d.slug?.current === s))
+    .filter((d): d is SanityLocation => Boolean(d))
+    .map((d) => ({
+      city: d.country || '',
+      href: `/locations/${d.slug.current}`,
+      description: d.description || '',
+      billboards: '0',
+      image: getSanityImageUrl(d.heroImage, { width: 800 }) || '',
+      imageAlt: d.heroImage?.alt || '',
+    }))
+}
+
 export function transformCityForList(city: SanityLocationCity) {
   return {
     country: city.country?.country || '',
@@ -2033,6 +2094,7 @@ export function transformCityForList(city: SanityLocationCity) {
     description: city.description || '',
     billboards: city.billboards || '0',
     image: getSanityImageUrl(city.heroImage, { width: 800 }) || '',
+    imageAlt: city.heroImage?.alt || '',
   }
 }
 
@@ -2043,7 +2105,9 @@ export function transformCityFull(city: SanityLocationCity): LocationData {
     city: city.country?.country || '',
     description: city.fullDescription || city.description || '',
     heroTitle: city.heroTitle || '',
+    heroSubtitle: city.heroSubtitle || '',
     heroImage: getSanityImageUrl(city.heroImage, { width: 1200 }) || '',
+    heroImageAlt: city.heroImage?.alt || '',
     ctaButtonText: city.ctaButtonText || '',
     showAllLocationsButton: city.showAllLocationsButton !== false,
     contactFormUrl: city.contactFormUrl || '',
@@ -3739,27 +3803,27 @@ const partnerPageProjection = `{
   metaTitle, metaDescription
 }`
 
-export async function getAllPartnerPages(): Promise<PartnerPageContent[]> {
-  const result = await safeFetch<{ docs: PartnerPageContent[]; total: number } | null>(
-    `{
+export async function getAllPartnerPages(preview: boolean = false): Promise<PartnerPageContent[]> {
+  const query = `{
       "docs": *[_type == "partnerPage" && isPublished != false && defined(slug.current)] | order(coalesce(order, 999) asc, name asc) ${partnerPageProjection},
       "total": count(*[_type == "partnerPage"])
-    }`,
-    undefined,
-    null
-  )
+    }`
+  // Preview mode lists draft partner pages too (draft-aware `previewClient`).
+  const result = preview
+    ? await previewClient.fetch<{ docs: PartnerPageContent[]; total: number }>(query).catch(() => null)
+    : await safeFetch<{ docs: PartnerPageContent[]; total: number } | null>(query, undefined, null)
   return result && result.total > 0 ? result.docs : defaultPartners
 }
 
-export async function getPartnerPageBySlug(slug: string): Promise<PartnerPageContent | null> {
-  const result = await safeFetch<{ doc: PartnerPageContent | null; total: number } | null>(
-    `{
+export async function getPartnerPageBySlug(slug: string, preview: boolean = false): Promise<PartnerPageContent | null> {
+  const query = `{
       "doc": *[_type == "partnerPage" && slug.current == $slug && isPublished != false][0] ${partnerPageProjection},
       "total": count(*[_type == "partnerPage"])
-    }`,
-    { slug },
-    null
-  )
+    }`
+  // Preview mode needs the draft-aware `previewClient` (same pattern as getLocationBySlug).
+  const result = preview
+    ? await previewClient.fetch<{ doc: PartnerPageContent | null; total: number }>(query, { slug }).catch(() => null)
+    : await safeFetch<{ doc: PartnerPageContent | null; total: number } | null>(query, { slug }, null)
   const doc = result?.doc
   if (doc) return { ...doc, heroParagraphs: doc.heroParagraphs || [], sections: doc.sections || [] }
   // Only fall back to the bundled defaults when the CMS has no partner pages at all (or is
@@ -3978,7 +4042,7 @@ export interface ClientPartnersContent {
   partners: ClientPartner[]
 }
 
-export async function getClientPartnersContent(): Promise<ClientPartnersContent | null> {
+export async function getClientPartnersContent(preview: boolean = false): Promise<ClientPartnersContent | null> {
   try {
     const query = `
       *[_type == "clientPartners" && _id == "clientPartners"][0] {
@@ -3994,6 +4058,8 @@ export async function getClientPartnersContent(): Promise<ClientPartnersContent 
         }
       }
     `
+    // Preview mode shows a draft of the homepage Technology Partners list
+    if (preview) return previewClient.fetch(query)
     return safeFetch(query)
   } catch (error) {
     console.error('Error fetching client partners content:', error)
@@ -4091,4 +4157,14 @@ export async function getDocumentationPageContent(): Promise<DocumentationPageCo
     console.error('Error fetching documentation page content:', error)
     return null
   }
+}
+
+// Translations of a page's copy, all languages (see src/lib/pageTranslations.ts)
+export async function getPageTranslations(page: string): Promise<PageTranslations> {
+  const docs = await safeFetch<Array<{ language?: string; entries?: Array<{ source?: string; translation?: string }> }>>(
+    `*[_type == "pageTranslation" && page == $page && !(_id in path("drafts.**"))]{ language, entries[]{ source, translation } }`,
+    { page },
+    [],
+  )
+  return buildPageTranslations(docs)
 }

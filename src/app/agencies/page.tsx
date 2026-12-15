@@ -1,9 +1,7 @@
 import { Metadata } from 'next';
-import { getAudiencePage, getPageSeo, getSanityImageUrl } from '@/sanity/lib/fetch';
+import { getAudiencePage, getPageSeo, getSanityImageUrl, getPageTranslations } from '@/sanity/lib/fetch';
 import { getFeaturedTestimonials } from '@/sanity/lib/queries';
 import AgenciesPageClient from '@/components/AgenciesPageClient';
-import { ProposalPromo } from '@/components/proposal/ProposalPromo';
-import { promoEnabled } from '@/lib/proposal/promo';
 
 export async function generateMetadata(): Promise<Metadata> {
   const [pageData, seoData] = await Promise.all([
@@ -37,8 +35,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export const revalidate = 3600;
 
 export default async function AgenciesPage() {
-  const [pageData, testimonials] = await Promise.all([
+  const [pageData, translations, testimonials] = await Promise.all([
     getAudiencePage('agencies'),
+    getPageTranslations('agencies'),
     getFeaturedTestimonials()
   ]);
 
@@ -109,7 +108,7 @@ export default async function AgenciesPage() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
         />
       )}
-      <AgenciesPageClient {...clientProps} promo={promoEnabled() ? <ProposalPromo variant="band" /> : null} />
+      <AgenciesPageClient {...clientProps} translations={translations} />
     </>
   );
 }

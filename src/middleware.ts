@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { legacyLanguageRedirect } from '@/lib/legacyLanguageUrls'
 
 interface RedirectRule {
   source: string
@@ -127,6 +128,13 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  // Old WordPress language-prefixed URLs (/ja/…, /ko/…, /id/…) → the matching live page.
+  // Runs after the CMS redirects so an explicit rule in Studio always wins.
+  const legacyTarget = legacyLanguageRedirect(normalizedPath)
+  if (legacyTarget) {
+    return NextResponse.redirect(buildRedirectUrl(request, legacyTarget), 301)
+  }
+
   // Handle trailing slash normalization (since skipTrailingSlashRedirect is enabled)
   if (pathname !== normalizedPath) {
     return NextResponse.redirect(buildRedirectUrl(request, normalizedPath), 301)
@@ -140,7 +148,41 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next({ request: { headers: h } })
   }
 
+  // Pages written in a site language (e.g. /locations/indonesia-id): menu and footer follow the page's language,
+  // and the visit sets the site language so the rest of the site continues in it.
+  const pageLocale = pageLocaleForPath(normalizedPath)
+  if (pageLocale) {
+    const requestHeaders = new Headers(request.headers)
+    requestHeaders.set('x-page-locale', pageLocale)
+    const response = NextResponse.next({ request: { headers: requestHeaders } })
+    if (request.cookies.get('locale')?.value !== pageLocale) {
+      response.cookies.set('locale', pageLocale, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' })
+    }
+    return response
+  }
+
+  // Pages in a language the site menu doesn't have (-ms/-th/-vi): only the <html lang> follows the page.
+  const htmlLang = normalizedPath.match(/^\/locations\/[a-z0-9-]+-(ms|th|vi)(\/|$)/)?.[1]
+  if (htmlLang) {
+    const requestHeaders = new Headers(request.headers)
+    requestHeaders.set('x-page-html-lang', htmlLang)
+    return NextResponse.next({ request: { headers: requestHeaders } })
+  }
+
   return NextResponse.next()
+}
+
+// Translated pages whose language is also a site language. The -ms/-th/-vi pages aren't (menu stays visitor's language).
+//   /locations/japan-ja, /locations/china-zh/beijing, /locations/americas-es, /locations/indonesia-id/jakarta …
+//   /blog/…-zh posts, and root landing pages like /japan-transit-media-guide-ja
+function pageLocaleForPath(path: string): string | null {
+  const loc = path.match(/^\/locations\/[a-z0-9-]+-(zh|ja|id|es|pt|ko)(\/|$)/)
+  if (loc) return loc[1]
+  const blog = path.match(/^\/blog\/[A-Za-z0-9-]+-(zh|ja|ko)$/)
+  if (blog) return blog[1]
+  const root = path.match(/^\/[A-Za-z0-9-]+-(ja|zh|ko)$/)
+  if (root) return root[1]
+  return null
 }
 
 export const config = {

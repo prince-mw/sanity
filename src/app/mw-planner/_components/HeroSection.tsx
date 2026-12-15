@@ -3,8 +3,9 @@
 import React from 'react';
 import Image from 'next/image';
 import { CTAButton } from '@/components/CTAButton';
-import { PlannerGeometry } from './brand/PlannerGeometry';
 import { useLocale } from '@/i18n/LocaleContext';
+import { ProductLogo } from '@/components/ProductLogo';
+import { usePageTr } from '@/i18n/usePageTr';
 
 const HERO_IMAGE_URL = 'https://cdn.sanity.io/images/u10im6di/production/c08c5ef5a4b177066e024763e88d29c0f1bd1e3a-960x640.png?w=1200&q=90&auto=format';
 
@@ -35,17 +36,20 @@ function renderTitle(title: string) {
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   badge = 'MW Planner',
-  title = 'Build OOH Plans You Can Defend.',
-  subtitle = 'Transform campaign briefs into data-backed OOH plans with live inventory, audience signals, and forecasting—all in one platform.',
+  title: titleProp,
+  subtitle: subtitleProp,
 }) => {
   const { t } = useLocale();
+  const { tr } = usePageTr();
+  const title = titleProp ?? tr('Build OOH Plans You Can Defend.');
+  const subtitle = subtitleProp ?? tr('Transform campaign briefs into data-backed OOH plans with live inventory, audience signals, and forecasting—all in one platform.');
   // Keeps "OOH plans" from splitting across a line-wrap in the body copy too, same as the
   // heading — applies to both the default copy and any CMS-sourced subtitle.
   const renderedSubtitle = subtitle.replaceAll('OOH plans', 'OOH plans');
 
   return (
     <section
-      className="relative overflow-hidden text-white pb-20 lg:pb-28 mw-hero-top"
+      className="relative overflow-hidden text-white pt-24 sm:pt-20 lg:pt-24 pb-20 lg:pb-28"
       style={{
         background:
           'radial-gradient(circle at 75% 30%, rgba(56, 189, 248, 0.15), transparent 45%), radial-gradient(circle at 25% 60%, rgba(36, 56, 127, 0.4), transparent 50%), #071948',
@@ -55,17 +59,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-[#38bdf8]/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 left-10 w-80 h-80 bg-[#475aa2]/20 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="relative mw-container">
+      <div className="relative max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-center">
 
           <div className="lg:col-span-5 space-y-6 sm:space-y-8 z-10 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-blue-950/40 border border-blue-300/30 text-blue-100 text-xs font-semibold tracking-wide shadow-sm" id="hero-badge">
-              <div className="w-5 h-5 rounded-full bg-[#0b162c] flex items-center justify-center shrink-0">
-                <PlannerGeometry className="w-3.5 h-3.5 text-white" />
-              </div>
-              <span className="font-sans uppercase tracking-wider text-xs">
-                {badge}
-              </span>
+            <div className="flex justify-center lg:justify-start" id="hero-badge">
+              <ProductLogo product="planner" priority className="h-9 sm:h-10 w-auto" />
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.2] font-sans">
@@ -93,7 +92,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="relative w-full max-w-md aspect-[3/2]">
               <Image
                 src={HERO_IMAGE_URL}
-                alt="Real-world signals and OOH vision intelligence"
+                alt={tr('Real-world signals and OOH vision intelligence')}
                 fill
                 className="object-contain"
                 sizes="90vw"
@@ -121,7 +120,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <div className="relative h-full aspect-[3/2]">
                 <Image
                   src={HERO_IMAGE_URL}
-                  alt="Real-world signals and OOH vision intelligence"
+                  alt={tr('Real-world signals and OOH vision intelligence')}
                   fill
                   className="object-contain"
                   sizes="1100px"

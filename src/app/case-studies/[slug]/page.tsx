@@ -6,8 +6,6 @@ import { caseStudies as staticCaseStudies } from "@/data/case-studies";
 import { extractFaqJsonLd } from "@/lib/faqJsonLd";
 import CaseStudyDetailClient from "./CaseStudyDetailClient";
 import CaseStudyOnePagerClient from "./CaseStudyOnePagerClient";
-import { ProposalPromo } from "@/components/proposal/ProposalPromo";
-import { promoMarketFor } from "@/lib/proposal/promo";
 
 export const revalidate = 3600;
 
@@ -122,9 +120,6 @@ export default async function CaseStudyPage({ params }: PageProps) {
     notFound();
   }
 
-  const promoMarket = await promoMarketFor(caseStudy.title, caseStudy.country, (caseStudy as { excerpt?: string }).excerpt, caseStudy.content);
-  const promo = promoMarket ? <ProposalPromo variant="card" market={promoMarket} /> : null;
-
   const faqScript = faqJsonLd && (
     <script
       type="application/ld+json"
@@ -138,7 +133,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
     return (
       <>
         {faqScript}
-        <CaseStudyOnePagerClient caseStudy={caseStudy} relatedCaseStudies={relatedCaseStudies} promo={promo} />
+        <CaseStudyOnePagerClient caseStudy={caseStudy} relatedCaseStudies={relatedCaseStudies} />
       </>
     );
   }
@@ -146,7 +141,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
   return (
     <>
       {faqScript}
-      <CaseStudyDetailClient caseStudy={caseStudy} relatedCaseStudies={relatedCaseStudies} promo={promo} />
+      <CaseStudyDetailClient caseStudy={caseStudy} relatedCaseStudies={relatedCaseStudies} />
     </>
   );
 }

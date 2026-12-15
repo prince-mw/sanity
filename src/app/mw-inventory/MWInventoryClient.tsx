@@ -8,14 +8,17 @@ import { FeatureSupplyConfidence } from './_components/FeatureSupplyConfidence';
 import { FeatureBundleOpportunities } from './_components/FeatureBundleOpportunities';
 import { FeatureControlSelling } from './_components/FeatureControlSelling';
 import { FeatureCalendarAvailability } from './_components/FeatureCalendarAvailability';
-import { MwScienceStrip } from './_components/MwScienceStrip';
+import { MwScienceStrip } from '@/components/MwScienceStrip';
 import { CtaSection } from './_components/CtaSection';
+import { usePageTr } from '@/i18n/usePageTr';
 
 interface MWInventoryClientProps {
   product?: SanityProduct | null;
 }
 
-export default function MWInventoryClient({ product }: MWInventoryClientProps) {
+export default function MWInventoryClient({ product: rawProduct }: MWInventoryClientProps) {
+  const { tr, deep } = usePageTr();
+  const product = deep(rawProduct);
   // Comparison section's two 3-item lists only override the defaults once the editor has
   // filled in a full, valid set of 3 pain points with both before/after copy — a partial
   // list would leave the layout with empty rows, so we fall back wholesale otherwise.
@@ -27,7 +30,7 @@ export default function MWInventoryClient({ product }: MWInventoryClientProps) {
   const [step1, step2, step3, step4] = steps;
 
   return (
-    <div className="min-h-screen bg-[#f8f9fa] text-[#191c1d] antialiased selection:bg-[#2563eb] selection:text-white font-sans">
+    <div className="min-h-screen bg-[#f8f9fa] text-[#191c1d] antialiased selection:bg-[#062068] selection:text-white font-sans">
       {/* Hero's CTA button keeps its own hardcoded copy ("See MW Studio In Action") —
           product.ctaText/ctaLink is the single shared field already used to drive the
           Final CTA's "Get in Touch" button below, so wiring both to it would make them
@@ -45,10 +48,10 @@ export default function MWInventoryClient({ product }: MWInventoryClientProps) {
       />
 
       <section className="pt-2 pb-8 bg-white border-t border-gray-200/70" id="features-section">
-        <div className="mw-container">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
           <div className="text-center max-w-3xl mx-auto pt-8 pb-4">
-            <h2 className="font-bold tracking-tight text-[#2563eb] font-sans text-3xl lg:text-4xl">
-              {product?.featuresTitle || 'Unlock More Value From What You Own.'}
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#062068] font-sans">
+              {product?.featuresTitle || tr('Unlock More Value From What You Own.')}
             </h2>
           </div>
 

@@ -1,0 +1,55 @@
+{
+  "_source": "Google Sheet 'SEA Google Ads - landing pages and keywords (3 Dec 2026)' (Rif), tab 'Local keywords by page'. QS = Quality Score on 3 Dec ('-' = not yet scored).",
+  "indonesia": {
+    "lang": "id",
+    "english": "/locations/indonesia",
+    "adGroups": {
+      "ID-Bandara (airport)": ["iklan bandara (QS 3)", "iklan bandara bali", "iklan bandara soekarno hatta", "iklan di bandara"],
+      "ID-Kota Lain (other cities)": ["billboard bali", "billboard bandung", "billboard medan", "billboard surabaya (QS 3)", "sewa billboard bali", "sewa billboard bandung", "sewa billboard surabaya"],
+      "ID-Sewa & Harga Billboard (rental & price)": ["biaya pasang billboard", "biaya sewa billboard", "harga billboard", "harga iklan billboard", "harga sewa billboard (QS 3)", "iklan billboard (QS 2)", "pasang iklan billboard (QS 5)", "sewa billboard (QS 5)", "sewa iklan billboard"],
+      "ID-Videotron & Digital": ["harga iklan videotron", "iklan billboard digital", "iklan videotron", "iklan videotron jakarta", "layar iklan led", "papan iklan digital", "videotron jakarta"]
+    }
+  },
+  "indonesia/jakarta": {
+    "lang": "id",
+    "english": "/locations/indonesia/jakarta",
+    "adGroups": {
+      "ID-Jakarta": ["billboard jakarta (QS 3)", "billboard sudirman", "harga billboard jakarta", "iklan billboard jakarta", "sewa billboard jakarta", "videotron scbd (QS 3)"],
+      "ID-Transit": ["iklan bus", "iklan di busway", "iklan di krl", "iklan di mrt", "iklan krl", "iklan mrt", "iklan mrt jakarta", "iklan transjakarta"],
+      "ID-Videotron & Digital": ["harga iklan videotron", "iklan billboard digital", "iklan videotron", "iklan videotron jakarta", "layar iklan led", "papan iklan digital", "videotron jakarta"]
+    }
+  },
+  "malaysia": {
+    "lang": "ms",
+    "english": "/locations/malaysia",
+    "adGroups": {
+      "MY-Papan Iklan (BM)": ["harga papan iklan", "iklan bas", "iklan billboard malaysia", "papan iklan (QS 3)", "sewa billboard malaysia", "sewa papan iklan"]
+    }
+  },
+  "thailand": {
+    "lang": "th",
+    "english": "/locations/thailand",
+    "adGroups": {
+      "TH-Billboard": ["ค่าเช่าป้ายโฆษณา", "บิลบอร์ดโฆษณา", "ป้ายบิลบอร์ด (QS 3)", "ป้ายโฆษณาข้างทาง", "ป้ายโฆษณาทางด่วน", "ป้ายโฆษณาบิลบอร์ด", "ราคาป้ายบิลบอร์ด", "เช่าป้ายโฆษณา", "โฆษณาบิลบอร์ด (QS 3)", "ให้เช่าป้ายโฆษณา"],
+      "TH-Digital & LED": ["จอโฆษณาดิจิตอล (QS 7)", "ป้ายโฆษณาดิจิตอล (QS 3)", "สื่อโฆษณานอกบ้าน", "โฆษณาจอ led", "โฆษณาบนจอ led"],
+      "TH-Malls & Airports": ["ป้ายโฆษณาในห้าง", "โฆษณาสนามบิน", "โฆษณาในสนามบิน", "โฆษณาในห้าง"]
+    }
+  },
+  "thailand/bangkok": {
+    "lang": "th",
+    "english": "/locations/thailand/bangkok",
+    "adGroups": {
+      "TH-BTS, MRT & Bus": ["ป้ายโฆษณา mrt", "โฆษณาบน bts", "โฆษณาบนรถเมล์", "โฆษณาบนรถไฟฟ้า", "โฆษณารถไฟฟ้า bts", "โฆษณาใน mrt"]
+    }
+  },
+  "vietnam": {
+    "lang": "vi",
+    "english": "/locations/vietnam",
+    "adGroups": {
+      "VN-Màn Hình LED": ["giá quảng cáo trên màn hình led", "quảng cáo dooh", "quảng cáo màn hình led", "quảng cáo màn hình led ngoài trời", "thuê màn hình quảng cáo"],
+      "VN-Ngoài Trời & Billboard": ["billboard quảng cáo", "biển quảng cáo ngoài trời (QS 1)", "báo giá biển quảng cáo ngoài trời", "công ty quảng cáo ngoài trời", "pano quảng cáo (QS 2)", "quảng cáo billboard", "quảng cáo ngoài trời (QS 3)", "thuê biển quảng cáo"],
+      "VN-Sân Bay & Phương Tiện": ["quảng cáo metro", "quảng cáo sân bay (QS 3)", "quảng cáo trung tâm thương mại", "quảng cáo tàu điện", "quảng cáo xe buýt"],
+      "VN-Thang Máy (elevator)": ["giá quảng cáo thang máy", "màn hình quảng cáo thang máy", "quảng cáo thang máy", "quảng cáo trong thang máy"]
+    }
+  }
+}

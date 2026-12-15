@@ -5,8 +5,10 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { CTAButton } from '@/components/CTAButton'
 import type { RetailMediaContent } from '@/data/retail-media-page'
+import { usePageTr } from '@/i18n/usePageTr'
+import type { PageTranslations } from '@/lib/pageTranslations'
 
-const NAVY = 'bg-[#2563eb]'
+const NAVY = 'bg-[#062068]'
 
 const ArrowIcon = ({ className = 'w-5 h-5' }: { className?: string }) => (
   <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -33,18 +35,27 @@ const Eyebrow = ({ children, light = false }: { children: React.ReactNode; light
   </p>
 )
 
-export default function RetailMediaPageClient({ content }: { content: RetailMediaContent }) {
+export default function RetailMediaPageClient({
+  content: rawContent,
+  translations,
+}: {
+  content: RetailMediaContent
+  translations?: PageTranslations
+}) {
+  const { tr, deep } = usePageTr(translations)
+  // CMS copy translated for the visitor's language (image urls are left untouched, alt text is translated)
+  const content = deep(rawContent)
   const [openFaq, setOpenFaq] = useState<number | null>(0)
 
   return (
     <div className="bg-white text-gray-900">
       {/* Hero */}
-      <section className={`relative overflow-hidden ${NAVY} text-white pb-12 lg:pb-16 mw-hero-top`}>
+      <section className={`relative overflow-hidden ${NAVY} text-white pt-24 pb-12 lg:pt-28 lg:pb-16`}>
         <div className="absolute inset-0 bg-grid-pattern opacity-40 pointer-events-none" />
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#24387f]/40 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-[#4859a7]/20 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="relative grid lg:grid-cols-12 gap-8 lg:gap-12 items-center mw-container">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-7">
             {/* Eyebrow sits inside the H1 so the "Retail Media in Southeast Asia" keyword stays in the page heading */}
             <h1 className="font-bold tracking-tight mb-5">
@@ -60,7 +71,7 @@ export default function RetailMediaPageClient({ content }: { content: RetailMedi
             </p>
             <CTAButton
               href="/contact"
-              className="inline-flex items-center justify-center gap-2 bg-white text-[#2563eb] px-7 py-3.5 rounded-lg font-semibold text-base hover:bg-gray-100 transition-all shadow-precision-lg active:scale-[0.98]"
+              className="inline-flex items-center justify-center gap-2 bg-white text-[#062068] px-7 py-3.5 rounded-lg font-semibold text-base hover:bg-gray-100 transition-all shadow-precision-lg active:scale-[0.98]"
             >
               {content.heroCtaText}
               <ArrowIcon />
@@ -70,7 +81,7 @@ export default function RetailMediaPageClient({ content }: { content: RetailMedi
           {content.heroStats.length > 0 && (
             <dl className="lg:col-span-5 grid grid-cols-2 gap-3 sm:gap-4">
               {content.heroStats.map((stat) => (
-                <div key={`${stat.value}-${stat.label}`} className="rounded-2xl border border-white/15 bg-white/5 backdrop-blur-sm p-4 sm:p-6">
+                <div key={`${stat.value}-${stat.label}`} className="rounded-xl border border-white/15 bg-white/5 backdrop-blur-sm p-4 sm:p-6">
                   <dt className="sr-only">{stat.label}</dt>
                   <dd>
                     <span className="block text-2xl sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-cyan-300 to-blue-200 bg-clip-text text-transparent">
@@ -86,10 +97,10 @@ export default function RetailMediaPageClient({ content }: { content: RetailMedi
       </section>
 
       {/* Why in-store */}
-      <section className="mw-section">
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-start mw-container">
+      <section className="py-12 lg:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-8 lg:gap-12 items-start">
           <div>
-            <h2 className="font-bold tracking-tight text-[#2563eb] mb-4 text-3xl lg:text-4xl">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#062068] mb-4">
               {content.contextHeading}
             </h2>
             <div className="space-y-4 text-gray-600 text-base sm:text-lg leading-relaxed">
@@ -97,10 +108,10 @@ export default function RetailMediaPageClient({ content }: { content: RetailMedi
             </div>
           </div>
           <div className="rounded-2xl bg-gray-50 border border-gray-200 p-6 sm:p-8 lg:p-10">
-            <p className="text-xl sm:text-2xl font-bold text-[#2563eb] mb-6">{content.contextCallout}</p>
+            <p className="text-xl sm:text-2xl font-bold text-[#062068] mb-6">{content.contextCallout}</p>
             <dl className="grid sm:grid-cols-2 gap-4 mb-6">
               {content.contextStats.map((stat) => (
-                <div key={stat.value} className="rounded-2xl bg-white border border-gray-200 p-5">
+                <div key={stat.value} className="rounded-xl bg-white border border-gray-200 p-5">
                   <dt className="sr-only">{stat.label}</dt>
                   <dd>
                     <span className="block text-3xl sm:text-4xl font-bold text-mw-blue-600">{stat.value}</span>
@@ -115,10 +126,10 @@ export default function RetailMediaPageClient({ content }: { content: RetailMedi
       </section>
 
       {/* Last mile + shopper moments */}
-      <section className="bg-gray-50 mw-section">
-        <div className="mw-container">
+      <section className="py-12 lg:py-16 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mb-8 lg:mb-10">
-            <h2 className="font-bold tracking-tight text-[#2563eb] mb-4 text-3xl lg:text-4xl">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#062068] mb-4">
               {content.lastMileHeading}
             </h2>
             <div className="space-y-4 text-gray-600 text-base sm:text-lg leading-relaxed">
@@ -134,19 +145,19 @@ export default function RetailMediaPageClient({ content }: { content: RetailMedi
                   <span className={`flex items-center justify-center w-9 h-9 rounded-full ${NAVY} text-white text-sm font-bold`}>
                     {i + 1}
                   </span>
-                  <span className="text-lg font-bold text-[#2563eb]">{moment.stage}</span>
+                  <span className="text-lg font-bold text-[#062068]">{moment.stage}</span>
                 </div>
                 <dl className="space-y-4 text-sm">
                   <div>
-                    <dt className="font-semibold text-gray-500 uppercase tracking-wide text-xs mb-1">Where</dt>
+                    <dt className="font-semibold text-gray-500 uppercase tracking-wide text-xs mb-1">{tr('Where')}</dt>
                     <dd className="text-gray-900">{moment.where}</dd>
                   </div>
                   <div>
-                    <dt className="font-semibold text-gray-500 uppercase tracking-wide text-xs mb-1">What it does</dt>
+                    <dt className="font-semibold text-gray-500 uppercase tracking-wide text-xs mb-1">{tr('What it does')}</dt>
                     <dd className="text-gray-900">{moment.whatItDoes}</dd>
                   </div>
                   <div>
-                    <dt className="font-semibold text-gray-500 uppercase tracking-wide text-xs mb-1">What we measure</dt>
+                    <dt className="font-semibold text-gray-500 uppercase tracking-wide text-xs mb-1">{tr('What we measure')}</dt>
                     <dd className="text-mw-blue-600 font-semibold">{moment.whatWeMeasure}</dd>
                   </div>
                 </dl>
@@ -157,11 +168,11 @@ export default function RetailMediaPageClient({ content }: { content: RetailMedi
       </section>
 
       {/* Approach */}
-      <section className="mw-section">
-        <div className="mw-container">
+      <section className="py-12 lg:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mb-8 lg:mb-10">
             <Eyebrow>{content.approachEyebrow}</Eyebrow>
-            <h2 className="font-bold tracking-tight text-[#2563eb] mb-4 text-3xl lg:text-4xl">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#062068] mb-4">
               {content.approachHeading}
             </h2>
             <p className="text-gray-600 text-base sm:text-lg leading-relaxed">{content.approachIntro}</p>
@@ -191,18 +202,18 @@ export default function RetailMediaPageClient({ content }: { content: RetailMedi
       </section>
 
       {/* How it works */}
-      <section className={`relative overflow-hidden ${NAVY} text-white mw-section`}>
+      <section className={`relative overflow-hidden ${NAVY} text-white py-12 lg:py-16`}>
         <div className="absolute inset-0 bg-dot-pattern opacity-20 pointer-events-none" />
-        <div className="relative mw-container">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mb-8 lg:mb-10">
             <Eyebrow light>{content.howItWorksEyebrow}</Eyebrow>
-            <h2 className="font-bold tracking-tight text-3xl lg:text-4xl">{content.howItWorksHeading}</h2>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight">{content.howItWorksHeading}</h2>
           </div>
           <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
             <ol className="space-y-4">
               {content.howItWorksSteps.map((step, i) => (
-                <li key={step.title} className="flex gap-4 rounded-2xl border border-white/15 bg-white/5 p-5">
-                  <span className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-full bg-white text-[#2563eb] font-bold">
+                <li key={step.title} className="flex gap-4 rounded-xl border border-white/15 bg-white/5 p-5">
+                  <span className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-full bg-white text-[#062068] font-bold">
                     {i + 1}
                   </span>
                   <div>
@@ -231,10 +242,10 @@ export default function RetailMediaPageClient({ content }: { content: RetailMedi
       </section>
 
       {/* Dynamic creative */}
-      <section className="mw-section">
-        <div className="mw-container">
+      <section className="py-12 lg:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mb-8 lg:mb-10">
-            <h2 className="font-bold tracking-tight text-[#2563eb] mb-4 text-3xl lg:text-4xl">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#062068] mb-4">
               {content.creativeHeading}
             </h2>
             <p className="text-gray-600 text-base sm:text-lg leading-relaxed">{content.creativeIntro}</p>
@@ -242,7 +253,7 @@ export default function RetailMediaPageClient({ content }: { content: RetailMedi
           <div className="grid md:grid-cols-3 gap-4 lg:gap-6">
             {content.creativeItems.map((item, i) => (
               <div key={item.title} className="rounded-2xl bg-gray-50 border border-gray-200 p-6 lg:p-8">
-                <div className="w-12 h-12 rounded-2xl bg-mw-blue-100 text-mw-blue-700 flex items-center justify-center mb-5">
+                <div className="w-12 h-12 rounded-xl bg-mw-blue-100 text-mw-blue-600 flex items-center justify-center mb-5">
                   {creativeIcons[i % creativeIcons.length]}
                 </div>
                 <h3 className="text-lg font-bold text-gray-900 mb-2">{item.title}</h3>
@@ -254,10 +265,10 @@ export default function RetailMediaPageClient({ content }: { content: RetailMedi
       </section>
 
       {/* Measurement */}
-      <section className="bg-gray-50 mw-section">
-        <div className="mw-container">
+      <section className="py-12 lg:py-16 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mb-8 lg:mb-10">
-            <h2 className="font-bold tracking-tight text-[#2563eb] mb-4 text-3xl lg:text-4xl">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#062068] mb-4">
               {content.measurementHeading}
             </h2>
             <p className="text-gray-600 text-base sm:text-lg leading-relaxed">{content.measurementIntro}</p>
@@ -268,15 +279,15 @@ export default function RetailMediaPageClient({ content }: { content: RetailMedi
             <table className="w-full text-left">
               <thead className={`${NAVY} text-white`}>
                 <tr>
-                  <th scope="col" className="px-6 py-4 font-semibold w-1/5">Layer</th>
-                  <th scope="col" className="px-6 py-4 font-semibold w-1/4">What it answers</th>
-                  <th scope="col" className="px-6 py-4 font-semibold">How it is measured</th>
+                  <th scope="col" className="px-6 py-4 font-semibold w-1/5">{tr('Layer')}</th>
+                  <th scope="col" className="px-6 py-4 font-semibold w-1/4">{tr('What it answers')}</th>
+                  <th scope="col" className="px-6 py-4 font-semibold">{tr('How it is measured')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
                 {content.measurementLayers.map((row) => (
                   <tr key={row.layer}>
-                    <th scope="row" className="px-6 py-5 font-bold text-[#2563eb] align-top">{row.layer}</th>
+                    <th scope="row" className="px-6 py-5 font-bold text-[#062068] align-top">{row.layer}</th>
                     <td className="px-6 py-5 font-semibold text-gray-900 align-top">{row.question}</td>
                     <td className="px-6 py-5 text-gray-600 leading-relaxed align-top">{row.method}</td>
                   </tr>
@@ -289,7 +300,7 @@ export default function RetailMediaPageClient({ content }: { content: RetailMedi
           <div className="md:hidden space-y-4">
             {content.measurementLayers.map((row) => (
               <div key={row.layer} className="rounded-2xl bg-white border border-gray-200 p-5">
-                <p className="font-bold text-[#2563eb]">{row.layer}</p>
+                <p className="font-bold text-[#062068]">{row.layer}</p>
                 <p className="mt-2 font-semibold text-gray-900">{row.question}</p>
                 <p className="mt-2 text-gray-600 leading-relaxed text-sm">{row.method}</p>
               </div>
@@ -299,9 +310,9 @@ export default function RetailMediaPageClient({ content }: { content: RetailMedi
       </section>
 
       {/* Case study */}
-      <section className="mw-section">
-        <div className="mw-container">
-          <h2 className="font-bold tracking-tight text-[#2563eb] mb-8 lg:mb-10 text-3xl lg:text-4xl">
+      <section className="py-12 lg:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#062068] mb-8 lg:mb-10">
             {content.caseEyebrow}
           </h2>
           <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
@@ -321,7 +332,7 @@ export default function RetailMediaPageClient({ content }: { content: RetailMedi
               <p className="text-gray-600 text-base sm:text-lg leading-relaxed mb-8">{content.caseBody}</p>
               <dl className="grid grid-cols-2 gap-4">
                 {content.caseStats.map((stat) => (
-                  <div key={stat.label} className="rounded-2xl border border-gray-200 p-5">
+                  <div key={stat.label} className="rounded-xl border border-gray-200 p-5">
                     <dt className="sr-only">{stat.label}</dt>
                     <dd>
                       <span className="block text-3xl sm:text-4xl font-bold text-mw-blue-600">{stat.value}</span>
@@ -345,15 +356,15 @@ export default function RetailMediaPageClient({ content }: { content: RetailMedi
       </section>
 
       {/* Final CTA */}
-      <section className={`relative overflow-hidden ${NAVY} text-white text-center mw-section`}>
+      <section className={`relative overflow-hidden ${NAVY} text-white py-12 lg:py-16 text-center`}>
         <div className="absolute inset-0 bg-dot-pattern opacity-30 pointer-events-none" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] max-w-full h-[300px] bg-[#24387f]/40 rounded-full blur-3xl pointer-events-none" />
         <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="font-bold tracking-tight leading-tight mb-4 text-3xl lg:text-4xl">{content.ctaHeading}</h2>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight mb-4">{content.ctaHeading}</h2>
           <p className="text-base sm:text-lg text-blue-100/90 leading-relaxed mb-8">{content.ctaBody}</p>
           <CTAButton
             href="/contact"
-            className="inline-flex items-center justify-center gap-2 bg-white text-[#2563eb] px-8 py-3.5 rounded-lg font-semibold text-base hover:bg-gray-100 transition-all shadow-precision-lg active:scale-[0.98]"
+            className="inline-flex items-center justify-center gap-2 bg-white text-[#062068] px-8 py-3.5 rounded-lg font-semibold text-base hover:bg-gray-100 transition-all shadow-precision-lg active:scale-[0.98]"
           >
             {content.ctaButtonText}
             <ArrowIcon />
@@ -363,9 +374,9 @@ export default function RetailMediaPageClient({ content }: { content: RetailMedi
 
       {/* FAQ */}
       {content.faqs.length > 0 && (
-        <section className="mw-section">
+        <section className="py-12 lg:py-16">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="font-bold tracking-tight text-[#2563eb] mb-8 text-center text-3xl lg:text-4xl">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#062068] mb-8 text-center">
               {content.faqHeading}
             </h2>
             <div className="divide-y divide-gray-200 border-y border-gray-200">

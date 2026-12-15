@@ -24,10 +24,9 @@ interface CaseStudy {
 interface CaseStudyDetailClientProps {
   caseStudy: CaseStudy;
   relatedCaseStudies: CaseStudy[];
-  promo?: React.ReactNode;
 }
 
-export default function CaseStudyDetailClient({ caseStudy, relatedCaseStudies, promo }: CaseStudyDetailClientProps) {
+export default function CaseStudyDetailClient({ caseStudy, relatedCaseStudies }: CaseStudyDetailClientProps) {
   const { t } = useLocale();
   const getExcerpt = (content: string, maxLength: number = 150) => {
     const text = content.replace(/<[^>]+>/g, '').trim();
@@ -38,7 +37,7 @@ export default function CaseStudyDetailClient({ caseStudy, relatedCaseStudies, p
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
-      <section className="pb-16 bg-gradient-to-br from-mw-blue-50 via-white to-mw-gray-50 mw-hero-top">
+      <section className="pt-32 pb-16 bg-gradient-to-br from-mw-blue-50 via-white to-mw-gray-50">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -103,7 +102,7 @@ export default function CaseStudyDetailClient({ caseStudy, relatedCaseStudies, p
 
       {/* Featured Image */}
       {caseStudy.featuredImage && (
-        <section className="mw-section-sm">
+        <section className="py-8">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               initial={{ opacity: 0, scale: 0.98 }}
@@ -123,7 +122,7 @@ export default function CaseStudyDetailClient({ caseStudy, relatedCaseStudies, p
       )}
 
       {/* Content */}
-      <section className="mw-section">
+      <section className="py-12">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Key Metrics */}
           {caseStudy.metrics && caseStudy.metrics.length > 0 && (
@@ -134,7 +133,7 @@ export default function CaseStudyDetailClient({ caseStudy, relatedCaseStudies, p
               className="mb-12 grid grid-cols-2 md:grid-cols-4 gap-4"
             >
               {caseStudy.metrics.map((metric, idx) => (
-                <div key={idx} className="bg-mw-blue-50 rounded-2xl p-6 text-center">
+                <div key={idx} className="bg-mw-blue-50 rounded-xl p-6 text-center">
                   <div className="text-3xl font-bold text-mw-blue-600 mb-2">{metric.value}</div>
                   <div className="text-sm text-mw-gray-600">{metric.label}</div>
                 </div>
@@ -173,7 +172,7 @@ export default function CaseStudyDetailClient({ caseStudy, relatedCaseStudies, p
       </section>
 
       {/* Back & Share Section */}
-      <section className="border-t border-mw-gray-200 mw-section-sm">
+      <section className="py-8 border-t border-mw-gray-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -204,12 +203,10 @@ export default function CaseStudyDetailClient({ caseStudy, relatedCaseStudies, p
         </div>
       </section>
 
-      {promo}
-
       {/* Related Case Studies */}
       {relatedCaseStudies.length > 0 && (
-        <section className="bg-mw-gray-50 mw-section">
-          <div className="mw-container">
+        <section className="py-16 bg-mw-gray-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="text-2xl font-bold text-mw-gray-900 mb-8">{t("ui.caseStudies.relatedCaseStudies")}</h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
               {relatedCaseStudies.map((related, index) => (
@@ -222,7 +219,7 @@ export default function CaseStudyDetailClient({ caseStudy, relatedCaseStudies, p
                 >
                   <Link
                     href={`/case-studies/${related.slug}`}
-                    className="group block bg-white rounded-2xl overflow-hidden shadow-mw-sm hover:shadow-mw-lg transition-all duration-300"
+                    className="group block bg-white rounded-xl overflow-hidden shadow-mw-sm hover:shadow-mw-lg transition-all duration-300"
                   >
                     <div className="aspect-video bg-gradient-to-br from-mw-blue-500 to-mw-blue-700 relative overflow-hidden">
                       {related.featuredImage && (
@@ -257,7 +254,7 @@ export default function CaseStudyDetailClient({ caseStudy, relatedCaseStudies, p
       )}
 
       {/* CTA Section */}
-      <section className="bg-white mw-section">
+      <section className="py-16 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -266,7 +263,7 @@ export default function CaseStudyDetailClient({ caseStudy, relatedCaseStudies, p
             transition={{ duration: 0.8 }}
             className="bg-gradient-to-br from-mw-gray-900 to-mw-gray-800 rounded-2xl p-8 lg:p-12 text-center"
           >
-            <h2 className="font-bold text-white mb-4 text-3xl lg:text-4xl">{t("ui.caseStudies.similarResultsTitle")}</h2>
+            <h2 className="text-3xl font-bold text-white mb-4">{t("ui.caseStudies.similarResultsTitle")}</h2>
             <p className="text-gray-300 mb-8 max-w-2xl mx-auto">
               {t("ui.caseStudies.similarResultsText")}
             </p>

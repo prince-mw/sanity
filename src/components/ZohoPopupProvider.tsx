@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { appendReferrerName } from '@/lib/referrerName'
 import { appendUTMsToUrl } from '@/lib/utmCookies'
 import { useLocale } from '@/i18n/LocaleContext'
+import { trackFormOpen } from '@/lib/formTracking'
 
 interface ZohoPopupContextType {
   /** Opens a popup iframe for an arbitrary Zoho form URL, independent of the current page. */
@@ -38,6 +39,7 @@ export function ZohoPopupProvider({ children }: { children: ReactNode }) {
 
   const openZohoPopup = useCallback((url: string, title?: string) => {
     if (!url) return
+    trackFormOpen(url, 'popup')
     setActiveUrl(url)
     setActiveSrc(appendUTMsToUrl(appendReferrerName(url, pathname)))
     // Translated location pages (/locations/china-zh/..., /locations/americas-pt) get a heading in their language
@@ -54,7 +56,7 @@ export function ZohoPopupProvider({ children }: { children: ReactNode }) {
       {children}
       <AnimatePresence>
         {activeUrl && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div data-form-popup className="fixed inset-0 z-[100] flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={closeZohoPopup} />
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}

@@ -1,5 +1,7 @@
 import { getAllCaseStudies, SanityCaseStudy, getProductBySlug } from "@/sanity/lib/fetch";
 import MWMarketPage from "./MWMarketClient";
+import { getPageTranslations } from '@/sanity/lib/fetch'
+import { PageTranslationsProvider } from '@/i18n/PageTranslationsContext'
 import { getPartnerIntegrationLogosList } from '@/data/default-integrations'
 import { getFeaturedTestimonials } from '@/sanity/lib/queries'
 
@@ -25,5 +27,6 @@ export default async function MWMarketServerPage() {
     }
   }
 
-  return <MWMarketPage caseStudies={caseStudies} product={product} partnerLogos={partnerLogos} testimonials={testimonials} />;
+  const translations = await getPageTranslations('mw-market');
+  return <PageTranslationsProvider translations={translations}><MWMarketPage caseStudies={caseStudies} product={product} partnerLogos={partnerLogos} testimonials={testimonials} /></PageTranslationsProvider>;
 }

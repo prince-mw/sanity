@@ -9,11 +9,11 @@ export default function GlobalCTA() {
   const pathname = usePathname();
   const { t } = useLocale();
 
-  // Hide on the main landing page, location pages, individual partner pages, MW Science, MW Inventory, MW Measure, MW Influence, MW Planner, Race Week 2026 and Moving Hearts (each has its own closing CTA)
-  if (pathname === '/' || pathname.startsWith('/locations/') || pathname.startsWith('/partners/') || pathname.startsWith('/internal-insights') || pathname === '/mw-science' || pathname === '/mw-inventory' || pathname === '/mw-measure' || pathname === '/mw-influence' || pathname === '/mw-planner' || pathname === '/race-week-malaysia-singapore' || pathname === '/moving-hearts') return null;
+  // Hide on the main landing page, location pages, individual partner pages, MW Science, MW Inventory, MW Measure, MW Influence, MW Planner, Race Week 2026, Moving Hearts, URL2IRL and eMart24 founding brands (each has its own closing CTA)
+  if (pathname === '/' || pathname.startsWith('/locations/') || pathname.startsWith('/partners/') || pathname.startsWith('/internal-insights') || pathname === '/mw-science' || pathname === '/mw-inventory' || pathname === '/mw-measure' || pathname === '/mw-influence' || pathname === '/mw-planner' || pathname === '/race-week-malaysia-singapore' || pathname === '/moving-hearts' || pathname === '/url-to-irl' || pathname === '/mw-science/url2irl' || pathname === '/emart24-founding-brands') return null;
 
   return (
-    <section className="bg-gradient-to-br from-mw-blue-600 via-mw-blue-700 to-mw-blue-800 relative overflow-hidden mw-section">
+    <section className="py-16 bg-gradient-to-br from-mw-blue-600 via-mw-blue-700 to-mw-blue-800 relative overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-10">
         <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -38,7 +38,7 @@ export default function GlobalCTA() {
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <h2 className="font-bold text-white mb-4 text-3xl lg:text-4xl">
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
               {t('ui.shared.globalCta.heading')}
             </h2>
             <p className="text-lg text-blue-100 mb-8 max-w-2xl mx-auto">
@@ -89,7 +89,7 @@ export default function GlobalCTA() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                   </svg>
                 </div>
-                <a href="mailto:info@movingwalls.com" className="mw-tap inline-flex items-center text-white font-medium hover:text-blue-200 transition-colors">info@movingwalls.com</a>
+                <a href="mailto:info@movingwalls.com" className="text-white font-medium hover:text-blue-200 transition-colors">info@movingwalls.com</a>
                 <p className="text-blue-200 text-sm">{t('ui.shared.globalCta.emailUs')}</p>
               </div>
               <div className="flex flex-col items-center">

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import { Suspense } from "react";
-import { draftMode } from "next/headers";
+import { draftMode, headers } from "next/headers";
 import HeaderWrapper from "@/components/HeaderWrapper";
 import Footer from "@/components/Footer";
 import GlobalCTA from "@/components/GlobalCTA";
@@ -14,10 +14,10 @@ import PolyfillLoader from "@/components/PolyfillLoader";
 import { LocaleProvider } from "@/i18n/LocaleContext";
 import { type Locale } from "@/i18n/config";
 import { getRequestLocale } from "@/i18n/serverLocale";
-import { headers } from "next/headers";
 import { FormPopupProvider } from "@/components/FormPopupProvider";
 import { ZohoPopupProvider } from "@/components/ZohoPopupProvider";
 import { ShortlistProvider } from "@/lib/proposal/shortlist";
+import FormViewTracker from "@/components/FormViewTracker";
 import { getAllActiveZohoForms, getFooterContent, getAnalyticsConfig } from "@/sanity/lib/fetch";
 import "./globals.css";
 
@@ -159,9 +159,12 @@ export default async function RootLayout({
   const initialLocale: Locale = await getRequestLocale();
   // /proposals/* is a one-page funnel: no site header, footer or global CTA (set by the middleware).
   const funnel = (await headers()).get('x-mw-funnel') === '1';
+  // Pages written in a language that isn't a site language (e.g. /locations/thailand-th) still declare
+  // their own language; the menu keeps the visitor's language. Set by middleware.
+  const htmlLang = (await headers()).get('x-page-html-lang') || initialLocale;
 
   return (
-    <html lang={initialLocale} className="scroll-smooth">
+    <html lang={htmlLang} className="scroll-smooth">
       <head>
         {/* Google Site Verification - CMS override if available */}
         {analyticsConfig?.googleSiteVerification && (
@@ -194,6 +197,8 @@ export default async function RootLayout({
         <Suspense fallback={null}>
           <Analytics config={analyticsConfig} />
         </Suspense>
+        {/* GA4 form_open when an embedded Zoho form scrolls into view (popups track themselves) */}
+        <FormViewTracker />
 
         {/* Zoho Lead Tracking Script - CMS-managed */}
         <ZohoLeadScript

@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion'
 import Image from 'next/image'
 import { CTAButton } from "@/components/CTAButton"
+import { ProductLogo } from "@/components/ProductLogo"
 import { useFormPopup } from "@/components/FormPopupProvider"
 import CaseStudiesSection from "@/components/CaseStudiesSection"
 import TestimonialSectionClient from "@/components/TestimonialSectionClient"
@@ -11,6 +12,7 @@ import { getDisplayIntegrations } from '@/data/default-integrations'
 import type { SanityProduct } from "@/sanity/lib/fetch"
 import { getSanityImageUrl } from "@/sanity/lib/fetch"
 import { useLocale } from "@/i18n/LocaleContext"
+import { usePageTr } from "@/i18n/usePageTr"
 
 interface MWMarketClientProps {
   readonly caseStudies?: any[]
@@ -106,13 +108,16 @@ const ArticleIcon = ({ className }: { className?: string }) => (
   </svg>
 )
 
-export default function MWMarketPage({ caseStudies = [], product, partnerLogos, testimonials }: MWMarketClientProps) {
+export default function MWMarketPage({ caseStudies = [], product: rawProduct, partnerLogos, testimonials }: MWMarketClientProps) {
   const { openFormPopup } = useFormPopup()
   const { t } = useLocale()
-  const heroTitle = product?.heroTitle || 'Turn OOH Buying Into a Self-Serve Experience'
-  const heroSubtitle = product?.heroSubtitle || 'Discover, plan, and launch billboard campaigns globally \u2014 faster, simpler, and with full transparency.'
-  const heroDescription = product?.description || 'MW Market is a self-serve OOH marketplace that lets advertisers access inventory, book campaigns, and track performance \u2014 all in one place.'
-  const tagline = product?.tagline || product?.heroBadge || 'Global OOH Marketplace'
+  const { tr, deep } = usePageTr()
+  // Visible CMS copy translated once; ids/keys/icon names are read from rawProduct.
+  const product = deep(rawProduct)
+  const heroTitle = product?.heroTitle || tr('Turn OOH Buying Into a Self-Serve Experience')
+  const heroSubtitle = product?.heroSubtitle || tr('Discover, plan, and launch billboard campaigns globally \u2014 faster, simpler, and with full transparency.')
+  const heroDescription = product?.description || tr('MW Market is a self-serve OOH marketplace that lets advertisers access inventory, book campaigns, and track performance \u2014 all in one place.')
+  const tagline = product?.tagline || product?.heroBadge || tr('Global OOH Marketplace')
   const heroImageUrl = product?.heroImage ? getSanityImageUrl(product.heroImage, { width: 800 }) : null
   const heroStats = product?.heroStats || []
   const ctaLabel = product?.ctaText || t('ui.products.getStarted')
@@ -124,7 +129,7 @@ export default function MWMarketPage({ caseStudies = [], product, partnerLogos, 
     'purple-pink': 'from-purple-900 via-purple-800 to-pink-900',
     'indigo-purple': 'from-indigo-900 via-indigo-800 to-purple-900',
   }
-  const heroGradient = gradientMap[product?.heroGradient || ''] || 'from-blue-900 via-blue-800 to-indigo-900'
+  const heroGradient = gradientMap[rawProduct?.heroGradient || ''] || 'from-blue-900 via-blue-800 to-indigo-900'
 
   // Icon map for CMS-driven feature icons
   const iconMap: Record<string, React.FC<{ className?: string }>> = {
@@ -146,29 +151,29 @@ export default function MWMarketPage({ caseStudies = [], product, partnerLogos, 
   }
 
   // COMPARISON — from painPoints CMS field
-  const comparisonTitle = product?.painPointsTitle || product?.featuresTitle || 'Stop Manual Buying. Start Campaigns in Minutes.'
-  const comparisonSubtitle = product?.painPointsSubtitle || product?.featuresSubtitle || 'Traditional OOH buying is slow, fragmented, and hard to scale. MW Market simplifies the process so you can launch campaigns with speed and confidence.'
-  const defaultComparisonRows = [
+  const comparisonTitle = product?.painPointsTitle || product?.featuresTitle || tr('Stop Manual Buying. Start Campaigns in Minutes.')
+  const comparisonSubtitle = product?.painPointsSubtitle || product?.featuresSubtitle || tr('Traditional OOH buying is slow, fragmented, and hard to scale. MW Market simplifies the process so you can launch campaigns with speed and confidence.')
+  const defaultComparisonRows = deep([
     { oldWay: 'Long contracts cause unnecessary advertising costs.', newWay: 'Remove the cost barrier with short-term contracts of a minimum of 7 days. Only advertise when you need to.' },
     { oldWay: 'Advertise big with deep impression, but no store visits.', newWay: 'Hyperlocal targeting allows you to buy billboards close to your outlet.' },
     { oldWay: 'Slow back-and-forth communication with publishers.', newWay: 'Launch campaigns in days, not weeks, with a self-serve dashboard.' },
     { oldWay: 'Unclear results.', newWay: 'Track performance with real-time insights.' },
-  ]
+  ])
   const comparisonRows = product?.painPoints?.some(p => p.beforeState)
     ? product.painPoints.map(p => ({ oldWay: p.beforeState || p.title, newWay: p.afterState || p.description }))
     : defaultComparisonRows
 
   // FEATURES — from features CMS field
-  const featuresTitle = product?.howItWorksTitle || 'Everything You Need to Launch OOH Campaigns'
-  const featuresSubtitle = product?.howItWorksSubtitle || 'Powerful tools designed to help you discover, book, and scale campaigns effortlessly.'
-  const defaultFeatures = [
+  const featuresTitle = product?.howItWorksTitle || tr('Everything You Need to Launch OOH Campaigns')
+  const featuresSubtitle = product?.howItWorksSubtitle || tr('Powerful tools designed to help you discover, book, and scale campaigns effortlessly.')
+  const defaultFeatures = deep([
     { icon: GlobeIcon, title: 'Global Inventory Access', description: 'Explore billboard inventory across cities, highways, and locations worldwide.' },
     { icon: BookmarkIcon, title: 'Self-Serve Booking', description: 'Plan and book campaigns fast with flexible durations and transparent pricing.' },
     { icon: PackageIcon, title: 'Packaged Deals', description: 'Launch faster with ready-to-go campaign packages built for hyperlocal targeting that will generate actual footfalls.' },
     { icon: EyeIcon, title: 'High-Impact Locations', description: 'Access screens in high-visibility zones designed to capture attention.' },
     { icon: ChartBarIcon, title: 'Real-Time Campaign Tracking', description: 'Monitor campaign performance, impressions, and delivery through unified dashboards.' },
     { icon: BoltIcon, title: 'ROI Optimisation', description: 'Use performance insights to optimise campaigns and maximise return on investment.' },
-  ]
+  ])
   let features: Array<{ icon: React.FC<{ className?: string }>; title: string; description: string }> = defaultFeatures
   if (product?.features?.length) {
     features = product.features.map(f => ({ icon: iconMap[f.icon || ''] || GlobeIcon, title: f.title, description: f.description || '' }))
@@ -177,65 +182,66 @@ export default function MWMarketPage({ caseStudies = [], product, partnerLogos, 
   }
 
   // ACCESS THE MARKET — benefits & stats from CMS
-  const accessTitle = product?.integrationsTitle || "Don't Replace. Access the Market."
-  const _intSubLines = (product?.integrationsSubtitle || '').split('\n').map(l => l.trim()).filter(Boolean)
+  const accessTitle = product?.integrationsTitle || tr("Don't Replace. Access the Market.")
+  const _intSubLines = (rawProduct?.integrationsSubtitle || '').split('\n').map(l => l.trim()).filter(Boolean)
   const _intSubtitleText = _intSubLines.find(l => !l.startsWith('✔')) || ''
-  const _intBullets = _intSubLines.filter(l => l.startsWith('✔')).map(l => l.replace(/^✔\s*/, ''))
-  const accessSubtitle = _intSubtitleText || 'MW Market connects you to a global OOH ecosystem, without the complexity of traditional buying.'
-  const defaultAccessBullets = [
+  const _intBullets = _intSubLines.filter(l => l.startsWith('✔')).map(l => tr(l.replace(/^✔\s*/, '')))
+  const accessSubtitle = _intSubtitleText ? tr(_intSubtitleText) : tr('MW Market connects you to a global OOH ecosystem, without the complexity of traditional buying.')
+  const defaultAccessBullets = deep([
     'Works across multiple markets and formats',
     'Supports digital, static, and transit inventory',
     'Enables fast campaign activation with minimal effort',
     'Brings planning, buying, and measurement into one flow',
-  ]
+  ])
   let accessBullets = defaultAccessBullets
   if (product?.benefits?.length) { accessBullets = product.benefits }
   else if (_intBullets.length) { accessBullets = _intBullets }
 
   // TESTIMONIALS — from CMS
-  const finalCtaSection = product?.detailPageSections?.find(s => s.sectionKey === 'finalCTA')
-  const finalCtaTitle = product?.finalCtaTitle || finalCtaSection?.sectionTitle || 'Launch Your Campaign in Minutes'
-  const finalCtaSubtitle = product?.finalCtaSubtitle || finalCtaSection?.sectionSubtitle || 'From discovery to live campaign \u2014 everything you need in one platform.'
+  const rawFinalCtaSection = rawProduct?.detailPageSections?.find(s => s.sectionKey === 'finalCTA')
+  const finalCtaSection = rawFinalCtaSection ? deep(rawFinalCtaSection) : undefined
+  const finalCtaTitle = product?.finalCtaTitle || finalCtaSection?.sectionTitle || tr('Launch Your Campaign in Minutes')
+  const finalCtaSubtitle = product?.finalCtaSubtitle || finalCtaSection?.sectionSubtitle || tr('From discovery to live campaign \u2014 everything you need in one platform.')
   const _finalCtaIconByTitle: Record<string, React.FC<{ className?: string }>> = {
     'Global Coverage': GlobeIcon,
     'Multi-Currency': CurrencyDollarIcon,
     'Instant Booking': BoltIcon,
     'Live Analytics': ChartBarIcon,
   }
-  const defaultFinalCtaFeatures = [
+  const defaultFinalCtaFeatures = deep([
     { icon: GlobeIcon, title: 'Global Coverage', description: 'Access 100,000+ verified media sites across global markets, powered by 10B+ audience data points.' },
     { icon: CurrencyDollarIcon, title: 'Multi-Currency', description: 'Pay in multiple currencies with secure transactions.' },
     { icon: BoltIcon, title: 'Instant Booking', description: 'Book billboards in seconds with real-time availability across global inventory.' },
     { icon: ChartBarIcon, title: 'Live Analytics', description: 'Track impressions, movement, and ROI with real-time audience measurement.' },
-  ]
+  ])
   const finalCtaFeatures = finalCtaSection?.items?.length
-    ? finalCtaSection.items.map(item => ({ icon: _finalCtaIconByTitle[item.title] || iconMap[item.iconName || ''] || GlobeIcon, title: item.title, description: item.description || '' }))
+    ? finalCtaSection.items.map((item, i) => ({ icon: _finalCtaIconByTitle[rawFinalCtaSection?.items?.[i]?.title || ''] || iconMap[rawFinalCtaSection?.items?.[i]?.iconName || ''] || GlobeIcon, title: item.title, description: item.description || '' }))
     : defaultFinalCtaFeatures
 
   return (
     <div className="min-h-screen bg-white">
 
       {/* HERO SECTION */}
-      <section className={`relative bg-gradient-to-br ${heroGradient} text-white overflow-hidden mw-section`}>
+      <section className={`relative bg-gradient-to-br ${heroGradient} text-white py-10 sm:py-12 md:py-16 lg:py-20 overflow-hidden`}>
         <div className="absolute inset-0 bg-black/10" />
-        <div className="relative mw-container">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 items-center mb-6 sm:mb-8">
 
             {/* Left Content */}
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="order-2 lg:order-1">
-              {tagline && (
-                <div className="inline-flex items-center bg-white/10 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg mb-4 sm:mb-6 w-fit">
-                  <span className="text-white/90 font-medium text-xs sm:text-sm">{tagline}</span>
-                </div>
-              )}
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-3 sm:mb-4 leading-tight">{heroTitle}</h1>
+              <div className="mb-4 sm:mb-5" id="hero-badge">
+                <ProductLogo product="market" priority className="h-9 sm:h-10 w-auto" />
+              </div>
+              {/* The logo already names the product, so the headline is the tagline
+                  ("DOOH Inventory Marketplace") instead of repeating "MW Market". */}
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-3 sm:mb-4 leading-tight">{tagline || heroTitle}</h1>
               {heroSubtitle && <p className="text-lg sm:text-xl md:text-2xl font-light text-blue-200 mb-4 sm:mb-6">{heroSubtitle}</p>}
               {heroDescription && <p className="text-base sm:text-lg text-white/80 mb-6 sm:mb-8 leading-relaxed max-w-xl">{heroDescription}</p>}
               <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4">
                 <button
                   type="button"
                   onClick={openFormPopup}
-                  className="bg-white text-blue-900 px-5 sm:px-6 py-3 sm:py-3.5 rounded-lg font-semibold text-sm sm:text-base hover:bg-blue-50 transition-all shadow-xl inline-flex items-center justify-center gap-2"
+                  className="bg-white text-blue-900 px-5 sm:px-6 py-3 sm:py-3.5 rounded-md font-semibold text-sm sm:text-base hover:bg-blue-50 transition-all shadow-xl inline-flex items-center justify-center gap-2"
                 >
                   {t('ui.products.getStarted')}
                   <ArrowRightIcon className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -244,7 +250,7 @@ export default function MWMarketPage({ caseStudies = [], product, partnerLogos, 
                   href="https://market.movingwalls.com/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-white/10 text-white border border-white/30 px-5 sm:px-6 py-3 sm:py-3.5 rounded-lg font-semibold text-sm sm:text-base hover:bg-white/20 transition-all inline-flex items-center justify-center gap-2"
+                  className="bg-white/10 text-white border border-white/30 px-5 sm:px-6 py-3 sm:py-3.5 rounded-md font-semibold text-sm sm:text-base hover:bg-white/20 transition-all inline-flex items-center justify-center gap-2"
                 >
                   {t('ui.products.exploreMarketplace')}
                   <ArrowRightIcon className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -254,7 +260,7 @@ export default function MWMarketPage({ caseStudies = [], product, partnerLogos, 
 
             {/* Right Image */}
             {heroImageUrl && (
-              <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.2 }} className="bg-white/5 backdrop-blur-md border border-white/20 rounded-lg overflow-hidden order-1 lg:order-2">
+              <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.2 }} className="bg-white/5 backdrop-blur-md border border-white/20 rounded-md overflow-hidden order-1 lg:order-2">
                 <Image src={heroImageUrl} alt={heroTitle} width={800} height={500} className="w-full h-auto object-cover" priority />
               </motion.div>
             )}
@@ -264,7 +270,7 @@ export default function MWMarketPage({ caseStudies = [], product, partnerLogos, 
           {heroStats.length > 0 && (
             <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
               {heroStats.map((stat, index) => (
-                <motion.div key={`stat-${stat.label}-${index}`} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3 + index * 0.1 }} className="bg-white/10 backdrop-blur-md border border-white/20 rounded-lg p-4 sm:p-5 text-center">
+                <motion.div key={`stat-${stat.label}-${index}`} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3 + index * 0.1 }} className="bg-white/10 backdrop-blur-md border border-white/20 rounded-md p-4 sm:p-5 text-center">
                   <div className={`text-2xl sm:text-3xl md:text-4xl font-bold ${heroStatColors[index % heroStatColors.length]} mb-1`}>{stat.value}</div>
                   <div className="text-xs sm:text-sm text-blue-200 font-medium">{stat.label}</div>
                 </motion.div>
@@ -275,16 +281,16 @@ export default function MWMarketPage({ caseStudies = [], product, partnerLogos, 
       </section>
 
       {/* COMPARISON TABLE */}
-      <section className="bg-gray-50 mw-section">
-        <div className="mw-container">
+      <section className="py-16 sm:py-20 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} viewport={{ once: true }} className="text-center mb-12">
-            <h2 className="font-bold text-gray-900 mb-4 text-3xl lg:text-4xl">{comparisonTitle}</h2>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4">{comparisonTitle}</h2>
             <p className="text-lg sm:text-xl text-gray-600 max-w-3xl mx-auto">{comparisonSubtitle}</p>
           </motion.div>
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }} viewport={{ once: true }} className="overflow-hidden rounded-2xl border border-gray-200 shadow-lg">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }} viewport={{ once: true }} className="overflow-hidden rounded-xl border border-gray-200 shadow-lg">
             <div className="grid grid-cols-2">
-              <div className="bg-gray-100 px-6 py-4 text-center font-bold text-gray-500 text-sm sm:text-base uppercase tracking-wide border-r border-gray-200">The Old Way</div>
-              <div className="bg-blue-600 px-6 py-4 text-center font-bold text-white text-sm sm:text-base uppercase tracking-wide">The Moving Walls Way</div>
+              <div className="bg-gray-100 px-6 py-4 text-center font-bold text-gray-500 text-sm sm:text-base uppercase tracking-wide border-r border-gray-200">{tr('The Old Way')}</div>
+              <div className="bg-blue-600 px-6 py-4 text-center font-bold text-white text-sm sm:text-base uppercase tracking-wide">{tr('The Moving Walls Way')}</div>
             </div>
             {comparisonRows.map((row, index) => (
               <div key={row.oldWay} className={`grid grid-cols-2 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
@@ -300,23 +306,23 @@ export default function MWMarketPage({ caseStudies = [], product, partnerLogos, 
             ))}
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.4 }} viewport={{ once: true }} className="text-center mt-10">
-            <CTAButton href={product?.ctaLink || '/contact'} className="inline-flex items-center gap-2 bg-blue-600 text-white px-6 py-3.5 rounded-lg font-semibold hover:bg-blue-700 transition-colors">
-              See How It Works <ArrowRightIcon className="w-5 h-5" />
+            <CTAButton href={product?.ctaLink || '/contact'} className="inline-flex items-center gap-2 bg-blue-600 text-white px-6 py-3.5 rounded-md font-semibold hover:bg-blue-700 transition-colors">
+              {tr('See How It Works')} <ArrowRightIcon className="w-5 h-5" />
             </CTAButton>
           </motion.div>
         </div>
       </section>
 
       {/* FEATURES GRID */}
-      <section className="bg-white mw-section">
-        <div className="mw-container">
+      <section className="py-16 sm:py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} viewport={{ once: true }} className="text-center mb-12">
-            <h2 className="font-bold text-gray-900 mb-4 text-3xl lg:text-4xl">{featuresTitle}</h2>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4">{featuresTitle}</h2>
             <p className="text-lg sm:text-xl text-gray-600 max-w-3xl mx-auto">{featuresSubtitle}</p>
           </motion.div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {features.map((feature, index) => (
-              <motion.div key={feature.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: index * 0.1 }} viewport={{ once: true }} className="flex gap-4 p-6 rounded-2xl border border-gray-200 hover:border-blue-200 hover:shadow-md transition-all bg-white">
+              <motion.div key={feature.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: index * 0.1 }} viewport={{ once: true }} className="flex gap-4 p-6 rounded-xl border border-gray-200 hover:border-blue-200 hover:shadow-md transition-all bg-white">
                 <div className="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center">
                   <feature.icon className="w-6 h-6 text-blue-600" />
                 </div>
@@ -331,11 +337,11 @@ export default function MWMarketPage({ caseStudies = [], product, partnerLogos, 
       </section>
 
       {/* ACCESS THE MARKET */}
-      <section className="bg-blue-900 text-white mw-section">
-        <div className="mw-container">
+      <section className="py-16 sm:py-20 bg-blue-900 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }} viewport={{ once: true }}>
-              <h2 className="font-bold mb-6 text-3xl lg:text-4xl">{accessTitle}</h2>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-6">{accessTitle}</h2>
               <p className="text-lg text-blue-200 mb-8 leading-relaxed">{accessSubtitle}</p>
               <ul className="space-y-4">
                 {accessBullets.map((bullet: string, index: number) => (
@@ -348,8 +354,8 @@ export default function MWMarketPage({ caseStudies = [], product, partnerLogos, 
             </motion.div>
             <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, delay: 0.2 }} viewport={{ once: true }}>
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                {getDisplayIntegrations(product?.integrations, partnerLogos).map((integration) => (
-                  <div key={integration.name} className="bg-white rounded-lg p-3 flex items-center justify-center h-14">
+                {getDisplayIntegrations(rawProduct?.integrations, partnerLogos).map((integration) => (
+                  <div key={integration.name} className="bg-white rounded-md p-3 flex items-center justify-center h-14">
                     {integration.logo ? (
                       <Image
                         src={integration.logo}
@@ -374,19 +380,19 @@ export default function MWMarketPage({ caseStudies = [], product, partnerLogos, 
       <TestimonialSectionClient testimonials={testimonials} hideViewAll />
 
       {/* FINAL CTA */}
-      <section className={`relative bg-gradient-to-br ${heroGradient} text-white overflow-hidden mw-section`}>
+      <section className={`relative bg-gradient-to-br ${heroGradient} text-white py-16 sm:py-20 overflow-hidden`}>
         <div className="absolute inset-0 bg-black/10" />
-        <div className="relative mw-container">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} viewport={{ once: true }} className="text-center mb-12">
-            <h2 className="font-bold mb-4 text-3xl lg:text-4xl">{finalCtaTitle}</h2>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4">{finalCtaTitle}</h2>
             <p className="text-lg sm:text-xl text-blue-200 mb-8 max-w-2xl mx-auto">{finalCtaSubtitle}</p>
-            <CTAButton href={product?.ctaLink || '/contact'} className="inline-flex items-center gap-2 bg-white text-blue-900 px-8 py-4 rounded-lg font-bold text-base sm:text-lg hover:bg-blue-50 transition-colors shadow-xl">
+            <CTAButton href={product?.ctaLink || '/contact'} className="inline-flex items-center gap-2 bg-white text-blue-900 px-8 py-4 rounded-md font-bold text-base sm:text-lg hover:bg-blue-50 transition-colors shadow-xl">
               {ctaLabel} <ArrowRightIcon className="w-5 h-5" />
             </CTAButton>
           </motion.div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {finalCtaFeatures.map((feature, index) => (
-              <motion.div key={feature.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: index * 0.1 }} viewport={{ once: true }} className="bg-white/10 border border-white/20 rounded-2xl p-5 sm:p-6">
+              <motion.div key={feature.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: index * 0.1 }} viewport={{ once: true }} className="bg-white/10 border border-white/20 rounded-xl p-5 sm:p-6">
                 <feature.icon className="w-8 h-8 text-blue-200 mb-3" />
                 <h3 className="font-bold text-white mb-2 text-sm sm:text-base">{feature.title}</h3>
                 <p className="text-blue-200 text-xs sm:text-sm leading-relaxed">{feature.description}</p>

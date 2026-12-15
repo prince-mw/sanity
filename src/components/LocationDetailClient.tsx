@@ -6,15 +6,17 @@ import Image from 'next/image'
 import { motion } from 'framer-motion'
 import { LocationData } from '@/data/staticLocationData'
 import { CTAButton } from './CTAButton'
-import { LandingPageRenderer } from './landing'
-import { SectionGraphicProvider } from './landing/SectionGraphic'
+import { LandingPageRenderer } from './location/landing'
+import { SectionGraphicProvider } from './location/landing/SectionGraphic'
 import { locationGraphicLookup } from './motion/locationGraphics'
 
 // The site's own colour language (Rif, 11 Nov 2026): gradient icon tiles as on the Brands and Solutions pages.
 const ICON_TILES = ['from-cyan-500 to-blue-600', 'from-emerald-500 to-teal-600', 'from-orange-500 to-rose-600', 'from-amber-500 to-yellow-600', 'from-indigo-500 to-violet-600', 'from-mw-blue-500 to-purple-600']
 import { useZohoPopup } from './ZohoPopupProvider'
-import { useLocale } from '@/i18n/LocaleContext'
+import { useLocale, PageLabelsProvider } from '@/i18n/LocaleContext'
 import { messagesMap, getMessage } from '@/i18n/messages'
+import { locationLabel } from '@/i18n/locationLabels'
+import type { LocationPageLang } from '@/lib/locationLanguageGroups'
 
 // Animation variants
 const fadeUp = {
@@ -106,11 +108,10 @@ const FAQItem = ({ question, answer, isOpen, onClick }: { question: string; answ
       <span className="font-semibold text-gray-900">{question}</span>
       {isOpen ? Icons.minus : Icons.plus}
     </button>
-    {isOpen && (
-      <div className="px-6 py-4 bg-gray-50 border-t border-gray-200">
-        <p className="text-gray-600">{answer}</p>
-      </div>
-    )}
+    {/* Always rendered (hidden when closed) so search and ad crawlers can read every answer */}
+    <div hidden={!isOpen} className="px-6 py-4 bg-gray-50 border-t border-gray-200">
+      <p className="text-gray-600">{answer}</p>
+    </div>
   </motion.div>
 )
 
@@ -123,6 +124,14 @@ interface LocationCityCard {
   imageAlt?: string
   /** Shown on the photo and in the credits list under the cards (free-licence landmark photos). */
   imageCredit?: { by: string; license: string; source: string }
+}
+
+/** Copy for the "nearby markets" fallback shown when a page has no sibling cities to link to */
+export interface NearbyMarketsCopy {
+  heading: string
+  subheading: string
+  viewAllLabel: string
+  viewAllHref: string
 }
 
 interface LocationDetailClientProps {
@@ -146,7 +155,9 @@ interface LocationDetailClientProps {
   /** The template's colour treatment: accent bars on cards and the chevron above section headings. */
   accents?: boolean
   /** Language of the template's fixed labels (translated location pages pass 'zh') */
-  lang?: 'en' | 'zh'
+  lang?: LocationPageLang
+  /** Set when relatedCities holds neighbouring markets (country pages) instead of sibling cities */
+  nearbyMarkets?: NearbyMarketsCopy
 }
 
 // Fixed labels in the page template (the page content itself comes from Sanity).
@@ -193,13 +204,15 @@ const LABELS = {
   },
 }
 
-export default function LocationDetailClient({ initialData, backHref = '/locations', backLabel: backLabelProp, cities = [], pageType = 'country', relatedCities = [], countryName, relatedHeading, lang = 'en', afterHero, sectionsOverride, accents = false, heroCredit }: LocationDetailClientProps) {
+export default function LocationDetailClient({ initialData, backHref = '/locations', backLabel: backLabelProp, cities = [], pageType = 'country', relatedCities = [], countryName, relatedHeading, lang = 'en', afterHero, sectionsOverride, accents = false, heroCredit, nearbyMarkets }: LocationDetailClientProps) {
   const { t } = useLocale()
   const location = initialData
   // Spanish/Portuguese pages (americas-es, americas-pt) keep their template labels in the page's own
   // language; English-content pages follow the visitor's language.
   const pageLang = location.slug?.match(/-(es|pt)$/)?.[1] as 'es' | 'pt' | undefined
-  const labelT = pageLang ? (key: string) => getMessage(messagesMap[pageLang], key) : t
+  const labelT = lang !== 'en' && lang !== 'zh'
+    ? (key: string) => locationLabel(lang, key, (k) => getMessage(messagesMap.en, k))
+    : pageLang ? (key: string) => getMessage(messagesMap[pageLang], key) : t
   const L = lang === 'zh' ? LABELS.zh : getEnLabels(labelT)
   const backLabel = backLabelProp ?? L.allLocations
   const [openFAQ, setOpenFAQ] = useState<number | null>(0)
@@ -217,13 +230,13 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
   // so browsers don't offer to auto-translate an already-translated page, then restore whatever
   // it was before on unmount (not a hardcoded "en" — that would clobber a non-English UI locale).
   useEffect(() => {
-    const suffix = location.slug?.match(/-(es|zh|pt)$/)?.[1]
+    const suffix = lang !== 'en' ? lang : location.slug?.match(/-(es|zh|pt)$/)?.[1]
     if (!suffix) return
-    const langBySuffix: Record<string, string> = { es: 'es', zh: 'zh-CN', pt: 'pt-BR' }
+    const langBySuffix: Record<string, string> = { es: 'es', zh: 'zh-CN', pt: 'pt-BR', ja: 'ja', id: 'id', ms: 'ms', th: 'th', vi: 'vi' }
     const previous = document.documentElement.lang
     document.documentElement.lang = langBySuffix[suffix]
     return () => { document.documentElement.lang = previous }
-  }, [location.slug])
+  }, [location.slug, lang])
 
   const hasCmsSections = location.sections && location.sections.length > 0
   const sectionsPosition = location.sectionsPosition || 'after-faqs'
@@ -235,7 +248,11 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
   ) : null
 
   // Render location page
-  return (
+  // Translated pages: every section on the page (success stories, CTAs…) reads UI labels in the page's language.
+  const fixedLang = lang !== 'en' || !!pageLang
+  const pageT = lang === 'zh' ? (key: string) => getMessage(messagesMap.zh, key) : labelT
+
+  const content = (
     <main className="min-h-screen bg-white">
       {/* Hero Section */}
       {!location.hideDefaultHero && (
@@ -273,6 +290,11 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
                   </>
                 )}
               </h1>
+              {location.heroSubtitle && (
+                <p className="-mt-2 mb-6 text-xl md:text-2xl font-semibold text-mw-blue-100 leading-snug max-w-xl">
+                  {location.heroSubtitle}
+                </p>
+              )}
               
               <p className="text-lg md:text-xl text-mw-blue-100 max-w-xl mb-8 leading-relaxed whitespace-pre-line">
                 {location.description}
@@ -316,7 +338,7 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
                 <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl">
                   <Image
                     src={location.heroImage}
-                    alt={location.heroTitle || location.name}
+                    alt={location.heroImageAlt || location.heroTitle || location.name}
                     fill
                     className="object-cover"
                     priority
@@ -338,7 +360,7 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
                 <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl">
                   <Image
                     src={location.heroImage}
-                    alt={location.heroTitle || location.name}
+                    alt={location.heroImageAlt || location.heroTitle || location.name}
                     fill
                     className="object-cover"
                     priority
@@ -592,15 +614,15 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
       {/* CMS Sections - After FAQs */}
       {sectionsPosition === 'after-faqs' && cmsSections}
 
-      {/* Other cities in this country (city pages) — internal links between sibling city pages */}
-      {pageType === 'city' && relatedCities.length > 0 && (
+      {/* Other cities in this country (city pages), or nearby markets when there are no sibling cities */}
+      {(pageType === 'city' || nearbyMarkets) && relatedCities.length > 0 && (
         <section className="bg-mw-gray-50 border-t border-mw-gray-100 mw-section">
           <div className="mw-container">
             <div className="text-center mb-10">
               <h2 className="font-bold text-gray-900 mb-3 text-3xl lg:text-4xl">
-                {relatedHeading || L.otherCities(countryName)}
+                {nearbyMarkets?.heading || relatedHeading || L.otherCities(countryName)}
               </h2>
-              <p className="text-lg text-gray-600">{L.otherCitiesSub}</p>
+              <p className="text-lg text-gray-600">{nearbyMarkets?.subheading || L.otherCitiesSub}</p>
             </div>
             <div className="flex flex-wrap justify-center gap-6">
               {relatedCities.map((related) => (
@@ -621,8 +643,8 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
               ))}
             </div>
             <div className="text-center mt-10">
-              <Link href={backHref} className="mw-tap inline-flex items-center gap-2 font-semibold text-mw-blue-600 hover:text-mw-blue-700">
-                {L.viewAll(backLabel, countryName)}
+              <Link href={nearbyMarkets?.viewAllHref || backHref} className="mw-tap inline-flex items-center gap-2 font-semibold text-mw-blue-600 hover:text-mw-blue-700">
+                {nearbyMarkets?.viewAllLabel || L.viewAll(backLabel, countryName)}
               </Link>
             </div>
           </div>
@@ -630,4 +652,6 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
       )}
     </main>
   )
+
+  return fixedLang ? <PageLabelsProvider t={pageT}>{content}</PageLabelsProvider> : content
 }

@@ -1,0 +1,494 @@
+[
+ {
+  "id": "s1",
+  "kind": "text",
+  "where": "city",
+  "en": "Kuala Lumpur"
+ },
+ {
+  "id": "s2",
+  "kind": "text",
+  "where": "country",
+  "en": "Malaysia"
+ },
+ {
+  "id": "s3",
+  "kind": "text",
+  "where": "ctaButtonText",
+  "en": "Launch Your Campaign"
+ },
+ {
+  "id": "s4",
+  "kind": "text",
+  "where": "description",
+  "en": "Leverage the power of OOH advertising in Malaysia to reach a wider audience through strategic outdoor placements."
+ },
+ {
+  "id": "s5",
+  "kind": "text",
+  "where": "faqs[0].answer",
+  "en": "DOOH (Digital Out-of-Home) uses digital screens in public spaces to deliver dynamic, engaging ads that can be updated in real time."
+ },
+ {
+  "id": "s6",
+  "kind": "text",
+  "where": "faqs[0].question",
+  "en": "What is DOOH advertising?"
+ },
+ {
+  "id": "s7",
+  "kind": "text",
+  "where": "faqs[1].answer",
+  "en": "Malaysia's cities, diverse population, and growing economy make it ideal for impactful campaigns that reach commuters, shoppers, and travelers."
+ },
+ {
+  "id": "s8",
+  "kind": "text",
+  "where": "faqs[1].question",
+  "en": "Why invest in OOH advertising in Malaysia?"
+ },
+ {
+  "id": "s9",
+  "kind": "text",
+  "where": "faqs[2].answer",
+  "en": "Billboards, transit ads (buses, taxis, trains), street furniture, malls, airports, and digital billboards in high-traffic areas."
+ },
+ {
+  "id": "s10",
+  "kind": "text",
+  "where": "faqs[2].question",
+  "en": "What types of OOH advertising are available?"
+ },
+ {
+  "id": "s11",
+  "kind": "text",
+  "where": "faqs[3].answer",
+  "en": "Track impressions, engagement rates, conversions, and real-time insights via programmatic DOOH analytics."
+ },
+ {
+  "id": "s12",
+  "kind": "text",
+  "where": "faqs[3].question",
+  "en": "How can I measure campaign effectiveness?"
+ },
+ {
+  "id": "s13",
+  "kind": "text",
+  "where": "faqs[4].answer",
+  "en": "High visibility, dynamic content, precise audience targeting, and actionable performance data."
+ },
+ {
+  "id": "s14",
+  "kind": "text",
+  "where": "faqs[4].question",
+  "en": "What are the benefits of DOOH advertising?"
+ },
+ {
+  "id": "s15",
+  "kind": "text",
+  "where": "faqs[5].answer",
+  "en": "Our Moving Audiences platform enables precise targeting, real-time analytics, and seamless campaign execution across DOOH networks."
+ },
+ {
+  "id": "s16",
+  "kind": "text",
+  "where": "faqs[5].question",
+  "en": "How does Moving Walls help advertisers in Malaysia?"
+ },
+ {
+  "id": "s17",
+  "kind": "text",
+  "where": "faqs[6].answer",
+  "en": "Strategically placed billboards and digital screens deliver repeated exposure, broad reach, geographic targeting, and measurable brand impact."
+ },
+ {
+  "id": "s18",
+  "kind": "text",
+  "where": "faqs[6].question",
+  "en": "What makes billboard advertising in Malaysia effective?"
+ },
+ {
+  "id": "s19",
+  "kind": "text",
+  "where": "faqs[7].answer",
+  "en": "We analyze audience behaviors and movement patterns to optimize ad placements, maximize engagement, and boost ROI for your campaigns."
+ },
+ {
+  "id": "s20",
+  "kind": "text",
+  "where": "faqs[7].question",
+  "en": "How does data-driven advertising work?"
+ },
+ {
+  "id": "s21",
+  "kind": "text",
+  "where": "fullDescription",
+  "en": "Malaysia's dynamic market offers a rich tapestry of advertising opportunities. The country's population of over 33.4 million people is predominantly urban, with major cities experiencing rapid growth."
+ },
+ {
+  "id": "s22",
+  "kind": "text",
+  "where": "heroImage.alt",
+  "en": "Roadside billboards above a busy highway in Malaysia"
+ },
+ {
+  "id": "s23",
+  "kind": "text",
+  "where": "heroTitle",
+  "en": "Billboard Advertising in Malaysia"
+ },
+ {
+  "id": "s24",
+  "kind": "text",
+  "where": "highVisibilityBillboards[0].description",
+  "en": "(JLN IMBI, Berjaya Time Square, Park Royal Hotel) - NN002 is a premier outdoor advertising billboard located in the bustling district of Kuala Lumpur, Malaysia. As part of a prominent network of billboards, it offers a staggering reach of 132145 people and garners an impressive 1075680 impressions."
+ },
+ {
+  "id": "s25",
+  "kind": "text",
+  "where": "highVisibilityBillboards[0].location",
+  "en": "JLN IMBI, Berjaya Time Square, Park Royal Hotel"
+ },
+ {
+  "id": "s26",
+  "kind": "text",
+  "where": "highVisibilityBillboards[0].name",
+  "en": "KL City Center"
+ },
+ {
+  "id": "s27",
+  "kind": "text",
+  "where": "highVisibilityBillboards[1].description",
+  "en": "A prime spot for outdoor advertising. This high-traffic area ensures a substantial reach of 142820 people, generating over 1 million impressions. The venue type is exclusively outdoor billboards, making it an ideal location for impactful and visually engaging advertisements."
+ },
+ {
+  "id": "s28",
+  "kind": "text",
+  "where": "highVisibilityBillboards[1].location",
+  "en": "Bukit Bintang Golden Triangle KL"
+ },
+ {
+  "id": "s29",
+  "kind": "text",
+  "where": "highVisibilityBillboards[1].name",
+  "en": "Golden Triangle"
+ },
+ {
+  "id": "s30",
+  "kind": "text",
+  "where": "highVisibilityBillboards[2].description",
+  "en": "From Kepong is a prime outdoor advertising billboard located in the heart of Petaling, Selangor, Malaysia. With a remarkable reach and an impressive impressions, it serves as an ideal advertising platform for brands looking to make a significant impact."
+ },
+ {
+  "id": "s31",
+  "kind": "text",
+  "where": "highVisibilityBillboards[2].location",
+  "en": "LDP Highway - From Kepong, Petaling, Selangor"
+ },
+ {
+  "id": "s32",
+  "kind": "text",
+  "where": "highVisibilityBillboards[2].name",
+  "en": "1 Utama"
+ },
+ {
+  "id": "s33",
+  "kind": "text",
+  "where": "mediaTypes[0].description",
+  "en": "High-impact digital screens in prime locations"
+ },
+ {
+  "id": "s34",
+  "kind": "text",
+  "where": "mediaTypes[0].name",
+  "en": "Digital Billboards"
+ },
+ {
+  "id": "s35",
+  "kind": "text",
+  "where": "mediaTypes[1].description",
+  "en": "MRT, LRT, and bus network coverage"
+ },
+ {
+  "id": "s36",
+  "kind": "text",
+  "where": "mediaTypes[1].name",
+  "en": "Transit Advertising"
+ },
+ {
+  "id": "s37",
+  "kind": "text",
+  "where": "mediaTypes[2].description",
+  "en": "Premium shopping mall placements"
+ },
+ {
+  "id": "s38",
+  "kind": "text",
+  "where": "mediaTypes[2].name",
+  "en": "Mall Networks"
+ },
+ {
+  "id": "s39",
+  "kind": "text",
+  "where": "mediaTypes[3].description",
+  "en": "Bus shelters and urban displays"
+ },
+ {
+  "id": "s40",
+  "kind": "text",
+  "where": "mediaTypes[3].name",
+  "en": "Street Furniture"
+ },
+ {
+  "id": "s41",
+  "kind": "pt",
+  "where": "sections[0].content (normal)",
+  "en": "Malaysia’s dynamic market offers a rich tapestry of advertising opportunities. The country’s <a1>population of over 33.4 million</a1> people is predominantly urban, with major cities experiencing rapid growth and development. Kuala Lumpur, the capital, alone houses over 1.8 million residents and is a bustling metropolis with a high concentration of economic activity. The Klang Valley, which includes Kuala Lumpur and its surrounding areas, contributes significantly to the nation’s GDP and is a prime area for advertising."
+ },
+ {
+  "id": "s42",
+  "kind": "pt",
+  "where": "sections[0].content (normal)",
+  "en": "The urbanization rate in Malaysia is about 76%, reflecting a high concentration of people in cities where consumer spending is robust. This urban landscape is diverse, with a mix of ethnicities, cultures, and languages, creating a unique market environment. Consumer spending power in these urban centers is strong, driven by a growing middle class with increasing disposable incomes. This makes Malaysia an attractive market for advertisers looking to reach a wide and varied audience."
+ },
+ {
+  "id": "s43",
+  "kind": "text",
+  "where": "sections[0].ctaText",
+  "en": "Start Advertising in MY"
+ },
+ {
+  "id": "s44",
+  "kind": "text",
+  "where": "sections[0].heading",
+  "en": "Digital Billboard Advertising Malaysia"
+ },
+ {
+  "id": "s45",
+  "kind": "pt",
+  "where": "sections[1].content (normal)",
+  "en": "Key locations like Kuala Lumpur, Penang, Johor Bahru, and Kota Kinabalu are not just economic hubs but also cultural and tourist hotspots, drawing millions of locals and visitors annually. These cities are characterized by their busy streets, bustling shopping districts, and significant landmarks, making them ideal for impactful digital out-of-home (DOOH) advertising. For example, Kuala Lumpur’s Bukit Bintang area is a major shopping and entertainment district that sees heavy foot traffic daily, while Penang’s George Town, a UNESCO World Heritage Site, attracts tourists from around the globe."
+ },
+ {
+  "id": "s46",
+  "kind": "pt",
+  "where": "sections[1].content (normal)",
+  "en": "Kuala Lumpur, the capital city of Malaysia, boasts a population of over 1.9 million people. It is part of the larger Klang Valley metropolitan area, which also includes nearby cities such as Petaling Jaya, Shah Alam, and Subang Jaya. The city’s bustling urban environment, with its mix of tourists and locals, makes it an excellent location for outdoor advertising. Whether people are commuting on Kuala Lumpur’s extensive public transit system or exploring its vibrant neighborhoods, placing a billboard or digital ad in Kuala Lumpur is a great way to reach a diverse audience."
+ },
+ {
+  "id": "s47",
+  "kind": "pt",
+  "where": "sections[1].content (normal)",
+  "en": "There is much to do and see in Kuala Lumpur, such as visiting the Petronas Twin Towers, the Kuala Lumpur Tower, the National Museum, and the Islamic Arts Museum Malaysia. The city also hosts many festivals throughout the year, drawing people from all over the country and the world. These events include the Thaipusam Festival, the KL International Arts Festival, and the Kuala Lumpur Fashion Week, making them ideal outdoor advertising target locations. Popular attractions like Batu Caves, Bukit Bintang shopping district, and the historic Merdeka Square are always bustling with activity, providing excellent opportunities for out of home advertising Malaysia campaigns that target both locals and tourists. The city’s well-developed transportation network includes the LRT, MRT, and Monorail systems, as well as buses and taxis. Placing billboards, digital screens, and other forms of outdoor signage along major transportation routes such as the Federal Highway, Jalan Tun Razak, and Jalan Ampang would be an excellent way to promote your business to a wide range of commuters in the area."
+ },
+ {
+  "id": "s48",
+  "kind": "pt",
+  "where": "sections[1].content (normal)",
+  "en": "Kuala Lumpur billboards offer an ideal platform for promoting your business and increasing brand awareness in Malaysia. With a variety of high-impact billboards and other outdoor advertising opportunities available throughout the city, you can choose the best locations using interactive maps provided by outdoor advertising platforms. When selecting a billboard, be sure to consider factors like cost, size, target audience, and location, as well as artwork. Typically, production costs for billboards are included in the total price of your ad space, and Moving Walls offers bespoke services to streamline the process."
+ },
+ {
+  "id": "s49",
+  "kind": "pt",
+  "where": "sections[1].content (normal)",
+  "en": "By focusing on specific high-traffic locations within these cities, advertisers can maximize their reach and impact, engaging with a diverse audience in some of Malaysia’s most vibrant urban settings."
+ },
+ {
+  "id": "s50",
+  "kind": "text",
+  "where": "sections[1].heading",
+  "en": "Market Landscape"
+ },
+ {
+  "id": "s51",
+  "kind": "text",
+  "where": "sections[2].heading",
+  "en": "Out of Home Advertising in Malaysia"
+ },
+ {
+  "id": "s52",
+  "kind": "text",
+  "where": "sections[2].images[0].alt",
+  "en": "Billboard Name: Jalan Satok, Reach: 274086, Impressions: 1075800, Kuching, Sarawak."
+ },
+ {
+  "id": "s53",
+  "kind": "text",
+  "where": "sections[2].images[0].caption",
+  "en": "Billboard Name: Jalan Satok, Reach: 274086, Impressions: 1075800, Kuching, Sarawak."
+ },
+ {
+  "id": "s54",
+  "kind": "text",
+  "where": "sections[2].images[1].alt",
+  "en": "Billboard Name: JB City Square, Reach: 104942, Impressions: 978000, Johor Bahru."
+ },
+ {
+  "id": "s55",
+  "kind": "text",
+  "where": "sections[2].images[1].caption",
+  "en": "Billboard Name: JB City Square, Reach: 104942, Impressions: 978000, Johor Bahru."
+ },
+ {
+  "id": "s56",
+  "kind": "text",
+  "where": "sections[2].images[2].alt",
+  "en": "Billboard Name: LDP HIGHWAY - 1 Utama (B) - From PJ/ Puchong, Reach: 187971, Impressions: 1003080, Petaling, Selangor."
+ },
+ {
+  "id": "s57",
+  "kind": "text",
+  "where": "sections[2].images[2].caption",
+  "en": "Billboard Name: LDP HIGHWAY - 1 Utama (B) - From PJ/ Puchong, Reach: 187971, Impressions: 1003080, Petaling, Selangor."
+ },
+ {
+  "id": "s58",
+  "kind": "text",
+  "where": "sections[2].images[3].alt",
+  "en": "Billboard Name: Federal Highway Mentari (A), Reach: 113795, Impressions: 1062360, Petaling Jaya, Selangor."
+ },
+ {
+  "id": "s59",
+  "kind": "text",
+  "where": "sections[2].images[3].caption",
+  "en": "Billboard Name: Federal Highway Mentari (A), Reach: 113795, Impressions: 1062360, Petaling Jaya, Selangor."
+ },
+ {
+  "id": "s60",
+  "kind": "text",
+  "where": "sections[2].images[4].alt",
+  "en": "Billboard Name: NPE Highway Sunway Pyramid (A), Reach: 86730, Impressions: 1078740, Petaling, Selangor."
+ },
+ {
+  "id": "s61",
+  "kind": "text",
+  "where": "sections[2].images[4].caption",
+  "en": "Billboard Name: NPE Highway Sunway Pyramid (A), Reach: 86730, Impressions: 1078740, Petaling, Selangor."
+ },
+ {
+  "id": "s62",
+  "kind": "text",
+  "where": "sections[2].images[5].alt",
+  "en": "Billboard Name: Giant Cube @ Bukit Bintang, Reach: 123027, Impressions: 1180800, Kuala Lumpur."
+ },
+ {
+  "id": "s63",
+  "kind": "text",
+  "where": "sections[2].images[5].caption",
+  "en": "Billboard Name: Giant Cube @ Bukit Bintang, Reach: 123027, Impressions: 1180800, Kuala Lumpur."
+ },
+ {
+  "id": "s64",
+  "kind": "text",
+  "where": "sections[2].images[6].alt",
+  "en": "Billboard Name: Jalan Bukit Bintang (Sports Direct), Reach: 112620, Impressions: 1046880, Kuala Lumpur."
+ },
+ {
+  "id": "s65",
+  "kind": "text",
+  "where": "sections[2].images[6].caption",
+  "en": "Billboard Name: Jalan Bukit Bintang (Sports Direct), Reach: 112620, Impressions: 1046880, Kuala Lumpur."
+ },
+ {
+  "id": "s66",
+  "kind": "text",
+  "where": "sections[2].images[7].alt",
+  "en": "Billboard Name: KL - TRX (A) - From KLCC, Reach: 137322, Impressions: 1021800, Kuala Lumpur."
+ },
+ {
+  "id": "s67",
+  "kind": "text",
+  "where": "sections[2].images[7].caption",
+  "en": "Billboard Name: KL - TRX (A) - From KLCC, Reach: 137322, Impressions: 1021800, Kuala Lumpur."
+ },
+ {
+  "id": "s68",
+  "kind": "text",
+  "where": "sections[2].images[8].alt",
+  "en": "Billboard Name: Jalan Tun Razak, Kota Kinabalu, Reach: 109889, Impressions: 666000, Kota Kinabalu, Sabah."
+ },
+ {
+  "id": "s69",
+  "kind": "text",
+  "where": "sections[2].images[8].caption",
+  "en": "Billboard Name: Jalan Tun Razak, Kota Kinabalu, Reach: 109889, Impressions: 666000, Kota Kinabalu, Sabah."
+ },
+ {
+  "id": "s70",
+  "kind": "text",
+  "where": "sections[2].subheading",
+  "en": "Explore our programmatic-enabled inventory of high-impact advertising locations, featuring innovative digital billboard solutions and programmatic digital ads for enhanced precision and targeting efficiency across Malaysia:"
+ },
+ {
+  "id": "s71",
+  "kind": "text",
+  "where": "sections[3].heading",
+  "en": "Trusted Globally by Marketers"
+ },
+ {
+  "id": "s72",
+  "kind": "text",
+  "where": "sections[4].sectionHeading",
+  "en": "See the Proof. Get the Playbook."
+ },
+ {
+  "id": "s73",
+  "kind": "text",
+  "where": "sections[4].sectionSubheading",
+  "en": "Explore how others achieved success in our case study, and grab your free ebook packed with tips to help you do the same."
+ },
+ {
+  "id": "s74",
+  "kind": "text",
+  "where": "sections[4].stories[0].contentType",
+  "en": "caseStudy"
+ },
+ {
+  "id": "s75",
+  "kind": "text",
+  "where": "sections[5].ctaText",
+  "en": "Launch Your Campaign"
+ },
+ {
+  "id": "s76",
+  "kind": "text",
+  "where": "sections[5].heading",
+  "en": "Looking for a Billboard in Malaysia?"
+ },
+ {
+  "id": "s77",
+  "kind": "text",
+  "where": "sections[5].subheading",
+  "en": "Transform your brand presence through digital billboard advertising in Malaysia. Get in touch to discover high-impact visibility solutions."
+ },
+ {
+  "id": "s78",
+  "kind": "text",
+  "where": "seo.metaDescription",
+  "en": "Book billboards and digital out-of-home screens across Malaysia, planned on audience data and measured by screen. Request a media plan."
+ },
+ {
+  "id": "s79",
+  "kind": "text",
+  "where": "seo.metaTitle",
+  "en": "Billboard Advertising Malaysia | DOOH & Outdoor Media"
+ },
+ {
+  "id": "s80",
+  "kind": "text",
+  "where": "stats[0].label",
+  "en": "Population"
+ },
+ {
+  "id": "s81",
+  "kind": "text",
+  "where": "stats[1].label",
+  "en": "KL Residents"
+ },
+ {
+  "id": "s82",
+  "kind": "text",
+  "where": "stats[2].label",
+  "en": "Key Markets"
+ }
+]

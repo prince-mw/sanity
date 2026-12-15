@@ -38,19 +38,19 @@ export function FeatureGridSection({
 
   const gridCols = {
     2: 'md:grid-cols-2',
-    3: 'sm:grid-cols-2 lg:grid-cols-3',
+    3: 'md:grid-cols-3',
     4: 'md:grid-cols-2 lg:grid-cols-4',
   };
 
   const gridImageSizes = {
     2: '(min-width: 768px) 50vw, 100vw',
-    3: '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw',
+    3: '(min-width: 768px) 33vw, 100vw',
     4: '(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw',
   };
 
   return (
-    <section className={`${bgClasses} mw-section`}>
-      <div className="mw-container">
+    <section className={`py-10 md:py-16 ${bgClasses}`}>
+      <div className="container mx-auto px-4">
         {/* Header */}
         {(heading || subheading) && (
           <motion.div
@@ -61,7 +61,7 @@ export function FeatureGridSection({
             className="text-center max-w-3xl mx-auto mb-12"
           >
             {heading && (
-              <h2 className={`font-bold mb-4 ${textColor} text-3xl lg:text-4xl`}>
+              <h2 className={`text-3xl md:text-4xl font-bold mb-4 ${textColor}`}>
                 {heading}
               </h2>
             )}
@@ -102,11 +102,10 @@ export function FeatureGridSection({
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.6, delay: index * 0.1 }}
-                  className="rounded-2xl overflow-hidden"
+                  className="rounded-xl overflow-hidden"
                 >
                   {feature.icon ? (
-                    // Card grows with its text: a fixed height made long text spill off the top on tablets.
-                    <div className="group relative flex min-h-72 sm:min-h-80 flex-col justify-end">
+                    <div className="group relative h-72 sm:h-80">
                       <Image
                         src={feature.icon}
                         alt={feature.title || t('ui.shared.alt.featureImage')}
@@ -115,7 +114,7 @@ export function FeatureGridSection({
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
-                      <div className="relative flex flex-col justify-end p-6 pt-24">
+                      <div className="absolute inset-0 flex flex-col justify-end p-6">
                         {feature.title && renderTitle('text-white')}
                         {feature.description && (
                           <p className="text-white/90">{feature.description}</p>
@@ -124,7 +123,7 @@ export function FeatureGridSection({
                     </div>
                   ) : (
                     <div
-                      className={`min-h-72 sm:min-h-80 flex flex-col justify-center p-6 ${backgroundColor === 'white' ? 'bg-gray-50 hover:bg-gray-100' : backgroundColor === 'gray' ? 'bg-white hover:shadow-lg' : 'bg-white/10 hover:bg-white/20'} transition-all`}
+                      className={`h-72 sm:h-80 flex flex-col justify-center p-6 ${backgroundColor === 'white' ? 'bg-gray-50 hover:bg-gray-100' : backgroundColor === 'gray' ? 'bg-white hover:shadow-lg' : 'bg-white/10 hover:bg-white/20'} transition-all`}
                     >
                       {feature.title && renderTitle(textColor)}
                       {feature.description && (

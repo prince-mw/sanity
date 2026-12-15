@@ -1,7 +1,7 @@
 'use client'
 
 // Building blocks shared by the /internal-insights tabs
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 export type Priority = 'High' | 'Medium' | 'Low'
 export interface Finding { title: string; detail: string; page?: string }
@@ -13,7 +13,49 @@ export interface Action { id: string; priority: Priority; category: string; titl
 
 export const nf = (n: number) => Math.round(n).toLocaleString('en-US')
 export const pct = (n: number, d = 1) => `${(n * 100).toFixed(d)}%`
+/** $1.89M, $442k, $9,515 */
+export const usd = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : n >= 1e5 ? `$${Math.round(n / 1000)}k` : `$${nf(n)}`)
 export const fmtDate = (s: string) => new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+
+/** A refresh time in the viewer's own time zone ("8 Dec 2026, 18:19 GMT+5:30"); the server's first render shows UTC */
+// Browsers reject dateStyle/timeStyle together with timeZoneName, so the parts are spelled out
+const TIME_PARTS: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
+export function LocalTime({ iso }: { iso: string }) {
+  const d = new Date(iso)
+  const [text, setText] = useState(`${d.toLocaleString('en-GB', { ...TIME_PARTS, timeZone: 'UTC' })} UTC`)
+  useEffect(() => {
+    try {
+      setText(d.toLocaleString('en-GB', { ...TIME_PARTS, timeZoneName: 'short' }))
+    } catch {
+      // keep the UTC time
+    }
+  }, [iso]) // eslint-disable-line react-hooks/exhaustive-deps
+  return <time dateTime={iso}>{text}</time>
+}
+
+/** Reloads the CRM data (Leads & Deals, Pipeline) now instead of waiting for the 6-hour refresh, e.g. right after a Zoho Analytics sync */
+export function RefreshButton({ generatedAt }: { generatedAt: string }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'error'>('idle')
+  async function refresh() {
+    setState('busy')
+    try {
+      const res = await fetch('/api/internal-insights/refresh', { method: 'POST' })
+      if (!res.ok) throw new Error(String(res.status))
+      window.location.reload()
+    } catch {
+      setState('error')
+    }
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
+      <span>CRM data last refreshed <LocalTime iso={generatedAt} /></span>
+      <button type="button" onClick={refresh} disabled={state === 'busy'} className="rounded-full border border-gray-300 bg-white px-3 py-1 font-semibold text-[#062068] hover:bg-gray-50 disabled:opacity-60">
+        {state === 'busy' ? 'Refreshing… (up to a minute)' : 'Refresh now'}
+      </button>
+      {state === 'error' && <span className="text-red-600">Couldn&apos;t refresh. Try again in a minute.</span>}
+    </div>
+  )
+}
 
 export const PRIORITY_STYLE: Record<Priority, string> = {
   High: 'bg-red-100 text-red-800',
@@ -39,7 +81,7 @@ export function Delta({ cur, prev, lowerIsBetter = false, points = false }: { cu
 function InfoTip({ text }: { text: string }) {
   return (
     <span className="group relative inline-flex align-middle">
-      <span tabIndex={0} aria-label={text} className="inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full border border-gray-300 text-xs font-bold normal-case text-gray-400 hover:border-gray-500 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]">i</span>
+      <span tabIndex={0} aria-label={text} className="inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full border border-gray-300 text-[10px] font-bold normal-case text-gray-400 hover:border-gray-500 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#062068]">i</span>
       <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-30 mt-2 hidden w-60 -translate-x-1/2 rounded-lg bg-gray-900 px-3 py-2 text-xs font-normal normal-case leading-relaxed tracking-normal text-white shadow-lg group-hover:block group-focus-within:block">
         {text}
       </span>
@@ -51,7 +93,7 @@ export function Kpi({ label, value, cur, prev, share, note, info, lowerIsBetter,
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-5">
       <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">{label}{info && <InfoTip text={info} />}</p>
-      <p className="mt-2 text-3xl font-bold text-[#2563eb]">{value}</p>
+      <p className="mt-2 text-3xl font-bold text-[#062068]">{value}</p>
       <div className="mt-1 flex flex-wrap items-center gap-x-2">
         {!hideDelta && <Delta cur={cur} prev={prev} lowerIsBetter={lowerIsBetter} points={points} />}
         {share && <span className="text-xs text-gray-400">· {share} of whole site</span>}
@@ -151,16 +193,16 @@ export function ActionList({ actions, initial, onSaved }: { actions: Action[]; i
           const done = st === 'done'
           return (
             <li key={a.id} className={`flex gap-4 py-4 first:pt-0 last:pb-0 ${done ? 'opacity-60' : ''}`}>
-              <span className={`w-7 h-7 rounded-full text-white text-sm font-bold flex items-center justify-center flex-shrink-0 ${done ? 'bg-emerald-600' : 'bg-[#2563eb]'}`}>
+              <span className={`w-7 h-7 rounded-full text-white text-sm font-bold flex items-center justify-center flex-shrink-0 ${done ? 'bg-emerald-600' : 'bg-[#062068]'}`}>
                 {done ? '✓' : i + 1}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${PRIORITY_STYLE[a.priority]}`}>{a.priority}</span>
-                      <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">{a.category}</span>
-                      {a.owner && <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-800">Assigned to: {a.owner}</span>}
+                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${PRIORITY_STYLE[a.priority]}`}>{a.priority}</span>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">{a.category}</span>
+                      {a.owner && <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-800">Assigned to: {a.owner}</span>}
                     </div>
                     <p className={`mt-1 font-semibold text-gray-900 ${done ? 'line-through' : ''}`}>{a.title}</p>
                   </div>
@@ -172,7 +214,7 @@ export function ActionList({ actions, initial, onSaved }: { actions: Action[]; i
                         disabled={saving === a.id}
                         aria-pressed={st === b.key}
                         onClick={() => st !== b.key && update(a.id, b.key)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${st === b.key ? b.on : 'text-gray-500 hover:text-gray-900'}`}
+                        className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${st === b.key ? b.on : 'text-gray-500 hover:text-gray-900'}`}
                       >
                         {b.label}
                       </button>
@@ -180,7 +222,7 @@ export function ActionList({ actions, initial, onSaved }: { actions: Action[]; i
                   </div>
                 </div>
                 <p className="text-sm text-gray-600 leading-relaxed mt-1">{a.detail}</p>
-                {a.flag && <p className="mt-1.5 inline-flex rounded-lg bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">⚑ {a.flag}</p>}
+                {a.flag && <p className="mt-1.5 inline-flex rounded-md bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">⚑ {a.flag}</p>}
                 {a.items && a.items.length > 0 && (
                   <details className="mt-2 text-sm">
                     <summary className="cursor-pointer text-xs font-semibold text-mw-blue-600">Show {a.items.length} page{a.items.length > 1 ? 's' : ''}{a.items.some((x) => x.highlight) ? ' (incl. flagged)' : ''}</summary>
@@ -189,7 +231,7 @@ export function ActionList({ actions, initial, onSaved }: { actions: Action[]; i
                         <li key={`${x.label}-${n}`} className="leading-snug">
                           {x.href ? <a href={x.href} target="_blank" rel="noreferrer" className="text-gray-800 hover:text-mw-blue-600">{x.label}</a> : <span className="font-mono text-xs text-gray-700 break-all">{x.label}</span>}
                           {x.note && <span className="block text-xs text-gray-400">{x.note}</span>}
-                          {x.highlight && <span className="mt-1 block rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5 text-xs text-amber-900">⚑ {x.highlight}</span>}
+                          {x.highlight && <span className="mt-1 block rounded-md border border-amber-200 bg-amber-50 px-2 py-1.5 text-xs text-amber-900">⚑ {x.highlight}</span>}
                         </li>
                       ))}
                     </ul>

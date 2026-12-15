@@ -7,6 +7,8 @@ import { useState } from 'react'
 import TestimonialSectionClient from '@/components/TestimonialSectionClient'
 import { CTAButton } from '@/components/CTAButton'
 import { useLocale } from '@/i18n/LocaleContext'
+import { usePageTr } from '@/i18n/usePageTr'
+import type { PageTranslations } from '@/lib/pageTranslations'
 
 // Types for CMS-managed content
 interface MediaOwnersPageProps {
@@ -51,6 +53,7 @@ interface MediaOwnersPageProps {
     image?: { asset: { _ref: string } };
     companyLogo?: { asset: { _ref: string } };
   }>;
+  translations?: PageTranslations;
 }
 
 // Default values for fallback
@@ -115,23 +118,29 @@ const defaultContent = {
 };
 
 export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
+  // Page-copy translation: CMS copy and the English defaults below are translated for the visitor's
+  // language (testimonials and customer logo names are kept exactly as received).
+  const { testimonials, customerLogos: cmsCustomerLogos, translations, ...cmsProps } = props
+  const { tr, deep } = usePageTr(translations)
+  const p = deep(cmsProps)
+  const defaults = deep(defaultContent)
   // Merge props with defaults
   const content = {
-    title: props.title || defaultContent.title,
-    titleHighlight: props.titleHighlight || defaultContent.titleHighlight,
-    subtitle: props.subtitle || defaultContent.subtitle,
-    primaryCTA: props.primaryCTA || defaultContent.primaryCTA,
-    secondaryCTA: props.secondaryCTA || defaultContent.secondaryCTA,
-    stats: props.stats?.length ? props.stats : defaultContent.stats,
-    benefits: props.benefits?.length ? props.benefits : defaultContent.benefits,
-    platformFeatures: props.platformFeatures?.length ? props.platformFeatures : defaultContent.platformFeatures,
-    faqs: props.faqs?.length ? props.faqs : defaultContent.faqs,
+    title: p.title || defaults.title,
+    titleHighlight: p.titleHighlight || defaults.titleHighlight,
+    subtitle: p.subtitle || defaults.subtitle,
+    primaryCTA: p.primaryCTA || defaults.primaryCTA,
+    secondaryCTA: p.secondaryCTA || defaults.secondaryCTA,
+    stats: p.stats?.length ? p.stats : defaults.stats,
+    benefits: p.benefits?.length ? p.benefits : defaults.benefits,
+    platformFeatures: p.platformFeatures?.length ? p.platformFeatures : defaults.platformFeatures,
+    faqs: p.faqs?.length ? p.faqs : defaults.faqs,
   };
 
   // Trust bar logos - CMS or fallback
-  const trustBarTitle = props.trustBarTitle || 'TRUSTED BY LEADING MEDIA OWNERS WORLDWIDE';
-  const cmsLogosWithImages = (props.customerLogos || []).filter(l => l.logo);
+  const trustBarTitle = p.trustBarTitle || tr('TRUSTED BY LEADING MEDIA OWNERS WORLDWIDE');
+  const cmsLogosWithImages = (cmsCustomerLogos || []).filter(l => l.logo);
   const customerLogos = cmsLogosWithImages.length ? cmsLogosWithImages : [
     { name: '3thirds Inc', logo: '/assets/images/media-owners/3thirds-inc.png' },
     { name: 'Act Media', logo: '/assets/images/media-owners/act-media.png' },
@@ -154,18 +163,18 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
   ];
 
   // Journey section - CMS or fallback
-  const journeyTitle = props.journeyTitle || 'From Inefficiency to Maximum Yield';
-  const journeySubtitle = props.journeySubtitle || 'See how Moving Walls transforms your inventory monetization';
-  const journeySteps = props.journeySteps?.length ? props.journeySteps : [
+  const journeyTitle = p.journeyTitle || tr('From Inefficiency to Maximum Yield');
+  const journeySubtitle = p.journeySubtitle || tr('See how Moving Walls transforms your inventory monetization');
+  const journeySteps = p.journeySteps?.length ? p.journeySteps : deep([
     { stepLabel: 'The Old Way', stepName: 'Challenges', description: '', items: ['Low fill rates', 'Limited demand access', 'Manual booking', 'No real-time insights', 'Complicated pricing slowed growth'] },
     { stepLabel: 'Transformation', stepName: 'Moving Walls SSP', description: 'Your complete monetization solution', items: ['Premium demand access', 'Automated yield optimization', 'Real-time analytics', 'Fully streamlined workflows'] },
     { stepLabel: 'Results for Media Owners', stepName: 'Results', description: '', items: ['95% fill rate achieved', '+35% eCPM improvement', 'Global demand access', 'Real-time performance insights', '80% operations time saved'] },
-  ];
+  ]);
 
   // Feature grid section - CMS or fallback
-  const featureGridTitle = props.featureGridTitle || 'Everything Media Owners Need to Succeed';
-  const featureGridSubtitle = props.featureGridSubtitle || '';
-  const featureGrid = props.featureGrid?.length ? props.featureGrid : [
+  const featureGridTitle = p.featureGridTitle || tr('Everything Media Owners Need to Succeed');
+  const featureGridSubtitle = p.featureGridSubtitle || '';
+  const featureGrid = p.featureGrid?.length ? p.featureGrid : deep([
     { title: 'SSP Technology', description: 'Connect to programmatic demand and premium advertisers globally while keeping full control over pricing and availability' },
     { title: 'Inventory Management', description: 'Centralized dashboard to oversee all screens, campaigns, and pricing rules at a glance' },
     { title: 'Yield Optimization', description: 'Continuous optimization to ensure every impression is sold at maximum value' },
@@ -174,7 +183,7 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
     { title: 'Revenue Analytics', description: 'Real-time dashboards to monitor fill rates, revenue trends, and eCPM growth' },
     { title: 'Creative Trafficking', description: 'Automatic scheduling and delivery of creative content to screens' },
     { title: 'Billing & Invoicing', description: 'Automated reconciliation and financial reporting' },
-  ];
+  ]);
 
   const [openFaq, setOpenFaq] = useState<number | null>(null)
   const [activePlatform, setActivePlatform] = useState('marketplace')
@@ -182,7 +191,7 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section with 3D Globe */}
-      <section className="relative bg-gradient-to-br from-mw-blue-900 via-mw-blue-800 to-mw-blue-700 text-white overflow-hidden mw-section-lg">
+      <section className="relative bg-gradient-to-br from-mw-blue-900 via-mw-blue-800 to-mw-blue-700 text-white py-20 md:py-28 overflow-hidden">
         <div className="absolute inset-0 bg-black/10"></div>
         
         {/* Animated Background Stars - Fixed positions */}
@@ -219,7 +228,7 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
           ))}
         </div>
 
-        <div className="relative mw-container">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             {/* Left Content */}
             <motion.div
@@ -229,7 +238,7 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
               className="text-left"
             >
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
-                {content.title}{' '}
+                {content.title}{locale === 'ja' || locale === 'zh' ? '' : ' '}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-blue-200">
                   {content.titleHighlight}
                 </span>
@@ -258,10 +267,10 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
               transition={{ duration: 1, delay: 0.2 }}
               className="relative flex items-center justify-center"
             >
-              {props.heroImage ? (
+              {p.heroImage ? (
                 <div className="relative w-full max-w-[500px] rounded-2xl overflow-hidden shadow-2xl">
                   <Image
-                    src={props.heroImage}
+                    src={p.heroImage}
                     alt={content.title}
                     width={1200}
                     height={800}
@@ -381,17 +390,17 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
                         {/* Screen Content Animation */}
                         <div className="w-full h-full p-1.5 flex flex-col gap-1">
                           <motion.div
-                            className="flex-1 bg-white/20 rounded-lg"
+                            className="flex-1 bg-white/20 rounded"
                             animate={{ opacity: [0.3, 0.8, 0.3] }}
                             transition={{ duration: 2, repeat: Infinity, delay: billboard.delay + 0.5 }}
                           />
                           <div className="flex gap-1">
                             <motion.div
-                              className="flex-1 h-1.5 bg-white/30 rounded-lg"
+                              className="flex-1 h-1.5 bg-white/30 rounded"
                               animate={{ scaleX: [0.5, 1, 0.5] }}
                               transition={{ duration: 3, repeat: Infinity, delay: billboard.delay }}
                             />
-                            <div className="w-3 h-1.5 bg-white/40 rounded-lg" />
+                            <div className="w-3 h-1.5 bg-white/40 rounded" />
                           </div>
                         </div>
                       </motion.div>
@@ -447,31 +456,31 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
       </section>
 
       {/* Platform Section */}
-      <section id="platform" className="bg-gradient-to-b from-white via-mw-gray-50/50 to-white mw-section-lg">
-        <div className="mw-container">
+      <section id="platform" className="py-24 bg-gradient-to-b from-white via-mw-gray-50/50 to-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="font-bold text-mw-gray-900 mb-6 text-3xl lg:text-4xl">
-              Advanced SSP Technology<br/>
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-mw-blue-600 to-cyan-500">for Media Owners</span>
+            <h2 className="text-3xl md:text-5xl font-bold text-mw-gray-900 mb-6">
+              {tr('Advanced SSP Technology')}<br/>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-mw-blue-600 to-cyan-500">{tr('for Media Owners')}</span>
             </h2>
             <p className="text-xl text-mw-gray-600 max-w-3xl mx-auto leading-relaxed">
-              A complete suite of tools to manage, sell, and optimize your OOH inventory with speed, precision, and intelligence.
+              {tr('A complete suite of tools to manage, sell, and optimize your OOH inventory with speed, precision, and intelligence.')}
             </p>
           </motion.div>
 
           {/* Top Tabs */}
           <div className="flex justify-center mb-16">
-            <div className="inline-flex border border-mw-gray-200 p-1.5 rounded-2xl gap-1 flex-wrap justify-center">
-              {[
+            <div className="inline-flex border border-mw-gray-200 p-1.5 rounded-xl gap-1 flex-wrap justify-center">
+              {deep([
                 { id: 'marketplace', name: 'Marketplace' },
                 { id: 'inventory', name: 'Inventory' },
                 { id: 'yield', name: 'Yield' },
-              ].map((tab) => (
+              ]).map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setActivePlatform(tab.id)}
@@ -504,29 +513,29 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
                   transition={{ duration: 0.5, delay: 0.1 }}
                 >
                   <h3 className="text-2xl md:text-3xl font-bold text-mw-gray-900 mb-4">
-                    Connect to Premium Demand
+                    {tr('Connect to Premium Demand')}
                   </h3>
                   <p className="text-lg text-mw-gray-600 leading-relaxed mb-6">
-                    Connect your OOH inventory to an integrated demand marketplace designed for media owners. Enable access to programmatic and direct demand sources, improve fill rates, and monetize inventory more efficiently across digital and static screens.
+                    {tr('Connect your OOH inventory to an integrated demand marketplace designed for media owners. Enable access to programmatic and direct demand sources, improve fill rates, and monetize inventory more efficiently across digital and static screens.')}
                   </p>
                   <ul className="space-y-3">
                     <li className="flex items-center gap-3 text-mw-gray-700">
                       <svg className="w-5 h-5 text-mw-blue-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                       </svg>
-                      Access demand from advertisers and agencies
+                      {tr('Access demand from advertisers and agencies')}
                     </li>
                     <li className="flex items-center gap-3 text-mw-gray-700">
                       <svg className="w-5 h-5 text-mw-blue-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                       </svg>
-                      Support for programmatic and direct sales channels
+                      {tr('Support for programmatic and direct sales channels')}
                     </li>
                     <li className="flex items-center gap-3 text-mw-gray-700">
                       <svg className="w-5 h-5 text-mw-blue-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                       </svg>
-                      Real-time bidding integration
+                      {tr('Real-time bidding integration')}
                     </li>
                   </ul>
                 </motion.div>
@@ -538,10 +547,10 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
                   transition={{ duration: 0.5, delay: 0.1 }}
                 >
                   <h3 className="text-2xl md:text-3xl font-bold text-mw-gray-900 mb-4">
-                    Inventory Management
+                    {tr('Inventory Management')}
                   </h3>
                   <p className="text-lg text-mw-gray-600 leading-relaxed">
-                    Manage all your OOH assets in one place. Upload creative specifications, set availability, define pricing rules, and track performance across your entire network.
+                    {tr('Manage all your OOH assets in one place. Upload creative specifications, set availability, define pricing rules, and track performance across your entire network.')}
                   </p>
                 </motion.div>
               )}
@@ -552,29 +561,29 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
                   transition={{ duration: 0.5, delay: 0.1 }}
                 >
                   <h3 className="text-2xl md:text-3xl font-bold text-mw-gray-900 mb-4">
-                    Yield Optimization
+                    {tr('Yield Optimization')}
                   </h3>
                   <p className="text-lg text-mw-gray-600 leading-relaxed mb-6">
-                    Maximize revenue per screen through flexible pricing controls and demand-based adjustments. Set dynamic floor prices, manage rate rules, and respond to changing demand to improve yield across your OOH inventory.
+                    {tr('Maximize revenue per screen through flexible pricing controls and demand-based adjustments. Set dynamic floor prices, manage rate rules, and respond to changing demand to improve yield across your OOH inventory.')}
                   </p>
                   <ul className="space-y-3">
                     <li className="flex items-center gap-3 text-mw-gray-700">
                       <svg className="w-5 h-5 text-mw-blue-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                       </svg>
-                      Dynamic pricing controls
+                      {tr('Dynamic pricing controls')}
                     </li>
                     <li className="flex items-center gap-3 text-mw-gray-700">
                       <svg className="w-5 h-5 text-mw-blue-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                       </svg>
-                      Demand-based rate adjustments
+                      {tr('Demand-based rate adjustments')}
                     </li>
                     <li className="flex items-center gap-3 text-mw-gray-700">
                       <svg className="w-5 h-5 text-mw-blue-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                       </svg>
-                      Yield performance visibility
+                      {tr('Yield performance visibility')}
                     </li>
                   </ul>
                 </motion.div>
@@ -584,25 +593,25 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
             {/* Right - Image */}
             <div className="order-1 lg:order-2 relative">
               <div className="bg-gradient-to-br from-mw-gray-100 to-mw-gray-200 rounded-2xl p-4">
-                <div className="rounded-2xl overflow-hidden">
+                <div className="rounded-xl overflow-hidden">
                   {(() => {
                     const activeFeature = content.platformFeatures.find(f => f.id === activePlatform);
                     if (activeFeature && 'image' in activeFeature && activeFeature.image) {
                       return (
                         <Image
                           src={activeFeature.image}
-                          alt={activeFeature.title || 'Feature'}
+                          alt={activeFeature.title || tr('Feature')}
                           width={800}
                           height={500}
                           className="w-full h-auto object-cover"
                         />
                       );
                     }
-                    const fallbackImages: Record<string, { src: string; alt: string }> = {
+                    const fallbackImages: Record<string, { src: string; alt: string }> = deep({
                       marketplace: { src: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop', alt: 'Demand Marketplace Dashboard' },
                       inventory: { src: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=500&fit=crop', alt: 'Inventory Management Dashboard' },
                       yield: { src: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop&q=80', alt: 'Yield Optimization Dashboard' },
-                    };
+                    });
                     const fallback = fallbackImages[activePlatform] || fallbackImages.marketplace;
                     return (
                       <Image
@@ -622,8 +631,8 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
       </section>
 
       {/* Trust Bar */}
-      <section className="bg-gray-50 border-b overflow-hidden mw-section">
-        <div className="mw-container">
+      <section className="py-12 bg-gray-50 border-b overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <p className="text-center text-gray-600 mb-8 font-semibold">{trustBarTitle}</p>
         </div>
         <div className="relative">
@@ -673,15 +682,15 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
       </section>
 
       {/* Problem/Solution Journey Section */}
-      <section className="bg-gradient-to-b from-white to-gray-50 overflow-hidden mw-section">
-        <div className="mw-container">
+      <section className="py-20 bg-gradient-to-b from-white to-gray-50 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="font-bold text-gray-900 mb-4 text-3xl lg:text-4xl">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
               {journeyTitle}
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
@@ -857,12 +866,12 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
                       </svg>
                     </div>
                     <div>
-                      <span className="text-xs font-bold text-red-500 uppercase tracking-wider">{journeySteps[0]?.stepLabel || 'The Old Way'}</span>
-                      <h3 className="text-xl font-bold text-gray-800">{journeySteps[0]?.stepName || 'Challenges'}</h3>
+                      <span className="text-xs font-bold text-red-500 uppercase tracking-wider">{journeySteps[0]?.stepLabel || tr('The Old Way')}</span>
+                      <h3 className="text-xl font-bold text-gray-800">{journeySteps[0]?.stepName || tr('Challenges')}</h3>
                     </div>
                   </div>
                   <div className="space-y-4">
-                    {(journeySteps[0]?.items || ['Low fill rates', 'Limited demand access', 'Manual booking', 'No real-time insights', 'Complicated pricing slowed growth']).map((item, index) => (
+                    {(journeySteps[0]?.items || deep(['Low fill rates', 'Limited demand access', 'Manual booking', 'No real-time insights', 'Complicated pricing slowed growth'])).map((item, index) => (
                       <motion.div
                         key={index}
                         initial={{ opacity: 0, x: -10 }}
@@ -899,7 +908,7 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
                 <div className="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-8 shadow-2xl h-full transform lg:-translate-y-4">
                   <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
                     <span className="bg-yellow-400 text-yellow-900 text-xs font-bold px-4 py-1 rounded-full uppercase tracking-wider">
-                      {journeySteps[1]?.stepLabel || 'Transformation'}
+                      {journeySteps[1]?.stepLabel || tr('Transformation')}
                     </span>
                   </div>
                   <div className="text-center mb-6 pt-4">
@@ -908,16 +917,16 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                       </svg>
                     </div>
-                    <h3 className="text-2xl font-bold text-white mb-2">{journeySteps[1]?.stepName || 'Moving Walls SSP'}</h3>
-                    <p className="text-blue-200 text-sm">{journeySteps[1]?.description || 'Your complete monetization solution'}</p>
+                    <h3 className="text-2xl font-bold text-white mb-2">{journeySteps[1]?.stepName || tr('Moving Walls SSP')}</h3>
+                    <p className="text-blue-200 text-sm">{journeySteps[1]?.description || tr('Your complete monetization solution')}</p>
                   </div>
                   <div className="space-y-3">
-                    {(journeySteps[1]?.items || [
+                    {(journeySteps[1]?.items || deep([
                       'Premium demand access',
                       'Automated yield optimization',
                       'Real-time analytics',
                       'Fully streamlined workflows',
-                    ]).map((feature, index) => (
+                    ])).map((feature, index) => (
                       <motion.div
                         key={index}
                         initial={{ opacity: 0, scale: 0.9 }}
@@ -969,12 +978,12 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
                       </svg>
                     </div>
                     <div>
-                      <span className="text-xs font-bold text-green-600 uppercase tracking-wider">{journeySteps[2]?.stepLabel || 'Results for Media Owners'}</span>
-                      <h3 className="text-xl font-bold text-gray-800">{journeySteps[2]?.stepName || 'Results'}</h3>
+                      <span className="text-xs font-bold text-green-600 uppercase tracking-wider">{journeySteps[2]?.stepLabel || tr('Results for Media Owners')}</span>
+                      <h3 className="text-xl font-bold text-gray-800">{journeySteps[2]?.stepName || tr('Results')}</h3>
                     </div>
                   </div>
                   <div className="space-y-4">
-                    {(journeySteps[2]?.items || ['95% fill rate achieved', '+35% eCPM improvement', 'Global demand access', 'Real-time performance insights', '80% operations time saved']).map((item, index) => (
+                    {(journeySteps[2]?.items || deep(['95% fill rate achieved', '+35% eCPM improvement', 'Global demand access', 'Real-time performance insights', '80% operations time saved'])).map((item, index) => (
                       <motion.div
                         key={index}
                         initial={{ opacity: 0, x: 10 }}
@@ -1004,15 +1013,15 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
       </section>
 
       {/* Features Section */}
-      <section className="bg-gray-50 mw-section">
-        <div className="mw-container">
+      <section className="py-20 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="font-bold text-gray-900 mb-4 text-3xl lg:text-4xl">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
               {featureGridTitle}
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
@@ -1040,9 +1049,9 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: index * 0.1 }}
-                    className="bg-white p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 group hover:-translate-y-1"
+                    className="bg-white p-8 rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 group hover:-translate-y-1"
                   >
-                    <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${visual.color} p-3 text-white mb-6 group-hover:scale-110 transition-transform`}>
+                    <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${visual.color} p-3 text-white mb-6 group-hover:scale-110 transition-transform`}>
                       {visual.icon}
                     </div>
                     <h3 className="text-xl font-bold text-gray-900 mb-3">{feature.title}</h3>
@@ -1056,19 +1065,19 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
       </section>
 
       {/* How It Works Section */}
-      <section className="bg-white mw-section">
-        <div className="mw-container">
+      <section className="py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="font-bold text-gray-900 mb-4 text-3xl lg:text-4xl">
-              Get Started in Four Steps
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+              {tr('Get Started in Four Steps')}
             </h2>
             <p className="text-xl text-gray-600">
-              From integration to revenue in weeks, not months
+              {tr('From integration to revenue in weeks, not months')}
             </p>
           </motion.div>
           
@@ -1076,7 +1085,7 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
             <div className="hidden lg:block absolute top-1/2 left-0 right-0 h-1 bg-gradient-to-r from-blue-200 via-indigo-200 to-purple-200 transform -translate-y-1/2"></div>
             
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 relative">
-              {[
+              {deep([
                 {
                   title: 'Connect Inventory',
                   description: 'Integrate your screens with a simple onboarding process via API or bulk upload',
@@ -1097,7 +1106,7 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
                   description: 'Watch fill rates and revenue increase as automation optimizes every impression',
                   icon: <svg className="w-12 h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
                 }
-              ].map((item, index) => (
+              ]).map((item, index) => (
                 <motion.div
                   key={index}
                   initial={{ opacity: 0, y: 20 }}
@@ -1119,19 +1128,19 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
       </section>
 
       {/* Platform Integration Section */}
-      <section className="bg-mw-gray-50 mw-section">
-        <div className="mw-container">
+      <section className="py-20 bg-mw-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="font-bold text-mw-gray-900 mb-4 text-3xl lg:text-4xl">
-              Complete MW Platform Suite
+            <h2 className="text-3xl md:text-4xl font-bold text-mw-gray-900 mb-4">
+              {tr('Complete MW Platform Suite')}
             </h2>
             <p className="text-xl text-mw-gray-600">
-              All the tools you need, integrated seamlessly
+              {tr('All the tools you need, integrated seamlessly')}
             </p>
           </motion.div>
 
@@ -1148,13 +1157,13 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
               <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2" />
               <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2" />
               <div className="relative z-10">
-                <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm mb-6 flex items-center justify-center">
+                <div className="w-14 h-14 rounded-xl bg-white/20 backdrop-blur-sm mb-6 flex items-center justify-center">
                   <svg className="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" />
                   </svg>
                 </div>
                 <h3 className="text-2xl md:text-3xl font-bold text-white mb-3">MW Planner</h3>
-                <p className="text-blue-100 text-lg mb-6 max-w-md">AI-powered campaign planning and audience insights. Discover where your audiences are and plan with precision.</p>
+                <p className="text-blue-100 text-lg mb-6 max-w-md">{tr('AI-powered campaign planning and audience insights. Discover where your audiences are and plan with precision.')}</p>
                 <Link href="/mw-planner" className="inline-flex items-center gap-2 text-white font-semibold text-sm bg-white/20 hover:bg-white/30 backdrop-blur-sm px-5 py-2.5 rounded-lg transition-all">
                   {t('ui.solutions.learnMore')}
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1173,13 +1182,13 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
               whileHover={{ y: -6 }}
               className="bg-white rounded-2xl p-6 shadow-mw-lg hover:shadow-mw-xl transition-all duration-300 border border-mw-blue-100 group"
             >
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 mb-5 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 mb-5 flex items-center justify-center group-hover:scale-110 transition-transform">
                 <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.65V9.35m0 0a3.001 3.001 0 003.75-.615A2.993 2.993 0 009.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 002.25 1.016c.896 0 1.7-.393 2.25-1.016A3.001 3.001 0 0021 9.349m-18 0a2.999 2.999 0 01.79-1.89l1.72-1.72A.75.75 0 016.04 5.5h11.92a.75.75 0 01.53.22l1.72 1.72a3 3 0 01.79 1.89" />
                 </svg>
               </div>
               <h3 className="text-xl font-bold text-mw-gray-900 mb-2">MW Marketplace</h3>
-              <p className="text-mw-gray-600 text-sm mb-4">Access 250,000+ premium billboard locations worldwide</p>
+              <p className="text-mw-gray-600 text-sm mb-4">{tr('Access 250,000+ premium billboard locations worldwide')}</p>
               <Link href="/mw-market" className="text-mw-blue-600 font-semibold text-sm hover:text-mw-blue-700 transition-colors inline-flex items-center gap-1">
                 {t('ui.solutions.learnMore')}
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1197,13 +1206,13 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
               whileHover={{ y: -6 }}
               className="bg-white rounded-2xl p-6 shadow-mw-lg hover:shadow-mw-xl transition-all duration-300 border border-mw-blue-100 group"
             >
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-600 mb-5 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 to-rose-600 mb-5 flex items-center justify-center group-hover:scale-110 transition-transform">
                 <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62m-5.043-.025a15.994 15.994 0 011.622-3.395m3.42 3.42a15.995 15.995 0 004.764-4.648l3.876-5.814a1.151 1.151 0 00-1.597-1.597L14.146 6.32a15.996 15.996 0 00-4.649 4.763m3.42 3.42a6.776 6.776 0 00-3.42-3.42" />
                 </svg>
               </div>
               <h3 className="text-xl font-bold text-mw-gray-900 mb-2">MW Studio</h3>
-              <p className="text-mw-gray-600 text-sm mb-4">Creative design and optimization tools for every format</p>
+              <p className="text-mw-gray-600 text-sm mb-4">{tr('Creative design and optimization tools for every format')}</p>
               <Link href="/mw-studio" className="text-mw-blue-600 font-semibold text-sm hover:text-mw-blue-700 transition-colors inline-flex items-center gap-1">
                 {t('ui.solutions.learnMore')}
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1221,13 +1230,13 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
               whileHover={{ y: -6 }}
               className="bg-white rounded-2xl p-6 shadow-mw-lg hover:shadow-mw-xl transition-all duration-300 border border-mw-blue-100 group"
             >
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-yellow-600 mb-5 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-yellow-600 mb-5 flex items-center justify-center group-hover:scale-110 transition-transform">
                 <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
                 </svg>
               </div>
               <h3 className="text-xl font-bold text-mw-gray-900 mb-2">MW Activate</h3>
-              <p className="text-mw-gray-600 text-sm mb-4">Campaign activation and automation at scale</p>
+              <p className="text-mw-gray-600 text-sm mb-4">{tr('Campaign activation and automation at scale')}</p>
               <Link href="/mw-activate" className="text-mw-blue-600 font-semibold text-sm hover:text-mw-blue-700 transition-colors inline-flex items-center gap-1">
                 {t('ui.solutions.learnMore')}
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1244,13 +1253,13 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
               whileHover={{ y: -6 }}
               className="bg-white rounded-2xl p-6 shadow-mw-lg hover:shadow-mw-xl transition-all duration-300 border border-mw-blue-100 group"
             >
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 mb-5 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 mb-5 flex items-center justify-center group-hover:scale-110 transition-transform">
                 <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
                 </svg>
               </div>
               <h3 className="text-xl font-bold text-mw-gray-900 mb-2">MW Measure</h3>
-              <p className="text-mw-gray-600 text-sm mb-4">Real-time analytics and attribution tracking</p>
+              <p className="text-mw-gray-600 text-sm mb-4">{tr('Real-time analytics and attribution tracking')}</p>
               <Link href="/mw-measure" className="text-mw-blue-600 font-semibold text-sm hover:text-mw-blue-700 transition-colors inline-flex items-center gap-1">
                 {t('ui.solutions.learnMore')}
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1267,13 +1276,13 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
               whileHover={{ y: -6 }}
               className="bg-white rounded-2xl p-6 shadow-mw-lg hover:shadow-mw-xl transition-all duration-300 border border-mw-blue-100 group"
             >
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 mb-5 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 mb-5 flex items-center justify-center group-hover:scale-110 transition-transform">
                 <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
                 </svg>
               </div>
               <h3 className="text-xl font-bold text-mw-gray-900 mb-2">MW Science</h3>
-              <p className="text-mw-gray-600 text-sm mb-4">Data science and predictive analytics engine</p>
+              <p className="text-mw-gray-600 text-sm mb-4">{tr('Data science and predictive analytics engine')}</p>
               <Link href="/mw-science" className="text-mw-blue-600 font-semibold text-sm hover:text-mw-blue-700 transition-colors inline-flex items-center gap-1">
                 {t('ui.solutions.learnMore')}
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1290,13 +1299,13 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
               whileHover={{ y: -6 }}
               className="bg-white rounded-2xl p-6 shadow-mw-lg hover:shadow-mw-xl transition-all duration-300 border border-mw-blue-100 group"
             >
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-mw-blue-500 to-purple-600 mb-5 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-mw-blue-500 to-purple-600 mb-5 flex items-center justify-center group-hover:scale-110 transition-transform">
                 <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 14.25v2.25m3-4.5v4.5m3-6.75v6.75m3-9v9M6 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25z" />
                 </svg>
               </div>
               <h3 className="text-xl font-bold text-mw-gray-900 mb-2">MW Influence</h3>
-              <p className="text-mw-gray-600 text-sm mb-4">Intelligent DOOH ad serving and yield optimization</p>
+              <p className="text-mw-gray-600 text-sm mb-4">{tr('Intelligent DOOH ad serving and yield optimization')}</p>
               <Link href="/mw-influence" className="text-mw-blue-600 font-semibold text-sm hover:text-mw-blue-700 transition-colors inline-flex items-center gap-1">
                 {t('ui.solutions.learnMore')}
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1309,10 +1318,10 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
       </section>
 
       {/* Testimonials Section */}
-      <TestimonialSectionClient testimonials={props.testimonials} />
+      <TestimonialSectionClient testimonials={testimonials} />
 
       {/* FAQ Section */}
-      <section className="bg-white mw-section">
+      <section className="py-20 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -1320,16 +1329,16 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="font-bold text-gray-900 mb-4 text-3xl lg:text-4xl">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
               {t('ui.solutions.faqTitle')}
             </h2>
             <p className="text-xl text-gray-600">
-              Everything you need to know about partnering with Moving Walls
+              {tr('Everything you need to know about partnering with Moving Walls')}
             </p>
           </motion.div>
 
           <div className="space-y-4">
-            {[
+            {deep([
               {
                 question: "How does the SSP integration work?",
                 answer: "Our SSP integrates with your existing systems via APIs or direct connections. We support all major ad servers and CMS platforms. Integration typically takes 2-4 weeks depending on your technical setup, with dedicated support throughout the process."
@@ -1350,14 +1359,14 @@ export default function MediaOwnersPageClient(props: MediaOwnersPageProps) {
                 question: "What are the costs and revenue share?",
                 answer: "We operate on a revenue share model aligned with your success. No upfront costs or minimum commitments. Our share is competitive with industry standards and decreases as your revenue scales. Contact us for specific terms."
               }
-            ].map((faq, index) => (
+            ]).map((faq, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                className="bg-gray-50 rounded-2xl border-2 border-gray-200 overflow-hidden"
+                className="bg-gray-50 rounded-xl border-2 border-gray-200 overflow-hidden"
               >
                 <button
                   onClick={() => setOpenFaq(openFaq === index ? null : index)}

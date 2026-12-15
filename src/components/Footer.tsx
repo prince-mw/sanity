@@ -157,7 +157,7 @@ export default function Footer({ content }: FooterProps) {
 
       <div className="relative">
         {/* Main Footer Content */}
-        <div className="py-12 mw-container">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           {/* Logo & Description - Stacked */}
           <div className="mb-10">
             {/* Logo */}
@@ -181,12 +181,12 @@ export default function Footer({ content }: FooterProps) {
             {navCategories.map((category) => (
               <div key={category.title}>
                 <h4 className="text-white font-bold mb-6 text-lg">{category.title}</h4>
-                <ul className="space-y-3 [@media(pointer:coarse)]:space-y-0">
+                <ul className="space-y-3">
                   {category.links.map((link) => (
                     <li key={link.name}>
                       <Link
                         href={link.href}
-                        className="text-mw-gray-300 hover:text-white transition-colors flex items-center group mw-tap !justify-start"
+                        className="text-mw-gray-300 hover:text-white transition-colors flex items-center group"
                       >
                         {category.showLocationIcon && (
                           <svg className="w-4 h-4 mr-2 text-mw-blue-400 group-hover:text-mw-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -331,7 +331,7 @@ export default function Footer({ content }: FooterProps) {
               ))}
             </div>
 
-            <div className="relative z-10 mw-container">
+            <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -363,7 +363,7 @@ export default function Footer({ content }: FooterProps) {
                 </motion.div>
 
                 {/* Title */}
-                <h2 className="font-bold text-white drop-shadow-lg text-3xl lg:text-4xl">
+                <h2 className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg">
                   {movingHeartsTitle}
                 </h2>
 
@@ -424,7 +424,7 @@ export default function Footer({ content }: FooterProps) {
 
         {/* Bottom Bar */}
         <div className="border-t border-mw-gray-800 bg-mw-gray-900/80 backdrop-blur-sm">
-          <div className="py-6 mw-container">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             <div className="flex flex-col md:flex-row justify-between items-center gap-4">
               <div className="flex flex-col md:flex-row items-center gap-4 md:gap-8">
                 <p className="text-mw-gray-400 text-sm text-center md:text-left">
@@ -432,13 +432,13 @@ export default function Footer({ content }: FooterProps) {
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 md:gap-6 text-sm">
                   {legalLinks.map((link) => (
-                    <Link key={link.href} href={link.href} className="text-mw-gray-400 hover:text-white transition-colors mw-tap">
+                    <Link key={link.href} href={link.href} className="text-mw-gray-400 hover:text-white transition-colors">
                       {link.label}
                     </Link>
                   ))}
                   <button 
                     onClick={openCookieSettings}
-                    className="text-mw-gray-400 hover:text-white transition-colors mw-tap"
+                    className="text-mw-gray-400 hover:text-white transition-colors"
                   >
                     {t('footer.cookies')}
                   </button>
@@ -454,7 +454,7 @@ export default function Footer({ content }: FooterProps) {
                       href={social.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-8 h-8 bg-mw-gray-800 hover:bg-mw-blue-600 rounded-lg flex items-center justify-center text-mw-gray-400 hover:text-white transition-all duration-200 mw-tap"
+                      className="w-8 h-8 bg-mw-gray-800 hover:bg-mw-blue-600 rounded-lg flex items-center justify-center text-mw-gray-400 hover:text-white transition-all duration-200"
                       aria-label={social.platform}
                     >
                       {socialIconMap[social.platform] || null}

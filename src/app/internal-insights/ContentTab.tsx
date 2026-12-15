@@ -2,7 +2,7 @@
 
 // Content effectiveness tab: website content (GA4 + Sanity) and LinkedIn / Facebook / Instagram (Zoho Analytics).
 import type { ContentDashboard, ContentPage, SocialChannel } from '@/lib/insights/content'
-import { ActionList, Delta, Details, FindingList, Kpi, TH, THR, fmtDate, nf, pct, type StatusMap } from './ui'
+import { ActionList, Delta, Details, FindingList, Kpi, TH, THR, fmtDate, nf, pct, type StatusMap, LocalTime } from './ui'
 
 const secs = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}m ${String(Math.round(s % 60)).padStart(2, '0')}s` : `${Math.round(s)}s`)
 const fmtFormat = (f: string) => (/^none$/i.test(f) ? 'text only' : f.toLowerCase().replace(/_/g, ' '))
@@ -10,7 +10,7 @@ const fmtFormat = (f: string) => (/^none$/i.test(f) ? 'text only' : f.toLowerCas
 function PageTable({ rows }: { rows: ContentPage[] }) {
   if (!rows.length) return <p className="text-sm text-gray-500">No readers in this period.</p>
   return (
-    <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+    <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
       <table className="w-full text-sm">
         <thead className="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
           <tr>
@@ -61,9 +61,9 @@ const SOCIAL_STYLE: Record<SocialChannel['name'], { accent: string; badge: strin
 
 function SocialStat({ label, value, cur, prev }: { label: string; value: number; cur: number; prev: number }) {
   return (
-    <div className="rounded-2xl bg-gray-50 px-3 py-2.5">
-      <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 capitalize">{label}</p>
-      <p className="mt-0.5 text-xl font-bold text-[#2563eb]">{nf(value)}</p>
+    <div className="rounded-xl bg-gray-50 px-3 py-2.5">
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 capitalize">{label}</p>
+      <p className="mt-0.5 text-xl font-bold text-[#062068]">{nf(value)}</p>
       <Delta cur={cur} prev={prev} />
     </div>
   )
@@ -79,11 +79,11 @@ function SocialCard({ c }: { c: SocialChannel }) {
       <div className="h-1.5" style={{ background: st.accent }} />
       <div className="p-5 flex flex-col flex-1">
         <div className="flex items-center gap-3 mb-4">
-          <span className={`flex h-10 w-10 items-center justify-center rounded-2xl text-white ${st.badge}`}>
+          <span className={`flex h-10 w-10 items-center justify-center rounded-xl text-white ${st.badge}`}>
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">{st.icon}</svg>
           </span>
           <div className="min-w-0">
-            <h3 className="text-base font-bold text-[#2563eb] leading-tight">{c.name}</h3>
+            <h3 className="text-base font-bold text-[#062068] leading-tight">{c.name}</h3>
             <p className="text-xs text-gray-500">
               {c.followers !== null ? <>{nf(c.followers)} {c.followersLabel}</> : 'Page posts'}
               {rate > 0 && <> · <b className="text-gray-700">{pct(rate, 1)}</b> {rateLabel}</>}
@@ -122,11 +122,11 @@ function SocialCard({ c }: { c: SocialChannel }) {
         ) : (
           <ol className="space-y-2.5">
             {c.top.map((t, i) => (
-              <li key={`${t.date}-${i}`} className="flex gap-3 rounded-2xl border border-gray-100 p-3 hover:border-gray-200 hover:bg-gray-50 transition-colors">
+              <li key={`${t.date}-${i}`} className="flex gap-3 rounded-xl border border-gray-100 p-3 hover:border-gray-200 hover:bg-gray-50 transition-colors">
                 <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold text-white" style={{ background: st.accent }}>{i + 1}</span>
                 <div className="min-w-0">
                   <p className="text-sm text-gray-800 leading-snug line-clamp-3">{t.url ? <a href={t.url} target="_blank" rel="noreferrer" className="hover:text-mw-blue-600">{t.text || '(no text)'}</a> : t.text || '(no text)'}</p>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5 text-xs">
+                  <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px]">
                     {t.date && <span className="rounded-full bg-gray-100 px-2 py-0.5 text-gray-600">{fmtDate(t.date)}</span>}
                     <span className="rounded-full bg-gray-100 px-2 py-0.5 text-gray-600 capitalize">{fmtFormat(t.format)}</span>
                     <span className="rounded-full bg-gray-100 px-2 py-0.5 text-gray-800 font-semibold">{nf(t.engagements)} engagements</span>
@@ -157,9 +157,9 @@ export default function ContentTab({ data, statuses }: { data: ContentDashboard;
       {/* Headline numbers */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6" aria-label="Headline numbers for content">
         <Kpi label="Content readers" value={nf(c.readers)} cur={c.readers} prev={p.readers} note={c.botReaders ? `${nf(c.botReaders)} bot visits removed` : 'blogs + case studies'}
-          info="People who read a blog or case study on movingwalls.com in this period (Google Analytics users, added up per page). Bot bursts from data-centre cities are removed, as on the Location pages tab." />
+          info="People who read a blog or case study on movingwalls.com in this period (Google Analytics users, added up per page). Bot bursts from data-centre cities are removed, as on the Hyperlocal tab." />
         <Kpi label="Enquiries from content" value={nf(c.leads)} cur={c.leads} prev={p.leads}
-          info="Website form submissions in visits that started on a blog or case study." />
+          info="Website forms sent from a blog or case study page (each form records the page it was sent from), plus, for older leads, forms sent in a visit that started on one." />
         <Kpi label="Content published" value={nf(c.published)} cur={c.published} prev={p.published} note="blogs + case studies"
           info="New English blogs and case studies published on the website in this period (from the Sanity CMS)." />
         <Kpi label="Ebook forms opened" value={nf(c.ebookOpens)} cur={c.ebookOpens} prev={p.ebookOpens} note={`${nf(c.ebookDownloads)} downloaded`}
@@ -180,31 +180,31 @@ export default function ContentTab({ data, statuses }: { data: ContentDashboard;
       </section>
 
       <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 mb-8">
-        <h2 className="text-lg font-bold text-[#2563eb]">→ Action items</h2>
+        <h2 className="text-lg font-bold text-[#062068]">→ Action items</h2>
         <p className="text-sm text-gray-500 mb-4">Based on readers, enquiries and social engagement in this period.</p>
         <ActionList actions={data.actions} initial={statuses} />
       </section>
 
       <section className="mb-8">
-        <h2 className="text-lg font-bold text-[#2563eb] mb-3">Top blogs</h2>
+        <h2 className="text-lg font-bold text-[#062068] mb-3">Top blogs</h2>
         <PageTable rows={data.blogs} />
       </section>
       <section className="mb-8">
-        <h2 className="text-lg font-bold text-[#2563eb] mb-3">Top case studies</h2>
+        <h2 className="text-lg font-bold text-[#062068] mb-3">Top case studies</h2>
         <PageTable rows={data.caseStudies} />
       </section>
 
       <section className="mb-8">
-        <h2 className="text-lg font-bold text-[#2563eb] mb-1">Social media</h2>
+        <h2 className="text-lg font-bold text-[#062068] mb-1">Social media</h2>
         <p className="text-sm text-gray-500 mb-3">Posts published in this period on each company page, with their reach and engagement vs the previous period.</p>
         <div className="grid lg:grid-cols-3 gap-4 items-start">
           {data.social.map((s) => <SocialCard key={s.name} c={s} />)}
         </div>
       </section>
 
-      <h2 className="text-lg font-bold text-[#2563eb] mb-3">Details</h2>
+      <h2 className="text-lg font-bold text-[#062068] mb-3">Details</h2>
       <Details title="Where readers come from" summary="Readers of blogs and case studies by channel">
-        <div className="overflow-x-auto rounded-2xl border border-gray-200">
+        <div className="overflow-x-auto rounded-xl border border-gray-200">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
               <tr><th scope="col" className={TH}>Channel</th><th scope="col" className={THR}>Blog readers</th><th scope="col" className={THR}>Case study readers</th></tr>
@@ -236,7 +236,7 @@ export default function ContentTab({ data, statuses }: { data: ContentDashboard;
           <p className="text-sm text-gray-500">No ebook forms opened in this period.</p>
         ) : (
           <>
-            <div className="overflow-x-auto rounded-2xl border border-gray-200">
+            <div className="overflow-x-auto rounded-xl border border-gray-200">
               <table className="w-full text-sm">
                 <thead className="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
                   <tr><th scope="col" className={TH}>Ebook</th><th scope="col" className={THR}>Opened</th><th scope="col" className={THR}>Downloaded</th><th scope="col" className={THR}>Download rate</th><th scope="col" className={THR}>Previous period</th></tr>
@@ -262,11 +262,11 @@ export default function ContentTab({ data, statuses }: { data: ContentDashboard;
       <section className="mt-6 rounded-2xl border border-gray-200 bg-white p-5">
         <h2 className="font-semibold text-gray-900 mb-2">How the numbers work</h2>
         <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-600">
-          <li><strong>Website content</strong> (readers, visit time, ebook forms) comes live from Google Analytics. Ebook forms are counted from the Zoho form&apos;s own page views (opened) and its thank-you page (downloaded), so no custom download events are needed. Avg visit time = Google Analytics average session duration for visits to that page (Zoho calls it “Dwell Time”).</li>
+          <li><strong>Website content</strong> (readers, visit time, ebook forms) comes live from Google Analytics. Ebook forms are counted from the Zoho form&apos;s own page views (opened) and its thank-you page (downloaded), so no custom download events are needed. The GTM download_* events are only counted before 1 Nov 2026 (the &quot;Older download events&quot; row), so downloads aren&apos;t counted twice. Avg visit time = Google Analytics average session duration for visits to that page (Zoho calls it “Dwell Time”).</li>
           <li><strong>Enquiries from content</strong> = form submissions in visits that started on that blog or case study.</li>
           <li><strong>Content published</strong> comes from the website&apos;s Sanity CMS (English versions only, so translations aren&apos;t double-counted).</li>
           <li><strong>Social</strong> comes from the Zoho Analytics LinkedIn, Facebook and Instagram connectors, the same as the &ldquo;05 Content Effectiveness&rdquo; tab. Numbers are for posts published in the period. Instagram uses reach (accounts reached) instead of impressions.</li>
-          <li>Refreshes every 6 hours · last refreshed {new Date(data.generatedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}.</li>
+          <li>Refreshes every 6 hours · last refreshed <LocalTime iso={data.generatedAt} />.</li>
         </ul>
       </section>
     </>

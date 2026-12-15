@@ -1,0 +1,452 @@
+[
+ {
+  "id": "s1",
+  "kind": "text",
+  "where": "billboardsDailyReachLabel",
+  "en": "Monthly Reach"
+ },
+ {
+  "id": "s2",
+  "kind": "text",
+  "where": "billboardsHeading",
+  "en": "High Visibility OOH Screens in Thailand"
+ },
+ {
+  "id": "s3",
+  "kind": "text",
+  "where": "billboardsMonthlyImpressionsLabel",
+  "en": "Monthly Impressions"
+ },
+ {
+  "id": "s4",
+  "kind": "text",
+  "where": "city",
+  "en": "Bangkok"
+ },
+ {
+  "id": "s5",
+  "kind": "text",
+  "where": "country",
+  "en": "Thailand"
+ },
+ {
+  "id": "s6",
+  "kind": "text",
+  "where": "ctaButtonText",
+  "en": "Launch Your Campaign"
+ },
+ {
+  "id": "s7",
+  "kind": "text",
+  "where": "description",
+  "en": "65.8M people and a fully digital, programmatic network in Bangkok's Siam district, reported screen by screen."
+ },
+ {
+  "id": "s8",
+  "kind": "text",
+  "where": "faqs[0].answer",
+  "en": "Pricing depends on the screens, format and campaign length. Talk to our team for a plan and rates based on your audience and dates."
+ },
+ {
+  "id": "s9",
+  "kind": "text",
+  "where": "faqs[0].question",
+  "en": "How much does billboard advertising in Thailand cost?"
+ },
+ {
+  "id": "s10",
+  "kind": "text",
+  "where": "faqs[1].answer",
+  "en": "In Bangkok: Siam Square One, the Siam Square gates and walking street, the Chulalongkorn University area and Silom."
+ },
+ {
+  "id": "s11",
+  "kind": "text",
+  "where": "faqs[1].question",
+  "en": "Where are your screens in Thailand?"
+ },
+ {
+  "id": "s12",
+  "kind": "text",
+  "where": "faqs[2].answer",
+  "en": "Walkway and mall LEDs, pole networks, urban LED panels and campus screens."
+ },
+ {
+  "id": "s13",
+  "kind": "text",
+  "where": "faqs[2].question",
+  "en": "What types of outdoor advertising are available?"
+ },
+ {
+  "id": "s14",
+  "kind": "text",
+  "where": "faqs[3].answer",
+  "en": "Yes. Every screen on these pages is available programmatically through the Moving Walls platform, with reach and impressions reported by screen."
+ },
+ {
+  "id": "s15",
+  "kind": "text",
+  "where": "faqs[3].question",
+  "en": "Can I buy Thai OOH programmatically?"
+ },
+ {
+  "id": "s16",
+  "kind": "text",
+  "where": "faqs[4].answer",
+  "en": "Not yet. Our Thailand network is currently in Bangkok, centred on Siam. We are looking at Chiang Mai, Phuket, Pattaya and Khon Kaen, and new cities can be added to the same plan as inventory comes online."
+ },
+ {
+  "id": "s17",
+  "kind": "text",
+  "where": "faqs[4].question",
+  "en": "Do you have screens outside Bangkok?"
+ },
+ {
+  "id": "s18",
+  "kind": "text",
+  "where": "faqs[5].answer",
+  "en": "Yes. One plan on the Moving Walls platform can run across Thailand, Singapore, Malaysia, Indonesia and more."
+ },
+ {
+  "id": "s19",
+  "kind": "text",
+  "where": "faqs[5].question",
+  "en": "Can I combine Bangkok with other Southeast Asian markets?"
+ },
+ {
+  "id": "s20",
+  "kind": "text",
+  "where": "fullDescription",
+  "en": "Thailand is home to 65.8 million people and one of Southeast Asia's largest consumer markets. Its audiences are concentrated in cities, and Bangkok is by far the biggest of them. The Moving Walls platform gives brands a route into Thai out-of-home: digital screens bought programmatically, planned against audience data and reported screen by screen. Coverage starts in Bangkok and grows from there."
+ },
+ {
+  "id": "s21",
+  "kind": "text",
+  "where": "heroImage.alt",
+  "en": "Digital screens at a shopping mall entrance in Bangkok, Thailand"
+ },
+ {
+  "id": "s22",
+  "kind": "text",
+  "where": "heroTitle",
+  "en": "Billboards in Thailand"
+ },
+ {
+  "id": "s23",
+  "kind": "text",
+  "where": "highVisibilityBillboards[0].description",
+  "en": "LED, 4800 × 960 px"
+ },
+ {
+  "id": "s24",
+  "kind": "text",
+  "where": "highVisibilityBillboards[0].location",
+  "en": "Siam Square, Bangkok"
+ },
+ {
+  "id": "s25",
+  "kind": "text",
+  "where": "highVisibilityBillboards[0].name",
+  "en": "BTS Main Entrance"
+ },
+ {
+  "id": "s26",
+  "kind": "text",
+  "where": "highVisibilityBillboards[1].description",
+  "en": "LED, 4096 × 1080 px"
+ },
+ {
+  "id": "s27",
+  "kind": "text",
+  "where": "highVisibilityBillboards[1].location",
+  "en": "Siam Square One, Bangkok"
+ },
+ {
+  "id": "s28",
+  "kind": "text",
+  "where": "highVisibilityBillboards[1].name",
+  "en": "SQ1 Walkway – Building Connection"
+ },
+ {
+  "id": "s29",
+  "kind": "text",
+  "where": "highVisibilityBillboards[2].description",
+  "en": "LED, 1024 × 320 px"
+ },
+ {
+  "id": "s30",
+  "kind": "text",
+  "where": "highVisibilityBillboards[2].location",
+  "en": "Chulalongkorn University area, Bangkok"
+ },
+ {
+  "id": "s31",
+  "kind": "text",
+  "where": "highVisibilityBillboards[2].name",
+  "en": "CU1 Nisit"
+ },
+ {
+  "id": "s32",
+  "kind": "text",
+  "where": "mediaTypes[0].description",
+  "en": "14 sites at Siam Square One and the Siam walking street, including large walkway screens and pole networks."
+ },
+ {
+  "id": "s33",
+  "kind": "text",
+  "where": "mediaTypes[0].name",
+  "en": "Mall and walkway LEDs"
+ },
+ {
+  "id": "s34",
+  "kind": "text",
+  "where": "mediaTypes[1].description",
+  "en": "8 LED panels at the Siam Square gates and in Silom."
+ },
+ {
+  "id": "s35",
+  "kind": "text",
+  "where": "mediaTypes[1].name",
+  "en": "Urban panels"
+ },
+ {
+  "id": "s36",
+  "kind": "text",
+  "where": "mediaTypes[2].description",
+  "en": "2 LED screens in the Chulalongkorn University area."
+ },
+ {
+  "id": "s37",
+  "kind": "text",
+  "where": "mediaTypes[2].name",
+  "en": "Campus screens"
+ },
+ {
+  "id": "s38",
+  "kind": "text",
+  "where": "mediaTypesHeading",
+  "en": "DOOH Media Types in Thailand"
+ },
+ {
+  "id": "s39",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "Outdoor Advertising in Thailand"
+ },
+ {
+  "id": "s40",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Thailand's largest audience is concentrated in its capital. Bangkok had <strong>5.42 million registered residents</strong> in 2025, far more than any other province. For billboard advertising in Thailand, that makes Bangkok the natural starting point."
+ },
+ {
+  "id": "s41",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Thai out-of-home is increasingly digital, and digital inventory can be bought by audience and daypart rather than by fixed site and month. Our network is fully digital and fully programmatic, currently concentrated in Bangkok. See the <a href=\"/locations/thailand/bangkok\" style=\"color:#2F5FE0;font-weight:600\">Bangkok page</a> for the site list."
+ },
+ {
+  "id": "s42",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "With the Moving Walls platform, you can plan, buy and measure outdoor advertising in Thailand programmatically, with reach and impressions reported by screen."
+ },
+ {
+  "id": "s43",
+  "kind": "text",
+  "where": "sections[0].code <a>",
+  "en": "Start Advertising in Thailand"
+ },
+ {
+  "id": "s44",
+  "kind": "attr",
+  "where": "sections[0].code <@alt>",
+  "en": "Digital screens on the Siam walking street, Bangkok"
+ },
+ {
+  "id": "s45",
+  "kind": "attr",
+  "where": "sections[0].code <@aria-label>",
+  "en": "Contact Moving Walls"
+ },
+ {
+  "id": "s46",
+  "kind": "attr",
+  "where": "sections[0].code <@aria-label>",
+  "en": "Close"
+ },
+ {
+  "id": "s47",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "OOH Market Landscape"
+ },
+ {
+  "id": "s48",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Thailand's population is spread across 76 provinces, but its commercial weight is not. Bangkok holds 5.42 million registered residents, more than any other province, and the capital region drives the bulk of national retail and media spend. Chiang Mai, Phuket, Pattaya and Khon Kaen follow as regional centres."
+ },
+ {
+  "id": "s49",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "For advertisers, a Thai campaign usually starts in Bangkok and extends outward. Our current network is Bangkok-only, concentrated in the Siam shopping district, so a national plan today is a capital-city plan. Billboards beyond Bangkok can be added as inventory grows, and we are actively looking at the regional cities above."
+ },
+ {
+  "id": "s50",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "For OOH campaigns in Thailand, the advantage of a digital, programmatic network is that it can scale market by market without renegotiating every site."
+ },
+ {
+  "id": "s51",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "DOOH Market Potential in Thailand"
+ },
+ {
+  "id": "s52",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Thai advertising had a hard 2025. Total ad spend came in at around <strong>107 billion baht</strong> and the market finished down 1.63%, according to the Media Agency Association of Thailand."
+ },
+ {
+  "id": "s53",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Out-of-home went the other way. <a href=\"https://www.nationthailand.com/business/corporate/40058492\" target=\"_blank\" rel=\"noopener\" style=\"color:#2F5FE0;font-weight:600\">MAAT reported that OOH and transit media showed strong growth</a> while television, print and radio continued to shrink. Outdoor is one of the few traditional channels still gaining share in Thailand, helped by heavy urban traffic and a steady shift of inventory from static to digital."
+ },
+ {
+  "id": "s54",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "That shift is what makes the market worth entering now. Digital screens can be bought programmatically, dayparted and measured, which puts outdoor on the same footing as the digital channels taking budget elsewhere."
+ },
+ {
+  "id": "s55",
+  "kind": "html",
+  "where": "sections[1].code <span>",
+  "en": "Why DOOH"
+ },
+ {
+  "id": "s56",
+  "kind": "html",
+  "where": "sections[1].code <h2>",
+  "en": "Why Choose DOOH Advertising in Thailand?"
+ },
+ {
+  "id": "s57",
+  "kind": "html",
+  "where": "sections[1].code <p>",
+  "en": "Every screen in the network is digital and traded programmatically, which changes what an outdoor buy can do."
+ },
+ {
+  "id": "s58",
+  "kind": "text",
+  "where": "sections[1].code <a>",
+  "en": "Plan Your Thailand Campaign"
+ },
+ {
+  "id": "s59",
+  "kind": "html",
+  "where": "sections[1].code <p>",
+  "en": "With the Moving Walls platform, advertisers can"
+ },
+ {
+  "id": "s60",
+  "kind": "html",
+  "where": "sections[1].code <p>",
+  "en": "Run different creative by location and time of day"
+ },
+ {
+  "id": "s61",
+  "kind": "html",
+  "where": "sections[1].code <p>",
+  "en": "Launch in days, not weeks, with no printing or installation"
+ },
+ {
+  "id": "s62",
+  "kind": "html",
+  "where": "sections[1].code <p>",
+  "en": "Buy a district for a week rather than a site for a month"
+ },
+ {
+  "id": "s63",
+  "kind": "html",
+  "where": "sections[1].code <p>",
+  "en": "Adjust or extend a flight while it is running"
+ },
+ {
+  "id": "s64",
+  "kind": "html",
+  "where": "sections[1].code <p>",
+  "en": "Report delivery by screen, with reach and frequency"
+ },
+ {
+  "id": "s65",
+  "kind": "text",
+  "where": "sections[2].sectionHeading",
+  "en": "See the Proof"
+ },
+ {
+  "id": "s66",
+  "kind": "text",
+  "where": "sections[2].stories[0].contentType",
+  "en": "caseStudy"
+ },
+ {
+  "id": "s67",
+  "kind": "text",
+  "where": "sections[3].heading",
+  "en": "Trusted Globally by Marketers"
+ },
+ {
+  "id": "s68",
+  "kind": "text",
+  "where": "sections[4].ctaText",
+  "en": "Explore Thailand DOOH"
+ },
+ {
+  "id": "s69",
+  "kind": "text",
+  "where": "sections[4].heading",
+  "en": "Looking for DOOH Advertising in Thailand?"
+ },
+ {
+  "id": "s70",
+  "kind": "text",
+  "where": "sections[4].subheading",
+  "en": "Tell us your audience, dates and budget. We'll come back with a plan across Siam's walkway, gate and campus screens, and the reporting to show what it delivered."
+ },
+ {
+  "id": "s71",
+  "kind": "text",
+  "where": "seo.metaDescription",
+  "en": "Plan programmatic DOOH in Thailand, starting with Bangkok's Siam network: 24 sites, 45 screens and 2.1M+ monthly impressions, reported by screen."
+ },
+ {
+  "id": "s72",
+  "kind": "text",
+  "where": "seo.metaTitle",
+  "en": "Billboards & DOOH Advertising in Thailand | Bangkok Screens"
+ },
+ {
+  "id": "s73",
+  "kind": "text",
+  "where": "stats[0].label",
+  "en": "Population"
+ },
+ {
+  "id": "s74",
+  "kind": "text",
+  "where": "stats[1].label",
+  "en": "Bangkok Residents"
+ },
+ {
+  "id": "s75",
+  "kind": "text",
+  "where": "stats[2].label",
+  "en": "Monthly Impressions"
+ }
+]

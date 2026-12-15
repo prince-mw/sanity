@@ -1,16 +1,20 @@
 import { Metadata } from 'next'
+import { withXDefault } from '@/lib/hreflang'
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 import LocationDetailClient from '@/components/LocationDetailClient'
 import { getServerT } from '@/i18n/serverT'
-import { getCityBySlug, getLocationBySlug, getAllCitySlugPairs, transformCityFull, getSanityImageUrl, getCitiesByCountry, transformCityForList } from '@/sanity/lib/fetch'
+import { messagesMap, getMessage } from '@/i18n/messages'
+import { locationLabel } from '@/i18n/locationLabels'
+import { getCityBySlug, getLocationBySlug, getAllCitySlugPairs, transformCityFull, getSanityImageUrl, getCitiesByCountry, transformCityForList, getLocationCardsBySlugs } from '@/sanity/lib/fetch'
+import { NEARBY_MARKETS, NEARBY_MARKETS_COPY } from '@/lib/nearbyMarkets'
 import { buildLocationJsonLd } from '@/lib/locationSchema'
 import { LOCATION_LANGUAGE_GROUPS, getLocationPageLang } from '@/lib/locationLanguageGroups'
 import { areasFor, inventoryEnabled, sitesFor, usingSample } from '@/lib/inventory/source'
 import { siteHasPage, toSiteCard } from '@/lib/inventory/normalize'
 import { CityInventorySection } from '@/components/inventory/CityInventorySection'
 import { ProposalPromo } from '@/components/proposal/ProposalPromo'
-import { LandingPageRenderer } from '@/components/landing'
+import { LandingPageRenderer } from '@/components/location/landing'
 import { CountryGuide } from '@/components/location/CountryGuide'
 import { cityGuideFor, dataGuideFor, guideFromDraft, legacySections, marketData, mergeRelated, pickedStories, tailSections, withoutRepeats, type TemplateSection } from '@/lib/location/countryTemplate'
 import { generatedCityFaqs, generatedCityGuide } from '@/lib/location/generatedGuide'
@@ -43,9 +47,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // A city named like its country (Singapore) is named once (Dinesh, 8 Dec 2026: "Singapore, Singapore").
   const title = seo?.metaTitle || `Billboard & Outdoor Advertising in ${city.city}${country && country.toLowerCase() !== String(city.city).toLowerCase() ? `, ${country}` : ''} | Moving Walls`
   const description = seo?.metaDescription || city.description || `Explore OOH advertising opportunities in ${city.city}.`
-  const ogImage = seo?.ogImage
-    ? getSanityImageUrl(seo.ogImage, { width: 1200 })
-    : getSanityImageUrl(city.heroImage, { width: 1200 }) || PLACE_PHOTOS[`${slug}/${citySlug}`]?.image
+  const ogImage = (seo?.ogImage || city.heroImage)
+    ? getSanityImageUrl(seo?.ogImage || city.heroImage, { width: 1200, height: 630, fit: 'crop' })
+    : PLACE_PHOTOS[`${slug}/${citySlug}`]?.image
 
   return {
     title,
@@ -59,7 +63,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     },
     alternates: {
       canonical: `https://www.movingwalls.com/locations/${slug}/${citySlug}`,
-      languages: LOCATION_LANGUAGE_GROUPS[`${slug}/${citySlug}`] ?? undefined,
+      languages: withXDefault(LOCATION_LANGUAGE_GROUPS[`${slug}/${citySlug}`]),
     },
     robots: seo?.noIndex || process.env.INVENTORY_PREVIEW === '1' ? { index: false, follow: false } : undefined,
   }
@@ -94,9 +98,12 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
   // Every country with inventory: the same biggest places as its country page (Dinesh, 8 Dec 2026:
   // Jakarta linked only the 4 CMS cities, Bangkok none).
   const inventoryCards = inventoryEnabled() ? await inventoryCityCards(slug, cmsRelated) : []
-  const relatedCities = (inventoryCards.length ? inventoryCards.slice(0, 9) : cmsRelated)
+  const ownRelated = (inventoryCards.length ? inventoryCards.slice(0, 9) : cmsRelated)
     .filter((c) => c.href !== `/locations/${slug}/${citySlug}`)
     .slice(0, inventoryCards.length ? 8 : undefined)
+  // Only city in its country (e.g. Accra): link neighbouring markets instead
+  const useNearby = ownRelated.length === 0 && Boolean(NEARBY_MARKETS[slug])
+  const relatedCities = useNearby ? await getLocationCardsBySlugs(NEARBY_MARKETS[slug], isPreview) : ownRelated
 
   // Inventory from the Inventory API (sample until the key is set): only cities that have some.
   const [inventory, inventoryAreas] = await Promise.all([sitesFor(slug, citySlug), areasFor(slug, citySlug)])
@@ -190,13 +197,14 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
       <LocationDetailClient
         initialData={shownData}
         backHref={`/locations/${slug}`}
-        backLabel={getLocationPageLang(slug) === 'zh' ? '返回中国市场页面' : (t('ui.locations.backTo') as string).replace('{name}', city.country?.country || 'Country')}
+        backLabel={getLocationPageLang(slug) === 'zh' ? '返回中国市场页面' : ((getLocationPageLang(slug) === 'en' ? t('ui.locations.backTo') : locationLabel(getLocationPageLang(slug), 'ui.locations.backTo', (k) => getMessage(messagesMap.en, k))) as string).replace('{name}', city.country?.country || 'Country')}
         lang={getLocationPageLang(slug)}
         pageType="city"
         relatedCities={relatedCities}
         countryName={city.country?.country || undefined}
         relatedHeading={(city.country as { relatedPagesHeading?: string } | undefined)?.relatedPagesHeading || (PLACE_PLANS[slug] ? `Explore other cities and states in ${city.country?.country || slug}` : inventoryCards.length ? `Explore other cities in ${city.country?.country || slug}` : undefined)}
         heroCredit={heroCredit}
+        nearbyMarkets={useNearby ? NEARBY_MARKETS_COPY : undefined}
         accents={templated}
         sectionsOverride={templated ? <><LandingPageRenderer sections={legacySections(citySections, !!cityDraft)} /><LandingPageRenderer sections={tailSections(citySections, 'all', { hasSites: inventory.length > 0 })} /></> : undefined}
         afterHero={inventory.length > 0 ? (<>

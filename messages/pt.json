@@ -258,7 +258,7 @@
       },
       "mediaOwners": {
         "name": "Proprietários de mídia",
-        "description": "Conecte-se com pacientes de forma eficaz"
+        "description": "Monetize e gerencie sua rede de telas."
       },
       "agencies": {
         "name": "Agências",
@@ -1595,9 +1595,8 @@
       "seeHowCmsWorks": "Veja Como o CMS Funciona",
       "requestCmsDemo": "Solicitar uma Demo do CMS",
       "requestSitebuilderDemo": "Solicitar uma Demo do Sitebuilder",
-      "talkToScienceExpert": "Fale com um Especialista do MW Science Lab",
-      "speakToScienceExpert": "Fale com um Especialista do MW Science Lab",
-      "exploreSignals": "Explorar Sinais",
+      "talkToScienceExpert": "Fale com um especialista da MW Science",
+      "seeHowIncrementalityWorks": "Veja como funciona a incrementalidade",
       "exploreMwScience": "Explorar MW Science",
       "exploreMore": "Explorar Mais",
       "seeMwPlannerInAction": "Veja o MW Planner em Ação",

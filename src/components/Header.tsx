@@ -12,6 +12,7 @@ import { CTAButton } from "./CTAButton";
 import { useZohoPopup } from "./ZohoPopupProvider";
 import { LOCATION_LANGUAGE_GROUPS, getLocationGroupKeyForLocale, getLocationSlugFromPathname } from "@/lib/locationLanguageGroups";
 import { getBlogSlugFromPathname } from "@/lib/blogLanguageGroups";
+import { LANDING_LANGUAGE_GROUPS, getLandingSlugFromPathname } from "@/lib/landingLanguageGroups";
 import type { BlogLanguageGroups } from "@/sanity/lib/queries";
 
 // Types for Sanity mega menu data
@@ -234,10 +235,9 @@ const navLinkKeys = [
 interface HeaderProps {
   sanityMenuData?: SanityMegaMenuData | null;
   blogLanguageGroups?: BlogLanguageGroups;
-  showProposal?: boolean;
 }
 
-export default function Header({ sanityMenuData, blogLanguageGroups, showProposal = false }: HeaderProps) {
+export default function Header({ sanityMenuData, blogLanguageGroups }: HeaderProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [activeMegaMenu, setActiveMegaMenu] = useState<string | null>(null);
   const [mobileExpandedMenu, setMobileExpandedMenu] = useState<string | null>(null);
@@ -265,10 +265,12 @@ export default function Header({ sanityMenuData, blogLanguageGroups, showProposa
     const locationSlug = getLocationSlugFromPathname(pathname);
     const locationGroupKey = getLocationGroupKeyForLocale(newLocale);
     const blogSlug = getBlogSlugFromPathname(pathname);
+    const landingSlug = getLandingSlugFromPathname(pathname);
 
     const targetUrl =
       (locationSlug && locationGroupKey ? LOCATION_LANGUAGE_GROUPS[locationSlug]?.[locationGroupKey] : undefined) ??
-      (blogSlug ? blogLanguageGroups?.[blogSlug]?.[newLocale] : undefined);
+      (blogSlug ? blogLanguageGroups?.[blogSlug]?.[newLocale] : undefined) ??
+      (landingSlug ? LANDING_LANGUAGE_GROUPS[landingSlug]?.[newLocale] : undefined);
 
     setLocale(newLocale);
 
@@ -328,10 +330,10 @@ export default function Header({ sanityMenuData, blogLanguageGroups, showProposa
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-mw-gray-200 shadow-mw-sm">
-      <nav className="mw-container">
+      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 lg:h-16">
           {/* Logo */}
-          <Link href="/" className="flex flex-shrink-0 items-center">
+          <Link href="/" className="flex items-center">
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -349,9 +351,7 @@ export default function Header({ sanityMenuData, blogLanguageGroups, showProposa
           </Link>
 
           {/* Desktop Navigation */}
-          {/* 1024-1279px: tighter, so the logo never shrinks and no button wraps (30 Nov 2026; checked by
-              header-check.mjs in every language). Instant proposal joins where there is room for it. */}
-          <div className="hidden lg:flex items-center space-x-2 whitespace-nowrap min-[1180px]:space-x-5 xl:space-x-8">
+          <div className="hidden lg:flex items-center space-x-8">
             {navLinks.map((link, index) => (
               <motion.div
                 key={link.name}
@@ -394,7 +394,7 @@ export default function Header({ sanityMenuData, blogLanguageGroups, showProposa
               <button
                 onClick={() => setIsLanguageOpen(!isLanguageOpen)}
                 onBlur={() => setTimeout(() => setIsLanguageOpen(false), 150)}
-                className="flex items-center gap-2 px-1 py-2 xl:px-3 text-mw-gray-600 hover:text-mw-blue-600 transition-colors duration-200 text-sm font-medium rounded-lg hover:bg-mw-gray-50"
+                className="flex items-center gap-2 px-3 py-2 text-mw-gray-600 hover:text-mw-blue-600 transition-colors duration-200 text-sm font-medium rounded-lg hover:bg-mw-gray-50"
                 aria-label={t('nav.selectLanguage')}
                 suppressHydrationWarning
               >
@@ -419,7 +419,7 @@ export default function Header({ sanityMenuData, blogLanguageGroups, showProposa
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute right-0 top-full mt-2 w-48 bg-white rounded-2xl shadow-lg border border-mw-gray-200 py-2 z-50 max-h-80 overflow-y-auto"
+                    className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-lg border border-mw-gray-200 py-2 z-50 max-h-80 overflow-y-auto"
                   >
                     {languages.map((lang) => (
                       <button
@@ -432,7 +432,7 @@ export default function Header({ sanityMenuData, blogLanguageGroups, showProposa
                           locale === lang.locale ? 'bg-mw-blue-50 text-mw-blue-600' : 'text-mw-gray-700'
                         }`}
                       >
-                        <span className="font-medium text-xs bg-mw-gray-100 px-2 py-0.5 rounded-lg">{lang.code}</span>
+                        <span className="font-medium text-xs bg-mw-gray-100 px-2 py-0.5 rounded">{lang.code}</span>
                         <span>{lang.name}</span>
                         {locale === lang.locale && (
                           <svg className="w-4 h-4 ml-auto text-mw-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -452,7 +452,7 @@ export default function Header({ sanityMenuData, blogLanguageGroups, showProposa
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.45 }}
-              className="p-2 text-mw-gray-600 hover:text-mw-blue-600 hover:bg-mw-gray-50 rounded-lg transition-colors duration-200 mw-tap"
+              className="p-2 text-mw-gray-600 hover:text-mw-blue-600 hover:bg-mw-gray-50 rounded-lg transition-colors duration-200"
               aria-label={t('nav.openSearch')}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -460,11 +460,6 @@ export default function Header({ sanityMenuData, blogLanguageGroups, showProposa
               </svg>
             </motion.button>
 
-            {showProposal && (
-              <Link href="/proposals/new" className="px-3 py-2 xl:px-5 rounded-lg text-sm font-semibold transition-colors duration-200 inline-block border-2 border-mw-blue-600 text-mw-blue-600 hover:bg-mw-blue-50">
-                Instant proposal
-              </Link>
-            )}
             {/* CTA Button - uses Sanity data if available */}
             {(ctaButton?.enabled !== false) && (
               <motion.div
@@ -475,14 +470,14 @@ export default function Header({ sanityMenuData, blogLanguageGroups, showProposa
                 {currentPageFormUrl ? (
                   <button
                     onClick={() => openZohoPopup(currentPageFormUrl)}
-                    className="px-4 py-2 xl:px-6 rounded-lg text-sm font-medium transition-colors duration-200 inline-block bg-mw-blue-600 hover:bg-mw-blue-700 text-white"
+                    className="px-6 py-2 rounded-lg text-sm font-medium transition-colors duration-200 inline-block bg-mw-blue-600 hover:bg-mw-blue-700 text-white"
                   >
                     {resolveLocaleValue(ctaButton?.text, locale) || t('nav.getStarted')}
                   </button>
                 ) : (
                   <CTAButton
                     href={ctaHref}
-                    className={`px-4 py-2 xl:px-6 rounded-lg text-sm font-medium transition-colors duration-200 inline-block ${
+                    className={`px-6 py-2 rounded-lg text-sm font-medium transition-colors duration-200 inline-block ${
                       ctaButton?.style === 'secondary'
                         ? 'bg-gray-200 hover:bg-gray-300 text-gray-900'
                         : ctaButton?.style === 'outline'
@@ -502,7 +497,7 @@ export default function Header({ sanityMenuData, blogLanguageGroups, showProposa
             {/* Mobile Search Button */}
             <button
               onClick={() => setIsSearchOpen(true)}
-              className="p-2 text-mw-gray-600 hover:text-mw-blue-600 mw-tap"
+              className="p-2 text-mw-gray-600 hover:text-mw-blue-600"
               aria-label={t('nav.openSearch')}
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -512,7 +507,7 @@ export default function Header({ sanityMenuData, blogLanguageGroups, showProposa
 
             {/* Mobile Menu Button */}
             <button
-              className="p-2 text-mw-gray-600 hover:text-mw-blue-600 mw-tap"
+              className="p-2 text-mw-gray-600 hover:text-mw-blue-600"
               onClick={() => setIsOpen(!isOpen)}
               aria-label={isOpen ? t('nav.closeMenu') : t('nav.openMenu')}
             >
@@ -554,7 +549,7 @@ export default function Header({ sanityMenuData, blogLanguageGroups, showProposa
               onMouseEnter={() => setActiveMegaMenu(activeMegaMenu)}
               onMouseLeave={handleMouseLeave}
             >
-              <div className="py-8 mw-container">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-8">
                   {/* Menu Sections */}
                   {megaMenuData[activeMegaMenu as keyof typeof megaMenuData].sections.map(
@@ -690,7 +685,7 @@ export default function Header({ sanityMenuData, blogLanguageGroups, showProposa
                             : 'bg-mw-gray-50 text-mw-gray-700 hover:bg-mw-gray-100'
                         }`}
                       >
-                        <span className="font-medium text-xs bg-mw-gray-200 px-1.5 py-0.5 rounded-lg">{lang.code}</span>
+                        <span className="font-medium text-xs bg-mw-gray-200 px-1.5 py-0.5 rounded">{lang.code}</span>
                         <span className="truncate text-xs">{lang.name}</span>
                       </button>
                     ))}
@@ -705,11 +700,6 @@ export default function Header({ sanityMenuData, blogLanguageGroups, showProposa
                   </button>
                 </div>
 
-                {showProposal && (
-                  <Link href="/proposals/new" className="block w-full px-6 py-2 rounded-lg text-sm font-semibold transition-colors duration-200 mt-4 text-center border-2 border-mw-blue-600 text-mw-blue-600 hover:bg-mw-blue-50">
-                    Instant proposal
-                  </Link>
-                )}
                 {/* Mobile CTA Button */}
                 {(ctaButton?.enabled !== false) && (
                   currentPageFormUrl ? (

@@ -3,6 +3,8 @@ import { Metadata } from "next";
 import { draftMode } from "next/headers";
 import { getLandingPageBySlug, getLandingPageSlugs } from "@/sanity/lib/queries";
 import { LandingPageRenderer } from "@/components/landing";
+import PageHtmlLang from "@/components/PageHtmlLang";
+import { getLandingPageLang } from "@/lib/landingLanguageGroups";
 
 
 export const revalidate = 3600;
@@ -24,9 +26,11 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  
+  // In preview, show the draft's title/description so SEO fields can be checked before publishing
+  const { isEnabled: isPreview } = await draftMode();
+
   try {
-    const page = await getLandingPageBySlug(slug);
+    const page = await getLandingPageBySlug(slug, isPreview);
     
     if (page) {
       const seo = page.seo;
@@ -54,7 +58,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         // Honour the page's "Hide from search engines" setting (e.g. invitation-only event pages)
         robots: seo?.noIndex ? { index: false, follow: false } : undefined,
         alternates: {
-          canonical: `https://www.movingwalls.com/lp/${slug}`,
+          // The same page is served at /{slug} (the address the sitemap and links use) — point there so
+          // search engines don't index two copies.
+          canonical: `https://www.movingwalls.com/${slug}`,
         },
       };
     }
@@ -88,6 +94,7 @@ export default async function LandingPage({ params }: PageProps) {
   return (
     <>
       <main className="min-h-screen">
+        {getLandingPageLang(slug) && <PageHtmlLang lang={getLandingPageLang(slug)!} />}
         {isPreview && (
           <div className="bg-yellow-500 text-black text-center py-2 text-sm font-medium">
             Preview Mode - {page.status === 'draft' ? '📝 Draft' : page.status === 'archived' ? '📦 Archived' : '✅ Published'}

@@ -6,9 +6,6 @@ import AsianBornGlobal from "../components/AsianBornGlobal";
 import Services from "../components/Services";
 import Clients from "../components/Clients";
 import TestimonialSection from "../components/TestimonialSection";
-import { ProposalPromo } from "../components/proposal/ProposalPromo";
-import { MockupPromo } from "../components/proposal/MockupPromo";
-import { promoEnabled } from "@/lib/proposal/promo";
 
 // Lazy-load below-fold client components to reduce initial bundle size and TBT
 const PlatformEcosystem = dynamic(() => import("../components/PlatformEcosystem"));
@@ -20,6 +17,7 @@ const ContactForm = dynamic(() => import("../components/ContactForm"));
 import { getPageSeo, getSanityImageUrl, getAllCaseStudies, SanityCaseStudy, getTrustBarContent, getContactZohoForm, getClientPartnersContent, getAllPartnerPages } from "@/sanity/lib/fetch";
 
 import { getRequestLocale } from "@/i18n/serverLocale";
+import { draftMode } from "next/headers";
 import ja from "../../messages/ja.json";
 import ko from "../../messages/ko.json";
 import id from "../../messages/id.json";
@@ -63,12 +61,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
+  const { isEnabled: isPreview } = await draftMode();
   const [caseStudiesData, trustBarContent, contactForm, clientPartnersContent, partnerPages] = await Promise.all([
     getAllCaseStudies().catch(() => null),
     getTrustBarContent(),
     getContactZohoForm(),
-    getClientPartnersContent(),
-    getAllPartnerPages(),
+    getClientPartnersContent(isPreview),
+    getAllPartnerPages(isPreview),
   ]);
 
   const caseStudies: SanityCaseStudy[] = caseStudiesData?.slice(0, 4) || [];
@@ -77,8 +76,6 @@ export default async function Home() {
     <>
       <Hero />
       <TrustBar stats={trustBarContent?.stats} />
-      {promoEnabled() && <ProposalPromo variant="home" />}
-      {promoEnabled() && <MockupPromo variant="home" />}
       <AsianBornGlobal />
       <Services />
       <PlatformEcosystem />

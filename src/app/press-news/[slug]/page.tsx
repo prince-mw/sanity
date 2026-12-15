@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { draftMode } from "next/headers";
 import { Metadata } from "next";
 import { 
   getPressReleaseBySlug, 
@@ -32,7 +33,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   
   try {
-    const release = await getPressReleaseBySlug(slug);
+    const { isEnabled: isPreview } = await draftMode();
+    const release = await getPressReleaseBySlug(slug, isPreview);
     if (release) {
       const seo = release.seo;
       const title = seo?.metaTitle || release.title;
@@ -89,7 +91,8 @@ export default async function PressNewsDetailPage({ params }: PageProps) {
 
   try {
     // Fetch from Sanity
-    const sanityRelease = await getPressReleaseBySlug(slug);
+    const { isEnabled: isPreview } = await draftMode();
+    const sanityRelease = await getPressReleaseBySlug(slug, isPreview);
 
     if (sanityRelease) {
       release = transformPressReleaseDetail(sanityRelease);

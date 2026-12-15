@@ -3,8 +3,9 @@
 import React from 'react';
 import Image from 'next/image';
 import { CTAButton } from '@/components/CTAButton';
-import { InfluenceGeometry } from './brand/InfluenceGeometry';
 import { useLocale } from '@/i18n/LocaleContext';
+import { ProductLogo } from '@/components/ProductLogo';
+import { usePageTr } from '@/i18n/usePageTr';
 
 // New filename (not overwritten in place): /assets images are served with a 1-year immutable cache
 const HERO_IMAGE_URL = '/assets/images/mw-influence-hero-banner-image-v2.webp';
@@ -34,26 +35,26 @@ function renderTitle(title: string) {
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   badge = 'MW Influence',
-  title = 'Make Every OOH Slot More Valuable.',
-  subtitle = 'Automatically allocate every available slot to the highest-value demand while protecting guaranteed campaigns and maximizing network revenue.',
+  title: titleProp,
+  subtitle: subtitleProp,
 }) => {
   const { t } = useLocale();
+  const { tr } = usePageTr();
+  // CMS values arrive already translated (MWInfluenceClient runs the product through deep());
+  // only the hardcoded fallbacks need tr() here.
+  const title = titleProp ?? tr('Make Every OOH Slot More Valuable.');
+  const subtitle = subtitleProp ?? tr('Automatically allocate every available slot to the highest-value demand while protecting guaranteed campaigns and maximizing network revenue.');
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#0f1d4a] via-[#13245d] to-[#2563eb] text-white pb-12 lg:pb-16 mw-hero-top" id="hero-section">
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#2563eb]/40 rounded-full blur-3xl pointer-events-none" />
+    <section className="relative overflow-hidden bg-gradient-to-b from-[#0f1d4a] via-[#13245d] to-[#182b6e] text-white pt-20 sm:pt-16 lg:pt-20 pb-12 lg:pb-16" id="hero-section">
+      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#182b6e]/40 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 right-10 w-[500px] h-[500px] bg-[#22d3ee]/10 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="relative mw-container">
+      <div className="relative max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-center">
 
           <div className="lg:col-span-5 space-y-6 sm:space-y-8 z-10 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-blue-950/80 border border-blue-400/30 text-blue-200 text-xs font-semibold tracking-wide shadow-sm" id="hero-badge">
-              <div className="w-5 h-5 rounded-full bg-[#0b162c] flex items-center justify-center shrink-0">
-                <InfluenceGeometry className="w-3 h-3 text-white" />
-              </div>
-              <span className="font-sans uppercase tracking-wider text-xs text-blue-100">
-                {badge}
-              </span>
+            <div className="flex justify-center lg:justify-start" id="hero-badge">
+              <ProductLogo product="influence" priority className="h-9 sm:h-10 w-auto" />
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.2] font-sans">
@@ -67,7 +68,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="pt-2 text-center lg:text-left">
               <CTAButton
                 href="/contact"
-                className="bg-white hover:bg-gray-100 text-[#2563eb] font-semibold text-base px-8 py-3.5 rounded-lg shadow-precision-lg hover:shadow-xl transition-all duration-200 inline-flex items-center justify-center cursor-pointer active:scale-[0.98]"
+                className="bg-white hover:bg-gray-100 text-[#14235d] font-semibold text-[15px] px-8 py-3.5 rounded-lg shadow-precision-lg hover:shadow-xl transition-all duration-200 inline-flex items-center justify-center cursor-pointer active:scale-[0.98]"
                 id="hero-see-action-btn"
               >
                 <span>{t('ui.products.seeMwInfluenceInAction')}</span>
@@ -81,7 +82,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="relative w-full max-w-sm aspect-square">
               <Image
                 src={HERO_IMAGE_URL}
-                alt="A fountain pen nib splitting a red page open to reveal city, lifestyle and out-of-home billboard scenes"
+                alt={tr('A fountain pen nib splitting a red page open to reveal city, lifestyle and out-of-home billboard scenes')}
                 title="MW Influence"
                 fill
                 className="object-contain"
@@ -107,7 +108,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <div className="relative h-full aspect-square">
                 <Image
                   src={HERO_IMAGE_URL}
-                  alt="A fountain pen nib splitting a red page open to reveal city, lifestyle and out-of-home billboard scenes"
+                  alt={tr('A fountain pen nib splitting a red page open to reveal city, lifestyle and out-of-home billboard scenes')}
                   title="MW Influence"
                   fill
                   className="object-cover"
