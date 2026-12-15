@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
@@ -246,7 +246,13 @@ export default function Header({ sanityMenuData, blogLanguageGroups }: HeaderPro
   
   // Use the locale context
   const { locale, setLocale, localeNames, localeCodes, locales, t } = useLocale();
-  const { openZohoPopup, currentPageFormUrl } = useZohoPopup();
+  const { openZohoPopup, currentPageFormUrl: pageFormUrl } = useZohoPopup();
+  // The page sets its form URL in an effect, which can land before this header
+  // hydrates (slow phones). Use it only after mount so the first client render
+  // matches the server's link, avoiding a hydration mismatch.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const currentPageFormUrl = mounted ? pageFormUrl : null;
   const pathname = usePathname();
   const router = useRouter();
 
