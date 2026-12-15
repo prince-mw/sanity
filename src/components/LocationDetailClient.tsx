@@ -6,8 +6,8 @@ import Image from 'next/image'
 import { motion } from 'framer-motion'
 import { LocationData } from '@/data/staticLocationData'
 import { CTAButton } from './CTAButton'
-import { LandingPageRenderer } from './landing'
-import { SectionGraphicProvider } from './landing/SectionGraphic'
+import { LandingPageRenderer } from './location/landing'
+import { SectionGraphicProvider } from './location/landing/SectionGraphic'
 import { locationGraphicLookup } from './motion/locationGraphics'
 
 // The site's own colour language (Rif, 11 Nov 2026): gradient icon tiles as on the Brands and Solutions pages.

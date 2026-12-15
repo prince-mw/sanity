@@ -14,7 +14,7 @@ import { areasFor, inventoryEnabled, sitesFor, usingSample } from '@/lib/invento
 import { siteHasPage, toSiteCard } from '@/lib/inventory/normalize'
 import { CityInventorySection } from '@/components/inventory/CityInventorySection'
 import { ProposalPromo } from '@/components/proposal/ProposalPromo'
-import { LandingPageRenderer } from '@/components/landing'
+import { LandingPageRenderer } from '@/components/location/landing'
 import { CountryGuide } from '@/components/location/CountryGuide'
 import { cityGuideFor, dataGuideFor, guideFromDraft, legacySections, marketData, mergeRelated, pickedStories, tailSections, withoutRepeats, type TemplateSection } from '@/lib/location/countryTemplate'
 import { generatedCityFaqs, generatedCityGuide } from '@/lib/location/generatedGuide'
