@@ -23,10 +23,10 @@ if [ -n "${INVENTORY_BUCKET:-}" ]; then
 fi
 INVENTORY_API_KEY="$key" INVENTORY_API_URL="$api" npm run inventory:pull -- malaysia \
   || echo "Inventory: pull failed, using the last cached pull if there is one"
-# The countries with Google Ads running (Rif, 8 Dec 2026).
+# The countries with Google Ads running (Rif, 8 Dec 2026; Vietnam 15 Dec, after its data check).
 # One at a time after Malaysia, so a failure keeps Malaysia. Names are not translated: their
 # Indonesian names would be (1,167, a cost Rif decides on first).
-for c in thailand indonesia philippines singapore; do
+for c in thailand indonesia philippines singapore vietnam; do
   INVENTORY_NO_NAMES=1 ANTHROPIC_API_KEY= INVENTORY_API_KEY="$key" INVENTORY_API_URL="$api" npm run inventory:pull -- "$c"     || echo "Inventory: $c pull failed, using the last cached pull if there is one"
 done
 exit 0
