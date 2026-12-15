@@ -1,6 +1,15 @@
 import type { NextConfig } from "next";
 
+// Set by amplify.yml on the staging branch only.
+const STAGING_SITE = process.env.INVENTORY_PREVIEW === '1';
+
 const nextConfig: NextConfig = {
+  // The inventory pull (.inventory, git-ignored) has to travel with the server: area, site and
+  // hourly-refreshed pages read it at run time. Not the lookup caches. No files, no effect.
+  outputFileTracingIncludes: {
+    '/**': ['./.inventory/index.json', './.inventory/malaysia.json', './.inventory/names-en-malaysia.json'],
+  },
+
   // Allow middleware to handle trailing slash redirects for CMS redirect rules
   skipTrailingSlashRedirect: true,
 
@@ -10,6 +19,19 @@ const nextConfig: NextConfig = {
     SANITY_API_TOKEN: process.env.SANITY_API_TOKEN,
     SANITY_API_READ_TOKEN: process.env.SANITY_API_READ_TOKEN,
     SANITY_PREVIEW_SECRET: process.env.SANITY_PREVIEW_SECRET,
+    ZOHO_CRM_CLIENT_ID: process.env.ZOHO_CRM_CLIENT_ID,
+    ZOHO_CRM_CLIENT_SECRET: process.env.ZOHO_CRM_CLIENT_SECRET,
+    ZOHO_CRM_REFRESH_TOKEN: process.env.ZOHO_CRM_REFRESH_TOKEN,
+    ZOHO_ACCOUNTS_URL: process.env.ZOHO_ACCOUNTS_URL,
+    ZOHO_API_URL: process.env.ZOHO_API_URL,
+    ZOHO_LEAD_RULE_ID: process.env.ZOHO_LEAD_RULE_ID,
+    MOCKUP_COOKIE_SECRET: process.env.MOCKUP_COOKIE_SECRET,
+    MOCKUP_TESTER_KEY: process.env.MOCKUP_TESTER_KEY,
+    STAFF_MAIL_FROM: process.env.STAFF_MAIL_FROM,
+    STAFF_MAIL_REGION: process.env.STAFF_MAIL_REGION,
+    PEXELS_API_KEY: process.env.PEXELS_API_KEY,
+    ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
+    INVENTORY_PREVIEW: process.env.INVENTORY_PREVIEW,
   },
 
   /* Performance Optimizations */
@@ -30,6 +52,21 @@ const nextConfig: NextConfig = {
         hostname: 'cdn.sanity.io',
         pathname: '/**',
       },
+      // Inventory API site photos (Sandeep, 13 Nov 2026: stored as URLs in their
+      // DB). test-cdn = staging; the production host is still to be confirmed.
+      {
+        protocol: 'https',
+        hostname: 'test-cdn.movingwalls.com',
+        pathname: '/inventory/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'cdn.movingwalls.com',
+        pathname: '/inventory/**',
+      },
+      // Landmark photos on the country page's place cards (src/data/place-photos.ts).
+      { protocol: 'https', hostname: 'upload.wikimedia.org', pathname: '/wikipedia/commons/**' },
+      { protocol: 'https', hostname: 'thumb.wikimedia.org', pathname: '/wikipedia/commons/**' },
     ],
     // Image optimization settings
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
@@ -45,6 +82,8 @@ const nextConfig: NextConfig = {
   // SEO-Friendly Cache Headers
   async headers() {
     return [
+      // The staging site is never indexed (robots.txt must keep allowing it, or Google never sees this).
+      ...(STAGING_SITE ? [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }] : []),
       // Internal dashboard: never index (deliberately not listed in robots.txt)
       {
         source: '/internal-insights/:path*',

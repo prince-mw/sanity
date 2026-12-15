@@ -2,6 +2,50 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─────────────────────────────────────────────────────────────────────────────
+   Layout guideline (design audit, 4 Nov 2026 — every page measured at
+   375 / 768 / 1440 / 1920px). One page container, three section spacings, one
+   hero offset. Use these instead of hand-picking widths and paddings, or the
+   section edges stop lining up with the header again.
+   ───────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  /* Page container: 1280px max (same as live movingwalls.com); 16px sides on phones, 24px tablets, 32px laptops+. Matches the header.
+     4 Nov 2026: back from 1600px. Rif had judged widths with Chrome zoomed out; at 100% zoom 1600px sat too close to the screen edges. */
+  .mw-container { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+
+  /* Section spacing: standard for most sections, large for key moments, compact for strips. */
+  .mw-section { @apply py-12 md:py-16; }
+  .mw-section-lg { @apply py-16 md:py-24; }
+  .mw-section-sm { @apply py-8 md:py-10; }
+
+  /* Hero top: clears the fixed header (56px phone / 64px laptop) plus 48 / 64 / 80px of air. */
+  .mw-hero-top { @apply pt-[104px] md:pt-[120px] lg:pt-36; }
+  /* Proposal funnel pages have no fixed site header (body[data-funnel]); the hero sits under the funnel bar. */
+  body[data-funnel] .mw-hero-top { @apply pt-10 md:pt-12 lg:pt-14; }
+
+  /* Running text never wider than ~720px (about 70 characters a line). */
+  .mw-measure { max-width: 45rem; }
+  /* Touch screens: every control gets at least a 44px tap area. Mouse users keep the compact look. */
+  @media (pointer: coarse) {
+    .mw-tap { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  }
+  /* A page's first section sits under the fixed header (56px, 64px from lg),
+     so it takes the hero top whatever spacing class it was given. Embedded
+     CMS pages bring their own hero padding and only need the header cleared. */
+  :is(main > section:first-of-type, main > div:first-of-type > section:first-of-type):is(.mw-section, .mw-section-lg, .mw-section-sm) {
+    @apply pt-[104px] md:pt-[120px] lg:pt-36;
+  }
+  :is(main > section:first-of-type, main > div:first-of-type > section:first-of-type).mw-embed {
+    @apply pt-14 lg:pt-16;
+  }
+
+  /* Buttons: primary, secondary (outline), on-dark; 8px corners, 16px / 600, no capitals. */
+  .mw-btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-base font-semibold normal-case tracking-normal transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600; }
+  .mw-btn-primary { @apply mw-btn bg-blue-600 text-white hover:bg-blue-700; }
+  .mw-btn-secondary { @apply mw-btn border-2 border-blue-600 bg-transparent text-blue-600 hover:bg-blue-50; }
+  .mw-btn-on-dark { @apply mw-btn bg-white text-[#2563eb] hover:bg-blue-50; }
+}
+
 :root {
   --background: #ffffff;
   --foreground: #111827;
@@ -250,7 +294,18 @@ select {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+
+  /* Instant proposal pages (/proposals): the page is the deck. */
+  .proposal-page .print-only { display: block !important; }
+  .proposal-page .break-inside-avoid { break-inside: avoid; page-break-inside: avoid; }
+  .proposal-page .mw-section { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+  .proposal-page .print-hero { background: #ffffff !important; color: #2563eb !important; padding-top: 1rem; }
+  .proposal-page .print-hero * { color: #2563eb !important; }
+  body:has(.proposal-page) :is(header, footer, main > section:last-of-type:not(.proposal-page *), [class*='z-[9999]']) { display: none !important; }
+  body:has(.proposal-page) main { padding-top: 0 !important; }
 }
+
+.print-only { display: none; }
 
 /* MW Inventory page — background patterns, shadows, and ambient screen-matrix animations */
 .bg-dot-pattern {
@@ -339,3 +394,76 @@ select {
 .anim-data-rain { animation: dataRainTravel 3s linear infinite; }
 .anim-border-breath { animation: borderNeonBreath 4s ease-in-out infinite; }
 .anim-facet-shimmer { animation: facetShimmer 5s ease-in-out infinite; }
+
+/* Map controls (MapLibre): 44px buttons on touch screens. Outside any layer so it beats MapLibre's own CSS. */
+@media (pointer: coarse) {
+  /* Doubled class: MapLibre's stylesheet loads after ours with the same specificity. */
+  .maplibregl-map .maplibregl-ctrl-group button { width: 44px; height: 44px; }
+  /* One centred icon: at 44px MapLibre's icon tiled into four (audit, 12 Nov 2026). */
+  .maplibregl-map .maplibregl-ctrl-attrib-button { width: 44px; height: 44px; background-repeat: no-repeat; background-position: center; }
+}
+
+/* Proposal offer drawings (OfferArt.tsx): looping SVG, brand colours, CSS only. */
+.offer-art{width:100%;height:auto;display:block;border-radius:12px;background:#eef3ff}
+.offer-art *{transform-box:fill-box}
+.offer-art .oa-sun{transform-box:view-box;transform-origin:160px 90px;animation:oa-spin 6s linear infinite}
+@keyframes oa-spin{to{transform:rotate(360deg)}}
+.offer-art .oa-fade{animation:oa-fade 4s ease-in-out infinite}
+.offer-art .oa-fade-out{animation:oa-fade 4s ease-in-out infinite reverse}
+@keyframes oa-fade{0%,20%{opacity:0}35%,85%{opacity:1}100%{opacity:0}}
+.offer-art .oa-bar{transform-origin:bottom;animation:oa-grow 4s ease-out infinite}
+.offer-art .oa-bar:nth-child(2){animation-delay:.2s}.offer-art .oa-bar:nth-child(3){animation-delay:.4s}.offer-art .oa-bar:nth-child(4){animation-delay:.6s}
+@keyframes oa-grow{0%,10%{transform:scaleY(0)}40%,90%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+.offer-art .oa-ring{transform-origin:center;animation:oa-ring 2s ease-out infinite}
+@keyframes oa-ring{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+.offer-art .oa-dot{animation:oa-walk 4s linear infinite}
+.offer-art .oa-dot:nth-child(2){animation-delay:-1s}.offer-art .oa-dot:nth-child(3){animation-delay:-2s}.offer-art .oa-dot:nth-child(4){animation-delay:-3s}.offer-art .oa-dot:nth-child(5){animation-delay:-.5s}.offer-art .oa-dot:nth-child(6){animation-delay:-2.5s}
+@keyframes oa-walk{0%{transform:translateX(-40px)}100%{transform:translateX(360px)}}
+.offer-art .oa-line,.offer-art .oa-route{stroke-dasharray:300;stroke-dashoffset:300;animation:oa-draw 4s ease-in-out infinite}
+@keyframes oa-draw{0%,15%{stroke-dashoffset:300}60%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:300}}
+.offer-art .oa-fly1{animation:oa-fly1 4s ease-in-out infinite}.offer-art .oa-fly2{animation:oa-fly2 4s ease-in-out infinite}.offer-art .oa-fly3{animation:oa-fly3 4s ease-in-out infinite}
+@keyframes oa-fly1{0%,15%{transform:translate(0,0) scale(1);opacity:0}30%,85%{transform:translate(-95px,-40px) scale(.55);opacity:1}100%{opacity:0}}
+@keyframes oa-fly2{0%,15%{transform:translate(0,0) scale(1);opacity:0}30%,85%{transform:translate(0,-55px) scale(.4,.9);opacity:1}100%{opacity:0}}
+@keyframes oa-fly3{0%,15%{transform:translate(0,0) scale(1);opacity:0}30%,85%{transform:translate(95px,-40px) scale(.55);opacity:1}100%{opacity:0}}
+.offer-art .oa-day{animation:oa-day 6s linear infinite}.offer-art .oa-night{animation:oa-night 6s linear infinite}
+@keyframes oa-day{0%,45%{opacity:1}55%,95%{opacity:0}100%{opacity:1}}@keyframes oa-night{0%,45%{opacity:0}55%,95%{opacity:1}100%{opacity:0}}
+.offer-art .oa-coin{animation:oa-coin 4s ease-in-out infinite}
+@keyframes oa-coin{0%,20%{transform:translate(0,0)}50%,70%{transform:translate(120px,0)}100%{transform:translate(0,0)}}
+.offer-art .oa-wk{transform-origin:left;animation:oa-wk 4s ease-in-out infinite}
+@keyframes oa-wk{0%,20%{transform:scaleX(.5)}50%,90%{transform:scaleX(1)}100%{transform:scaleX(.5)}}
+.offer-art .oa-cell{animation:oa-fill 6s linear infinite;opacity:.15}
+@keyframes oa-fill{0%{opacity:.15}8%,90%{opacity:1}100%{opacity:.15}}
+.offer-art .oa-bob{animation:oa-bob 2s ease-in-out infinite}
+@keyframes oa-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.offer-art .oa-pop{transform-origin:center;animation:oa-pop 4s ease-out infinite}
+@keyframes oa-pop{0%,30%{transform:scale(0);opacity:0}45%,90%{transform:scale(1);opacity:1}100%{transform:scale(0);opacity:0}}
+.offer-art .oa-lit{animation:oa-lit 4s ease-in-out infinite}
+@keyframes oa-lit{0%,35%{fill:#c9d1de}50%,90%{fill:#2563eb}100%{fill:#c9d1de}}
+.offer-art .oa-slide{animation:oa-slide 4s steps(1) infinite}
+@keyframes oa-slide{0%,33%{fill:#2563eb}34%,66%{fill:#66C9F3}67%,100%{fill:#FEDA24}}
+.offer-art .oa-pin2{transform-origin:center bottom;animation:oa-drop 4s ease-out infinite}
+@keyframes oa-drop{0%,30%{transform:translateY(-30px);opacity:0}45%,90%{transform:translateY(0);opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.offer-art *{animation:none!important;opacity:1;stroke-dashoffset:0}}
+
+/* Instant-proposal flow drawing (ProposalPromo.tsx): three steps light up in turn. */
+.pp-art .pp-step{animation:pp-step 6s ease-in-out infinite;opacity:.45}
+.pp-art .pp-step-2{animation-delay:2s}.pp-art .pp-step-3{animation-delay:4s}
+@keyframes pp-step{0%{opacity:.45;transform:translateY(0)}8%,30%{opacity:1;transform:translateY(-4px)}40%,100%{opacity:.45;transform:translateY(0)}}
+.pp-art .pp-arrow{stroke-dasharray:40;stroke-dashoffset:40;animation:pp-arrow 6s ease-in-out infinite}
+.pp-art .pp-arrow-2{animation-delay:2s}
+@keyframes pp-arrow{0%,25%{stroke-dashoffset:40}35%,100%{stroke-dashoffset:0}}
+.pp-art .pp-site{transform-box:fill-box;transform-origin:center;animation:pp-site 6s ease-out infinite;animation-delay:2.2s}
+.pp-art .pp-site:nth-child(2){animation-delay:2.4s}.pp-art .pp-site:nth-child(3){animation-delay:2.6s}.pp-art .pp-site:nth-child(4){animation-delay:2.8s}
+@keyframes pp-site{0%,2%{transform:scale(.6)}8%,100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.pp-art *{animation:none!important;opacity:1;stroke-dashoffset:0}}
+/* Tab rows: swipe sideways on a phone if the tabs overflow, but never show a scrollbar (Rif, 12 Nov 2026) */
+.mw-tabrow{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
+.mw-tabrow::-webkit-scrollbar{display:none}
+/* Ad mock-up promo drawing (MockupPromo): the ad slides onto the screen, the screen glows, a car passes */
+.mp-art .mp-ad{animation:mp-ad 6s ease-in-out infinite}
+@keyframes mp-ad{0%{opacity:.25;transform:translateX(-22px)}10%,88%{opacity:1;transform:translateX(0)}100%{opacity:.25;transform:translateX(-22px)}}
+.mp-art .mp-glow{animation:mp-glow 6s ease-in-out infinite}
+@keyframes mp-glow{0%,8%{opacity:.15}20%,75%{opacity:.7}90%,100%{opacity:.15}}
+.mp-art .mp-car{animation:mp-car 6s linear infinite}
+@keyframes mp-car{0%{transform:translateX(-80px)}100%{transform:translateX(560px)}}
+@media (prefers-reduced-motion: reduce){.mp-art *{animation:none!important;opacity:1;transform:none}}

@@ -5,6 +5,8 @@ import SingaporeVenueClient from '@/components/SingaporeVenueClient'
 import { getLocationBySlug } from '@/sanity/lib/fetch'
 import { getSingaporeMain, getSingaporeVenues } from '@/sanity/lib/singapore'
 import { sgFaqJsonLd, SG_BASE_PATH, SG_CONTACT_FORM_URL } from '@/data/singapore'
+import { inventoryEnabled } from '@/lib/inventory/source'
+import CityPage, { generateMetadata as cityMetadata } from '../../[slug]/[citySlug]/page'
 
 type Props = { params: Promise<{ venue: string }> }
 
@@ -20,6 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { venue: slug } = await params
   const { isEnabled: isPreview } = await draftMode()
   const venue = (await getSingaporeVenues(isPreview)).find((v) => v.slug === slug)
+  if (!venue && inventoryEnabled()) return cityMetadata({ params: Promise.resolve({ slug: 'singapore', citySlug: slug }) })
   if (!venue) return {}
   const url = `https://www.movingwalls.com${SG_BASE_PATH}/${venue.slug}`
   return {
@@ -40,6 +43,8 @@ export default async function SingaporeVenuePage({ params }: Props) {
     getLocationBySlug('singapore'),
   ])
   const venue = allVenues.find((v) => v.slug === slug)
+  // Not a venue: where the inventory pages are on, the template's city page (/locations/singapore/singapore).
+  if (!venue && inventoryEnabled()) return CityPage({ params: Promise.resolve({ slug: 'singapore', citySlug: slug }) })
   if (!venue) notFound()
 
   /* eslint-disable @typescript-eslint/no-explicit-any */
