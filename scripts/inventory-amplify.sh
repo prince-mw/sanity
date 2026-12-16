@@ -8,7 +8,9 @@
 set -u
 case "${AWS_BRANCH:-}" in
   staging) api="https://inventory-api-stg.movingwalls.com/api/v1" ;;
-  main) api="https://inventory-api-prd.movingwalls.com/api/v1" ;;
+  # preview-prd: a private, password-protected copy of movingwalls.com on the production app, to
+  # check the real inventory before main changes (Rif, 16 Dec 2026). Same API and key as main.
+  main|preview-prd) api="https://inventory-api-prd.movingwalls.com/api/v1" ;;
   *) exit 0 ;;
 esac
 echo "Inventory: $AWS_BRANCH pulls $api"
