@@ -31,6 +31,8 @@ frontend:
         - bash scripts/inventory-amplify.sh
         # Staging only: a sign-in secret for this build when none is set (scripts/staging-secret.sh).
         - bash scripts/staging-secret.sh
+        # The server carries the inventory gzipped (scripts/inventory-pack.mjs): Amplify caps the bundle at 220 MiB.
+        - node scripts/inventory-pack.mjs
         - npm run build
   artifacts:
     baseDirectory: .next

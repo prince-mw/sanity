@@ -5,9 +5,14 @@ const STAGING_SITE = process.env.INVENTORY_PREVIEW === '1';
 
 const nextConfig: NextConfig = {
   // The inventory pull (.inventory, git-ignored) has to travel with the server: area, site and
-  // hourly-refreshed pages read it at run time. Not the lookup caches. No files, no effect.
+  // hourly-refreshed pages read it at run time. It travels gzipped (.inventory-server, written by
+  // scripts/inventory-pack.mjs), never raw: Amplify caps an SSR bundle at 220 MiB and the raw
+  // country files passed it once Vietnam was added (16 Dec 2026). No files, no effect.
   outputFileTracingIncludes: {
-    '/**': ['./.inventory/index.json', './.inventory/malaysia.json', './.inventory/names-en-malaysia.json'],
+    '/**': ['./.inventory-server/*.gz'],
+  },
+  outputFileTracingExcludes: {
+    '/**': ['./.inventory/**'],
   },
 
   // Allow middleware to handle trailing slash redirects for CMS redirect rules

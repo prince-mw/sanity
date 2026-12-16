@@ -7,6 +7,7 @@ import 'server-only'
 
 import fs from 'node:fs'
 import path from 'node:path'
+import zlib from 'node:zlib'
 import type { InventoryRecord } from './types'
 
 export type SnapshotIndex = {
@@ -19,15 +20,31 @@ export type CountrySnapshot = { country: string; slug: string; source: string; s
 
 const dir = () => process.env.INVENTORY_SNAPSHOT_DIR || path.join(process.cwd(), '.inventory')
 
+/**
+ * The file as written by the pull, else its gzipped copy in .inventory-server/
+ * (scripts/inventory-pack.mjs). The deployed server carries only the packed copies: Amplify
+ * caps an SSR bundle at 220 MiB, and the raw country files passed it once Vietnam was
+ * added (16 Dec 2026).
+ */
+const packedDir = () => path.join(process.cwd(), '.inventory-server')
+function onDisk(file: string): { file: string; gz: boolean; mtime: number } | null {
+  for (const [f, gz] of [[file, false], [path.join(packedDir(), `${path.basename(file)}.gz`), true]] as const) {
+    try { return { file: f, gz, mtime: fs.statSync(f).mtimeMs } } catch { /* try the next */ }
+  }
+  return null
+}
+
 // Re-read a file only when it changes on disk, so a fresh pull shows without a restart.
 const memo = new Map<string, { mtime: number; value: unknown }>()
 function readJson<T>(file: string): T | null {
   try {
-    const mtime = fs.statSync(file).mtimeMs
-    const hit = memo.get(file)
-    if (hit && hit.mtime === mtime) return hit.value as T
-    const value = JSON.parse(fs.readFileSync(file, 'utf8')) as T
-    memo.set(file, { mtime, value })
+    const found = onDisk(file)
+    if (!found) return null
+    const hit = memo.get(found.file)
+    if (hit && hit.mtime === found.mtime) return hit.value as T
+    const raw = fs.readFileSync(found.file)
+    const value = JSON.parse((found.gz ? zlib.gunzipSync(raw) : raw).toString('utf8')) as T
+    memo.set(found.file, { mtime: found.mtime, value })
     return value
   } catch {
     return null
@@ -55,7 +72,7 @@ export function countrySnapshot(countrySlug: string): CountrySnapshot | null {
 
 /** Changes whenever a country's file is re-pulled; used to key derived caches. */
 export function snapshotVersion(countrySlug: string): number {
-  try { return fs.statSync(path.join(dir(), `${countrySlug}.json`)).mtimeMs } catch { return 0 }
+  return onDisk(path.join(dir(), `${countrySlug}.json`))?.mtime ?? 0
 }
 
 /** English site names for a country (scripts/inventory-names.mjs), { original: english }. Empty until translated. */
