@@ -3,6 +3,7 @@ import { withXDefault } from '@/lib/hreflang'
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 import LocationDetailClient from '@/components/LocationDetailClient'
+import { FAST_HERO_COUNTRIES } from '@/lib/fastHero'
 import { getServerT } from '@/i18n/serverT'
 import { messagesMap, getMessage } from '@/i18n/messages'
 import { locationLabel } from '@/i18n/locationLabels'
@@ -107,6 +108,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
         backLabel={getLocationPageLang(slug) === 'zh' ? '返回中国市场页面' : ((getLocationPageLang(slug) === 'en' ? t('ui.locations.backTo') : locationLabel(getLocationPageLang(slug), 'ui.locations.backTo', (k) => getMessage(messagesMap.en, k))) as string).replace('{name}', city.country?.country || 'Country')}
         lang={getLocationPageLang(slug)}
         pageType="city"
+        fastHero={FAST_HERO_COUNTRIES.has(slug)}
         relatedCities={relatedCities}
         countryName={city.country?.country || undefined}
         relatedHeading={(city.country as { relatedPagesHeading?: string } | undefined)?.relatedPagesHeading || undefined}

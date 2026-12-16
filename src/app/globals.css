@@ -339,3 +339,9 @@ select {
 .anim-data-rain { animation: dataRainTravel 3s linear infinite; }
 .anim-border-breath { animation: borderNeonBreath 4s ease-in-out infinite; }
 .anim-facet-shimmer { animation: facetShimmer 5s ease-in-out infinite; }
+
+/* Location hero background dots (CSS instead of JS animation — keeps the main thread free on load) */
+@keyframes heroDotTwinkle {
+  0%, 100% { opacity: 0.2; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.5); }
+}
