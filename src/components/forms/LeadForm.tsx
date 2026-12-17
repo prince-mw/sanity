@@ -37,6 +37,10 @@ type Props = {
 
 declare global { interface Window { gtag?: (...args: unknown[]) => void; dataLayer?: unknown[] } }
 
+/** Google Ads "Malaysia Contact Form" conversion (GTM tag "Malaysia Ads"), which fired only inside the Zoho form. */
+const MY_ADS_ID = 'AW-17911316241'
+const MY_ADS_LABEL = 'IzULCKeq-dMcEJH-49xC'
+
 const FORM_NAME: Record<LeadPurpose, string> = { enquiry: 'WebsiteEnquiry', mockup: 'WebsiteMockup', proposal: 'WebsiteProposal' }
 
 function track(event: string, params: Record<string, unknown>) {
@@ -84,7 +88,18 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
     if (r && r.status === 409 && j?.error === 'already-used') { onAlreadyUsed?.({ siteName: j.siteName, owner: j.owner }); onClose(); return }
     if (!r || !r.ok) { setError(j?.error ?? 'Something went wrong. Please try again or email us.'); return }
     // Conversion events: they only reach Google when the production analytics config is loaded (nothing on staging).
-    track('generate_lead', { form_name: FORM_NAME[purpose], lead_purpose: purpose, country: f.country, business_type: f.businessType, interest: f.interest, site_id: siteId, site_name: siteName, currency: 'MYR', value: purpose === 'mockup' ? 20 : purpose === 'proposal' ? 30 : 50 })
+    const leadParams = { form_name: FORM_NAME[purpose], lead_purpose: purpose, country: f.country, business_type: f.businessType, interest: f.interest, site_id: siteId, site_name: siteName, currency: 'MYR', value: purpose === 'mockup' ? 20 : purpose === 'proposal' ? 30 : 50 }
+    track('generate_lead', leadParams)
+    // The Google Ads conversions the campaigns count (checked in GTM and Google Ads, 17 Dec 2026): the Zoho country
+    // forms send generate_lead_<country> to GA4, imported into Google Ads for Indonesia, Singapore, the Philippines and
+    // Thailand; Malaysia counts a Google Ads tag. Sent the same way here, for the market whose page the visitor is on.
+    track(`generate_lead_${defaultCountry.toLowerCase().replace(/\s+/g, '_')}`, leadParams)
+    if (defaultCountry === 'Malaysia' && typeof window.gtag === 'function') {
+      try {
+        window.gtag('config', MY_ADS_ID, { send_page_view: false })
+        window.gtag('event', 'conversion', { send_to: `${MY_ADS_ID}/${MY_ADS_LABEL}` })
+      } catch { /* analytics must never break the form */ }
+    }
     if (purpose === 'mockup') track('page_view', { page_location: `${location.origin}/mockup/thank-you`, page_title: 'Mock-up registered' })
     if (closeOnSuccess) onClose(); else setDone(true)
     onSuccess?.(j ?? { ok: true })
