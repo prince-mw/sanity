@@ -20,7 +20,11 @@ let loading: Promise<Market[]> | null = null
 async function build(): Promise<Market[]> {
   const [locations, fromInventory] = await Promise.all([getAllLocations().catch(() => []), inventoryCountries().catch(() => [])])
   const countries = new Map<string, string>()
-  for (const l of locations) { const slug = l.slug?.current; if (slug && !NOT_A_COUNTRY(slug)) countries.set(slug, l.country || nameFromSlug(slug)) }
+  // A language edition is another page's slug plus a two-letter code ("malaysia-ms", "thailand-th",
+  // "japan-ja"): the same market, not a second one (Rif, 17 Dec 2026: Malaysia was listed twice).
+  const slugs = new Set(locations.map(l => l.slug?.current).filter(Boolean) as string[])
+  const edition = (slug: string) => { const m = slug.match(/^(.+)-[a-z]{2}$/); return !!m && slugs.has(m[1]) }
+  for (const l of locations) { const slug = l.slug?.current; if (slug && !NOT_A_COUNTRY(slug) && !edition(slug)) countries.set(slug, l.country || nameFromSlug(slug)) }
   for (const c of fromInventory) if (!countries.has(c.slug)) countries.set(c.slug, c.name)
 
   const markets = await Promise.all(Array.from(countries.entries()).map(async ([countrySlug, countryName]): Promise<Market> => {
