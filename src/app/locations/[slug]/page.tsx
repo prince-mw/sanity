@@ -164,6 +164,7 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
             initialData={{ ...withoutRepeats(locationData, { hasSites: sites.length > 0, topics }), sectionsPosition: 'before-faqs' }}
             cities={cards}
             pageType="country"
+            fastHero={FAST_HERO_COUNTRIES.has(slug)}
             lang={getLocationPageLang(slug)}
             accents
             afterHero={promo}
