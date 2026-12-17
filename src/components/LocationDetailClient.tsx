@@ -141,6 +141,9 @@ interface LocationDetailClientProps {
   cities?: LocationCityCard[]
   /** Distinguishes a country page from an individual city page — both render through this same component. */
   pageType?: 'country' | 'city'
+  // PageSpeed (Dec 2026): hero text visible immediately, CSS-only background dots, no full-size hidden hero image
+  // on phones. Rolled out page group by page group — currently India only (see FAST_HERO_COUNTRIES).
+  fastHero?: boolean
   /** City pages only: the country's other cities, linked at the bottom of the page */
   relatedCities?: LocationCityCard[]
   countryName?: string
@@ -204,7 +207,7 @@ const LABELS = {
   },
 }
 
-export default function LocationDetailClient({ initialData, backHref = '/locations', backLabel: backLabelProp, cities = [], pageType = 'country', relatedCities = [], countryName, relatedHeading, lang = 'en', afterHero, sectionsOverride, accents = false, heroCredit, nearbyMarkets }: LocationDetailClientProps) {
+export default function LocationDetailClient({ initialData, backHref = '/locations', backLabel: backLabelProp, cities = [], pageType = 'country', relatedCities = [], countryName, relatedHeading, lang = 'en', afterHero, sectionsOverride, accents = false, heroCredit, nearbyMarkets, fastHero = false }: LocationDetailClientProps) {
   const { t } = useLocale()
   const location = initialData
   // Spanish/Portuguese pages (americas-es, americas-pt) keep their template labels in the page's own
@@ -266,6 +269,13 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
             { left: 45, top: 15 }, { left: 55, top: 35 }, { left: 65, top: 8 }, { left: 75, top: 55 },
             { left: 85, top: 20 }, { left: 95, top: 40 }, { left: 10, top: 60 }, { left: 20, top: 75 },
           ].map((pos, i) => (
+            fastHero ? (
+              <div
+                key={i}
+                className="absolute w-1 h-1 bg-white rounded-full opacity-20"
+                style={{ left: `${pos.left}%`, top: `${pos.top}%`, animation: `heroDotTwinkle ${2 + (i % 3)}s ease-in-out ${(i % 5) * 0.4}s infinite` }}
+              />
+            ) : (
             <motion.div
               key={i}
               className="absolute w-1 h-1 bg-white rounded-full"
@@ -273,13 +283,15 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
               animate={{ opacity: [0.2, 0.8, 0.2], scale: [1, 1.5, 1] }}
               transition={{ duration: 2 + (i % 3), repeat: Infinity, delay: (i % 5) * 0.4 }}
             />
+            )
           ))}
         </div>
 
         <div className="relative z-10 mw-container">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             {/* Left Content */}
-            <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8 }}>
+            {/* fastHero: no fade-in, so the text (the page's largest element on mobile) paints before the JavaScript loads */}
+            <motion.div {...(fastHero ? {} : { initial: { opacity: 0, x: -30 }, animate: { opacity: 1, x: 0 }, transition: { duration: 0.8 } })}>
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">
                 {location.heroTitle ? location.heroTitle : (
                   <>
@@ -340,6 +352,7 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
                     src={location.heroImage}
                     alt={location.heroImageAlt || location.heroTitle || location.name}
                     fill
+                    sizes={fastHero ? '(min-width: 1024px) 50vw, 1px' : undefined}
                     className="object-cover"
                     priority
                   />
@@ -362,6 +375,7 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
                     src={location.heroImage}
                     alt={location.heroImageAlt || location.heroTitle || location.name}
                     fill
+                    sizes={fastHero ? '(min-width: 1024px) 50vw, 1px' : undefined}
                     className="object-cover"
                     priority
                   />

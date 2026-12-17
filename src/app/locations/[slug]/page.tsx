@@ -3,6 +3,7 @@ import { withXDefault } from '@/lib/hreflang'
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 import LocationDetailClient from '@/components/LocationDetailClient'
+import { FAST_HERO_COUNTRIES } from '@/lib/fastHero'
 import { getLocationBySlug, transformLocationFull, getCitiesByCountry, transformCityForList, getSanityImageUrl, getLocationCardsBySlugs } from '@/sanity/lib/fetch'
 import { NEARBY_MARKETS, NEARBY_MARKETS_COPY } from '@/lib/nearbyMarkets'
 import { getStaticLocationData, STATIC_LOCATION_SLUGS, LocationData } from '@/data/staticLocationData'
@@ -190,6 +191,7 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
           initialData={locationData}
           cities={cities}
           pageType="country"
+          fastHero={FAST_HERO_COUNTRIES.has(slug)}
           lang={getLocationPageLang(slug)}
           relatedCities={nearby}
           nearbyMarkets={useNearby ? NEARBY_MARKETS_COPY : undefined}
