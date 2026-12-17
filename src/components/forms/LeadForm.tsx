@@ -7,6 +7,10 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { getUTMCookies } from '@/lib/utmCookies'
+import { CRM_COUNTRIES } from '@/lib/crmCountries'
+import { BUSINESS_TYPES, INTERESTS, dialCodeFor, DIAL_CODES } from '@/lib/leadFields'
+
+const dialCountryFor = (country: string, current = 'Malaysia') => DIAL_CODES.some(([c]) => c === country) ? country : current
 
 export type LeadPurpose = 'enquiry' | 'mockup' | 'proposal'
 export type LeadResult = { ok: true; owner?: { name: string; email: string | null } | null; leadId?: string | null }
@@ -27,9 +31,13 @@ type Props = {
   /** For mock-up downloads: the clean PNG as a data URL, attached to the lead. */
   mockupDataUrl?: string | null
   submitLabel?: string
+  /** The country the visitor is looking at: the form's default Country and phone code. */
+  country?: string
 }
 
 declare global { interface Window { gtag?: (...args: unknown[]) => void; dataLayer?: unknown[] } }
+
+const FORM_NAME: Record<LeadPurpose, string> = { enquiry: 'WebsiteEnquiry', mockup: 'WebsiteMockup', proposal: 'WebsiteProposal' }
 
 function track(event: string, params: Record<string, unknown>) {
   try {
@@ -38,7 +46,9 @@ function track(event: string, params: Record<string, unknown>) {
   } catch { /* analytics must never break the form */ }
 }
 
-export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSuccess, purpose, siteId, siteName, title, intro, mockupDataUrl, submitLabel }: Props) {
+export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSuccess, purpose, siteId, siteName, title, intro, mockupDataUrl, submitLabel, country: pageCountry }: Props) {
+  const defaultCountry = pageCountry && CRM_COUNTRIES.includes(pageCountry) ? pageCountry : 'Malaysia'
+  const [dialCountry, setDialCountry] = useState(dialCountryFor(defaultCountry))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
@@ -48,13 +58,15 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
   useEffect(() => {
     if (!open) return
     startedAt.current = Date.now()
-    setError(null); setDone(false)
+    setError(null); setDone(false); setDialCountry(dialCountryFor(defaultCountry))
+    // Same per-page funnel signal the Zoho popups send (lib/formTracking): visits -> form opens -> leads.
+    track('form_open', { form_name: FORM_NAME[purpose], form_method: 'popup', page_path: location.pathname })
     const t = setTimeout(() => first.current?.focus(), 50)
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
     return () => { clearTimeout(t); window.removeEventListener('keydown', onKey); document.body.style.overflow = '' }
-  }, [open, onClose])
+  }, [open, onClose, purpose, defaultCountry])
 
   if (!open) return null
 
@@ -63,7 +75,7 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
     setBusy(true); setError(null)
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>
     const body = {
-      ...f, purpose, siteId, siteName, pageUrl: location.href, startedAt: startedAt.current,
+      ...f, phone: `${dialCodeFor(dialCountry)} ${f.phone ?? ''}`.trim(), purpose, siteId, siteName, pageUrl: location.href, startedAt: startedAt.current,
       utm: getUTMCookies(), mockup: purpose === 'mockup' ? mockupDataUrl ?? undefined : undefined,
     }
     const r = await fetch('/api/leads', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null)
@@ -72,7 +84,7 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
     if (r && r.status === 409 && j?.error === 'already-used') { onAlreadyUsed?.({ siteName: j.siteName, owner: j.owner }); onClose(); return }
     if (!r || !r.ok) { setError(j?.error ?? 'Something went wrong. Please try again or email us.'); return }
     // Conversion events: they only reach Google when the production analytics config is loaded (nothing on staging).
-    track('generate_lead', { lead_purpose: purpose, site_id: siteId, site_name: siteName, currency: 'MYR', value: purpose === 'mockup' ? 20 : purpose === 'proposal' ? 30 : 50 })
+    track('generate_lead', { form_name: FORM_NAME[purpose], lead_purpose: purpose, country: f.country, business_type: f.businessType, interest: f.interest, site_id: siteId, site_name: siteName, currency: 'MYR', value: purpose === 'mockup' ? 20 : purpose === 'proposal' ? 30 : 50 })
     if (purpose === 'mockup') track('page_view', { page_location: `${location.origin}/mockup/thank-you`, page_title: 'Mock-up registered' })
     if (closeOnSuccess) onClose(); else setDone(true)
     onSuccess?.(j ?? { ok: true })
@@ -82,7 +94,7 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
   const field = (name: string, label: string, type = 'text', required = true, extra: Record<string, unknown> = {}) => (
     <label key={name} className="block">
       <span className="text-sm font-semibold text-gray-700">{label}{required ? '' : <span className="font-normal text-gray-400"> (optional)</span>}</span>
-      <input ref={name === 'name' ? first : undefined} name={name} type={type} required={required} autoComplete={type === 'email' ? 'email' : name === 'name' ? 'name' : name === 'company' ? 'organization' : name === 'phone' ? 'tel' : 'on'}
+      <input ref={name === 'firstName' ? first : undefined} name={name} type={type} required={required} autoComplete={type === 'email' ? 'email' : name === 'firstName' ? 'given-name' : name === 'lastName' ? 'family-name' : name === 'company' ? 'organization' : 'on'}
         className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none" {...extra} />
     </label>
   )
@@ -94,7 +106,7 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
           <div>
             <h2 id="lead-form-title" className="text-xl font-bold text-[#2563eb]">Thank you</h2>
             <p className="mt-2 text-gray-700">
-              {purpose === 'mockup' ? 'Your mock-up is on its way to your inbox.' : purpose === 'proposal' ? 'You can now build proposals.' : 'Our Malaysia team will reply within one working day.'}
+              {purpose === 'mockup' ? 'Your mock-up is on its way to your inbox.' : purpose === 'proposal' ? 'You can now build proposals.' : `Our ${defaultCountry} team will reply within one working day.`}
             </p>
             <button type="button" onClick={onClose} className="mw-tap mt-5 w-full rounded-lg bg-[#2563eb] px-4 py-2.5 font-semibold text-white hover:bg-[#1d4ed8]">Close</button>
           </div>
@@ -103,16 +115,50 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
             <h2 id="lead-form-title" className="text-xl font-bold text-[#2563eb]">{heading}</h2>
             {intro && <div className="mt-1 text-sm text-gray-600">{intro}</div>}
             <div className="mt-4 space-y-3">
-              {field('name', 'Name')}
-              {field('email', 'Work email', 'email')}
-              {field('company', 'Company')}
-              {field('country', 'Country', 'text', true, { defaultValue: 'Malaysia' })}
-              {purpose === 'enquiry' && (
-                <label className="block">
-                  <span className="text-sm font-semibold text-gray-700">Your campaign <span className="font-normal text-gray-400">(optional)</span></span>
-                  <textarea name="message" rows={3} placeholder="Dates, budget, what you want to achieve" className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none" />
-                </label>
-              )}
+              {/* The fields of the country Zoho forms (MalaysiaContact etc.), in their order, so the CRM gets the same lead (Mehul, 17 Dec 2026). */}
+              <div className="grid grid-cols-2 gap-3">
+                {field('firstName', 'First name')}
+                {field('lastName', 'Last name', 'text', false)}
+              </div>
+              {field('company', 'Company name')}
+              {field('email', 'Company email', 'email', true, { 'aria-describedby': 'lead-email-hint' })}
+              <p id="lead-email-hint" className="-mt-2 text-xs text-gray-500">Please use your company email.</p>
+              <label className="block">
+                <span className="text-sm font-semibold text-gray-700">Phone number</span>
+                <span className="mt-1 flex gap-2">
+                  <select aria-label="Country code" value={dialCountry} onChange={e => setDialCountry(e.target.value)} className="w-36 flex-shrink-0 rounded-lg border border-gray-300 bg-white px-2 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none">
+                    {DIAL_CODES.map(([c, code]) => <option key={c} value={c}>{code} {c}</option>)}
+                  </select>
+                  <input name="phone" type="tel" required inputMode="tel" autoComplete="tel-national" pattern="[0-9 ()-]{5,20}" title="Numbers only" className="w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none" />
+                </span>
+              </label>
+              <fieldset>
+                <legend className="text-sm font-semibold text-gray-700">I am a…</legend>
+                <div className="mt-1 grid grid-cols-2 gap-2">
+                  {BUSINESS_TYPES.map(b => (
+                    <label key={b} className="flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 has-[:checked]:border-[#2563eb] has-[:checked]:bg-blue-50">
+                      <input type="radio" name="businessType" value={b} required className="h-4 w-4 appearance-auto accent-[#2563eb]" style={{ appearance: 'auto' }} />{b}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <label className="block">
+                <span className="text-sm font-semibold text-gray-700">Country</span>
+                <select name="country" required defaultValue={defaultCountry} onChange={e => setDialCountry(dialCountryFor(e.target.value, dialCountry))} className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none">
+                  {CRM_COUNTRIES.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </label>
+              <label className="block">
+                <span className="text-sm font-semibold text-gray-700">I am interested in…</span>
+                <select name="interest" required defaultValue={purpose === 'enquiry' ? '' : INTERESTS[0]} className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none">
+                  <option value="" disabled>Select one</option>
+                  {INTERESTS.map(i => <option key={i} value={i}>{i}</option>)}
+                </select>
+              </label>
+              <label className="block">
+                <span className="text-sm font-semibold text-gray-700">Tell us more about your request{purpose === 'enquiry' ? '' : <span className="font-normal text-gray-400"> (optional)</span>}</span>
+                <textarea name="message" rows={3} required={purpose === 'enquiry'} placeholder="Dates, budget, what you want to achieve" className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none" />
+              </label>
               {purpose === 'proposal' && (
                 <label className="flex items-start gap-2 text-sm text-gray-600">
                   <input name="consent" type="checkbox" required className="mt-1 h-4 w-4 flex-shrink-0 appearance-auto accent-[#2563eb]" style={{ appearance: 'auto' }} />

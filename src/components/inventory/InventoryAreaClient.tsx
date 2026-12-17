@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useState, type ReactNode } from 'react'
 import { LeadForm } from '../forms/LeadForm'
+import { useOwnLeadForm } from '../ZohoPopupProvider'
 import { AudienceSection, RelatedContent } from './ContentBlocks'
 import type { PlaceContent } from '@/lib/inventory/placeContent'
 import { SG_NAVY, SgSectionHeading, SgClosingCta, SgFormButton } from '../SingaporeShared'
@@ -43,6 +44,7 @@ export function InventoryAreaClient({
   // The site's own form (not Zoho Forms): one modal, the title says what it's for
   const [form, setForm] = useState<string | null>(null)
   const contact = (title: string) => () => setForm(title)
+  useOwnLeadForm(countryName) // the navbar's contact button opens the website's own form here too
   const paged = new Set(pagedIds)
   const formats = new Set(sites.map(s => s.displayFormat ?? s.format).filter(Boolean)).size
   const digital = sites.filter(s => s.digital).length
@@ -184,7 +186,7 @@ export function InventoryAreaClient({
         onOpen={contact(`Contact our Malaysia team`)}
         showArrow={false}
       />
-      <LeadForm open={!!form} onClose={() => setForm(null)} purpose="enquiry" siteName={`${areaName}, ${cityName}`} title={form ?? undefined}
+      <LeadForm open={!!form} onClose={() => setForm(null)} purpose="enquiry" country={countryName} siteName={`${areaName}, ${cityName}`} title={form ?? undefined}
         intro={<>Tell us what you have in mind for <strong>{areaName}</strong>. Our {countryName} team replies within one working day.</>} />
     </div>
   )

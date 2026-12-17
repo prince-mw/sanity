@@ -469,7 +469,7 @@ export function AdMockup({ site, content }: { site: PublicSite; content: Pick<Si
           </div>
         )}
 
-      <LeadForm open={formOpen} onClose={() => setFormOpen(false)} onSuccess={registered} closeOnSuccess purpose="mockup" siteId={site.id} siteName={site.name}
+      <LeadForm open={formOpen} onClose={() => setFormOpen(false)} onSuccess={registered} closeOnSuccess purpose="mockup" country={site.countryName} siteId={site.id} siteName={site.name}
         onAlreadyUsed={info => setAccess({ state: 'other', siteName: info.siteName, owner: info.owner ?? null })}
         mockupDataUrl={cleanRef.current} title="See your ad on this screen"
         intro={<>One registration shows you your ad on <strong>{site.name}</strong>, emails it to you, and connects you with the person who books this site.</>}

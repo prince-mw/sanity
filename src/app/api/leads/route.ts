@@ -4,6 +4,7 @@ import { writeClient } from '@/sanity/lib/client'
 import { createLead, attachToLead, crmConfigured, getLeadOwner } from '@/lib/zoho-crm'
 import { grantCookie, readGrant, isStaffEmail, testerGrant } from '@/lib/mockup/access'
 import { readProposalGrant, proposalCookie, testerProposalGrant } from '@/lib/proposal/access'
+import { BUSINESS_TYPES, INTERESTS, HIDDEN_LEAD_FIELDS } from '@/lib/leadFields'
 
 // The website's own lead form (replaces Zoho Forms on the inventory pages).
 //   1. validate + spam checks
@@ -22,7 +23,7 @@ const MAX_MOCKUP_BYTES = 4 * 1024 * 1024
 const PURPOSES = new Set(['enquiry', 'mockup', 'proposal'])
 
 type Body = {
-  name?: string; email?: string; company?: string; country?: string; phone?: string; message?: string
+  name?: string; firstName?: string; lastName?: string; businessType?: string; interest?: string; email?: string; company?: string; country?: string; phone?: string; message?: string
   purpose?: string; siteId?: string; siteName?: string; pageUrl?: string
   utm?: Record<string, string>
   mockup?: string            // data:image/png;base64,...
@@ -37,11 +38,17 @@ export async function POST(req: NextRequest) {
   let b: Body
   try { b = await req.json() } catch { return NextResponse.json({ error: 'Bad request' }, { status: 400 }) }
 
-  const name = str(b.name, 120), email = str(b.email, 200).toLowerCase(), company = str(b.company, 160), country = str(b.country, 80)
+  const firstName = str(b.firstName, 60), lastName = str(b.lastName, 60)
+  const name = [firstName, lastName].filter(Boolean).join(' ') || str(b.name, 120), email = str(b.email, 200).toLowerCase(), company = str(b.company, 160), country = str(b.country, 80)
   const phone = str(b.phone, 40), message = str(b.message, 2000), purpose = PURPOSES.has(String(b.purpose)) ? String(b.purpose) : 'enquiry'
   const siteId = str(b.siteId, 80), siteName = str(b.siteName, 200), pageUrl = str(b.pageUrl, 500)
 
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: 'Please enter your name and a valid email.' }, { status: 400 })
+  // The Zoho form's required fields (lib/leadFields): the same lead reaches the CRM whichever form sent it.
+  const businessType = (BUSINESS_TYPES as readonly string[]).includes(str(b.businessType)) ? str(b.businessType) : ''
+  const interest = (INTERESTS as readonly string[]).includes(str(b.interest)) ? str(b.interest) : ''
+  if (!company || !country || !/\d{5,}/.test(phone.replace(/\D/g, '')) || !businessType || !interest) return NextResponse.json({ error: 'Please fill in every field marked as required.' }, { status: 400 })
+  if (purpose === 'enquiry' && !message) return NextResponse.json({ error: 'Please tell us a little about your request.' }, { status: 400 })
   if (str(b.website)) return NextResponse.json({ ok: true }) // honeypot filled: pretend success, store nothing
   if (typeof b.startedAt === 'number' && Date.now() - b.startedAt < 2500) return NextResponse.json({ ok: true })
 
@@ -93,7 +100,7 @@ export async function POST(req: NextRequest) {
       }
       const doc = await writeClient.create({
         _id: `leadSubmission.${randomUUID()}`, // the dot keeps it private (the dataset is readable without a token)
-        _type: 'leadSubmission', submittedAt: new Date().toISOString(), purpose, name, email, company, country, message,
+        _type: 'leadSubmission', submittedAt: new Date().toISOString(), purpose, name, firstName, lastName, email, company, phone, businessType, interest, country, message,
         siteId, siteName, pageUrl: pageUrl || undefined, utm, mockup: mockupAsset,
       })
       docId = doc._id
@@ -104,6 +111,7 @@ export async function POST(req: NextRequest) {
 
   const description = [
     `Website form: ${purpose === 'mockup' ? 'ad mock-up' : purpose === 'proposal' ? 'instant proposal registration' : 'enquiry'}${siteName ? ` for ${siteName}` : ''}`,
+    `I am a: ${businessType}`, `Interested in: ${interest}`,
     pageUrl && `Page: ${pageUrl}`,
     mockupUrl && `Mock-up image: ${mockupUrl}`,
     message && `Message: ${message}`,
@@ -113,7 +121,7 @@ export async function POST(req: NextRequest) {
   let crmId: string | null = null, crmError: string | null = null, owner: { name: string; email: string | null } | null = null
   if (crmConfigured()) {
     try {
-      crmId = await createLead({ name, email, company, country, phone, description, pageUrl, utm, extra: { Mockup_Site: siteName || undefined, Proposal_Status: purpose === 'proposal' ? 'Registered' : undefined } }) // Mockup_URL is set on "Send to our team" — that's what the CRM email fires on
+      crmId = await createLead({ name, firstName, lastName, email, company, country, phone, description, pageUrl, utm, extra: { ...HIDDEN_LEAD_FIELDS, Business_Type1: businessType, Interested_In: interest, Mockup_Site: siteName || undefined, Proposal_Status: purpose === 'proposal' ? 'Registered' : undefined } }) // Mockup_URL is set on "Send to our team" — that's what the CRM email fires on
       if (mockup) await attachToLead(crmId, { name: `ad-mockup-${siteId || 'site'}-draft.png`, type: mockup.type, bytes: mockup.bytes }).catch(e => console.error('[leads] attachment failed', e))
       owner = await getLeadOwner(crmId).catch(() => null)
     } catch (e) {
@@ -127,7 +135,7 @@ export async function POST(req: NextRequest) {
 
   // Nothing could be saved (CRM not connected, Sanity token can't write): never block the
   // visitor over our back end. Log it loudly so the submission can be recovered from the logs.
-  if (!docId && !crmId) console.error('[leads] NOT SAVED — fix the Sanity token / CRM keys:', JSON.stringify({ purpose, name, email, company, country, siteId, siteName, pageUrl, utm, message, crmError }))
+  if (!docId && !crmId) console.error('[leads] NOT SAVED — fix the Sanity token / CRM keys:', JSON.stringify({ purpose, name, email, company, phone, businessType, interest, country, siteId, siteName, pageUrl, utm, message, crmError }))
   if (!docId && !crmId && purpose !== 'mockup') return NextResponse.json({ error: 'We could not save your details. Please email us instead.' }, { status: 502 })
 
   const res = NextResponse.json({ ok: true, owner, leadId: crmId, saved: !!(docId || crmId) })

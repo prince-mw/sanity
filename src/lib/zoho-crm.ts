@@ -41,7 +41,7 @@ async function api(path: string, init: RequestInit): Promise<{ ok: boolean; stat
 }
 
 export type LeadInput = {
-  name: string; email: string; company?: string; country?: string; phone?: string
+  name: string; firstName?: string; lastName?: string; email: string; company?: string; country?: string; phone?: string
   description: string
   pageUrl?: string
   utm?: Partial<Record<'source' | 'medium' | 'campaign' | 'term' | 'content' | 'gclid' | 'fbclid', string>>
@@ -56,9 +56,11 @@ export type LeadInput = {
  */
 export async function createLead(input: LeadInput): Promise<string> {
   const [first, ...rest] = input.name.trim().split(/\s+/)
-  const last = rest.join(' ') || first // Last_Name is mandatory in this CRM
+  // Last_Name is mandatory in this CRM; the Zoho forms leave it optional, so a first name alone fills it
+  const firstName = input.firstName ?? (rest.length ? first : undefined)
+  const last = input.lastName || (input.firstName ? '' : rest.join(' ')) || input.firstName || first
   const record: Record<string, unknown> = {
-    First_Name: rest.length ? first : undefined,
+    First_Name: firstName && firstName !== last ? firstName : undefined,
     Last_Name: last,
     Email: input.email,
     Company: input.company || undefined,

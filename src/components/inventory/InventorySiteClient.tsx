@@ -16,6 +16,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { CalendarDays, Eye, Info, MapPin, Maximize2, Monitor, Plus, Users, Zap, type LucideIcon } from 'lucide-react'
 import { LeadForm } from '../forms/LeadForm'
+import { useOwnLeadForm } from '../ZohoPopupProvider'
 import { AdMockup } from './AdMockup'
 import { SG_NAVY, SgSectionHeading, SgClosingCta, SgFormButton } from '../SingaporeShared'
 import type { PublicSite } from '@/lib/inventory/types'
@@ -39,6 +40,7 @@ const card = 'group h-full rounded-2xl border border-mw-blue-100 bg-white shadow
 export function InventorySiteClient({ site, content, similar, pagedIds, faqs = [], insights = {}, overview = null, areaHref = null }: { site: PublicSite; content: SiteContent; similar: PublicSite[]; pagedIds: string[]; faqs?: Faq[]; insights?: Record<string, SiteInsights>; overview?: string | null; /** The area's page, when it has one (sitePage.tsx). */ areaHref?: string | null }) {
   // The site's own lead form (not Zoho Forms): GA4 sees the conversion, the lead still reaches Zoho CRM.
   const [formOpen, setFormOpen] = useState(false)
+  useOwnLeadForm(site.countryName) // the navbar's contact button opens the website's own form here too
   const enquire = () => setFormOpen(true)
   const [photo, setPhoto] = useState(0)
   const [detail, setDetail] = useState<PublicSite | null>(null)
@@ -236,7 +238,7 @@ export function InventorySiteClient({ site, content, similar, pagedIds, faqs = [
       <RelatedContent cityName={site.cityName} countryName={site.countryName} caseStudies={content.caseStudies} posts={content.posts} firstBg="bg-white" />
 
       <SgClosingCta heading={`Book ${name}`} body={`Tell us your dates and audience. Our ${site.countryName} team checks availability and comes back to you with a plan.`} button="Enquire about this site" onOpen={enquire} showArrow={false} />
-      <LeadForm open={formOpen} onClose={() => setFormOpen(false)} purpose="enquiry" siteId={site.id} siteName={site.name}
+      <LeadForm open={formOpen} onClose={() => setFormOpen(false)} purpose="enquiry" country={site.countryName} siteId={site.id} siteName={site.name}
         intro={<>Tell us your dates and audience for <strong>{name}</strong>. Our {site.countryName} team checks availability and comes back to you.</>} />
       <SiteDetailsDialog site={detail} insights={detail ? insights[detail.id] : undefined} onClose={() => setDetail(null)}
         action={detail ? <span className="flex flex-wrap items-center justify-end gap-3">{paged.has(detail.id) && <Link href={sitePath(detail)} className="mw-tap text-sm font-semibold text-[#2563eb] hover:underline">View site page →</Link>}<AddToProposalButton site={detail} variant="card" /></span> : null} />

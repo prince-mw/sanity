@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useZohoPopup } from './ZohoPopupProvider'
+import { useZohoPopup, useOwnLeadForm } from './ZohoPopupProvider'
 import { useLocale } from '@/i18n/LocaleContext'
 import { LandingPageRenderer } from './location/landing'
 import { type SgFaq, type SgImage, type SgLandmark, type SgScience, type SgSite } from '@/data/singapore'
@@ -37,6 +37,7 @@ const PinIcon = () => (
 export function useSgForm(formUrl: string) {
   const { openZohoPopup, setCurrentPageFormUrl } = useZohoPopup()
   const { t } = useLocale()
+  useOwnLeadForm('Singapore') // the website's own form, not the Zoho one (Rif, 17 Dec 2026)
   useEffect(() => {
     setCurrentPageFormUrl(formUrl)
     return () => setCurrentPageFormUrl(null)

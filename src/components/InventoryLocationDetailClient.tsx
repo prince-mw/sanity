@@ -12,7 +12,7 @@ import { locationGraphicLookup } from './motion/locationGraphics'
 
 // The site's own colour language (Rif, 11 Nov 2026): gradient icon tiles as on the Brands and Solutions pages.
 const ICON_TILES = ['from-cyan-500 to-blue-600', 'from-emerald-500 to-teal-600', 'from-orange-500 to-rose-600', 'from-amber-500 to-yellow-600', 'from-indigo-500 to-violet-600', 'from-mw-blue-500 to-purple-600']
-import { useZohoPopup } from './ZohoPopupProvider'
+import { useZohoPopup, useOwnLeadForm } from './ZohoPopupProvider'
 import { useLocale, PageLabelsProvider } from '@/i18n/LocaleContext'
 import { messagesMap, getMessage } from '@/i18n/messages'
 import { locationLabel } from '@/i18n/locationLabels'
@@ -220,6 +220,8 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
   const backLabel = backLabelProp ?? L.allLocations
   const [openFAQ, setOpenFAQ] = useState<number | null>(0)
   const { openZohoPopup, setCurrentPageFormUrl } = useZohoPopup()
+  // Every contact button on these pages opens the website's own form, not the Zoho one (Rif, 17 Dec 2026).
+  useOwnLeadForm(pageType === 'city' ? countryName : location.name)
 
   // Tell the navbar CTA (and anything else listening) which form belongs to this page, so
   // "Get Started" opens this location/city's form instead of the site default while it's mounted.

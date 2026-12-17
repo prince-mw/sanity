@@ -1,12 +1,13 @@
 'use client'
 
-import { createContext, useContext, useState, useCallback, ReactNode } from 'react'
+import { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { appendReferrerName } from '@/lib/referrerName'
 import { appendUTMsToUrl } from '@/lib/utmCookies'
 import { useLocale } from '@/i18n/LocaleContext'
 import { trackFormOpen } from '@/lib/formTracking'
+import { LeadForm } from './forms/LeadForm'
 
 interface ZohoPopupContextType {
   /** Opens a popup iframe for an arbitrary Zoho form URL, independent of the current page. */
@@ -20,6 +21,12 @@ interface ZohoPopupContextType {
    */
   currentPageFormUrl: string | null
   setCurrentPageFormUrl: (url: string | null) => void
+  /**
+   * Set by the inventory countries' location pages (useOwnLeadForm): while set, every Zoho form these
+   * pages, their Sanity sections and the navbar would open becomes the website's own lead form, with
+   * the same fields (Rif/Mehul, 17 Dec 2026). Null everywhere else: the rest of the site is unchanged.
+   */
+  setOwnLeadForm: (country: string | null) => void
 }
 
 const ZohoPopupContext = createContext<ZohoPopupContextType | undefined>(undefined)
@@ -34,26 +41,30 @@ export function ZohoPopupProvider({ children }: { children: ReactNode }) {
   const [activeSrc, setActiveSrc] = useState('')
   const [activeTitle, setActiveTitle] = useState('Contact Us')
   const [currentPageFormUrl, setCurrentPageFormUrl] = useState<string | null>(null)
+  const [ownLeadForm, setOwnLeadForm] = useState<string | null>(null)
+  const [ownTitle, setOwnTitle] = useState<string | null>(null)
   const pathname = usePathname()
   const { t } = useLocale()
 
   const openZohoPopup = useCallback((url: string, title?: string) => {
     if (!url) return
+    if (ownLeadForm) { setOwnTitle(title || t('ui.shared.contactUs')); return }
     trackFormOpen(url, 'popup')
     setActiveUrl(url)
     setActiveSrc(appendUTMsToUrl(appendReferrerName(url, pathname)))
     // Translated location pages (/locations/china-zh/..., /locations/americas-pt) get a heading in their language
     const lang = pathname.match(/^\/locations\/[^/]+-(zh|es|pt)(\/|$)/)?.[1]
     setActiveTitle(title || (lang ? TRANSLATED_TITLES[lang] : t('ui.shared.contactUs')))
-  }, [pathname, t])
+  }, [pathname, t, ownLeadForm])
 
   const closeZohoPopup = useCallback(() => setActiveUrl(null), [])
 
   return (
     <ZohoPopupContext.Provider
-      value={{ openZohoPopup, closeZohoPopup, isOpen: activeUrl !== null, currentPageFormUrl, setCurrentPageFormUrl }}
+      value={{ openZohoPopup, closeZohoPopup, isOpen: activeUrl !== null || ownTitle !== null, currentPageFormUrl: currentPageFormUrl ?? (ownLeadForm ? OWN_FORM : null), setCurrentPageFormUrl, setOwnLeadForm }}
     >
       {children}
+      {ownLeadForm && <LeadForm open={ownTitle !== null} onClose={() => setOwnTitle(null)} purpose="enquiry" country={ownLeadForm} title={ownTitle ?? undefined} />}
       <AnimatePresence>
         {activeUrl && (
           <div data-form-popup className="fixed inset-0 z-[100] flex items-center justify-center p-4">
@@ -97,6 +108,18 @@ export function useZohoPopup() {
     throw new Error('useZohoPopup must be used within a ZohoPopupProvider')
   }
   return context
+}
+
+/** Stands in for a form URL on pages that use the website's own form, so the navbar shows its contact button. */
+const OWN_FORM = 'website-lead-form'
+
+/** On an inventory country's location page: open the website's own lead form instead of any Zoho form. */
+export function useOwnLeadForm(country: string | null | undefined) {
+  const { setOwnLeadForm } = useZohoPopup()
+  useEffect(() => {
+    setOwnLeadForm(country || null)
+    return () => setOwnLeadForm(null)
+  }, [country, setOwnLeadForm])
 }
 
 /** Heuristic: does this link point at a Zoho form (vs. an ordinary internal/external link)? */

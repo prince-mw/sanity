@@ -218,7 +218,7 @@ export function BriefForm({ markets, formats }: Props) {
         </div>
       </section>
 
-      <LeadForm open={gate} purpose="proposal" closeOnSuccess onClose={() => setGate(false)}
+      <LeadForm open={gate} purpose="proposal" country={marketDef.countryName} closeOnSuccess onClose={() => setGate(false)}
         title="Register once to build proposals" intro="Your details stay with Moving Walls; a planner from our team confirms availability once you share the plan."
         onSuccess={() => { setRegistered(true); setGate(false); generate(pendingMode) }} />
     </div>
