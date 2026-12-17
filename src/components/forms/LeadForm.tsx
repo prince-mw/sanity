@@ -37,9 +37,11 @@ type Props = {
 
 declare global { interface Window { gtag?: (...args: unknown[]) => void; dataLayer?: unknown[] } }
 
-/** Google Ads "Malaysia Contact Form" conversion (GTM tag "Malaysia Ads"), which fired only inside the Zoho form. */
-const MY_ADS_ID = 'AW-17911316241'
-const MY_ADS_LABEL = 'IzULCKeq-dMcEJH-49xC'
+/** Google Ads conversions fired by this form directly, per market (account 375-972-7500):
+ *  Malaysia "Malaysia Contact Form" (also the GTM tag "Malaysia Ads" inside the Zoho form),
+ *  Vietnam "Vietnam Contact Form" (created 17 Dec 2026; Vietnam had no conversion before). */
+const ADS_ID = 'AW-17911316241'
+const ADS_LABEL: Record<string, string> = { Malaysia: 'IzULCKeq-dMcEJH-49xC', Vietnam: 'SSq8CPP9qs4dEJH-49xC' }
 
 const FORM_NAME: Record<LeadPurpose, string> = { enquiry: 'WebsiteEnquiry', mockup: 'WebsiteMockup', proposal: 'WebsiteProposal' }
 
@@ -92,12 +94,13 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
     track('generate_lead', leadParams)
     // The Google Ads conversions the campaigns count (checked in GTM and Google Ads, 17 Dec 2026): the Zoho country
     // forms send generate_lead_<country> to GA4, imported into Google Ads for Indonesia, Singapore, the Philippines and
-    // Thailand; Malaysia counts a Google Ads tag. Sent the same way here, for the market whose page the visitor is on.
+    // Thailand; Malaysia and Vietnam count Google Ads conversions (ADS_LABEL). Sent the same way here, for the market whose page the visitor is on.
     track(`generate_lead_${defaultCountry.toLowerCase().replace(/\s+/g, '_')}`, leadParams)
-    if (defaultCountry === 'Malaysia' && typeof window.gtag === 'function') {
+    const adsLabel = ADS_LABEL[defaultCountry]
+    if (adsLabel && typeof window.gtag === 'function') {
       try {
-        window.gtag('config', MY_ADS_ID, { send_page_view: false })
-        window.gtag('event', 'conversion', { send_to: `${MY_ADS_ID}/${MY_ADS_LABEL}` })
+        window.gtag('config', ADS_ID, { send_page_view: false })
+        window.gtag('event', 'conversion', { send_to: `${ADS_ID}/${adsLabel}` })
       } catch { /* analytics must never break the form */ }
     }
     if (purpose === 'mockup') track('page_view', { page_location: `${location.origin}/mockup/thank-you`, page_title: 'Mock-up registered' })
