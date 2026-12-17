@@ -1,8 +1,9 @@
 import { Metadata } from 'next'
+import { legacyCityMetadata, LegacyCityPage } from './legacyCity'
 import { withXDefault } from '@/lib/hreflang'
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
-import LocationDetailClient from '@/components/LocationDetailClient'
+import LocationDetailClient from '@/components/InventoryLocationDetailClient'
 import { FAST_HERO_COUNTRIES } from '@/lib/fastHero'
 import { getServerT } from '@/i18n/serverT'
 import { messagesMap, getMessage } from '@/i18n/messages'
@@ -11,7 +12,7 @@ import { getCityBySlug, getLocationBySlug, getAllCitySlugPairs, transformCityFul
 import { NEARBY_MARKETS, NEARBY_MARKETS_COPY } from '@/lib/nearbyMarkets'
 import { buildLocationJsonLd } from '@/lib/locationSchema'
 import { LOCATION_LANGUAGE_GROUPS, getLocationPageLang } from '@/lib/locationLanguageGroups'
-import { areasFor, inventoryEnabled, sitesFor, usingSample } from '@/lib/inventory/source'
+import { areasFor, inventoryEnabled, inventoryCountry, sitesFor, usingSample } from '@/lib/inventory/source'
 import { siteHasPage, toSiteCard } from '@/lib/inventory/normalize'
 import { CityInventorySection } from '@/components/inventory/CityInventorySection'
 import { ProposalPromo } from '@/components/proposal/ProposalPromo'
@@ -31,6 +32,8 @@ import { RelatedContent } from '@/components/inventory/ContentBlocks'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; citySlug: string }> }): Promise<Metadata> {
   const { slug, citySlug } = await params
+  // Countries without inventory keep movingwalls.com's own page, exactly as on main (Rif, 17 Dec 2026).
+  if (!(await inventoryCountry(slug))) return legacyCityMetadata({ params })
 
   const { isEnabled: isPreview } = await draftMode()
   const city = (await getCityBySlug(slug, citySlug, isPreview)) ?? (await inventoryCity(slug, citySlug) as unknown as SanityLocationCity | null)
@@ -79,6 +82,8 @@ export async function generateStaticParams() {
 
 export default async function CityPage({ params }: { params: Promise<{ slug: string; citySlug: string }> }) {
   const { slug, citySlug } = await params
+  // Countries without inventory keep movingwalls.com's own page, exactly as on main (Rif, 17 Dec 2026).
+  if (!(await inventoryCountry(slug))) return LegacyCityPage({ params })
   const t = await getServerT()
 
   const { isEnabled: isPreview } = await draftMode()

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import LocationDetailClient from '@/components/LocationDetailClient'
+import LocationDetailClient from '@/components/InventoryLocationDetailClient'
 import { LandingPageRenderer } from '@/components/location/landing'
 import Link from 'next/link'
 import { CountryGuide, type Tone } from '@/components/location/CountryGuide'

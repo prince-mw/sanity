@@ -1,8 +1,9 @@
 import { Metadata } from 'next'
+import { legacyCountryMetadata, LegacyCountryPage } from './legacyCountry'
 import { withXDefault } from '@/lib/hreflang'
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
-import LocationDetailClient from '@/components/LocationDetailClient'
+import LocationDetailClient from '@/components/InventoryLocationDetailClient'
 import { FAST_HERO_COUNTRIES } from '@/lib/fastHero'
 import { getLocationBySlug, transformLocationFull, getCitiesByCountry, transformCityForList, getSanityImageUrl, getLocationCardsBySlugs } from '@/sanity/lib/fetch'
 import { NEARBY_MARKETS, NEARBY_MARKETS_COPY } from '@/lib/nearbyMarkets'
@@ -14,7 +15,7 @@ import { marketOf } from '@/lib/proposal/markets'
 import { promoEnabled } from '@/lib/proposal/promo'
 import { LandingPageRenderer } from '@/components/location/landing'
 import { CountryGuide } from '@/components/location/CountryGuide'
-import { sitesFor, inventoryEnabled } from '@/lib/inventory/source'
+import { sitesFor, inventoryEnabled, inventoryCountry } from '@/lib/inventory/source'
 import { guideFor, legacySections, marketData, mergeRelated, pickedStories, tailSections, withoutRepeats, type TemplateSection } from '@/lib/location/countryTemplate'
 import { getCountryContent } from '@/lib/inventory/placeContent'
 import { inventoryCityCards, oneCityCards } from '@/lib/location/inventoryPlaces'
@@ -26,6 +27,8 @@ import { COUNTRY_GUIDE_DRAFTS } from '@/data/country-guide-drafts'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
+  // Countries without inventory keep movingwalls.com's own page, exactly as on main (Rif, 17 Dec 2026).
+  if (!(await inventoryCountry(slug))) return legacyCountryMetadata({ params })
   
   // Try Sanity first
   const { isEnabled: isPreview } = await draftMode()
@@ -101,6 +104,8 @@ function buildFaqJsonLd(faqs: LocationData['faqs']) {
 
 export default async function LocationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
+  // Countries without inventory keep movingwalls.com's own page, exactly as on main (Rif, 17 Dec 2026).
+  if (!(await inventoryCountry(slug))) return LegacyCountryPage({ params })
 
   // Try to fetch from Sanity first
   const { isEnabled: isPreview } = await draftMode()

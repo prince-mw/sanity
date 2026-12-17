@@ -1,17 +1,12 @@
 'use client'
 
-import { useState, useEffect, type ReactNode } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
 import { LocationData } from '@/data/staticLocationData'
 import { CTAButton } from './CTAButton'
-import { LandingPageRenderer } from './location/landing'
-import { SectionGraphicProvider } from './location/landing/SectionGraphic'
-import { locationGraphicLookup } from './motion/locationGraphics'
-
-// The site's own colour language (Rif, 11 Nov 2026): gradient icon tiles as on the Brands and Solutions pages.
-const ICON_TILES = ['from-cyan-500 to-blue-600', 'from-emerald-500 to-teal-600', 'from-orange-500 to-rose-600', 'from-amber-500 to-yellow-600', 'from-indigo-500 to-violet-600', 'from-mw-blue-500 to-purple-600']
+import { LandingPageRenderer } from './landing'
 import { useZohoPopup } from './ZohoPopupProvider'
 import { useLocale, PageLabelsProvider } from '@/i18n/LocaleContext'
 import { messagesMap, getMessage } from '@/i18n/messages'
@@ -122,8 +117,6 @@ interface LocationCityCard {
   billboards: string
   image: string
   imageAlt?: string
-  /** Shown on the photo and in the credits list under the cards (free-licence landmark photos). */
-  imageCredit?: { by: string; license: string; source: string }
 }
 
 /** Copy for the "nearby markets" fallback shown when a page has no sibling cities to link to */
@@ -147,16 +140,8 @@ interface LocationDetailClientProps {
   /** City pages only: the country's other cities, linked at the bottom of the page */
   relatedCities?: LocationCityCard[]
   countryName?: string
-  /** Credit shown on the hero photo when it's a free-licence landmark photo */
-  heroCredit?: string
   /** Overrides the default "Explore Other Cities in <country>" heading */
   relatedHeading?: string
-  /** Rendered straight after the hero, before any CMS section (city pages: the inventory finder). */
-  afterHero?: ReactNode
-  /** The country template: replaces the free page-builder list with the template's own sections (lib/location/countryTemplate.ts). */
-  sectionsOverride?: ReactNode
-  /** The template's colour treatment: accent bars on cards and the chevron above section headings. */
-  accents?: boolean
   /** Language of the template's fixed labels (translated location pages pass 'zh') */
   lang?: LocationPageLang
   /** Set when relatedCities holds neighbouring markets (country pages) instead of sibling cities */
@@ -207,7 +192,7 @@ const LABELS = {
   },
 }
 
-export default function LocationDetailClient({ initialData, backHref = '/locations', backLabel: backLabelProp, cities = [], pageType = 'country', relatedCities = [], countryName, relatedHeading, lang = 'en', afterHero, sectionsOverride, accents = false, heroCredit, nearbyMarkets, fastHero = false }: LocationDetailClientProps) {
+export default function LocationDetailClient({ initialData, backHref = '/locations', backLabel: backLabelProp, cities = [], pageType = 'country', relatedCities = [], countryName, relatedHeading, lang = 'en', nearbyMarkets, fastHero = false }: LocationDetailClientProps) {
   const { t } = useLocale()
   const location = initialData
   // Spanish/Portuguese pages (americas-es, americas-pt) keep their template labels in the page's own
@@ -244,10 +229,8 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
   const hasCmsSections = location.sections && location.sections.length > 0
   const sectionsPosition = location.sectionsPosition || 'after-faqs'
 
-  const cmsSections = sectionsOverride !== undefined ? sectionsOverride : hasCmsSections ? (
-    <SectionGraphicProvider lookup={locationGraphicLookup(location.slug || '')}>
-      <LandingPageRenderer sections={location.sections!} />
-    </SectionGraphicProvider>
+  const cmsSections = hasCmsSections ? (
+    <LandingPageRenderer sections={location.sections!} />
   ) : null
 
   // Render location page
@@ -259,7 +242,7 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
     <main className="min-h-screen bg-white">
       {/* Hero Section */}
       {!location.hideDefaultHero && (
-      <section className="relative bg-gradient-to-br from-mw-blue-900 via-mw-blue-800 to-mw-blue-900 overflow-hidden mw-hero-top pb-12 md:pb-16 lg:pb-20">
+      <section className="relative bg-gradient-to-br from-mw-blue-900 via-mw-blue-800 to-mw-blue-900 py-14 md:py-20 overflow-hidden">
         <div className="absolute inset-0 bg-black/10"></div>
         
         {/* Animated Background */}
@@ -287,7 +270,7 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
           ))}
         </div>
 
-        <div className="relative z-10 mw-container">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             {/* Left Content */}
             {/* fastHero: no fade-in, so the text (the page's largest element on mobile) paints before the JavaScript loads */}
@@ -356,14 +339,11 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
                     className="object-cover"
                     priority
                   />
-                  {heroCredit && (
-                    <span className="absolute bottom-0 right-0 max-w-full truncate rounded-tl-lg bg-black/55 px-2 py-0.5 text-xs text-white/90">{heroCredit}</span>
-                  )}
                 </div>
               ) : location.stats && location.stats.length > 0 ? (
-                <div className="grid grid-cols-2 gap-4 [&>*:last-child:nth-child(odd)]:col-span-2">
+                <div className="grid grid-cols-2 gap-4">
                   {location.stats.slice(0, 4).map((stat, index) => (
-                    <div key={index} className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 text-center">
+                    <div key={index} className="bg-white/10 backdrop-blur-sm rounded-xl p-6 text-center">
                       <div className="text-3xl font-bold text-white mb-1">{stat.value}</div>
                       <div className="text-mw-blue-200 text-sm">{stat.label}</div>
                     </div>
@@ -387,15 +367,13 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
       </section>
       )}
 
-      {afterHero}
-
       {/* CMS Sections - After Hero */}
       {sectionsPosition === 'after-hero' && cmsSections}
 
       {/* Cities */}
       {cities.length > 0 && (
-        <section className="bg-white mw-section">
-          <div className="mw-container">
+        <section className="py-10 md:py-14 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               initial="hidden"
               whileInView="visible"
@@ -403,24 +381,22 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
               variants={fadeUp}
               className="text-center mb-12"
             >
-              <h2 className="font-bold text-gray-900 mb-4 text-3xl lg:text-4xl">{location.citiesHeading || L.exploreByCity}</h2>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">{location.citiesHeading || L.exploreByCity}</h2>
               <p className="text-lg text-gray-600">{location.citiesSubheading || L.keyCities(location.name)}</p>
             </motion.div>
 
-            <div className="flex flex-wrap justify-center gap-8">
-              {/* Reveals start within 0.3s (playbook): the stagger runs inside a row, never down the list. */}
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
               {cities.map((city, index) => (
                 <motion.div
                   key={index}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: (index % 3) * 0.1 }}
-                  className="w-full sm:w-[calc(50%-16px)] lg:w-[calc(33.333%-22px)]"
+                  transition={{ delay: index * 0.1 }}
                 >
                   <Link
                     href={city.href}
-                    className="flex h-full flex-col bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-xl transition-shadow"
+                    className="block bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-xl transition-shadow"
                   >
                     {city.image && (
                       <div className="h-40 bg-gradient-to-br from-mw-blue-100 to-mw-blue-50 relative">
@@ -431,36 +407,19 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
                           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                           className="object-cover"
                         />
-                        {city.imageCredit && (
-                          <span className="absolute bottom-0 right-0 max-w-full truncate rounded-tl-lg bg-black/55 px-2 py-0.5 text-xs text-white/90">
-                            Photo: {city.imageCredit.by} · {city.imageCredit.license}
-                          </span>
-                        )}
                       </div>
                     )}
                     <div className="p-6">
                       <h3 className="text-xl font-bold text-gray-900 mb-2">{city.city}</h3>
                       {city.description && <p className="text-gray-600 text-sm mb-4">{city.description}</p>}
                       {city.billboards && city.billboards !== '0' && (
-                        <div className="text-sm font-semibold text-mw-blue-600">{city.billboards} {String(city.billboards) === '1' ? L.billboards.replace(/^billboards$/i, 'billboard') : L.billboards}</div>
+                        <div className="text-sm font-semibold text-mw-blue-600">{city.billboards} {L.billboards}</div>
                       )}
                     </div>
                   </Link>
                 </motion.div>
               ))}
             </div>
-            {cities.some(c => c.imageCredit) && (
-              <details className="mt-8 text-xs text-gray-500">
-                <summary className="mw-tap cursor-pointer font-semibold text-gray-600">Photo credits</summary>
-                <p className="mt-2 leading-relaxed">
-                  {cities.filter(c => c.imageCredit).map((c, i, all) => (
-                    <span key={c.href}>
-                      {c.city}: <a href={c.imageCredit!.source} target="_blank" rel="noopener nofollow" className="underline hover:text-mw-blue-600">{c.imageCredit!.by}</a>, {c.imageCredit!.license}, via Wikimedia Commons{i < all.length - 1 ? ' · ' : ''}
-                    </span>
-                  ))}
-                </p>
-              </details>
-            )}
           </div>
         </section>
       )}
@@ -474,8 +433,8 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
           variants={staggerContainer} 
           className="py-8 bg-gray-50 border-b border-gray-200 lg:hidden"
         >
-          <div className="mw-container">
-            <div className={`grid grid-cols-2 gap-8 max-md:[&>*:last-child:nth-child(odd)]:col-span-2 ${location.stats.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-4'}`}>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
               {location.stats.map((stat, index) => (
                 <motion.div key={index} variants={staggerItem} className="text-center">
                   <div className="text-3xl md:text-4xl font-bold text-mw-blue-600 mb-2">{stat.value}</div>
@@ -489,8 +448,8 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
 
       {/* High Visibility Billboards */}
       {location.highVisibilityBillboards && location.highVisibilityBillboards.length > 0 && (
-        <section className="bg-white mw-section">
-          <div className="mw-container">
+        <section className="py-10 md:py-14 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div 
               initial="hidden" 
               whileInView="visible" 
@@ -498,7 +457,7 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
               variants={fadeUp}
               className="text-center mb-12"
             >
-              <h2 className="font-bold text-gray-900 mb-4 text-3xl lg:text-4xl">{location.billboardsHeading || L.billboardsHeading}</h2>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">{location.billboardsHeading || L.billboardsHeading}</h2>
               <p className="text-lg text-gray-600 max-w-2xl mx-auto">{L.billboardsSub}</p>
             </motion.div>
             
@@ -510,8 +469,8 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: (index % 3) * 0.1 }}
-                  className={`w-full ${location.highVisibilityBillboards!.length % 3 === 0 ? 'md:w-[calc(33.333%-22px)]' : 'md:w-[calc(50%-16px)] lg:w-[calc(33.333%-22px)]'} bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-xl transition-shadow`}
+                  transition={{ delay: index * 0.1 }}
+                  className="w-full md:w-[calc(50%-16px)] lg:w-[calc(33.333%-22px)] bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-xl transition-shadow"
                 >
                   {billboard.image && (
                     <div className="h-48 bg-gradient-to-br from-mw-blue-100 to-mw-blue-50 relative">
@@ -554,30 +513,30 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
 
       {/* Media Types */}
       {location.mediaTypes && location.mediaTypes.length > 0 && (
-        <section className="bg-white mw-section">
-          <div className="mw-container">
-            <h2 className="font-bold text-gray-900 mb-8 text-center text-3xl lg:text-4xl">{location.mediaTypesHeading || L.mediaTypes}</h2>
+        <section className="py-10 md:py-14 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">{location.mediaTypesHeading || L.mediaTypes}</h2>
             {/* Flex-wrap rather than grid so an incomplete last row (e.g. 3 formats) is centred */}
             <div className="flex flex-wrap justify-center gap-6">
               {location.mediaTypes.map((media, index) => {
                 const cardContent = (
                   <>
-                    <div className={accents ? `mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${ICON_TILES[index % ICON_TILES.length]} transition-transform group-hover:scale-110 [&_svg]:h-6 [&_svg]:w-6 [&_svg]:text-white` : 'mb-4'}>
+                    <div className="mb-4">
                       {mediaTypeIcons[media.icon] || mediaTypeIcons.digital}
                     </div>
                     <h3 className="text-xl font-semibold text-gray-900 mb-2">{media.name}</h3>
                     <p className="text-gray-600">{media.description}</p>
                   </>
                 );
-                const cardClassName = accents ? 'group h-full bg-white rounded-2xl p-6 shadow-mw-lg border border-mw-blue-100 hover:shadow-mw-xl hover:-translate-y-1 transition-all duration-300' : 'h-full bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow';
+                const cardClassName = "h-full bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow";
                 return (
                   <motion.div
                     key={index}
-                    className={`w-full ${location.mediaTypes!.length === 3 ? 'md:w-[calc(33.333%-16px)]' : 'md:w-[calc(50%-12px)] lg:w-[calc(25%-18px)]'}`}
+                    className="w-full md:w-[calc(50%-12px)] lg:w-[calc(25%-18px)]"
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    transition={{ delay: (index % 4) * 0.1 }}
+                    transition={{ delay: index * 0.1 }}
                   >
                     {media.link ? (
                       <Link href={media.link} className={`${cardClassName} block`}>
@@ -601,9 +560,9 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
 
       {/* FAQs */}
       {location.faqs && location.faqs.length > 0 && (
-        <section className="bg-gray-50 mw-section">
+        <section className="py-10 md:py-14 bg-gray-50">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="font-bold text-gray-900 mb-8 text-center text-3xl lg:text-4xl">{location.faqsHeading || L.faqs}</h2>
+            <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">{location.faqsHeading || L.faqs}</h2>
             <motion.div 
               initial="hidden" 
               whileInView="visible" 
@@ -630,10 +589,10 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
 
       {/* Other cities in this country (city pages), or nearby markets when there are no sibling cities */}
       {(pageType === 'city' || nearbyMarkets) && relatedCities.length > 0 && (
-        <section className="bg-mw-gray-50 border-t border-mw-gray-100 mw-section">
-          <div className="mw-container">
+        <section className="py-14 md:py-16 bg-white border-t border-mw-gray-100">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-10">
-              <h2 className="font-bold text-gray-900 mb-3 text-3xl lg:text-4xl">
+              <h2 className="text-3xl font-bold text-gray-900 mb-3">
                 {nearbyMarkets?.heading || relatedHeading || L.otherCities(countryName)}
               </h2>
               <p className="text-lg text-gray-600">{nearbyMarkets?.subheading || L.otherCitiesSub}</p>
@@ -643,7 +602,7 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
                 <Link
                   key={related.href}
                   href={related.href}
-                  className="group w-full sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)] bg-white rounded-2xl p-6 border border-mw-gray-100 shadow-sm hover:shadow-lg hover:border-mw-blue-200 transition-all"
+                  className="group w-full sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)] bg-white rounded-xl p-6 border border-mw-gray-100 shadow-sm hover:shadow-lg hover:border-mw-blue-200 transition-all"
                 >
                   <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-mw-blue-600 transition-colors">{related.city}</h3>
                   {related.description && <p className="text-sm text-gray-600 mb-4">{related.description}</p>}
@@ -657,7 +616,7 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
               ))}
             </div>
             <div className="text-center mt-10">
-              <Link href={nearbyMarkets?.viewAllHref || backHref} className="mw-tap inline-flex items-center gap-2 font-semibold text-mw-blue-600 hover:text-mw-blue-700">
+              <Link href={nearbyMarkets?.viewAllHref || backHref} className="inline-flex items-center gap-2 font-semibold text-mw-blue-600 hover:text-mw-blue-700">
                 {nearbyMarkets?.viewAllLabel || L.viewAll(backLabel, countryName)}
               </Link>
             </div>

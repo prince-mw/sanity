@@ -47,6 +47,14 @@ export async function inventoryCountries(): Promise<{ slug: string; name: string
   return Array.from(names).map(name => ({ slug: slugify(name), name }))
 }
 
+/**
+ * Whether a country's location pages use the inventory template (Rif, 17 Dec 2026): only the countries the
+ * Inventory API has. Every other country keeps movingwalls.com's own pages (legacyCountry/legacyCity), untouched.
+ */
+export async function inventoryCountry(slug: string): Promise<boolean> {
+  return (await inventoryCountries()).some(c => c.slug === slug)
+}
+
 /** Which address level is the city and which the area. A country without a setting uses the common shape; toPublicSite falls back per record, so no site is dropped. */
 const DEFAULT_LEVELS: LevelMap = { city: 2, area: 3 }
 
