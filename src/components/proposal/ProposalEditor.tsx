@@ -19,6 +19,7 @@ import { SG_NAVY, SgSectionHeading } from '../SingaporeShared'
 import { SampleTag, SiteGrid } from '../inventory/InventoryShared'
 import { BrandMap, type MapPin } from '../inventory/BrandMap'
 import { SiteDetailsDialog, type SiteInsights } from './SiteDetailsDialog'
+import { CityPicker } from './CityPicker'
 import { CreativePanel, type CreativePayload } from './CreativePanel'
 import { isDigitalSite } from '@/lib/mockup/spec'
 import { useShortlist } from '@/lib/proposal/shortlist'
@@ -36,6 +37,7 @@ type TabId = 'plan' | 'sites' | 'brief' | 'creative' | 'client'
 // "client" wording; the options shown on the plan page come from the automatic rule (lib/proposal/shown.ts).
 const TABS: { id: TabId; label: string; staff?: boolean }[] = [{ id: 'plan', label: 'Plan' }, { id: 'sites', label: 'Browse sites' }, { id: 'brief', label: 'Plan with AI' }, { id: 'creative', label: 'Your creative' }]
 const input = 'mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-mw-blue-500 focus:outline-none'
+const select = 'mw-tap h-12 w-full rounded-xl border border-gray-300 bg-white px-3 text-base text-gray-900 focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30'
 const chip = (on: boolean) => `mw-tap rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${on ? 'border-[#2563eb] bg-[#2563eb] text-white' : 'border-gray-300 bg-white text-gray-700 hover:border-[#2563eb]'}`
 const num = (n: number | null) => n == null ? null : n.toLocaleString('en-US')
 const MAX_SHOWN = 2
@@ -96,6 +98,11 @@ export function ProposalEditor({ view, candidates, insights = {}, demo = false, 
   const older = [...doc.versions].filter(v => v.n !== version.n).sort((a, b) => b.n - a.n)
   const filtered = city !== 'all' || format !== 'all' || venue !== 'all' || needle !== ''
   const clearFilters = () => { setCity('all'); setFormat('all'); setVenue('all'); setQ('') }
+  const cityCounts = useMemo(() => { const m = new Map<string, number>(); for (const s of candidates) m.set(s.citySlug, (m.get(s.citySlug) ?? 0) + 1); return m }, [candidates])
+  const plannedCities = new Set(cityGroups.map(g => g.slug))
+  const moreCities = (market?.cities ?? []).filter(c => c.available && !plannedCities.has(c.slug))
+  const onRequestCities = (market?.cities ?? []).filter(c => !c.available)
+  const [addCity, setAddCity] = useState('')
   const quick = shortlist.filter(i => byId.has(i.id) && !inPlan.has(i.id))
   const dirty = JSON.stringify(rows) !== JSON.stringify(view.sites.map(s => ({ siteId: s.id, reason: s.reason })))
   const demoNote = 'This is the sample proposal: nothing is saved here. On a real proposal this works as described.'
@@ -247,55 +254,69 @@ export function ProposalEditor({ view, candidates, insights = {}, demo = false, 
       {/* Add sites */}
       <section id="edit-sites" role="tabpanel" aria-labelledby="edittab-sites" className={`bg-white mw-section ${tab === 'sites' ? '' : 'hidden'}`}>
         <div className="mw-container">
-          <SgSectionHeading title="Add sites" intro="Filter the market on the left; add a site and it joins the plan. Publish from the bar below when you are done." />
+          <SgSectionHeading title="Add sites" intro="Filter the sites; add one and it joins the plan. Publish from the bar below when you are done." />
           <div className="grid gap-8 lg:grid-cols-12">
             <aside className="lg:col-span-3">
-              <div className="rounded-2xl border border-gray-200 bg-white lg:sticky lg:top-6">
-                {(() => { const planned = new Set(cityGroups.map(g => g.slug)); const more = (market?.cities ?? []).filter(c => c.available && !planned.has(c.slug)); const onRequest = (market?.cities ?? []).filter(c => !c.available); return (more.length > 0 || onRequest.length > 0) && (
-                  <div className="border-b border-gray-200 bg-mw-blue-50/40 p-5">
-                    <p className="text-xs font-bold uppercase tracking-wider text-mw-blue-600">Run this brief in another city</p>
-                    <p className="mt-1 text-xs text-gray-600">Picked with the same brief and added as its own group with its own sites and figures.</p>
-                    <div className="mt-3 flex flex-col gap-2">
-                      {more.map(c => <button key={c.slug} type="button" disabled={busy !== null} onClick={() => planCity(c.slug)} className="mw-tap inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#2563eb] px-3 py-2 text-sm font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-60"><Plus className="h-4 w-4" aria-hidden="true" />{busy === `plan-${c.slug}` ? 'Planning…' : `Plan ${c.name}`}</button>)}
-                      {onRequest.map(c => <button key={c.slug} type="button" disabled={requested.includes(c.slug) || busy === `city-${c.slug}`} onClick={() => requestCity(c.slug)} className="mw-tap inline-flex w-full items-center justify-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-[#2563eb] disabled:opacity-60">{requested.includes(c.slug) ? `${c.name} · requested` : `Request ${c.name}`}</button>)}
-                    </div>
-                    {requested.length > 0 && <p className="mt-3 text-xs text-gray-600">A planner builds requested cities by hand; they appear as their own group and they show on the plan as “requested”.</p>}
-                  </div>
-                ) })()}
-                <div className="p-5">
+              {/* Dropdowns, not one button or radio per city (Rif, 18 Dec 2026: "buttons for every single city ... not a good way of making use of space"). */}
+              <div className="space-y-4 lg:sticky lg:top-6">
+                <div className="rounded-2xl border border-gray-200 bg-white p-5">
                   <div className="flex items-center justify-between">
                     <h3 className="font-bold text-gray-900">Filter by</h3>
-                    {filtered && <button type="button" onClick={clearFilters} className="mw-tap !min-h-0 text-xs font-semibold text-[#2563eb] hover:underline">Clear all</button>}
+                    {filtered && <button type="button" onClick={clearFilters} className="mw-tap !min-h-0 text-sm font-semibold text-[#2563eb] hover:underline">Clear all</button>}
                   </div>
-                  <label className="mt-4 block"><span className="text-xs font-semibold text-gray-500">Search</span>
-                    <span className="relative mt-1 block"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden="true" />
-                      <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Site, area or address" className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm text-gray-900 focus:border-mw-blue-500 focus:outline-none" /></span>
-                  </label>
-                  <fieldset className="mt-5 border-t border-gray-200 pt-4"><legend className="sr-only">City</legend>
-                    <p className="text-xs font-semibold text-gray-500">{market?.countryName ?? 'Country'}</p>
-                    <div className="mt-2 flex flex-col gap-1.5">
-                      {[{ slug: 'all', name: 'All cities' }, ...(market?.cities ?? []).filter(c => c.available)].map(c => (
-                        <label key={c.slug} className="flex cursor-pointer items-center gap-2 text-sm text-gray-700"><input type="radio" name="edit-city" value={c.slug} checked={city === c.slug} onChange={() => setCity(c.slug)} className="peer sr-only" /><span aria-hidden="true" className="h-4 w-4 flex-shrink-0 rounded-full border-2 border-gray-300 bg-white peer-checked:border-[5px] peer-checked:border-[#2563eb] peer-focus-visible:ring-2 peer-focus-visible:ring-mw-blue-200" />{c.name}</label>
-                      ))}
-                    </div>
-                  </fieldset>
-                  <fieldset className="mt-5 border-t border-gray-200 pt-4"><legend className="text-xs font-semibold text-gray-500">Format</legend>
-                    <div className="mt-2 flex flex-col gap-1.5">
-                      {['all', ...formats].map(f => (
-                        <label key={f} className="flex cursor-pointer items-center gap-2 text-sm text-gray-700"><input type="radio" name="edit-format" value={f} checked={format === f} onChange={() => setFormat(f)} className="peer sr-only" /><span aria-hidden="true" className="h-4 w-4 flex-shrink-0 rounded-full border-2 border-gray-300 bg-white peer-checked:border-[5px] peer-checked:border-[#2563eb] peer-focus-visible:ring-2 peer-focus-visible:ring-mw-blue-200" />{f === 'all' ? 'All formats' : f}</label>
-                      ))}
-                    </div>
-                  </fieldset>
-                  {venues.length > 1 && (
-                    <fieldset className="mt-5 border-t border-gray-200 pt-4"><legend className="text-xs font-semibold text-gray-500">Venue type</legend>
-                      <div className="mt-2 flex flex-col gap-1.5">
-                        {['all', ...venues].map(v => (
-                          <label key={v} className="flex cursor-pointer items-center gap-2 text-sm text-gray-700"><input type="radio" name="edit-venue" value={v} checked={venue === v} onChange={() => setVenue(v)} className="peer sr-only" /><span aria-hidden="true" className="h-4 w-4 flex-shrink-0 rounded-full border-2 border-gray-300 bg-white peer-checked:border-[5px] peer-checked:border-[#2563eb] peer-focus-visible:ring-2 peer-focus-visible:ring-mw-blue-200" />{v === 'all' ? 'All venues' : v}</label>
-                        ))}
-                      </div>
-                    </fieldset>
-                  )}
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                    <label className="block sm:col-span-2 lg:col-span-1"><span className="text-sm font-semibold text-gray-700">Search</span>
+                      <span className="relative mt-1 block"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden="true" />
+                        <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Site, area or address" className={`${select} pl-9`} /></span>
+                    </label>
+                    <label className="block"><span className="text-sm font-semibold text-gray-700">City</span>
+                      <select value={city} onChange={e => setCity(e.target.value)} className={`${select} mt-1`}>
+                        <option value="all">All of {market?.countryName ?? 'the country'} ({num(candidates.length)})</option>
+                        {(market?.cities ?? []).filter(c => c.available && cityCounts.get(c.slug)).map(c => <option key={c.slug} value={c.slug}>{c.name} ({num(cityCounts.get(c.slug) ?? 0)})</option>)}
+                      </select>
+                    </label>
+                    <label className="block"><span className="text-sm font-semibold text-gray-700">Format</span>
+                      <select value={format} onChange={e => setFormat(e.target.value)} className={`${select} mt-1`}>
+                        <option value="all">All formats</option>
+                        {formats.map(f => <option key={f} value={f}>{f}</option>)}
+                      </select>
+                    </label>
+                    {venues.length > 1 && (
+                      <label className="block"><span className="text-sm font-semibold text-gray-700">Venue type</span>
+                        <select value={venue} onChange={e => setVenue(e.target.value)} className={`${select} mt-1`}>
+                          <option value="all">All venues</option>
+                          {venues.map(v => <option key={v} value={v}>{v}</option>)}
+                        </select>
+                      </label>
+                    )}
+                  </div>
                 </div>
+                {(moreCities.length > 0 || onRequestCities.length > 0) && (
+                  <div className="rounded-2xl border border-gray-200 bg-mw-blue-50/40 p-5">
+                    <h3 className="font-bold text-gray-900">Add another city</h3>
+                    <p className="mt-1 text-sm text-gray-600">The same brief picks sites there; they join the plan as their own group.</p>
+                    <label className="mt-4 block"><span className="sr-only">City to add</span>
+                      <select value={addCity} onChange={e => setAddCity(e.target.value)} className={select}>
+                        <option value="">Choose a city</option>
+                        {moreCities.length > 0 && <optgroup label="Sites on the website">{moreCities.map(c => <option key={c.slug} value={c.slug}>{c.name} ({num(cityCounts.get(c.slug) ?? 0)})</option>)}</optgroup>}
+                        {onRequestCities.length > 0 && <optgroup label="On request (a planner builds it)">{onRequestCities.map(c => <option key={c.slug} value={c.slug}>{c.name}{requested.includes(c.slug) ? ' · requested' : ''}</option>)}</optgroup>}
+                      </select>
+                    </label>
+                    {(() => {
+                      const pick = (market?.cities ?? []).find(c => c.slug === addCity)
+                      const isRequest = !!pick && !pick.available
+                      const done = isRequest && requested.includes(addCity)
+                      return (
+                        <button type="button" disabled={!pick || done || busy !== null}
+                          onClick={() => { if (!pick) return; if (isRequest) requestCity(pick.slug); else planCity(pick.slug) }}
+                          className={`mw-tap mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold disabled:opacity-50 ${isRequest ? 'border-2 border-[#2563eb] bg-white text-[#2563eb] hover:bg-mw-blue-50' : 'bg-[#2563eb] text-white hover:bg-[#1d4ed8]'}`}>
+                          {!pick ? 'Plan a city' : busy === `plan-${pick.slug}` ? 'Planning…' : busy === `city-${pick.slug}` ? 'Sending…' : done ? `${pick.name} requested` : isRequest ? `Request ${pick.name}` : <><Plus className="h-4 w-4" aria-hidden="true" />Plan {pick.name}</>}
+                        </button>
+                      )
+                    })()}
+                    {requested.length > 0 && <p className="mt-3 text-sm text-gray-600">Requested: {requested.map(slug => cityNameOf(doc.brief.countrySlug, slug)).join(', ')}. A planner builds these by hand; they show on the plan as “requested”.</p>}
+                  </div>
+                )}
               </div>
             </aside>
             <div className="lg:col-span-9">
@@ -352,15 +373,11 @@ export function ProposalEditor({ view, candidates, insights = {}, demo = false, 
             <label className="block"><span className="text-sm font-semibold text-gray-700">Number of sites</span>
               <input type="number" min={2} max={12} value={count} onChange={e => setCount(Number(e.target.value))} className={input} />
             </label>
-            <div className="sm:col-span-2 lg:col-span-3">
+            <div className="sm:col-span-2 lg:col-span-3 lg:max-w-md">
               <span className="text-sm font-semibold text-gray-700">Cities</span>
-              <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" aria-pressed={countryWide} onClick={() => setCountryWide(w => !w)} className={chip(countryWide)}>Whole of {market?.countryName ?? 'the country'}</button>
-                {(market?.cities ?? []).map(c => (
-                  <button key={c.slug} type="button" disabled={countryWide} aria-pressed={briefCities.includes(c.slug)} onClick={() => setBriefCities(cs => cs.includes(c.slug) ? (cs.length > 1 ? cs.filter(x => x !== c.slug) : cs) : [...cs, c.slug])} className={`${chip(briefCities.includes(c.slug) || countryWide)} disabled:opacity-60`}>
-                    {c.name}{!c.available && <span className="ml-1 font-normal text-gray-400">· on request</span>}
-                  </button>
-                ))}
+              <div className="mt-1">
+                <CityPicker countryName={market?.countryName ?? 'the country'} cities={market?.cities ?? []} chosen={briefCities} countryWide={countryWide}
+                  onToggleCity={slug => setBriefCities(cs => cs.includes(slug) ? (cs.length > 1 ? cs.filter(x => x !== slug) : cs) : [...cs, slug])} onCountryWide={setCountryWide} />
               </div>
             </div>
           </div>
