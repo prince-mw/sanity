@@ -8,9 +8,10 @@ import { ensureMarkets } from '@/lib/proposal/marketsData'
 import { MARKETS } from '@/lib/proposal/markets'
 import type { PublicSite } from '@/lib/inventory/types'
 import { SgSectionHeading } from '@/components/SingaporeShared'
+import PlaceFilter from './PlaceFilter'
 
 // "Pick a billboard, see your ad on it": every site with a photo takes the
-// mock-up; browsed by country, city and area in a sidebar, 12 at a time. The entry point the
+// mock-up; browsed with country, city and area dropdowns, 12 at a time. The entry point the
 // promos send people to (Rif, 11 Nov 2026).
 export const revalidate = 300
 
@@ -25,7 +26,7 @@ type Group = { countryName: string; countrySlug: string; total: number; cities: 
 
 const PER_PAGE = 12
 
-/** Every site with a photo, by country and city, with each city's areas (Rif, 17 Dec 2026: a sidebar, not one long page). */
+/** Every site with a photo, by country and city, with each city's areas (Rif, 17 Dec 2026: filter by place, not one long page; dropdowns, not a sidebar). */
 async function sitesWithFaces(): Promise<Group[]> {
   await ensureMarkets()
   const out: Group[] = []
@@ -61,32 +62,13 @@ export default async function MockupIndexPage({ searchParams }: { searchParams: 
   const shown = pool.slice((page - 1) * PER_PAGE, page * PER_PAGE)
   const place = area ? `${area.name}, ${city!.name}` : city ? city.name : country?.countryName ?? ''
   const scope: Query = { country: country?.countrySlug, city: city?.slug, area: area?.slug }
-  const link = (active: boolean, depth: 0 | 1 | 2) => `mw-tap flex min-h-[40px] items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-left ${depth === 1 ? 'ml-3 text-sm' : depth === 2 ? 'ml-6 text-sm' : 'font-semibold'} ${active ? 'bg-blue-50 font-semibold text-[#2563eb]' : 'text-gray-700 hover:bg-gray-50'}`
-  const count = (n: number) => <span className="flex-shrink-0 text-xs font-normal text-gray-500">{n.toLocaleString('en-US')}</span>
-  const sidebar = (
-    <nav aria-label="Filter sites by place">
-      <ul className="space-y-0.5">
-        {groups.map(g => (
-          <li key={g.countrySlug}>
-            <Link href={href({ country: g.countrySlug })} aria-current={g === country && !city ? 'page' : undefined} className={link(g === country && !city, 0)}>{g.countryName}{count(g.total)}</Link>
-            {g === country && (
-              <ul className="mt-0.5 space-y-0.5">
-                {g.cities.map(c => (
-                  <li key={c.slug}>
-                    <Link href={href({ country: g.countrySlug, city: c.slug })} aria-current={c === city && !area ? 'page' : undefined} className={link(c === city && !area, 1)}>{c.name}{count(c.total)}</Link>
-                    {c === city && c.areas.length > 1 && (
-                      <ul className="mt-0.5 space-y-0.5">
-                        {c.areas.map(a => <li key={a.slug}><Link href={href({ country: g.countrySlug, city: c.slug, area: a.slug })} aria-current={a === area ? 'page' : undefined} className={link(a === area, 2)}>{a.name}{count(a.total)}</Link></li>)}
-                      </ul>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))}
-      </ul>
-    </nav>
+  const filter = (
+    <PlaceFilter
+      countries={groups.map(g => ({ slug: g.countrySlug, name: g.countryName, total: g.total }))}
+      cities={(country?.cities ?? []).map(c => ({ slug: c.slug, name: c.name, total: c.total }))}
+      areas={(city?.areas ?? []).map(a => ({ slug: a.slug, name: a.name, total: a.total }))}
+      country={country?.countrySlug} city={city?.slug} area={area?.slug}
+    />
   )
   return (
     <div className="bg-white">
@@ -105,19 +87,14 @@ export default async function MockupIndexPage({ searchParams }: { searchParams: 
         <div className="mw-container">
           <SgSectionHeading title={total ? `${total.toLocaleString('en-US')} ${total === 1 ? 'site' : 'sites'} ready for your ad` : 'Sites are being prepared'} intro="Choose a country, city and area, then pick a site: your ad appears on that site’s own photo." />
           {total > 0 && (
-            <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
-              {/* Phones: the places fold away above the sites; larger screens: a sticky sidebar */}
-              <details className="rounded-xl border border-gray-200 lg:hidden">
-                <summary className="mw-tap flex min-h-[48px] cursor-pointer items-center justify-between px-4 font-semibold text-gray-900">Filter by place <span className="text-sm font-normal text-gray-500">{place}</span></summary>
-                <div className="border-t border-gray-200 p-2">{sidebar}</div>
-              </details>
-              <aside className="hidden lg:block"><div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-1">{sidebar}</div></aside>
+            <div className="space-y-6">
+              {filter}
               <div>
                 <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-gray-200 pb-2">
                   <h3 className="text-xl font-bold text-gray-900">{pool.length.toLocaleString('en-US')} {pool.length === 1 ? 'site' : 'sites'} in {place}</h3>
                   {city && <Link href={`/locations/${country!.countrySlug}/${city.slug}${area ? `/${area.slug}` : ''}`} className="mw-tap text-sm font-semibold text-[#2563eb] hover:underline">See {area ? area.name : city.name} on the map →</Link>}
                 </div>
-                <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   {shown.map(s => (
                     <li key={s.id}>
                       <Link href={`/locations/${s.countrySlug}/${s.citySlug}/${s.slug}#see-your-ad`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-all hover:-translate-y-1 hover:border-mw-blue-200 hover:shadow-precision-lg">
