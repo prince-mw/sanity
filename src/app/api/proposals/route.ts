@@ -85,7 +85,16 @@ export async function POST(req: NextRequest) {
   const pick = { source: plan.source, summary: plan.summary, sites: plan.sites }
 
   const creator = { name: grant.name, email: grant.email, company: grant.company, country: grant.country }
-  const { doc, editToken } = await createProposal({ creator, leadId: grant.leadId, brief, version: pick })
+  // A failed save says why in a short code (no secrets): Sanity's status, e.g. 401/403 when the server's
+  // token cannot write (18 Dec 2026: staging returned a bare 500 and no proposal had ever been saved).
+  let saved: Awaited<ReturnType<typeof createProposal>>
+  try { saved = await createProposal({ creator, leadId: grant.leadId, brief, version: pick }) } catch (e) {
+    const err = e as { statusCode?: number; message?: string }
+    const code = `save-${err.statusCode ?? (process.env.SANITY_API_TOKEN ? 'error' : 'no-token')}`
+    console.error('[proposals] save failed', code, String(err.message ?? e).slice(0, 300))
+    return NextResponse.json({ error: 'We could not save your proposal. Please try again, or email us and a planner will build it.', code }, { status: 503 })
+  }
+  const { doc, editToken } = saved
   made.set(grant.email, [...hist, now])
   const url = `${siteOrigin(req)}/proposals/${doc.shareId}`
   // Cities asked for without inventory yet are recorded as requests for the team.
