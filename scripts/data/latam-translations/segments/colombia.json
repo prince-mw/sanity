@@ -1,0 +1,380 @@
+[
+ {
+  "id": "s1",
+  "kind": "text",
+  "where": "country",
+  "en": "Colombia"
+ },
+ {
+  "id": "s2",
+  "kind": "text",
+  "where": "ctaButtonText",
+  "en": "Plan Your Colombia Campaign"
+ },
+ {
+  "id": "s3",
+  "kind": "text",
+  "where": "description",
+  "en": "Plan one DOOH campaign across Bogotá, Medellín, Cali and Barranquilla, with connected planning, activation and reporting."
+ },
+ {
+  "id": "s4",
+  "kind": "text",
+  "where": "faqs[0].answer",
+  "en": "Start by defining your target audience and the cities you want to reach. Moving Walls helps assess location and audience insights before coordinating activation through participating local media owners."
+ },
+ {
+  "id": "s5",
+  "kind": "text",
+  "where": "faqs[0].question",
+  "en": "How do I plan a DOOH campaign across multiple Colombian cities?"
+ },
+ {
+  "id": "s6",
+  "kind": "text",
+  "where": "faqs[1].answer",
+  "en": "Campaigns can be planned around urban commuters, shoppers, business professionals, students, young adults and event or travel audiences, depending on the selected locations and available inventory."
+ },
+ {
+  "id": "s7",
+  "kind": "text",
+  "where": "faqs[1].question",
+  "en": "What types of audiences can I reach through DOOH in Colombia?"
+ },
+ {
+  "id": "s8",
+  "kind": "text",
+  "where": "faqs[2].answer",
+  "en": "Programmatic activation is possible where digital screens are connected to supported platforms and partner integrations. Direct buying options can also be explored."
+ },
+ {
+  "id": "s9",
+  "kind": "text",
+  "where": "faqs[2].question",
+  "en": "Can I buy digital out-of-home advertising programmatically in Colombia?"
+ },
+ {
+  "id": "s10",
+  "kind": "text",
+  "where": "faqs[3].answer",
+  "en": "Campaign reporting can include delivery and available audience information. Measurement requirements should be agreed during planning, based on the data available from participating partners."
+ },
+ {
+  "id": "s11",
+  "kind": "text",
+  "where": "faqs[3].question",
+  "en": "How can I measure my campaign performance?"
+ },
+ {
+  "id": "s12",
+  "kind": "text",
+  "where": "faqs[4].answer",
+  "en": "Yes. Colombia can be considered alongside markets such as Peru, Chile and Argentina within a wider regional campaign plan, subject to partner coverage and inventory availability."
+ },
+ {
+  "id": "s13",
+  "kind": "text",
+  "where": "faqs[4].question",
+  "en": "Can I combine Colombia with other Latin American markets?"
+ },
+ {
+  "id": "s14",
+  "kind": "text",
+  "where": "fullDescription",
+  "en": "Digital Out-of-Home Advertising in Colombia, planned around audiences and locations. Colombia’s cities have different commercial centres, commuter patterns and consumer environments. Reaching the right audience requires more than selecting digital screens in multiple locations. Moving Walls helps brands and agencies bring city-level planning, media activation and campaign reporting together through one connected platform, making it easier to coordinate DOOH campaigns across Colombia."
+ },
+ {
+  "id": "s15",
+  "kind": "text",
+  "where": "heroImage.alt",
+  "en": "Bogotá high-rise towers and street lights at night"
+ },
+ {
+  "id": "s16",
+  "kind": "text",
+  "where": "heroTitle",
+  "en": "One DOOH Strategy. Four Colombian Cities. A Wider Audience."
+ },
+ {
+  "id": "s17",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "Take Your Campaign Across Colombia’s Major Cities"
+ },
+ {
+  "id": "s18",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "A campaign targeting Bogotá may have different location priorities from one targeting Medellín, Cali or Barranquilla. Moving Walls helps you consider each city’s audience and environment within a coordinated campaign plan."
+ },
+ {
+  "id": "s19",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Bogotá"
+ },
+ {
+  "id": "s20",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Colombia’s capital offers business corridors such as Calle 100 and Chicó, alongside the Zona T and Andino retail area. These locations provide relevant planning contexts for financial services, B2B campaigns and national brand launches."
+ },
+ {
+  "id": "s21",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Medellín"
+ },
+ {
+  "id": "s22",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "El Poblado, Laureles, Metro-linked commuter journeys and innovation districts offer different audience environments. These areas can be considered for technology, lifestyle, entertainment and regional retail campaigns."
+ },
+ {
+  "id": "s23",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Cali"
+ },
+ {
+  "id": "s24",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Commercial areas in the south, shopping centres and daily commuter routes provide planning opportunities for FMCG, retail promotions and telecommunications brands."
+ },
+ {
+  "id": "s25",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Barranquilla"
+ },
+ {
+  "id": "s26",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Coastal retail, leisure areas and port-linked business environments create opportunities for seasonal and event-led campaigns, including periods around Carnaval."
+ },
+ {
+  "id": "s27",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Specific screens, formats and locations are confirmed with participating media partners based on campaign requirements and availability."
+ },
+ {
+  "id": "s28",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "Plan Around the People You Want to Reach"
+ },
+ {
+  "id": "s29",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "The effectiveness of a location depends on the audience you want to connect with. Moving Walls helps bring audience intelligence into the planning process."
+ },
+ {
+  "id": "s30",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Urban Commuters"
+ },
+ {
+  "id": "s31",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Consider weekday journeys between residential neighbourhoods and business districts, with campaign scheduling planned around relevant dayparts."
+ },
+ {
+  "id": "s32",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Shoppers"
+ },
+ {
+  "id": "s33",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Explore shopping centres and commercial streets for product launches, retail promotions and consumer campaigns."
+ },
+ {
+  "id": "s34",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Business Professionals"
+ },
+ {
+  "id": "s35",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Consider corporate corridors and business districts when targeting decision-makers, financial services audiences and premium consumers."
+ },
+ {
+  "id": "s36",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Students and Young Adults"
+ },
+ {
+  "id": "s37",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "University areas and entertainment districts can be relevant planning contexts for fashion, telecom, technology and entertainment brands."
+ },
+ {
+  "id": "s38",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Event and Travel Audiences"
+ },
+ {
+  "id": "s39",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Explore campaign opportunities around conferences, sports and festival periods, subject to venue access and available inventory."
+ },
+ {
+  "id": "s40",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "From Multiple Local Buys to One Connected Campaign"
+ },
+ {
+  "id": "s41",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Planning across several Colombian cities can involve different media owners, campaign schedules and reporting requirements. Moving Walls helps coordinate these activities through a connected workflow."
+ },
+ {
+  "id": "s42",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "MW Planner"
+ },
+ {
+  "id": "s43",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "<a href=\"/mw-planner\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Planner</a> helps compare locations, audience insights and dayparts to inform campaign planning."
+ },
+ {
+  "id": "s44",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "MW Activate"
+ },
+ {
+  "id": "s45",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "<a href=\"/mw-activate\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Activate</a> supports direct and programmatic DOOH activation through connected Colombian media partners."
+ },
+ {
+  "id": "s46",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "MW Measure"
+ },
+ {
+  "id": "s47",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "<a href=\"/mw-measure\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Measure</a> brings campaign delivery and available audience signals into one reporting view across selected cities."
+ },
+ {
+  "id": "s48",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "MW Studio"
+ },
+ {
+  "id": "s49",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "<a href=\"/mw-studio\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Studio</a> supports creative adaptation by location or campaign moment where inventory and partner specifications allow."
+ },
+ {
+  "id": "s50",
+  "kind": "text",
+  "where": "sections[0].title",
+  "en": "custom html"
+ },
+ {
+  "id": "s51",
+  "kind": "text",
+  "where": "sections[1].heading",
+  "en": "Trusted Globally by Marketers"
+ },
+ {
+  "id": "s52",
+  "kind": "text",
+  "where": "sections[1].logos[3].name",
+  "en": "coca-cola"
+ },
+ {
+  "id": "s53",
+  "kind": "text",
+  "where": "sections[1].logos[8].name",
+  "en": "hbo go"
+ },
+ {
+  "id": "s54",
+  "kind": "text",
+  "where": "sections[1].logos[10].name",
+  "en": "L'Oreal Paris"
+ },
+ {
+  "id": "s55",
+  "kind": "text",
+  "where": "sections[1].logos[11].name",
+  "en": "McDonalds"
+ },
+ {
+  "id": "s56",
+  "kind": "text",
+  "where": "sections[1].logos[12].name",
+  "en": "Netflix"
+ },
+ {
+  "id": "s57",
+  "kind": "text",
+  "where": "sections[2].ctaText",
+  "en": "Talk to the Moving Walls Americas Team"
+ },
+ {
+  "id": "s58",
+  "kind": "text",
+  "where": "sections[2].heading",
+  "en": "Build Your Next Colombia DOOH Campaign"
+ },
+ {
+  "id": "s59",
+  "kind": "text",
+  "where": "sections[2].secondaryCtaText",
+  "en": "Explore Our Platform"
+ },
+ {
+  "id": "s60",
+  "kind": "text",
+  "where": "sections[2].subheading",
+  "en": "Whether your objective is to reach audiences across Bogotá, expand into Medellín and Cali, or include Barranquilla in a wider campaign, Moving Walls can help bring the planning and activation requirements together. Share your target cities, audience, campaign dates and objectives. Our team can help explore available media opportunities and the right activation approach."
+ },
+ {
+  "id": "s61",
+  "kind": "text",
+  "where": "seo.metaDescription",
+  "en": "Plan one DOOH campaign across Bogotá, Medellín, Cali and Barranquilla, with audience-led planning, programmatic buying and one reporting view."
+ },
+ {
+  "id": "s62",
+  "kind": "text",
+  "where": "seo.metaTitle",
+  "en": "DOOH & Billboard Advertising in Colombia | Bogotá & Medellín"
+ },
+ {
+  "id": "s63",
+  "kind": "text",
+  "where": "seo.ogImage.alt",
+  "en": "Bogotá high-rise towers and street lights at night"
+ }
+]

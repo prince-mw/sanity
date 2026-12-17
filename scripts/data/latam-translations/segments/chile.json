@@ -1,0 +1,392 @@
+[
+ {
+  "id": "s1",
+  "kind": "text",
+  "where": "country",
+  "en": "Chile"
+ },
+ {
+  "id": "s2",
+  "kind": "text",
+  "where": "ctaButtonText",
+  "en": "Plan Your Chile Campaign"
+ },
+ {
+  "id": "s3",
+  "kind": "text",
+  "where": "description",
+  "en": "Plan DOOH across Santiago’s comunas, from Las Condes and Providencia to Maipú, and measure what the campaign delivered."
+ },
+ {
+  "id": "s4",
+  "kind": "text",
+  "where": "faqs[0].answer",
+  "en": "Digital out-of-home advertising uses digital screens in public environments to display advertising. Campaigns can be planned around locations, audiences and available scheduling options."
+ },
+ {
+  "id": "s5",
+  "kind": "text",
+  "where": "faqs[0].question",
+  "en": "What is digital out-of-home advertising in Chile?"
+ },
+ {
+  "id": "s6",
+  "kind": "text",
+  "where": "faqs[1].answer",
+  "en": "Yes. Campaign planning can prioritise areas such as Las Condes, Providencia, Santiago Centro or Maipú, depending on your audience and available screen inventory."
+ },
+ {
+  "id": "s7",
+  "kind": "text",
+  "where": "faqs[1].question",
+  "en": "Can I target specific comunas in Santiago?"
+ },
+ {
+  "id": "s8",
+  "kind": "text",
+  "where": "faqs[2].answer",
+  "en": "Campaign delivery and available audience information can be reported through partner and platform data. Brand lift or visit studies may also be evaluated where suitable data and research conditions are available."
+ },
+ {
+  "id": "s9",
+  "kind": "text",
+  "where": "faqs[2].question",
+  "en": "How can I measure a DOOH campaign in Chile?"
+ },
+ {
+  "id": "s10",
+  "kind": "text",
+  "where": "faqs[3].answer",
+  "en": "Programmatic activation is possible where digital inventory is connected to supported platforms and integrations. Direct buying options can also be explored through participating media owners."
+ },
+ {
+  "id": "s11",
+  "kind": "text",
+  "where": "faqs[3].question",
+  "en": "Can I run programmatic DOOH campaigns in Chile?"
+ },
+ {
+  "id": "s12",
+  "kind": "text",
+  "where": "faqs[4].answer",
+  "en": "Yes. Chile can be considered alongside markets such as Argentina, Peru and Colombia. Campaign scope and reporting arrangements depend on available inventory and partner coverage in each market."
+ },
+ {
+  "id": "s13",
+  "kind": "text",
+  "where": "faqs[4].question",
+  "en": "Can I include other Latin American markets in the same campaign plan?"
+ },
+ {
+  "id": "s14",
+  "kind": "text",
+  "where": "fullDescription",
+  "en": "A successful DOOH campaign is not just about choosing screens. It starts with understanding where your audience spends time, selecting relevant locations and deciding what you want to measure. Moving Walls brings these elements together to help brands and agencies plan, activate and measure campaigns across Chile."
+ },
+ {
+  "id": "s15",
+  "kind": "text",
+  "where": "heroImage.alt",
+  "en": "Santiago skyline with Gran Torre Costanera and the snow-capped Andes at dusk"
+ },
+ {
+  "id": "s16",
+  "kind": "text",
+  "where": "heroTitle",
+  "en": "Chile DOOH: Plan by Audience. Measure by Impact."
+ },
+ {
+  "id": "s17",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "Reach the Right Audiences Across Santiago"
+ },
+ {
+  "id": "s18",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "The right location depends on who you want to reach. Santiago’s comunas offer different audience and planning contexts, making location selection an important part of campaign strategy."
+ },
+ {
+  "id": "s19",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Las Condes and Vitacura"
+ },
+ {
+  "id": "s20",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Corporate offices, premium retail and business audiences make these areas relevant planning contexts for financial services, luxury brands, automotive and B2B campaigns."
+ },
+ {
+  "id": "s21",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Providencia"
+ },
+ {
+  "id": "s22",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "A mix of offices, dining and commuter activity creates opportunities for lifestyle, technology and telecommunications campaigns."
+ },
+ {
+  "id": "s23",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Santiago Centro"
+ },
+ {
+  "id": "s24",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Government offices, universities and high-footfall areas offer planning contexts for education, public information and broader-reach campaigns."
+ },
+ {
+  "id": "s25",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Ñuñoa and La Reina"
+ },
+ {
+  "id": "s26",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Residential communities and young professionals make these areas relevant for entertainment, fitness and delivery-focused brands."
+ },
+ {
+  "id": "s27",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Maipú, Puente Alto and La Florida"
+ },
+ {
+  "id": "s28",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Large residential populations and regional shopping centres provide potential opportunities for retail, FMCG and telecommunications campaigns."
+ },
+ {
+  "id": "s29",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Beyond Santiago, campaigns can also explore Valparaíso–Viña del Mar, Concepción and Antofagasta, depending on the target audience and available partner inventory."
+ },
+ {
+  "id": "s30",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "What Can You Measure Beyond Campaign Delivery?"
+ },
+ {
+  "id": "s31",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Understanding campaign delivery is only one part of measurement. The right approach depends on the objective, available data and the questions your business needs answered."
+ },
+ {
+  "id": "s32",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Campaign Delivery"
+ },
+ {
+  "id": "s33",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Understand whether your campaign ran as planned through delivery and proof-of-play information supplied by media partners."
+ },
+ {
+  "id": "s34",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Audience and Location Insights"
+ },
+ {
+  "id": "s35",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Use <a href=\"/mw-planner\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Planner</a> to assess audience and location intelligence when evaluating suitable screens and environments."
+ },
+ {
+  "id": "s36",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Brand Perception"
+ },
+ {
+  "id": "s37",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Where a suitable research design and data are available, <a href=\"/mw-science\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Science</a> can support brand lift studies to evaluate changes in brand perception."
+ },
+ {
+  "id": "s38",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Visits and Attribution"
+ },
+ {
+  "id": "s39",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Explore visit or attribution studies where relevant data partnerships and measurement conditions support them."
+ },
+ {
+  "id": "s40",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Measurement options are confirmed against the campaign brief, inventory and participating data partners."
+ },
+ {
+  "id": "s41",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "One Connected Workflow from Planning to Reporting"
+ },
+ {
+  "id": "s42",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Moving Walls is a global OOH advertising technology company connecting planning, activation and measurement for brands, agencies and media owners."
+ },
+ {
+  "id": "s43",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "MW Planner"
+ },
+ {
+  "id": "s44",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "<a href=\"/mw-planner\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Planner</a> helps evaluate audience and location insights to inform campaign planning."
+ },
+ {
+  "id": "s45",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "MW Activate"
+ },
+ {
+  "id": "s46",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "<a href=\"/mw-activate\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Activate</a> supports direct and programmatic campaign activation through connected media owners and partners."
+ },
+ {
+  "id": "s47",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "MW Measure"
+ },
+ {
+  "id": "s48",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "<a href=\"/mw-measure\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Measure</a> brings campaign delivery and available audience signals into a reporting view."
+ },
+ {
+  "id": "s49",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "MW Science"
+ },
+ {
+  "id": "s50",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "<a href=\"/mw-science\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Science</a> supports deeper measurement approaches, including brand lift and visit studies where suitable data is available."
+ },
+ {
+  "id": "s51",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Together, these capabilities help bring the key stages of a DOOH campaign into a connected workflow."
+ },
+ {
+  "id": "s52",
+  "kind": "text",
+  "where": "sections[0].title",
+  "en": "custom html"
+ },
+ {
+  "id": "s53",
+  "kind": "text",
+  "where": "sections[1].heading",
+  "en": "Trusted Globally by Marketers"
+ },
+ {
+  "id": "s54",
+  "kind": "text",
+  "where": "sections[1].logos[3].name",
+  "en": "coca-cola"
+ },
+ {
+  "id": "s55",
+  "kind": "text",
+  "where": "sections[1].logos[8].name",
+  "en": "hbo go"
+ },
+ {
+  "id": "s56",
+  "kind": "text",
+  "where": "sections[1].logos[10].name",
+  "en": "L'Oreal Paris"
+ },
+ {
+  "id": "s57",
+  "kind": "text",
+  "where": "sections[1].logos[11].name",
+  "en": "McDonalds"
+ },
+ {
+  "id": "s58",
+  "kind": "text",
+  "where": "sections[1].logos[12].name",
+  "en": "Netflix"
+ },
+ {
+  "id": "s59",
+  "kind": "text",
+  "where": "sections[2].ctaText",
+  "en": "Plan a Measurable Chile Campaign"
+ },
+ {
+  "id": "s60",
+  "kind": "text",
+  "where": "sections[2].heading",
+  "en": "Make Your Next Chile Campaign More Measurable"
+ },
+ {
+  "id": "s61",
+  "kind": "text",
+  "where": "sections[2].secondaryCtaText",
+  "en": "Explore Our Platform"
+ },
+ {
+  "id": "s62",
+  "kind": "text",
+  "where": "sections[2].subheading",
+  "en": "Start with your audience, target comunas and campaign objectives. Moving Walls can help you explore relevant media opportunities and establish a measurement approach aligned with the results you need to understand."
+ },
+ {
+  "id": "s63",
+  "kind": "text",
+  "where": "seo.metaDescription",
+  "en": "Plan DOOH across Santiago’s comunas, from Las Condes and Providencia to Maipú, and measure campaign delivery, brand lift and visits."
+ },
+ {
+  "id": "s64",
+  "kind": "text",
+  "where": "seo.metaTitle",
+  "en": "DOOH & Billboard Advertising in Chile | Santiago Screens"
+ },
+ {
+  "id": "s65",
+  "kind": "text",
+  "where": "seo.ogImage.alt",
+  "en": "Santiago skyline with Gran Torre Costanera and the snow-capped Andes at dusk"
+ }
+]

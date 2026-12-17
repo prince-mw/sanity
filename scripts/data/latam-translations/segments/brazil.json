@@ -1,0 +1,410 @@
+[
+ {
+  "id": "s1",
+  "kind": "text",
+  "where": "country",
+  "en": "Brazil"
+ },
+ {
+  "id": "s2",
+  "kind": "text",
+  "where": "ctaButtonText",
+  "en": "Plan Your Brazil DOOH Campaign"
+ },
+ {
+  "id": "s3",
+  "kind": "text",
+  "where": "description",
+  "en": "Plan DOOH across São Paulo, Rio de Janeiro, Brasília, Belo Horizonte, Curitiba and Porto Alegre through connected media partners."
+ },
+ {
+  "id": "s4",
+  "kind": "text",
+  "where": "faqs[0].answer",
+  "en": "Digital out-of-home advertising uses digital screens in public and commercial environments to display advertising. Creative can be scheduled and adapted according to the campaign and available screen capabilities."
+ },
+ {
+  "id": "s5",
+  "kind": "text",
+  "where": "faqs[0].question",
+  "en": "What is DOOH advertising in Brazil?"
+ },
+ {
+  "id": "s6",
+  "kind": "text",
+  "where": "faqs[1].answer",
+  "en": "Multi-city campaigns can be planned under one brief. The cities, screens and campaign schedules depend on participating media-owner inventory."
+ },
+ {
+  "id": "s7",
+  "kind": "text",
+  "where": "faqs[1].question",
+  "en": "Can I run a DOOH campaign across multiple Brazilian cities?"
+ },
+ {
+  "id": "s8",
+  "kind": "text",
+  "where": "faqs[2].answer",
+  "en": "Programmatic activation is possible where digital inventory and partner integrations support it. Direct buying may also be considered."
+ },
+ {
+  "id": "s9",
+  "kind": "text",
+  "where": "faqs[2].question",
+  "en": "Can I buy programmatic DOOH in Brazil?"
+ },
+ {
+  "id": "s10",
+  "kind": "text",
+  "where": "faqs[3].answer",
+  "en": "Location selection can be included in the campaign brief. Final options depend on available inventory and media-owner requirements."
+ },
+ {
+  "id": "s11",
+  "kind": "text",
+  "where": "faqs[3].question",
+  "en": "Can I select specific locations?"
+ },
+ {
+  "id": "s12",
+  "kind": "text",
+  "where": "faqs[4].answer",
+  "en": "Measurement can include campaign delivery and available audience signals. Additional outcome studies depend on the campaign objective and supporting data."
+ },
+ {
+  "id": "s13",
+  "kind": "text",
+  "where": "faqs[4].question",
+  "en": "How can I measure a DOOH campaign?"
+ },
+ {
+  "id": "s14",
+  "kind": "text",
+  "where": "faqs[5].answer",
+  "en": "Yes. Brazil can be considered as part of a wider regional plan, subject to available partners, inventory and campaign requirements."
+ },
+ {
+  "id": "s15",
+  "kind": "text",
+  "where": "faqs[5].question",
+  "en": "Can Brazil be included in a wider Americas campaign?"
+ },
+ {
+  "id": "s16",
+  "kind": "text",
+  "where": "fullDescription",
+  "en": "Plan and activate DOOH campaigns across Brazil. Brazil’s advertising landscape spans major business centres, retail destinations, commuter corridors and regional markets. Reaching the right audience requires more than selecting individual billboard locations. Moving Walls helps brands and agencies identify relevant DOOH opportunities across Brazil and coordinate campaign activation through connected media partners."
+ },
+ {
+  "id": "s17",
+  "kind": "text",
+  "where": "heroImage.alt",
+  "en": "Octávio Frias de Oliveira bridge and the business district skyline in São Paulo"
+ },
+ {
+  "id": "s18",
+  "kind": "text",
+  "where": "heroTitle",
+  "en": "DOOH Advertising in Brazil"
+ },
+ {
+  "id": "s19",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "Plan Across Brazil’s Major Advertising Markets"
+ },
+ {
+  "id": "s20",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Digital out-of-home opportunities across key cities."
+ },
+ {
+  "id": "s21",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "São Paulo"
+ },
+ {
+  "id": "s22",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Brazil’s major business and commercial centre, with corporate hubs, retail destinations and high-traffic urban routes. Relevant for campaigns targeting professionals, consumers and business audiences."
+ },
+ {
+  "id": "s23",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Rio de Janeiro"
+ },
+ {
+  "id": "s24",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "A prominent tourism and lifestyle market, with advertising opportunities around retail, leisure and visitor destinations. Relevant for travel, hospitality, entertainment and consumer brands."
+ },
+ {
+  "id": "s25",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Brasília"
+ },
+ {
+  "id": "s26",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Brazil’s capital and an important centre for government institutions, corporate offices and professional audiences. Relevant for financial services, corporate communications and B2B campaigns."
+ },
+ {
+  "id": "s27",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Belo Horizonte"
+ },
+ {
+  "id": "s28",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "A major regional commercial market, with retail activity, residential communities and urban commuter routes. Relevant for FMCG, automotive and retail campaigns."
+ },
+ {
+  "id": "s29",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Curitiba"
+ },
+ {
+  "id": "s30",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "A business and technology-oriented urban market with shopping destinations and established commuter networks. Relevant for technology, education, automotive and retail brands."
+ },
+ {
+  "id": "s31",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Porto Alegre"
+ },
+ {
+  "id": "s32",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "An important commercial centre in southern Brazil, with a mix of business, retail and consumer environments. Relevant for regional campaigns and consumer-facing brands."
+ },
+ {
+  "id": "s33",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "Reach Audiences Across Different DOOH Environments"
+ },
+ {
+  "id": "s34",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Campaign planning can consider different real-world audience contexts:"
+ },
+ {
+  "id": "s35",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Commuters"
+ },
+ {
+  "id": "s36",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Roadside environments and major urban routes during weekday travel periods."
+ },
+ {
+  "id": "s37",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Shoppers"
+ },
+ {
+  "id": "s38",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Shopping centres and retail districts for product launches and promotional campaigns."
+ },
+ {
+  "id": "s39",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Professionals"
+ },
+ {
+  "id": "s40",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Business districts and commercial corridors for B2B and financial services."
+ },
+ {
+  "id": "s41",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Tourists and Leisure Audiences"
+ },
+ {
+  "id": "s42",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Destination and hospitality areas, subject to venue access."
+ },
+ {
+  "id": "s43",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Local Consumers"
+ },
+ {
+  "id": "s44",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Residential and neighbourhood commercial areas for regional brand awareness."
+ },
+ {
+  "id": "s45",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "From Planning to Campaign Measurement"
+ },
+ {
+  "id": "s46",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Connect your DOOH workflow with Moving Walls."
+ },
+ {
+  "id": "s47",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "MW Planner"
+ },
+ {
+  "id": "s48",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Use audience and location intelligence to assess relevant cities, environments and campaign opportunities with <a href=\"/mw-planner\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Planner</a>."
+ },
+ {
+  "id": "s49",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "MW Activate"
+ },
+ {
+  "id": "s50",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Support direct and programmatic DOOH activation through connected media partners with <a href=\"/mw-activate\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Activate</a>, depending on available inventory and integrations."
+ },
+ {
+  "id": "s51",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "MW Measure"
+ },
+ {
+  "id": "s52",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Bring campaign delivery and available audience signals into a more consistent reporting workflow with <a href=\"/mw-measure\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Measure</a>."
+ },
+ {
+  "id": "s53",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "MW Studio"
+ },
+ {
+  "id": "s54",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Support creative adaptation based on the selected inventory and media-owner specifications with <a href=\"/mw-studio\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Studio</a>."
+ },
+ {
+  "id": "s55",
+  "kind": "text",
+  "where": "sections[0].title",
+  "en": "custom html"
+ },
+ {
+  "id": "s56",
+  "kind": "text",
+  "where": "sections[1].heading",
+  "en": "Trusted Globally by Marketers"
+ },
+ {
+  "id": "s57",
+  "kind": "text",
+  "where": "sections[1].logos[3].name",
+  "en": "coca-cola"
+ },
+ {
+  "id": "s58",
+  "kind": "text",
+  "where": "sections[1].logos[8].name",
+  "en": "hbo go"
+ },
+ {
+  "id": "s59",
+  "kind": "text",
+  "where": "sections[1].logos[10].name",
+  "en": "L'Oreal Paris"
+ },
+ {
+  "id": "s60",
+  "kind": "text",
+  "where": "sections[1].logos[11].name",
+  "en": "McDonalds"
+ },
+ {
+  "id": "s61",
+  "kind": "text",
+  "where": "sections[1].logos[12].name",
+  "en": "Netflix"
+ },
+ {
+  "id": "s62",
+  "kind": "text",
+  "where": "sections[2].ctaText",
+  "en": "Talk to the Moving Walls Americas Team"
+ },
+ {
+  "id": "s63",
+  "kind": "text",
+  "where": "sections[2].heading",
+  "en": "Plan Your Brazil DOOH Campaign"
+ },
+ {
+  "id": "s64",
+  "kind": "text",
+  "where": "sections[2].secondaryCtaText",
+  "en": "Explore Moving Walls Americas"
+ },
+ {
+  "id": "s65",
+  "kind": "text",
+  "where": "sections[2].subheading",
+  "en": "Tell us your target audience, preferred cities, campaign dates and objectives. The Moving Walls Americas team can help assess relevant opportunities and activation options through available partners."
+ },
+ {
+  "id": "s66",
+  "kind": "text",
+  "where": "seo.metaDescription",
+  "en": "Plan DOOH campaigns across São Paulo, Rio de Janeiro, Brasília, Belo Horizonte, Curitiba and Porto Alegre, with direct and programmatic buying."
+ },
+ {
+  "id": "s67",
+  "kind": "text",
+  "where": "seo.metaTitle",
+  "en": "DOOH & Billboard Advertising in Brazil | São Paulo & Rio"
+ },
+ {
+  "id": "s68",
+  "kind": "text",
+  "where": "seo.ogImage.alt",
+  "en": "Octávio Frias de Oliveira bridge and the business district skyline in São Paulo"
+ }
+]
