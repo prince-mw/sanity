@@ -91,16 +91,16 @@ export function BriefForm({ markets, formats }: Props) {
 
       <section className="bg-gray-50 mw-section">
         <div className="mw-container grid gap-10 lg:grid-cols-12">
-          <form className="lg:col-span-7 space-y-7" onSubmit={e => { e.preventDefault(); submit('brief') }}>
+          <form className="lg:col-span-7 space-y-10" onSubmit={e => { e.preventDefault(); submit('brief') }}>
             {requested && (
               <div role="status" className="rounded-2xl border-2 border-mw-blue-200 bg-gradient-to-br from-mw-blue-50 to-cyan-100 p-6">
                 <p className="text-lg font-bold text-gray-900">Brief received for {requested}.</p>
                 <p className="mt-1 text-gray-700">A Moving Walls planner builds this proposal by hand and comes back to you with it. Nothing is booked until you have seen it.</p>
               </div>
             )}
-            <fieldset>
+            <fieldset className="space-y-4">
               <legend className="text-lg font-bold text-[#2563eb]">Where and when</legend>
-              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block"><span className="text-sm font-semibold text-gray-700">Country</span>
                   <select value={countrySlug} className={input} onChange={e => { const m = markets.find(x => x.countrySlug === e.target.value); if (!m) return; setCountrySlug(m.countrySlug); const f = firstCity(m); setCities(f ? [f] : []); setCountryWide(!f); setPicked([]); setRequested(null) }}>
                     {markets.map(m => <option key={m.countrySlug} value={m.countrySlug}>{m.countryName}</option>)}
@@ -110,8 +110,8 @@ export function BriefForm({ markets, formats }: Props) {
                   <CityPicker countryName={marketDef.countryName} cities={marketDef.cities} chosen={chosen} countryWide={countryWide} onToggleCity={toggleCity} onCountryWide={setCountryWide} />
                 </div>
               </div>
-              <p className="mt-2 text-xs text-gray-500">{marketDef.cities.some(c => c.available) ? 'Cities marked “on request” have no sites on the website yet: a planner builds them by hand and adds them to your proposal.' : `Sites in ${marketDef.countryName} are not on the website yet. Send the brief and a planner builds the proposal by hand.`}</p>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <p className="!mt-1.5 text-xs text-gray-500">{marketDef.cities.some(c => c.available) ? 'Cities marked “on request” have no sites on the website yet: a planner builds them by hand and adds them to your proposal.' : `Sites in ${marketDef.countryName} are not on the website yet. Send the brief and a planner builds the proposal by hand.`}</p>
+              <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block"><span className="text-sm font-semibold text-gray-700">Start <span className="font-normal text-gray-400">(optional)</span></span>
                   <input type="date" min={minDate} value={startDate} onChange={e => setStartDate(e.target.value)} className={input} />
                 </label>
@@ -123,9 +123,9 @@ export function BriefForm({ markets, formats }: Props) {
               </div>
             </fieldset>
 
-            <fieldset>
+            <fieldset className="space-y-4">
               <legend className="text-lg font-bold text-[#2563eb]">What it is for</legend>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 {OBJECTIVES.map(o => (
                   <button key={o.id} type="button" onClick={() => setObjective(o.id)} aria-pressed={objective === o.id}
                     className={`mw-tap flex-col !items-start !justify-start rounded-xl border p-4 text-left transition-colors ${objective === o.id ? 'border-[#2563eb] bg-[#2563eb] text-white' : 'border-gray-200 bg-white hover:border-[#2563eb]'}`}>
@@ -134,7 +134,7 @@ export function BriefForm({ markets, formats }: Props) {
                   </button>
                 ))}
               </div>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block sm:col-span-2"><span className="text-sm font-semibold text-gray-700">Who should see it? <span className="font-normal text-gray-400">(in your words)</span></span>
                   <textarea value={audience} onChange={e => setAudience(e.target.value)} rows={3} maxLength={600} placeholder="e.g. Office workers in the Golden Triangle, 25–45, who shop at KLCC and Pavilion after work" className={input} />
                 </label>
@@ -144,10 +144,10 @@ export function BriefForm({ markets, formats }: Props) {
               </div>
             </fieldset>
 
-            <fieldset>
+            <fieldset className="space-y-4">
               <legend className="text-lg font-bold text-[#2563eb]">Size of the plan</legend>
-              <p className="mt-1 text-sm text-gray-600">The budget band only sizes the site list. It is never shown on the proposal.</p>
-              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+              <p className="!mt-1.5 text-sm text-gray-600">The budget band only sizes the site list. It is never shown on the proposal.</p>
+              <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block"><span className="text-sm font-semibold text-gray-700">Budget band</span>
                   <select value={budget} onChange={e => setBudget(e.target.value)} className={input}>
                     {BUDGET_BANDS.map(b => <option key={b.id} value={b.id}>{b.label}</option>)}
@@ -158,9 +158,9 @@ export function BriefForm({ markets, formats }: Props) {
                 </label>
               </div>
               {formatChoices.length > 0 && (
-                <div className="mt-4">
+                <div>
                   <span className="text-sm font-semibold text-gray-700">Preferred formats <span className="font-normal text-gray-400">(optional)</span></span>
-                  <div className="mt-2 grid gap-x-4 sm:grid-cols-2">
+                  <div className="mt-1 grid gap-x-4 sm:grid-cols-2">
                     {formatChoices.map(f => (
                       <label key={f} className="mw-tap flex min-h-[44px] !justify-start cursor-pointer items-center gap-3 rounded-lg px-1 text-base text-gray-900 hover:bg-white">
                         <input type="checkbox" className="h-5 w-5 flex-shrink-0 cursor-pointer appearance-auto accent-[#2563eb]" checked={picked.includes(f)} onChange={() => setPicked(p => p.includes(f) ? p.filter(x => x !== f) : [...p, f])} />
