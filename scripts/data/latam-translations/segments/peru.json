@@ -1,0 +1,410 @@
+[
+ {
+  "id": "s1",
+  "kind": "text",
+  "where": "country",
+  "en": "Peru"
+ },
+ {
+  "id": "s2",
+  "kind": "text",
+  "where": "ctaButtonText",
+  "en": "Plan Your Peru DOOH Campaign"
+ },
+ {
+  "id": "s3",
+  "kind": "text",
+  "where": "description",
+  "en": "Plan DOOH across Lima, from San Isidro and Miraflores to Lima Norte, plus Arequipa, Trujillo and Piura."
+ },
+ {
+  "id": "s4",
+  "kind": "text",
+  "where": "faqs[0].answer",
+  "en": "Digital out-of-home advertising uses digital screens in public and commercial environments to display advertising. Campaign creative can be scheduled and adapted according to screen capabilities and media-owner requirements."
+ },
+ {
+  "id": "s5",
+  "kind": "text",
+  "where": "faqs[0].question",
+  "en": "What is digital out-of-home advertising?"
+ },
+ {
+  "id": "s6",
+  "kind": "text",
+  "where": "faqs[1].answer",
+  "en": "The choice depends on your target audience and campaign objectives. San Isidro is relevant for business audiences, while Miraflores offers tourism and lifestyle contexts. Other districts can be considered for residential, retail and commuter audiences."
+ },
+ {
+  "id": "s7",
+  "kind": "text",
+  "where": "faqs[1].question",
+  "en": "Which areas of Lima are suitable for DOOH advertising?"
+ },
+ {
+  "id": "s8",
+  "kind": "text",
+  "where": "faqs[2].answer",
+  "en": "Pricing depends on the district, screen format, campaign duration, schedule and media-owner rates. Available options can be assessed against your campaign budget."
+ },
+ {
+  "id": "s9",
+  "kind": "text",
+  "where": "faqs[2].question",
+  "en": "How much does a digital billboard cost in Lima?"
+ },
+ {
+  "id": "s10",
+  "kind": "text",
+  "where": "faqs[3].answer",
+  "en": "Programmatic activation is possible where digital screens and partner integrations support it. Direct buying may also be considered."
+ },
+ {
+  "id": "s11",
+  "kind": "text",
+  "where": "faqs[3].question",
+  "en": "Can I run programmatic DOOH campaigns in Peru?"
+ },
+ {
+  "id": "s12",
+  "kind": "text",
+  "where": "faqs[4].answer",
+  "en": "Measurement can include campaign delivery and available audience signals. Additional outcome studies depend on campaign objectives, data availability and supporting measurement capabilities."
+ },
+ {
+  "id": "s13",
+  "kind": "text",
+  "where": "faqs[4].question",
+  "en": "How can I measure a DOOH campaign in Peru?"
+ },
+ {
+  "id": "s14",
+  "kind": "text",
+  "where": "fullDescription",
+  "en": "Peru’s advertising landscape includes financial districts, commercial centres, residential neighbourhoods, shopping destinations and coastal leisure areas. Each environment offers different opportunities for brands to connect with audiences throughout the day. Moving Walls helps brands and agencies plan digital out-of-home campaigns using audience and location insights, identify relevant media opportunities and coordinate activation through connected local media partners."
+ },
+ {
+  "id": "s15",
+  "kind": "text",
+  "where": "heroImage.alt",
+  "en": "Aerial view of Avenida Larco in Miraflores, Lima"
+ },
+ {
+  "id": "s16",
+  "kind": "text",
+  "where": "heroTitle",
+  "en": "DOOH Advertising in Peru"
+ },
+ {
+  "id": "s17",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "Where Can Your Campaign Reach Audiences in Lima?"
+ },
+ {
+  "id": "s18",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Lima offers a range of commercial, residential and leisure environments. Campaign planning can consider the following locations based on audience profiles and brand objectives."
+ },
+ {
+  "id": "s19",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "San Isidro"
+ },
+ {
+  "id": "s20",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "A major financial and business district with corporate offices, financial institutions and a concentration of working professionals. Relevant for banking, financial services, B2B communications and premium brand campaigns."
+ },
+ {
+  "id": "s21",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Miraflores"
+ },
+ {
+  "id": "s22",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "A prominent commercial and tourism district with hotels, shopping areas, restaurants and international visitors. Suitable for travel, hospitality, lifestyle, entertainment and consumer brand campaigns."
+ },
+ {
+  "id": "s23",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Barranco"
+ },
+ {
+  "id": "s24",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Known for its cultural attractions, restaurants, nightlife and creative community. Relevant for food and beverage, entertainment, lifestyle and tourism campaigns."
+ },
+ {
+  "id": "s25",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Santiago de Surco and La Molina"
+ },
+ {
+  "id": "s26",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Residential areas with family communities, shopping destinations and commercial activity. Potential campaign categories include automotive, education, real estate and retail."
+ },
+ {
+  "id": "s27",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Los Olivos and Independencia"
+ },
+ {
+  "id": "s28",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Important commercial and residential areas in Lima Norte, with shopping centres and active local consumer markets. Relevant for FMCG, telecommunications, retail promotions and consumer-focused campaigns."
+ },
+ {
+  "id": "s29",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Lima Este and Lima Sur"
+ },
+ {
+  "id": "s30",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Areas characterised by residential neighbourhoods, local commercial centres and daily commuter movement. Suitable for consumer brands, public awareness initiatives and regional campaigns."
+ },
+ {
+  "id": "s31",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Specific screen locations, formats and availability are confirmed with participating media owners during campaign planning."
+ },
+ {
+  "id": "s32",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "Take Your Campaign Beyond Lima"
+ },
+ {
+  "id": "s33",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "When campaign objectives extend beyond the capital, additional regional markets can be considered."
+ },
+ {
+  "id": "s34",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Arequipa"
+ },
+ {
+  "id": "s35",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Explore commercial and retail environments to reach regional consumer and business audiences."
+ },
+ {
+  "id": "s36",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Trujillo"
+ },
+ {
+  "id": "s37",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Consider opportunities to connect with audiences across northern Peru’s commercial and urban areas."
+ },
+ {
+  "id": "s38",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Piura"
+ },
+ {
+  "id": "s39",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Explore regional consumer markets and seasonal campaign opportunities."
+ },
+ {
+  "id": "s40",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "The availability of digital screens outside Lima varies by market and is confirmed with local media partners."
+ },
+ {
+  "id": "s41",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "Plan Around Peruvian Moments, Not Just Locations"
+ },
+ {
+  "id": "s42",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Campaign timing can help brands align their messaging with relevant audience activities and seasonal opportunities."
+ },
+ {
+  "id": "s43",
+  "kind": "html",
+  "where": "sections[0].code <span>",
+  "en": "July"
+ },
+ {
+  "id": "s44",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Fiestas Patrias"
+ },
+ {
+  "id": "s45",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Peru’s national celebrations create relevant seasonal contexts for retail, travel, food and beverage campaigns."
+ },
+ {
+  "id": "s46",
+  "kind": "html",
+  "where": "sections[0].code <span>",
+  "en": "January to March"
+ },
+ {
+  "id": "s47",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Summer Season"
+ },
+ {
+  "id": "s48",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Coastal leisure and travel activity can offer opportunities for hospitality, tourism and consumer brands, subject to available locations."
+ },
+ {
+  "id": "s49",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Payday and Weekend Retail Periods"
+ },
+ {
+  "id": "s50",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Shopping activity in Lima’s commercial districts and regional centres can inform promotional campaign schedules."
+ },
+ {
+  "id": "s51",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Football and Major Events"
+ },
+ {
+  "id": "s52",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Match days and major events can offer campaign opportunities where suitable screen inventory, venue access and advertising rights are available."
+ },
+ {
+  "id": "s53",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Weekday Commuting Periods"
+ },
+ {
+  "id": "s54",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Morning and evening travel periods can inform daypart planning along major urban routes."
+ },
+ {
+  "id": "s55",
+  "kind": "text",
+  "where": "sections[0].title",
+  "en": "custom html"
+ },
+ {
+  "id": "s56",
+  "kind": "text",
+  "where": "sections[1].heading",
+  "en": "Trusted Globally by Marketers"
+ },
+ {
+  "id": "s57",
+  "kind": "text",
+  "where": "sections[1].logos[3].name",
+  "en": "coca-cola"
+ },
+ {
+  "id": "s58",
+  "kind": "text",
+  "where": "sections[1].logos[8].name",
+  "en": "hbo go"
+ },
+ {
+  "id": "s59",
+  "kind": "text",
+  "where": "sections[1].logos[10].name",
+  "en": "L'Oreal Paris"
+ },
+ {
+  "id": "s60",
+  "kind": "text",
+  "where": "sections[1].logos[11].name",
+  "en": "McDonalds"
+ },
+ {
+  "id": "s61",
+  "kind": "text",
+  "where": "sections[1].logos[12].name",
+  "en": "Netflix"
+ },
+ {
+  "id": "s62",
+  "kind": "text",
+  "where": "sections[2].ctaText",
+  "en": "Talk to the Moving Walls Americas Team"
+ },
+ {
+  "id": "s63",
+  "kind": "text",
+  "where": "sections[2].heading",
+  "en": "Plan Your Peru DOOH Campaign"
+ },
+ {
+  "id": "s64",
+  "kind": "text",
+  "where": "sections[2].secondaryCtaText",
+  "en": "Explore Moving Walls Americas"
+ },
+ {
+  "id": "s65",
+  "kind": "text",
+  "where": "sections[2].subheading",
+  "en": "Whether you are looking to reach business professionals in San Isidro, consumers in Lima’s commercial districts or audiences across regional markets, the right campaign starts with a clear understanding of your objectives. Share your target audience, preferred locations, campaign dates and budget. The Moving Walls Americas team can help assess relevant media opportunities and activation options through available partners."
+ },
+ {
+  "id": "s66",
+  "kind": "text",
+  "where": "seo.metaDescription",
+  "en": "Plan DOOH campaigns in Lima, from San Isidro and Miraflores to Lima Norte, and in Arequipa, Trujillo and Piura, timed around Peruvian moments."
+ },
+ {
+  "id": "s67",
+  "kind": "text",
+  "where": "seo.metaTitle",
+  "en": "DOOH & Billboard Advertising in Peru | Lima Digital Screens"
+ },
+ {
+  "id": "s68",
+  "kind": "text",
+  "where": "seo.ogImage.alt",
+  "en": "Aerial view of Avenida Larco in Miraflores, Lima"
+ }
+]

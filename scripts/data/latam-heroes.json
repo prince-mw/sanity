@@ -1,0 +1,32 @@
+{
+  "mexico": {
+    "asset": "image-d3a2662f4f832ee5e835e19b0eab833572522268-1280x720-webp",
+    "alt": "Santa Fe business district skyline in Mexico City",
+    "source": "https://commons.wikimedia.org/wiki/File:Santa_Fe_Skyline_2017_CDMX.jpg (CC0)"
+  },
+  "brazil": {
+    "asset": "image-9dd9d9c271a3ba09a85122e61cbd2919b765e479-1280x720-webp",
+    "alt": "Octávio Frias de Oliveira bridge and the business district skyline in São Paulo",
+    "source": "https://commons.wikimedia.org/wiki/File:CENU,_São_Paulo,_Brasil.jpg (CC0)"
+  },
+  "peru": {
+    "asset": "image-e05d206c16e71c9fb80e644c91c03aaaaf015977-1280x720-webp",
+    "alt": "Aerial view of Avenida Larco in Miraflores, Lima",
+    "source": "https://commons.wikimedia.org/wiki/File:Machu_Picchu_Lima_Cusco_Peru_009.jpg (CC0)"
+  },
+  "argentina": {
+    "asset": "image-3a9fd184fe420395e30e0d84f47ff2e3bfc6ca1a-1280x720-webp",
+    "alt": "Diagonal Norte and the Obelisco in central Buenos Aires",
+    "source": "https://commons.wikimedia.org/wiki/File:2011.10.17.113047_Diagonal_Norte_y_Obelisco_Buenos_Aires.jpg (CC0)"
+  },
+  "colombia": {
+    "asset": "image-f68307e79d96d7e73c368464627c76c55c4e7be6-1280x720-webp",
+    "alt": "Bogotá high-rise towers and street lights at night",
+    "source": "https://commons.wikimedia.org/wiki/File:Bogotá_city_and_street_lights_(Unsplash).jpg (CC0)"
+  },
+  "chile": {
+    "asset": "image-16ef98b72056ebb57a7f7ecf0c64640a9d54d9f4-1280x720-webp",
+    "alt": "Santiago skyline with Gran Torre Costanera and the snow-capped Andes at dusk",
+    "source": "https://commons.wikimedia.org/wiki/File:Skyline_of_Santiago,_Chile.jpg (CC0)"
+  }
+}

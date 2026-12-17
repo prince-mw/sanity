@@ -46,6 +46,19 @@ export const LOCATION_LANGUAGE_GROUPS: Record<string, Record<string, string>> = 
   ...countryPair('thailand', 'thailand-th', 'th'),
   ...cityPairs('thailand', 'thailand-th', 'th', ['bangkok']),
   ...countryPair('vietnam', 'vietnam-vi', 'vi'),
+  // LATAM country pages (Dec 2026): English + Spanish + Portuguese, like the Americas region page.
+  ...['mexico', 'brazil', 'peru', 'chile', 'argentina', 'colombia'].reduce((acc, c) => ({ ...acc, ...latamTrio(c) }), {}),
+}
+
+export const LATAM_COUNTRIES = ['mexico', 'brazil', 'peru', 'chile', 'argentina', 'colombia']
+
+function latamTrio(country: string) {
+  const group = {
+    en: `https://www.movingwalls.com/locations/${country}`,
+    es: `https://www.movingwalls.com/locations/${country}-es`,
+    'pt-BR': `https://www.movingwalls.com/locations/${country}-pt`,
+  }
+  return { [country]: group, [`${country}-es`]: group, [`${country}-pt`]: group }
 }
 
 function countryPair(country: string, translatedCountry: string, lang: string) {
@@ -106,6 +119,7 @@ const LOCATION_OWN_GROUP_KEY: Record<string, string> = {
   'thailand-th': 'th',
   vietnam: 'en',
   'vietnam-vi': 'vi',
+  ...Object.fromEntries(LATAM_COUNTRIES.flatMap((c) => [[c, 'en'], [`${c}-es`, 'es'], [`${c}-pt`, 'pt-BR']])),
 }
 
 // Should this location card show in the /locations grid for the given nav locale?

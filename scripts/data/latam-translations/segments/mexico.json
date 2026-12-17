@@ -1,0 +1,494 @@
+[
+ {
+  "id": "s1",
+  "kind": "text",
+  "where": "country",
+  "en": "Mexico"
+ },
+ {
+  "id": "s2",
+  "kind": "text",
+  "where": "ctaButtonText",
+  "en": "Explore OOH Advertising in Mexico"
+ },
+ {
+  "id": "s3",
+  "kind": "text",
+  "where": "description",
+  "en": "Reach audiences across Mexico City, Monterrey, Guadalajara, Cancún and Tijuana with OOH and DOOH, planned with audience intelligence."
+ },
+ {
+  "id": "s4",
+  "kind": "text",
+  "where": "faqs[0].answer",
+  "en": "Mexico offers OOH advertising opportunities across metropolitan areas, business districts, retail destinations, transport corridors and tourism markets. Advertisers can explore traditional billboards, digital screens and other outdoor media formats depending on local inventory availability."
+ },
+ {
+  "id": "s5",
+  "kind": "text",
+  "where": "faqs[0].question",
+  "en": "What are the opportunities for OOH advertising in Mexico?"
+ },
+ {
+  "id": "s6",
+  "kind": "text",
+  "where": "faqs[1].answer",
+  "en": "Mexico City, Monterrey, Guadalajara, Cancún, Tijuana and Puebla are relevant markets for advertisers considering campaigns across different consumer, commercial and tourism environments."
+ },
+ {
+  "id": "s7",
+  "kind": "text",
+  "where": "faqs[1].question",
+  "en": "Which are the key markets for outdoor advertising in Mexico?"
+ },
+ {
+  "id": "s8",
+  "kind": "text",
+  "where": "faqs[2].answer",
+  "en": "Common OOH formats include traditional billboards, roadside advertising, transit advertising, street furniture and digital outdoor screens. Actual availability depends on the media owner and location."
+ },
+ {
+  "id": "s9",
+  "kind": "text",
+  "where": "faqs[2].question",
+  "en": "What types of OOH advertising formats are available in Mexico?"
+ },
+ {
+  "id": "s10",
+  "kind": "text",
+  "where": "faqs[3].answer",
+  "en": "DOOH refers to digital advertising displayed on screens in public environments, including shopping centres, transport locations, commercial districts and roadside settings. Unlike static OOH, digital formats can support dynamic creative and scheduled content delivery."
+ },
+ {
+  "id": "s11",
+  "kind": "text",
+  "where": "faqs[3].question",
+  "en": "What is Digital Out-of-Home (DOOH) advertising?"
+ },
+ {
+  "id": "s12",
+  "kind": "text",
+  "where": "faqs[4].answer",
+  "en": "Programmatic DOOH enables advertisers to purchase digital outdoor advertising through automated technology platforms. Campaign execution in Mexico depends on participating media owners, available inventory and platform integrations."
+ },
+ {
+  "id": "s13",
+  "kind": "text",
+  "where": "faqs[4].question",
+  "en": "Can advertisers run programmatic DOOH campaigns in Mexico?"
+ },
+ {
+  "id": "s14",
+  "kind": "text",
+  "where": "fullDescription",
+  "en": "Mexico’s diverse consumer markets, growing urban centres and strong tourism activity create opportunities for brands to connect with audiences across multiple environments. From busy commercial districts and transport corridors to retail destinations and tourist hotspots, Out-of-Home (OOH) and Digital Out-of-Home (DOOH) advertising offer effective ways to build visibility and reach audiences throughout their daily journeys. Moving Walls helps advertisers and agencies plan outdoor campaigns using audience intelligence, location insights and campaign measurement capabilities. Whether you are targeting specific Mexican markets or coordinating campaigns across the Americas, our technology supports a more connected approach to OOH planning and activation."
+ },
+ {
+  "id": "s15",
+  "kind": "text",
+  "where": "heroImage.alt",
+  "en": "Santa Fe business district skyline in Mexico City"
+ },
+ {
+  "id": "s16",
+  "kind": "text",
+  "where": "heroTitle",
+  "en": "DOOH Advertising in Mexico"
+ },
+ {
+  "id": "s17",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "Reach Audiences Across Mexico’s Key Markets"
+ },
+ {
+  "id": "s18",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Mexico’s advertising opportunities extend across metropolitan areas, business districts, retail destinations and tourism-led markets. Understanding where audiences live, work, shop and travel helps advertisers make more informed location decisions."
+ },
+ {
+  "id": "s19",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Mexico City"
+ },
+ {
+  "id": "s20",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Reach audiences across major business districts, commercial corridors, shopping destinations and high-activity urban environments. Mexico City’s extensive commercial and transport networks create opportunities for brands seeking broad visibility and location-specific engagement."
+ },
+ {
+  "id": "s21",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Monterrey"
+ },
+ {
+  "id": "s22",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Connect with audiences across an important industrial and business centre, including commercial districts, retail destinations and commuter environments. Monterrey offers opportunities for brands targeting business professionals and urban consumers."
+ },
+ {
+  "id": "s23",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Guadalajara"
+ },
+ {
+  "id": "s24",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Engage consumers across retail destinations, business districts, cultural areas and everyday urban environments. Its combination of commercial activity and metropolitan growth makes it an important market for regional campaigns."
+ },
+ {
+  "id": "s25",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Cancún and Riviera Maya"
+ },
+ {
+  "id": "s26",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Explore opportunities to reach domestic and international visitors across tourism, hospitality, shopping and entertainment environments. These destinations are relevant for travel, lifestyle, hospitality and consumer brands."
+ },
+ {
+  "id": "s27",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Tijuana and Northern Mexico"
+ },
+ {
+  "id": "s28",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Consider audiences across commercial centres, border-related travel corridors and regional business environments. These markets provide opportunities for brands looking to connect with consumers across northern Mexico."
+ },
+ {
+  "id": "s29",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "The availability of advertising formats and media locations varies by market and media owner."
+ },
+ {
+  "id": "s30",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "From Planning to Measurement with Moving Walls"
+ },
+ {
+  "id": "s31",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Moving Walls brings together technology and data to support different stages of the OOH advertising process."
+ },
+ {
+  "id": "s32",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "MW Planner – Discover and Plan"
+ },
+ {
+  "id": "s33",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Explore media opportunities, assess locations and use audience intelligence to inform campaign planning. <a href=\"/mw-planner\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Planner</a> helps advertisers make more informed decisions about location selection and campaign strategy."
+ },
+ {
+  "id": "s34",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "MW Market and MW Activate – Access and Activate"
+ },
+ {
+  "id": "s35",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Support media discovery, buying and campaign activation workflows, subject to available market integrations and inventory. <a href=\"/mw-market\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Market</a> and <a href=\"/mw-activate\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Activate</a> help connect planning decisions with campaign execution."
+ },
+ {
+  "id": "s36",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "MW Measure and MW Science – Evaluate Performance"
+ },
+ {
+  "id": "s37",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Support campaign measurement and audience insights, including opportunities to evaluate campaign effectiveness and brand impact with <a href=\"/mw-measure\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Measure</a> and <a href=\"/mw-science\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Science</a>."
+ },
+ {
+  "id": "s38",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "This connected approach helps advertisers move beyond individual media placements towards more informed planning, activation and evaluation."
+ },
+ {
+  "id": "s39",
+  "kind": "text",
+  "where": "sections[0].code <a>",
+  "en": "Explore MW Planner"
+ },
+ {
+  "id": "s40",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "Measure Campaign Effectiveness Beyond Visibility"
+ },
+ {
+  "id": "s41",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Campaign visibility is an important starting point, but understanding how outdoor advertising contributes to business outcomes is equally important."
+ },
+ {
+  "id": "s42",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Moving Walls’ measurement capabilities help advertisers evaluate campaign performance through relevant data and measurement methodologies. Depending on campaign objectives and available data, measurement approaches can include:"
+ },
+ {
+  "id": "s43",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Audience and Impression Analysis"
+ },
+ {
+  "id": "s44",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Understand estimated campaign exposure and audience reach through relevant audience and impression metrics."
+ },
+ {
+  "id": "s45",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Mobility and Footfall Analysis"
+ },
+ {
+  "id": "s46",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Evaluate movement patterns and visits to selected locations to understand how audiences interact with physical environments."
+ },
+ {
+  "id": "s47",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Brand Lift Studies"
+ },
+ {
+  "id": "s48",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Assess changes in brand awareness, consideration and other brand metrics to understand the impact of advertising exposure."
+ },
+ {
+  "id": "s49",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Incrementality Measurement"
+ },
+ {
+  "id": "s50",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Understand the additional impact associated with advertising exposure by comparing exposed and control groups where the methodology and data permit."
+ },
+ {
+  "id": "s51",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Cross-Channel Evaluation"
+ },
+ {
+  "id": "s52",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Explore how OOH exposure contributes to broader marketing performance and how outdoor campaigns complement other media channels."
+ },
+ {
+  "id": "s53",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "The objective is to provide advertisers with a more meaningful view of campaign effectiveness, rather than relying solely on placement visibility."
+ },
+ {
+  "id": "s54",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "Why Work with Moving Walls for Mexico OOH Advertising?"
+ },
+ {
+  "id": "s55",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Moving Walls combines OOH technology, audience intelligence and measurement capabilities to support advertisers, agencies and media owners across markets."
+ },
+ {
+  "id": "s56",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Audience-Led Planning"
+ },
+ {
+  "id": "s57",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Make more informed media decisions using audience and location insights."
+ },
+ {
+  "id": "s58",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Connected Market Access"
+ },
+ {
+  "id": "s59",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Explore advertising opportunities across Mexico and the <a href=\"/locations/americas\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">wider Americas</a>."
+ },
+ {
+  "id": "s60",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Flexible Activation"
+ },
+ {
+  "id": "s61",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Support direct and programmatic buying workflows where inventory integrations are available."
+ },
+ {
+  "id": "s62",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Measurement Capabilities"
+ },
+ {
+  "id": "s63",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Evaluate campaign performance through audience insights and relevant measurement methodologies."
+ },
+ {
+  "id": "s64",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Cross-Market Coordination"
+ },
+ {
+  "id": "s65",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Support agencies planning campaigns across multiple countries and regions."
+ },
+ {
+  "id": "s66",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Technology-Led Workflows"
+ },
+ {
+  "id": "s67",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Bring media discovery, planning, activation and measurement into a more connected process."
+ },
+ {
+  "id": "s68",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Whether you are an agency planning a regional campaign, a brand entering the Mexican market or a media owner exploring advertising partnerships, Moving Walls can help you evaluate the right opportunities."
+ },
+ {
+  "id": "s69",
+  "kind": "text",
+  "where": "sections[0].title",
+  "en": "custom html"
+ },
+ {
+  "id": "s70",
+  "kind": "text",
+  "where": "sections[1].heading",
+  "en": "Trusted Globally by Marketers"
+ },
+ {
+  "id": "s71",
+  "kind": "text",
+  "where": "sections[1].logos[3].name",
+  "en": "coca-cola"
+ },
+ {
+  "id": "s72",
+  "kind": "text",
+  "where": "sections[1].logos[8].name",
+  "en": "hbo go"
+ },
+ {
+  "id": "s73",
+  "kind": "text",
+  "where": "sections[1].logos[10].name",
+  "en": "L'Oreal Paris"
+ },
+ {
+  "id": "s74",
+  "kind": "text",
+  "where": "sections[1].logos[11].name",
+  "en": "McDonalds"
+ },
+ {
+  "id": "s75",
+  "kind": "text",
+  "where": "sections[1].logos[12].name",
+  "en": "Netflix"
+ },
+ {
+  "id": "s76",
+  "kind": "text",
+  "where": "sections[2].ctaText",
+  "en": "Plan Your Mexico OOH Campaign"
+ },
+ {
+  "id": "s77",
+  "kind": "text",
+  "where": "sections[2].heading",
+  "en": "Explore OOH Advertising Opportunities in Mexico"
+ },
+ {
+  "id": "s78",
+  "kind": "text",
+  "where": "sections[2].secondaryCtaText",
+  "en": "Partner with Moving Walls"
+ },
+ {
+  "id": "s79",
+  "kind": "text",
+  "where": "sections[2].subheading",
+  "en": "Mexico presents opportunities for advertisers looking to connect with audiences across major cities, commercial districts, retail destinations and tourism environments. Whether you are planning a local campaign or expanding your OOH strategy across Latin America, Moving Walls can help you explore relevant media opportunities and build a more connected approach to planning, activation and measurement. Ready to explore the Mexican OOH market?"
+ },
+ {
+  "id": "s80",
+  "kind": "text",
+  "where": "seo.metaDescription",
+  "en": "Plan billboard and DOOH campaigns across Mexico City, Monterrey, Guadalajara, Cancún and Tijuana, with audience-led planning and measurement."
+ },
+ {
+  "id": "s81",
+  "kind": "text",
+  "where": "seo.metaTitle",
+  "en": "Billboard & DOOH Advertising in Mexico | Outdoor Media"
+ },
+ {
+  "id": "s82",
+  "kind": "text",
+  "where": "seo.ogImage.alt",
+  "en": "Santa Fe business district skyline in Mexico City"
+ }
+]

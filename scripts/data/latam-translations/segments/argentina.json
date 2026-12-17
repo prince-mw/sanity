@@ -1,0 +1,530 @@
+[
+ {
+  "id": "s1",
+  "kind": "text",
+  "where": "country",
+  "en": "Argentina"
+ },
+ {
+  "id": "s2",
+  "kind": "text",
+  "where": "ctaButtonText",
+  "en": "Explore International Opportunities"
+ },
+ {
+  "id": "s3",
+  "kind": "text",
+  "where": "description",
+  "en": "Take Argentine campaigns abroad across 20+ countries, or reach audiences in Buenos Aires, Córdoba, Rosario, Mendoza and Mar del Plata."
+ },
+ {
+  "id": "s4",
+  "kind": "text",
+  "where": "faqs[0].answer",
+  "en": "Moving Walls provides access to a global media network across 20+ countries. Our team can help identify potential markets and advertising environments based on your target audience and campaign objectives."
+ },
+ {
+  "id": "s5",
+  "kind": "text",
+  "where": "faqs[0].question",
+  "en": "How can Argentine brands explore overseas DOOH opportunities?"
+ },
+ {
+  "id": "s6",
+  "kind": "text",
+  "where": "faqs[1].answer",
+  "en": "Yes. Agencies can use Moving Walls to plan, activate and measure international DOOH campaigns through one connected platform."
+ },
+ {
+  "id": "s7",
+  "kind": "text",
+  "where": "faqs[1].question",
+  "en": "Can agencies manage overseas campaigns for their clients?"
+ },
+ {
+  "id": "s8",
+  "kind": "text",
+  "where": "faqs[2].answer",
+  "en": "Yes. Campaigns can be planned across multiple markets under a coordinated workflow, subject to available inventory and local media partner support."
+ },
+ {
+  "id": "s9",
+  "kind": "text",
+  "where": "faqs[2].question",
+  "en": "Can we run campaigns in multiple countries at the same time?"
+ },
+ {
+  "id": "s10",
+  "kind": "text",
+  "where": "faqs[3].answer",
+  "en": "Moving Walls supports standardised campaign reporting to help review delivery and available audience information across markets. Measurement requirements should be agreed during planning."
+ },
+ {
+  "id": "s11",
+  "kind": "text",
+  "where": "faqs[3].question",
+  "en": "How can we compare campaign performance across countries?"
+ },
+ {
+  "id": "s12",
+  "kind": "text",
+  "where": "faqs[4].answer",
+  "en": "Yes. You can begin with one market and consider expanding into additional countries as your campaign requirements develop."
+ },
+ {
+  "id": "s13",
+  "kind": "text",
+  "where": "faqs[4].question",
+  "en": "Can we start with a single international market?"
+ },
+ {
+  "id": "s14",
+  "kind": "text",
+  "where": "faqs[5].answer",
+  "en": "Share your target countries, audience, campaign dates and objectives with our team. We can help explore the available opportunities and discuss a suitable campaign approach."
+ },
+ {
+  "id": "s15",
+  "kind": "text",
+  "where": "faqs[5].question",
+  "en": "How do we get started?"
+ },
+ {
+  "id": "s16",
+  "kind": "text",
+  "where": "fullDescription",
+  "en": "Taking a brand into a new market involves more than choosing a location. Agencies and advertisers need to understand local media environments, coordinate with different media owners and manage campaign delivery across countries. Moving Walls connects brands and agencies to a global OOH media network across 20+ countries, bringing campaign planning, activation and measurement together through one platform."
+ },
+ {
+  "id": "s17",
+  "kind": "text",
+  "where": "heroImage.alt",
+  "en": "Diagonal Norte and the Obelisco in central Buenos Aires"
+ },
+ {
+  "id": "s18",
+  "kind": "text",
+  "where": "heroTitle",
+  "en": "Beyond Borders: International DOOH for Argentine Agencies and Brands"
+ },
+ {
+  "id": "s19",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "Take Your Campaign Beyond Argentina"
+ },
+ {
+  "id": "s20",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Whether you are exploring neighbouring markets or expanding into other regions, Moving Walls can help identify relevant overseas OOH opportunities."
+ },
+ {
+  "id": "s21",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Latin America"
+ },
+ {
+  "id": "s22",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "<a href=\"/locations/brazil\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">Brazil</a>, <a href=\"/locations/colombia\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">Colombia</a>, <a href=\"/locations/peru\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">Peru</a>, <a href=\"/locations/chile\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">Chile</a>, <a href=\"/locations/mexico\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">Mexico</a> and <a href=\"/locations/americas\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">wider LATAM</a>."
+ },
+ {
+  "id": "s23",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "North America"
+ },
+ {
+  "id": "s24",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "<a href=\"/locations/united-states\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">United States</a> and Canada."
+ },
+ {
+  "id": "s25",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Southeast Asia"
+ },
+ {
+  "id": "s26",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "<a href=\"/locations/singapore\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">Singapore</a>, <a href=\"/locations/malaysia\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">Malaysia</a>, <a href=\"/locations/thailand\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">Thailand</a>, <a href=\"/locations/indonesia\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">Indonesia</a> and the <a href=\"/locations/philippines\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">Philippines</a>."
+ },
+ {
+  "id": "s27",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Middle East"
+ },
+ {
+  "id": "s28",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "<a href=\"/locations/uae\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">UAE</a>, <a href=\"/locations/saudi-arabia\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">Saudi Arabia</a> and <a href=\"/locations/qatar\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">Qatar</a>."
+ },
+ {
+  "id": "s29",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Europe"
+ },
+ {
+  "id": "s30",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "<a href=\"/locations/united-kingdom\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">UK</a>, <a href=\"/locations/germany\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">Germany</a> and the <a href=\"/locations/netherlands\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">Netherlands</a>."
+ },
+ {
+  "id": "s31",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Asia-Pacific"
+ },
+ {
+  "id": "s32",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "<a href=\"/locations/japan\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">Japan</a>, <a href=\"/locations/south-korea\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">South Korea</a>, <a href=\"/locations/hong-kong\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">Hong Kong</a>, <a href=\"/locations/taiwan\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">Taiwan</a> and <a href=\"/locations/australia\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">Australia</a>."
+ },
+ {
+  "id": "s33",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Africa"
+ },
+ {
+  "id": "s34",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "<a href=\"/locations/south-africa\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">South Africa</a> and <a href=\"/locations/africa\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">wider markets</a>."
+ },
+ {
+  "id": "s35",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Moving Walls supports international campaign planning across its global network. Specific market coverage and inventory are confirmed according to campaign requirements and partner availability."
+ },
+ {
+  "id": "s36",
+  "kind": "text",
+  "where": "sections[0].code <a>",
+  "en": "Explore All Locations"
+ },
+ {
+  "id": "s37",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "Reach Audiences Across Argentina’s Key Cities"
+ },
+ {
+  "id": "s38",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Buenos Aires"
+ },
+ {
+  "id": "s39",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Argentina’s capital and largest commercial centre, with business districts, premium retail, shopping areas and busy commuter corridors."
+ },
+ {
+  "id": "s40",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Córdoba"
+ },
+ {
+  "id": "s41",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "A major regional city with a strong presence of businesses, universities, shopping centres and younger audiences."
+ },
+ {
+  "id": "s42",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Rosario"
+ },
+ {
+  "id": "s43",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "An important commercial and industrial hub, offering opportunities to reach business professionals, shoppers and local communities."
+ },
+ {
+  "id": "s44",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Mendoza"
+ },
+ {
+  "id": "s45",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Known for its wine industry and tourism, making it a relevant market for hospitality, travel and lifestyle brands."
+ },
+ {
+  "id": "s46",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Mar del Plata"
+ },
+ {
+  "id": "s47",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "A popular coastal destination with seasonal visitors, beach tourism and leisure-focused audiences, particularly during summer."
+ },
+ {
+  "id": "s48",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "These cities offer different audience and location contexts for campaign planning, subject to available media inventory and local partner coverage."
+ },
+ {
+  "id": "s49",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "One Campaign. Multiple Markets. A Connected Workflow."
+ },
+ {
+  "id": "s50",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Managing international campaigns can involve different media owners, buying processes, creative requirements and reporting formats. Moving Walls helps bring these activities into one connected workflow."
+ },
+ {
+  "id": "s51",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Discover Opportunities"
+ },
+ {
+  "id": "s52",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Use audience and location insights to evaluate potential markets and identify relevant advertising environments."
+ },
+ {
+  "id": "s53",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Coordinate Media Partners"
+ },
+ {
+  "id": "s54",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Work across different media owners and countries without managing every market through a separate campaign workflow."
+ },
+ {
+  "id": "s55",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Adapt Campaign Delivery"
+ },
+ {
+  "id": "s56",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Explore direct and programmatic buying options based on available inventory, campaign schedules and partner integrations."
+ },
+ {
+  "id": "s57",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Review Performance"
+ },
+ {
+  "id": "s58",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Bring campaign delivery and available audience information together through standardised reporting."
+ },
+ {
+  "id": "s59",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "Advertising Environments Across Markets"
+ },
+ {
+  "id": "s60",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Your campaign requirements determine which advertising environments are most relevant. Depending on local inventory and media partnerships, opportunities may include:"
+ },
+ {
+  "id": "s61",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Urban Digital Billboards"
+ },
+ {
+  "id": "s62",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Reach audiences in prominent city locations and commercial districts."
+ },
+ {
+  "id": "s63",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Airport Environments"
+ },
+ {
+  "id": "s64",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Explore advertising opportunities around international travel and passenger journeys."
+ },
+ {
+  "id": "s65",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Transit Networks"
+ },
+ {
+  "id": "s66",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Consider metro, rail and bus environments as part of location-based planning."
+ },
+ {
+  "id": "s67",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Retail and Shopping Centres"
+ },
+ {
+  "id": "s68",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Connect with consumers in shopping and leisure environments."
+ },
+ {
+  "id": "s69",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Business Districts"
+ },
+ {
+  "id": "s70",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Explore opportunities to reach professionals and business audiences."
+ },
+ {
+  "id": "s71",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Specific screens, formats and venues are subject to availability through local media partners."
+ },
+ {
+  "id": "s72",
+  "kind": "text",
+  "where": "sections[0].title",
+  "en": "custom html"
+ },
+ {
+  "id": "s73",
+  "kind": "text",
+  "where": "sections[1].sectionHeading",
+  "en": "Campaign Example: Calvin Klein in Vietnam"
+ },
+ {
+  "id": "s74",
+  "kind": "text",
+  "where": "sections[1].sectionSubheading",
+  "en": "27 days · 230 digital screens · 39 premium locations · 363,000+ audience reached · 1.56M billable impressions. See how Calvin Klein used digital out-of-home to connect with audiences in Vietnam."
+ },
+ {
+  "id": "s75",
+  "kind": "text",
+  "where": "sections[1].stories[0].contentType",
+  "en": "caseStudy"
+ },
+ {
+  "id": "s76",
+  "kind": "text",
+  "where": "sections[2].heading",
+  "en": "Trusted Globally by Marketers"
+ },
+ {
+  "id": "s77",
+  "kind": "text",
+  "where": "sections[2].logos[3].name",
+  "en": "coca-cola"
+ },
+ {
+  "id": "s78",
+  "kind": "text",
+  "where": "sections[2].logos[8].name",
+  "en": "hbo go"
+ },
+ {
+  "id": "s79",
+  "kind": "text",
+  "where": "sections[2].logos[10].name",
+  "en": "L'Oreal Paris"
+ },
+ {
+  "id": "s80",
+  "kind": "text",
+  "where": "sections[2].logos[11].name",
+  "en": "McDonalds"
+ },
+ {
+  "id": "s81",
+  "kind": "text",
+  "where": "sections[2].logos[12].name",
+  "en": "Netflix"
+ },
+ {
+  "id": "s82",
+  "kind": "text",
+  "where": "sections[3].ctaText",
+  "en": "Book a Strategy Session"
+ },
+ {
+  "id": "s83",
+  "kind": "text",
+  "where": "sections[3].heading",
+  "en": "Take Your Next Campaign Beyond Argentina"
+ },
+ {
+  "id": "s84",
+  "kind": "text",
+  "where": "sections[3].secondaryCtaText",
+  "en": "Talk to Our Team"
+ },
+ {
+  "id": "s85",
+  "kind": "text",
+  "where": "sections[3].subheading",
+  "en": "Whether you are testing one international market or planning across several regions, Moving Walls can help you explore media opportunities, coordinate activation and understand campaign delivery. Share your target markets and campaign objectives with our team to start planning your international DOOH strategy."
+ },
+ {
+  "id": "s86",
+  "kind": "text",
+  "where": "seo.metaDescription",
+  "en": "Take Argentine campaigns abroad: plan, activate and measure DOOH across 20+ countries, or reach audiences in Buenos Aires, Córdoba and Rosario."
+ },
+ {
+  "id": "s87",
+  "kind": "text",
+  "where": "seo.metaTitle",
+  "en": "International DOOH for Argentine Brands & Agencies"
+ },
+ {
+  "id": "s88",
+  "kind": "text",
+  "where": "seo.ogImage.alt",
+  "en": "Diagonal Norte and the Obelisco in central Buenos Aires"
+ }
+]
