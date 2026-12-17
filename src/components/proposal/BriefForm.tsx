@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { X } from 'lucide-react'
 import { LeadForm } from '../forms/LeadForm'
+import { CityPicker } from './CityPicker'
 import { SG_NAVY } from '../SingaporeShared'
 import { useShortlist } from '@/lib/proposal/shortlist'
 import { BUDGET_BANDS, DURATIONS, OBJECTIVES, targetSitesFor, type Market } from '@/lib/proposal/markets'
@@ -20,7 +21,6 @@ import type { Objective } from '@/lib/proposal/types'
 type Props = { markets: Market[]; formats: Record<string, string[]> }
 
 const input = 'mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-base text-gray-900 focus:border-mw-blue-500 focus:outline-none'
-const chip = (on: boolean) => `mw-tap rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${on ? 'border-[#2563eb] bg-[#2563eb] text-white' : 'border-gray-300 bg-white text-gray-700 hover:border-[#2563eb]'}`
 
 export function BriefForm({ markets, formats }: Props) {
   const router = useRouter()
@@ -100,24 +100,17 @@ export function BriefForm({ markets, formats }: Props) {
             )}
             <fieldset>
               <legend className="text-lg font-bold text-[#2563eb]">Where and when</legend>
-              <div className="mt-3">
-                <span className="text-sm font-semibold text-gray-700">Country</span>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {markets.map(m => <button key={m.countrySlug} type="button" aria-pressed={countrySlug === m.countrySlug} onClick={() => { setCountrySlug(m.countrySlug); const f = firstCity(m); setCities(f ? [f] : []); setCountryWide(!f); setRequested(null) }} className={chip(countrySlug === m.countrySlug)}>{m.countryName}</button>)}
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                <label className="block"><span className="text-sm font-semibold text-gray-700">Country</span>
+                  <select value={countrySlug} className={input} onChange={e => { const m = markets.find(x => x.countrySlug === e.target.value); if (!m) return; setCountrySlug(m.countrySlug); const f = firstCity(m); setCities(f ? [f] : []); setCountryWide(!f); setPicked([]); setRequested(null) }}>
+                    {markets.map(m => <option key={m.countrySlug} value={m.countrySlug}>{m.countryName}</option>)}
+                  </select>
+                </label>
+                <div><span className="text-sm font-semibold text-gray-700">Cities <span className="font-normal text-gray-400">(one or more)</span></span>
+                  <CityPicker countryName={marketDef.countryName} cities={marketDef.cities} chosen={chosen} countryWide={countryWide} onToggleCity={toggleCity} onCountryWide={setCountryWide} />
                 </div>
               </div>
-              <div className="mt-4">
-                <span className="text-sm font-semibold text-gray-700">Cities <span className="font-normal text-gray-400">(pick one or more)</span></span>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  <button type="button" aria-pressed={countryWide} onClick={() => setCountryWide(w => !w)} className={chip(countryWide)}>Whole of {marketDef.countryName}</button>
-                  {marketDef.cities.map(c => (
-                    <button key={c.slug} type="button" disabled={countryWide} aria-pressed={chosen.includes(c.slug)} onClick={() => toggleCity(c.slug)} className={`${chip(chosen.includes(c.slug))} disabled:opacity-60`}>
-                      {c.name}{!c.available && <span className="ml-1 font-normal text-gray-400">· on request</span>}
-                    </button>
-                  ))}
-                </div>
-                <p className="mt-2 text-xs text-gray-500">{marketDef.cities.some(c => c.available) ? 'Cities marked “on request” have no sites on the website yet: a planner builds them by hand and adds them to your proposal.' : `Sites in ${marketDef.countryName} are not on the website yet. Send the brief and a planner builds the proposal by hand.`}</p>
-              </div>
+              <p className="mt-2 text-xs text-gray-500">{marketDef.cities.some(c => c.available) ? 'Cities marked “on request” have no sites on the website yet: a planner builds them by hand and adds them to your proposal.' : `Sites in ${marketDef.countryName} are not on the website yet. Send the brief and a planner builds the proposal by hand.`}</p>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <label className="block"><span className="text-sm font-semibold text-gray-700">Start <span className="font-normal text-gray-400">(optional)</span></span>
                   <input type="date" min={minDate} value={startDate} onChange={e => setStartDate(e.target.value)} className={input} />
@@ -167,8 +160,13 @@ export function BriefForm({ markets, formats }: Props) {
               {formatChoices.length > 0 && (
                 <div className="mt-4">
                   <span className="text-sm font-semibold text-gray-700">Preferred formats <span className="font-normal text-gray-400">(optional)</span></span>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {formatChoices.map(f => <button key={f} type="button" aria-pressed={picked.includes(f)} onClick={() => setPicked(p => p.includes(f) ? p.filter(x => x !== f) : [...p, f])} className={chip(picked.includes(f))}>{f}</button>)}
+                  <div className="mt-2 grid gap-x-4 sm:grid-cols-2">
+                    {formatChoices.map(f => (
+                      <label key={f} className="mw-tap flex min-h-[44px] !justify-start cursor-pointer items-center gap-3 rounded-lg px-1 text-base text-gray-900 hover:bg-white">
+                        <input type="checkbox" className="h-5 w-5 flex-shrink-0 cursor-pointer appearance-auto accent-[#2563eb]" checked={picked.includes(f)} onChange={() => setPicked(p => p.includes(f) ? p.filter(x => x !== f) : [...p, f])} />
+                        {f}
+                      </label>
+                    ))}
                   </div>
                 </div>
               )}
