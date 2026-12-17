@@ -11,7 +11,7 @@ import { COUNTRY_GUIDE_DRAFTS } from '@/data/country-guide-drafts'
 import { PLACE_PLANS, PLACE_NAMES } from '@/data/place-names'
 import { isPublishable, placementOf, defaultPins, isOutdoorRecord, needsPhoto, toPublicSite, areaPages, assignAreas, uniqueSlugs, placeOf, buildPlaceRules, mapCities, withMapLevels, regionBelowState, regionNameKeys, slugify, type AreaPage, type AreaAnchor, type PlaceRules } from './normalize'
 import { withPinState } from './pinStates'
-import { countrySnapshot, snapshotIndex, snapshotVersion, englishNames } from './snapshot'
+import { countrySnapshot, snapshotIndex, snapshotVersion, englishNames, prebuiltSites } from './snapshot'
 import { listCorrections, correctionsStamp } from './corrections'
 import { applyCorrections, type Correction } from './correctionsCore'
 import { withPinAddress } from './addressCheck'
@@ -93,11 +93,34 @@ export const SHARED_PIN_SITES = 10
 export const WATER_OR_RESERVE = /catchment|reservoir|forest|nature reserve/i
 const inWaterOrReserve = (s: PublicSite) => WATER_OR_RESERVE.test(s.areaName ?? '')
 
+/** What a build-time list depends on: the pull, staff corrections, English names and whether inventory shows. */
+const pullKey = (countrySlug: string) => { const c = snapshotIndex()?.countries[countrySlug]; return `${c?.pulledAt ?? ''}|${c?.sites ?? 0}` }
+export const prebuiltKey = (countrySlug: string, corrections: Correction[]) =>
+  `${pullKey(countrySlug)}|${correctionsStamp(corrections)}|${Object.keys(englishNames(countrySlug)).length}|${inventoryEnabled()}`
+
+/** Monthly rate per publishable site, for the build-time file (scripts/inventory-prebuild.ts). Server only. */
+export function sitePrices(countrySlug: string): { priceKey: string; prices: Record<string, { monthly: number; currency?: string | null }> } {
+  const prices: Record<string, { monthly: number; currency?: string | null }> = {}
+  for (const r of records(countrySlug).rows) {
+    if (!isPublishable(r)) continue
+    const p = (r.prices ?? []).find(x => x.monthly || x.daily)
+    const monthly = p ? p.monthly ?? (p.daily ? p.daily * 30 : 0) : 0
+    if (p && monthly) prices[r.id] = { monthly, currency: p.currency ?? null }
+  }
+  return { priceKey: pullKey(countrySlug), prices }
+}
+
 function countrySites(countrySlug: string, corrections: Correction[] = []): PublicSite[] {
   const version = `${snapshotVersion(countrySlug)}|${correctionsStamp(corrections)}|${Object.keys(englishNames(countrySlug)).length}`
   const key = `${countrySlug}:${inventoryEnabled()}`
   const hit = normalised.get(key)
   if (hit && hit.version === version) return hit.sites
+  // The build's ready-made list, while it still matches this pull, these staff corrections and names.
+  const pre = prebuiltSites(countrySlug)
+  if (pre && pre.key === prebuiltKey(countrySlug, corrections)) {
+    normalised.set(key, { version, sites: pre.sites })
+    return pre.sites
+  }
   const { rows, test } = records(countrySlug)
   const levels = SAMPLE_LEVELS[countrySlug] ?? DEFAULT_LEVELS
   // The display bar (placementOf; Rif, 14 Nov 2026): show only when two of stored state, map
@@ -185,15 +208,15 @@ export async function indicativeInvestment(countrySlug: string, ids: string[], w
   // Only sites the website shows: a saved proposal must not price one that was taken off (no photo, held, hidden).
   const shown = new Set((await sitesFor(countrySlug)).map(s => s.id))
   const want = new Set(ids.filter(id => shown.has(id)))
-  const rows = records(countrySlug).rows.filter(r => want.has(r.id) && isPublishable(r))
+  // The build's rates when they are from this pull (a fresh server then skips the raw snapshot).
+  const pre = prebuiltSites(countrySlug)
+  const rates = pre && pre.priceKey === pullKey(countrySlug) ? pre.prices : sitePrices(countrySlug).prices
   const months = Math.max(0.25, (weeks ?? 4) / 4.33)
   let sum = 0, priced = 0, currency = 'MYR'
-  for (const r of rows) {
-    const p = (r.prices ?? []).find(x => x.monthly || x.daily)
+  for (const id of want) {
+    const p = rates[id]
     if (!p) continue
-    const monthly = p.monthly ?? (p.daily ? p.daily * 30 : 0)
-    if (!monthly) continue
-    sum += monthly * months; priced++; currency = p.currency ?? currency
+    sum += p.monthly * months; priced++; currency = p.currency ?? currency
   }
   if (!priced) return null
   const round = (n: number) => Math.round(n / 1000) * 1000

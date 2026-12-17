@@ -8,7 +8,7 @@ import 'server-only'
 import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
-import type { InventoryRecord } from './types'
+import type { InventoryRecord, PublicSite } from './types'
 
 export type SnapshotIndex = {
   source?: string
@@ -79,4 +79,16 @@ export function snapshotVersion(countrySlug: string): number {
 export function englishNames(countrySlug: string): Record<string, string> {
   if (!/^[a-z0-9-]+$/.test(countrySlug)) return {}
   return readJson<Record<string, string>>(path.join(dir(), `names-en-${countrySlug}.json`)) ?? {}
+}
+
+/**
+ * A country's public sites worked out during the build (scripts/inventory-prebuild.ts), so a fresh
+ * server never parses the raw snapshot on a visitor's request: Vietnam's 53,000 records took 18 s
+ * on staging (17 Dec 2026). Used only while `key` still matches (source.ts prebuiltKey); prices
+ * stay on the server like the snapshot itself.
+ */
+export type Prebuilt = { key: string; priceKey: string; sites: PublicSite[]; prices: Record<string, { monthly: number; currency?: string | null }> }
+export function prebuiltSites(countrySlug: string): Prebuilt | null {
+  if (!/^[a-z0-9-]+$/.test(countrySlug)) return null
+  return readJson<Prebuilt>(path.join(packedDir(), `sites-${countrySlug}.json`))
 }

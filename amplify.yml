@@ -33,6 +33,8 @@ frontend:
         - bash scripts/staging-secret.sh
         # The server carries the inventory gzipped (scripts/inventory-pack.mjs): Amplify caps the bundle at 220 MiB.
         - node scripts/inventory-pack.mjs
+        # Each country's public sites worked out now, so a fresh server never parses the raw snapshot (scripts/inventory-prebuild.ts). Never fails the build.
+        - npx -y tsx@4 --tsconfig tsconfig.json scripts/inventory-prebuild.ts || true
         - npm run build
   artifacts:
     baseDirectory: .next
