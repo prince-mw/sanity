@@ -215,5 +215,17 @@ check(displayName('Highlands Coffee TTC Duy Tân- GA-529') === 'Highlands Coffee
   check(/^Digital Screen in |^Billboard in /.test(coded.name) && !coded.name.includes('40271'), 'a code-only name becomes its kind and area: ' + coded.name)
 }
 
+// Vietnam: owners' codes out of names (Rif, 17 Dec 2026); the same patterns stay elsewhere.
+const vn = (n: string) => displayName(n, ['Vietnam'])
+check(vn('Lotteria Hoàng Quốc Việt|391 Hoàng Quốc Việt, Nghĩa Tân') === 'Lotteria Hoàng Quốc Việt', 'VN pipe code: ' + vn('Lotteria Hoàng Quốc Việt|391 Hoàng Quốc Việt, Nghĩa Tân'))
+check(vn('HCMQM2|68A Nguyen Hue, Ben Nghe Dist, HCM') === '68A Nguyen Hue, Ben Nghe Dist, HCM', 'VN code before pipe: ' + vn('HCMQM2|68A Nguyen Hue, Ben Nghe Dist, HCM'))
+check(vn('Halo Building Nui Thanh-GS-3257') === 'Halo Building Nui Thanh', 'VN owner suffix: ' + vn('Halo Building Nui Thanh-GS-3257'))
+check(vn('WIN hLCD,HaNoi-QTayHo, WIN2032 Packexim 49-15 An Duong Vuong QTayHo HaNoi') === 'Packexim 49-15 An Duong Vuong LCD Screen', 'VN hLCD: ' + vn('WIN hLCD,HaNoi-QTayHo, WIN2032 Packexim 49-15 An Duong Vuong QTayHo HaNoi'))
+check(vn('KTV KGG Class C Lá Đỏ 51 Le Thi Hong Gam Vinh Thanh Ward|59391_300x600_banner') === 'Karaoke Lá Đỏ 51 Le Thi Hong Gam Vinh Thanh Ward', 'VN karaoke: ' + vn('KTV KGG Class C Lá Đỏ 51 Le Thi Hong Gam Vinh Thanh Ward|59391_300x600_banner'))
+check(vn('PMCFJDJF hLCD,DaNang-QThanhKhe, DNPMC1562 186 D Le Duan, Tan Chinh, Thanh Khe_3705') === '186 D Le Duan, Tan Chinh, Thanh Khe LCD Screen', 'VN serial: ' + vn('PMCFJDJF hLCD,DaNang-QThanhKhe, DNPMC1562 186 D Le Duan, Tan Chinh, Thanh Khe_3705'))
+check(vn('5B HA NOI - HAI PHONG Highway Km19+350-BZ-43(CB)') === '5B HA NOI - HAI PHONG Highway Km19+350', 'VN highway code: ' + vn('5B HA NOI - HAI PHONG Highway Km19+350-BZ-43(CB)'))
+check(vn('1F Standee 10/00:03:2D:44:23:02') === '1F Standee', 'VN device address: ' + vn('1F Standee 10/00:03:2D:44:23:02'))
+check(vn('PMC hLCD,HaNoi-QThanhXuan, PMC123 65 Nguyen Tuan PThanhXuan HaNoi') === '65 Nguyen Tuan LCD Screen', 'VN ward code: ' + vn('PMC hLCD,HaNoi-QThanhXuan, PMC123 65 Nguyen Tuan PThanhXuan HaNoi'))
+check(displayName('Taxi-32', ['Singapore']) === 'Taxi-32', 'SG unchanged: ' + displayName('Taxi-32', ['Singapore']))
 console.log(bad ? `\n${bad} FAILED` : '\nall passed')
 process.exit(bad ? 1 : 0)

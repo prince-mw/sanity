@@ -26,6 +26,44 @@ const titleWord = (w: string, i: number) => {
  * The name a public page shows. `places` are the site's own place names (area, city, state,
  * country): a last word that is only the start of one of them was cut off by the API and goes.
  */
+/**
+ * Media owners' own codes in a name (Rif, 17 Dec 2026: Vietnam's names not fit for launch), all
+ * patterns seen in the Vietnam inventory:
+ *   "Highlands Coffee Royal City B2|Tầng hầm B2, …"  → the part before "|" (after it if that is only a code)
+ *   "Winmart+ - 31A Gò Dầu | AT2464_1920x1080_Video" → "Winmart+ - 31A Gò Dầu"
+ *   "Halo Building Nui Thanh-GS-3257", "DA NANG CITY-BZ-96", "45A-B Truong Chinh-IL-37" → code dropped
+ *   "… Thanh Khe_3705", "VINHOMES CENTRAL PARK - BLOCK C2 - ZONE B-961" → number dropped
+ *   "WIN hLCD,HaNoi-QTayHo, WIN2032 Packexim 49-15 An Duong Vuong QTayHo HaNoi" → "Packexim 49-15 An Duong Vuong LCD Screen"
+ *   "KTV KGG Class C Lá Đỏ 51 Le Thi Hong Gam" → "Karaoke Lá Đỏ 51 Le Thi Hong Gam"
+ *   "WM+_HBH_444_Cu_Chinh_Lan_SAP_5373_LCD/WINMP-HOR-IND-5JHN75NR1" → "WinMart+ 444 Cu Chinh Lan LCD"
+ */
+const OWNER_CODE_COUNTRIES = new Set(['Vietnam'])
+
+function ownerCodesOut(input: string): string {
+  let s = input
+  const code = (t: string) => !/\s/.test(t.trim()) && /\d/.test(t) && /^[A-Z0-9_.-]+$/i.test(t.trim())
+  if (s.includes('|')) {
+    const [left, ...rest] = s.split('|').map(x => x.trim())
+    const right = rest.join(' ').trim()
+    s = left && !code(left) ? left : right || left
+  }
+  s = s.replace(/\/[A-Z0-9]+(?:-[A-Z0-9]+){2,}$/, '') // "/WINMP-HOR-IND-5JHN75NR1"
+  s = s.replace(/_\d+$/, '') // "…Thanh Khe_3705"
+  s = s.replace(/\s*\d*\/?(?:[0-9A-F]{2}:){5}[0-9A-F]{2}\b/gi, '') // a device address: "1F Standee 10/00:03:2D:44:23:02"
+  s = s.replace(/^[A-Z0-9]+(?:_[A-Z0-9]+)+\s+-\s+/, '') // "AK1_HCM_Q11 - 231 Lãnh Binh Thăng"
+  if (s.includes('_')) {
+    s = s.replace(/_/g, ' ') // "WM+_HBH_444_…", "Con_Cung - …"
+    s = s.replace(/^(?:(?=[A-Z0-9]*[A-Z])[A-Z0-9]{5,}\s+)+/, '') // "CNCUN CKPCUFJWT So 96 …" → "So 96 …"
+  }
+  s = s.replace(/^WM\+\s+(?:[A-Z]{3}\s+)?/, 'WinMart+ ').replace(/\bSAP \d+\s*/, '')
+  const lcd = s.match(/^(?:\w+\s+)?hLCD\s*,[^,]*,\s*[A-Z0-9]+\s+(?:LCD\d+\s+)?(.+)$/)
+  if (lcd) s = `${lcd[1].replace(/(?:\s+(?:[QP][A-Z]\w+|Q\d+|HaNoi|HCM|HoChiMinh|DaNang|CanTho|HaiPhong))+\s*$/, '')} LCD Screen`
+  s = s.replace(/^KTV\s+[A-Z]{3}\s+Class\s?[A-C]\s+(?:(?:Audio|Karaoke)\s+)?/, 'Karaoke ')
+  s = s.replace(/\s*-\s*[A-Z]{2,3}-\s*\d+(?:\s*\([A-Z]{2}\))?(?=\s|$)/g, '').replace(/\s*\(CB\)$/, '') // "-GS-3257", "-GS- 1584", "Km19+350-BZ-43(CB)"
+  s = s.replace(/(\D)-\d{2,5}$/, '$1').replace(/-\d{4,5}$/, '') // "-961", "2/9-2388" (not "49-15")
+  return s.replace(/\s+/g, ' ').trim() || input
+}
+
 export function displayName(raw: string, places: (string | null | undefined)[] = []): string {
   let s = raw.replace(/[“”"]/g, '').replace(/\s+/g, ' ').trim()
   // Device names (Rif, 17 Dec 2026, half of Thailand's production sites): the place, a six-digit
@@ -37,6 +75,8 @@ export function displayName(raw: string, places: (string | null | undefined)[] =
     s = device[1].replace(/[\s,/(–-]+$/, '').trim()
     s = s ? `${s} ${kind}` : kind
   }
+  // Vietnam only: the same patterns are real names elsewhere ("Taxi-32" in Singapore).
+  if (places.some(p => p && OWNER_CODE_COUNTRIES.has(p))) s = ownerCodesOut(s)
   // "Giant Sri Manja 1 - Giant Sri Manja 1" → once.
   const halves = s.split(/\s+[-–]\s+/)
   if (halves.length === 2 && halves[0].trim().toLowerCase() === halves[1].trim().toLowerCase()) s = halves[0].trim()
