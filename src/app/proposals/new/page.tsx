@@ -11,6 +11,8 @@ export default async function NewProposalPage() {
   if (!inventoryEnabled()) notFound()
   // Format choices come from the live inventory of the first market with sites.
   const markets = await ensureMarkets()
+  // No inventory country (a failed pull): no form rather than an empty one.
+  if (!markets.length) notFound()
   const formats: Record<string, string[]> = {}
   for (const m of markets) for (const c of m.cities.filter(x => x.available)) {
     const sites = await sitesFor(m.countrySlug, c.slug)

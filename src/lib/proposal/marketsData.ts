@@ -1,8 +1,7 @@
 import 'server-only'
 
-// Builds the market registry (Rif, 11 Nov 2026): every country on the site is
-// a market, plus any country the inventory has that the site does not list
-// yet. A market's cities are the cities the INVENTORY returns, ranked by how
+// Builds the market registry: the countries the Inventory API has (Rif, 17 Dec 2026;
+// until then every country on the site was listed). A market's cities are the cities the INVENTORY returns, ranked by how
 // many sites each has; city pages in Sanity with no sites yet are added as
 // "on request". Nothing here is a hand-made list of places, so new inventory
 // shows up without a code change.
@@ -19,13 +18,13 @@ let loading: Promise<Market[]> | null = null
 
 async function build(): Promise<Market[]> {
   const [locations, fromInventory] = await Promise.all([getAllLocations().catch(() => []), inventoryCountries().catch(() => [])])
+  // Only the countries the Inventory API has (Rif, 17 Dec 2026: "only offer the 6 countries"): a country the
+  // API adds later joins the list by itself on the next pull. The name is the country page's own (Sanity), so
+  // the form spells it as the site does ("United Arab Emirates", not "Uae").
+  const pageName = new Map<string, string>()
+  for (const l of locations) { const slug = l.slug?.current; if (slug && !NOT_A_COUNTRY(slug) && l.country) pageName.set(slug, l.country) }
   const countries = new Map<string, string>()
-  // A language edition is another page's slug plus a two-letter code ("malaysia-ms", "thailand-th",
-  // "japan-ja"): the same market, not a second one (Rif, 17 Dec 2026: Malaysia was listed twice).
-  const slugs = new Set(locations.map(l => l.slug?.current).filter(Boolean) as string[])
-  const edition = (slug: string) => { const m = slug.match(/^(.+)-[a-z]{2}$/); return !!m && slugs.has(m[1]) }
-  for (const l of locations) { const slug = l.slug?.current; if (slug && !NOT_A_COUNTRY(slug) && !edition(slug)) countries.set(slug, l.country || nameFromSlug(slug)) }
-  for (const c of fromInventory) if (!countries.has(c.slug)) countries.set(c.slug, c.name)
+  for (const c of fromInventory) countries.set(c.slug, pageName.get(c.slug) || c.name || nameFromSlug(c.slug))
 
   const markets = await Promise.all(Array.from(countries.entries()).map(async ([countrySlug, countryName]): Promise<Market> => {
     const [sites, pages] = await Promise.all([sitesFor(countrySlug), getCitiesByCountry(countrySlug).catch(() => [])])
