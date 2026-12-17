@@ -28,6 +28,15 @@ const titleWord = (w: string, i: number) => {
  */
 export function displayName(raw: string, places: (string | null | undefined)[] = []): string {
   let s = raw.replace(/[“”"]/g, '').replace(/\s+/g, ' ').trim()
+  // Device names (Rif, 17 Dec 2026, half of Thailand's production sites): the place, a six-digit
+  // device number, a kind and a serial: "Hat Yai111121Category signage06BC20251459",
+  // "Samrong 2114001Kiosk06BC202515E3" → "Hat Yai Digital Signage", "Samrong 2 Kiosk".
+  const device = s.match(/^(.*?)\s*\d{6}\s*(category signage|tv signage|signage|kiosk)\s*[0-9a-f]{8,}$/i)
+  if (device) {
+    const kind = /tv/i.test(device[2]) ? 'TV Screen' : /kiosk/i.test(device[2]) ? 'Kiosk' : 'Digital Signage'
+    s = device[1].replace(/[\s,/(–-]+$/, '').trim()
+    s = s ? `${s} ${kind}` : kind
+  }
   // "Giant Sri Manja 1 - Giant Sri Manja 1" → once.
   const halves = s.split(/\s+[-–]\s+/)
   if (halves.length === 2 && halves[0].trim().toLowerCase() === halves[1].trim().toLowerCase()) s = halves[0].trim()
@@ -226,7 +235,11 @@ export function toPublicSite(r: InventoryRecord, levels: LevelMap): PublicSite |
   const d = r.digitalFields
   const where = addressOf(r, !!point)
   const code = (slugify(r.referenceId || r.id).split('-').pop() ?? '').slice(-6)
-  const name = displayName(r.name, [areaName, cityName, level(r, 1), countryName])
+  // A name that is only a code ("E10-619-40271", a third of Thailand) says nothing to a reader:
+  // the page names the site by its kind and area instead (Rif, 17 Dec 2026). Staff pages keep the code.
+  const tidy = displayName(r.name, [areaName, cityName, level(r, 1), countryName])
+  const name = /^[A-Z]{0,3}\d+(?:[-/.][A-Z]{0,3}\d+)+$/i.test(tidy)
+    ? `${/classic|static/i.test(r.typeName ?? '') ? 'Billboard' : 'Digital Screen'} in ${areaName}` : tidy
   return {
     id: r.id,
     // A short name for search, plus a stable code so two sites with the same name never collide.

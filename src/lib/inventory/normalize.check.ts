@@ -2,7 +2,7 @@
 //   npx -y tsx src/lib/inventory/normalize.check.ts
 import { SAMPLE_RECORDS, SAMPLE_LEVELS, FAMOUS_AREAS } from '../../data/inventory-sample'
 import { PLACE_PLANS } from '../../data/place-names'
-import { isPublishable, isTestRecord, trustedLevels, placementOf, needsPhoto, plausibleSize, toPublicSite, toSiteCard, areaPages, siteHasPage, parsePoint, assignAreas, distanceKm, AREA_MIN_SITES, weakAddress, mapCities, mapLevels, withMapLevels, regionBelowState, shortName, siteTitle } from './normalize'
+import { isPublishable, isTestRecord, trustedLevels, placementOf, needsPhoto, plausibleSize, toPublicSite, toSiteCard, areaPages, siteHasPage, parsePoint, assignAreas, distanceKm, AREA_MIN_SITES, weakAddress, mapCities, mapLevels, withMapLevels, regionBelowState, shortName, siteTitle, displayName } from './normalize'
 import type { InventoryRecord, PublicSite } from './types'
 import { withPinState, pointKey } from './pinStates'
 import pinStatesFile from '../../data/pin-states-malaysia.json'
@@ -202,6 +202,17 @@ check(withPinState('singapore', known) === known && penKey.length > 0, 'other co
   check(!regionBelowState([{ region: 'Western Visayas', state: 'Iloilo' }, { region: 'Western Visayas', state: 'Aklan' }]), 'the Philippines: one region holds several provinces')
   check(shortName('Cross-Floor_LCD_Doubleside_16/00:03:2D:44:22:BB:CC:DD:EE:FF', 40).length <= 40, 'a name with no spaces is still cut to fit')
   check(siteTitle({ name: 'Cross-Floor_LCD_Doubleside_16/00:03:2D:44:22:BB:CC:DD:EE:FF:00:11', format: null, areaName: 'Hà Nội', cityName: 'Hà Nội', areaSlug: 'ha-noi', citySlug: 'ha-noi' }).length <= 70, 'its title stays within 70 characters')
+}
+
+// Thai device names and code-only names (Rif, 17 Dec 2026)
+check(displayName('Hat Yai111121Category signage06BC202513C1') === 'Hat Yai Digital Signage', 'a device name keeps its place and kind')
+check(displayName('Samrong 2114001Kiosk06BC202515E3') === 'Samrong 2 Kiosk', 'a number that belongs to the place stays')
+check(displayName('Lam Luk Ka 2111193TV signage06BC202513DD') === 'Lam Luk Ka 2 TV Screen', 'a TV device becomes a TV Screen')
+check(displayName('E10-619-40271') === 'E10-619-40271', 'displayName leaves a code alone (the page names it)')
+check(displayName('Highlands Coffee TTC Duy Tân- GA-529') === 'Highlands Coffee TTC Duy Tân- GA-529', 'an ordinary name with a code is untouched')
+{
+  const coded = toPublicSite({ ...SAMPLE_RECORDS[0], id: 'x-coded', name: 'E10-619-40271' }, SAMPLE_LEVELS.malaysia)!
+  check(/^Digital Screen in |^Billboard in /.test(coded.name) && !coded.name.includes('40271'), 'a code-only name becomes its kind and area: ' + coded.name)
 }
 
 console.log(bad ? `\n${bad} FAILED` : '\nall passed')
