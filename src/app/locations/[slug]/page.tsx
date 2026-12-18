@@ -5,6 +5,7 @@ import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 import LocationDetailClient from '@/components/InventoryLocationDetailClient'
 import { FAST_HERO_COUNTRIES } from '@/lib/fastHero'
+import { sanitizeHtml } from '@/lib/sanitize'
 import { getLocationBySlug, transformLocationFull, getCitiesByCountry, transformCityForList, getSanityImageUrl, getLocationCardsBySlugs } from '@/sanity/lib/fetch'
 import { NEARBY_MARKETS, NEARBY_MARKETS_COPY } from '@/lib/nearbyMarkets'
 import { getStaticLocationData, STATIC_LOCATION_SLUGS, LocationData } from '@/data/staticLocationData'
@@ -113,6 +114,13 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
 
   if (sanityLocation) {
     const locationData = transformLocationFull(sanityLocation)
+    // Fast-hero pages: sanitise custom HTML once here on the server, so phones don't re-run DOMPurify over
+    // large embeds (the Americas pages carry ~76 KB) while the page is loading.
+    if (FAST_HERO_COUNTRIES.has(slug) && locationData.sections) {
+      locationData.sections = locationData.sections.map((sec) =>
+        sec._type === 'customEmbed' && typeof sec.code === 'string' ? { ...sec, code: sanitizeHtml(sec.code), preSanitized: true } : sec
+      )
+    }
     // Countries grouped into big cities and states (src/data/place-names.ts) say so in the card heading.
     if (PLACE_PLANS[slug] && !locationData.citiesHeading) {
       locationData.citiesHeading = 'Explore by city and state'
