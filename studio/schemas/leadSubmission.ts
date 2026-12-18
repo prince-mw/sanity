@@ -11,7 +11,7 @@ export default defineType({
   readOnly: true,
   fields: [
     defineField({ name: 'submittedAt', type: 'datetime' }),
-    defineField({ name: 'purpose', type: 'string', description: 'enquiry | mockup-download | price-unlock' }),
+    defineField({ name: 'purpose', type: 'string', description: 'enquiry | mockup | proposal' }),
     defineField({ name: 'name', type: 'string' }),
     defineField({ name: 'email', type: 'string' }),
     defineField({ name: 'company', type: 'string' }),
@@ -33,6 +33,12 @@ export default defineType({
     defineField({ name: 'clip', type: 'file', description: 'A short recording of the moving mock-up, when their creative was a video.' }),
     defineField({ name: 'crmId', title: 'Zoho CRM lead id', type: 'string' }),
     defineField({ name: 'crmError', type: 'string' }),
+    // The team's follow-up on the staff dashboard (Rif, 18 Dec 2026)
+    defineField({ name: 'teamStatus', title: 'Follow-up', type: 'string', options: { list: ['new', 'replied', 'deal', 'not-lead'] } }),
+    defineField({ name: 'statusBy', type: 'string' }),
+    defineField({ name: 'statusAt', type: 'datetime' }),
+    defineField({ name: 'remindedAt', title: 'Cliq reminder sent', type: 'datetime' }),
+    defineField({ name: 'sample', title: 'Sample data (testing only, hidden on movingwalls.com)', type: 'boolean' }),
   ],
   preview: { select: { title: 'email', subtitle: 'purpose' } },
 })

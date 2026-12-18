@@ -1,3 +1,4 @@
+import { notifyProposal } from '@/lib/staff/notify'
 import { ensureMarkets } from '@/lib/proposal/marketsData'
 import { siteOrigin } from '@/lib/siteAddress'
 import { NextRequest, NextResponse } from 'next/server'
@@ -105,6 +106,7 @@ export async function POST(req: NextRequest) {
     updateLead(grant.leadId, { [CRM_FIELDS.url]: url, [CRM_FIELDS.status]: 'Sent' })
       .catch(e => { console.error('[proposals] CRM update failed', e); setCrm(doc._id, { crmError: String((e as Error).message ?? e).slice(0, 300) }).catch(() => {}) })
   }
+  await notifyProposal('created', { shareId: doc.shareId, titleLine: doc.titleLine, countrySlug: doc.brief.countrySlug, creator: doc.creator }, siteOrigin(req)).catch(e => console.error('[proposals] Cliq post failed', e))
   console.log(`[proposals] ${doc.shareId} v1 ${pick.source} ${pick.sites.length} sites for ${grant.email}`)
 
   const res = NextResponse.json({ shareId: doc.shareId, editToken, url, source: pick.source })

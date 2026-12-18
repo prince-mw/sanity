@@ -99,7 +99,7 @@ const AUDIENCE_LABELS: Record<string, string> = {
   family: 'Families', nightlife: 'Evening and nightlife crowd',
 }
 
-const DOC_FIELDS = `_id, shareId, editTokenHash, status, titleLine, creator, leadId, crmError, brief, currentVersion, versions, changeRequests, cityRequests, participants, shown, derivedFrom, creative, owner, approvedAt, createdAt, updatedAt`
+const DOC_FIELDS = `_id, shareId, editTokenHash, status, titleLine, creator, leadId, crmError, brief, currentVersion, versions, changeRequests, cityRequests, participants, shown, derivedFrom, creative, owner, approvedAt, teamStatus, statusBy, statusAt, remindedAt, sample, createdAt, updatedAt`
 
 const norm = (d: ProposalDoc | null): ProposalDoc | null => d ? {
   ...d, versions: d.versions ?? [], changeRequests: d.changeRequests ?? [], cityRequests: d.cityRequests ?? [], participants: d.participants ?? [], leadId: d.leadId ?? null, approvedAt: d.approvedAt ?? null,
@@ -192,8 +192,25 @@ export async function listProposalsFor(email: string, shareIds: string[]): Promi
   return writeClient.fetch(`*[_type == "proposal" && (creator.email == $email || shareId in $ids)] | order(updatedAt desc)[0...100]{ _id, shareId, titleLine, status, currentVersion, createdAt, updatedAt, derivedFrom, brief }`, { email, ids: shareIds })
 }
 
-/** Every proposal, newest first, for the staff dashboard (owners missing on older documents are filled from the country). */
-export async function listAllProposals(): Promise<ProposalDoc[]> {
+/** The team's follow-up fields (staff dashboard); never touches the client's status or updatedAt. */
+export async function setTeamFields(docId: string, set: { teamStatus?: ProposalDoc['teamStatus']; statusBy?: string; statusAt?: string; remindedAt?: string; sample?: boolean; status?: ProposalStatus; createdAt?: string; approvedAt?: string }): Promise<void> {
+  if (fileStore()) { const d = await fileRead(docId); if (d) await fileWrite({ ...d, ...set }); return }
+  await writeClient.patch(docId).set(set).commit()
+}
+
+/** Removes the sample proposals (sample: true only); returns how many. */
+export async function removeSampleProposals(): Promise<number> {
+  const ids = (await listAllProposals(true)).filter(d => d.sample).map(d => d._id)
+  if (!ids.length) return 0
+  if (fileStore()) { for (const id of ids) await fs.unlink(fileOf(id)).catch(() => {}); return ids.length }
+  const tx = writeClient.transaction(); ids.forEach(id => tx.delete(id)); await tx.commit()
+  return ids.length
+}
+
+/** Every proposal, newest first, for the staff dashboard (owners missing on older documents are filled from the country).
+ *  Sample proposals show only where samples are shown (never on movingwalls.com). */
+export async function listAllProposals(withSamples?: boolean): Promise<ProposalDoc[]> {
+  if (withSamples === undefined) { const { showSamples } = await import('@/lib/staff/leadsStore'); withSamples = await showSamples() }
   let docs: ProposalDoc[]
   if (fileStore()) {
     let names: string[] = []
@@ -202,7 +219,7 @@ export async function listAllProposals(): Promise<ProposalDoc[]> {
   } else {
     docs = await writeClient.fetch<ProposalDoc[]>(`*[_type == "proposal"] | order(createdAt desc)[0...500]{ ${DOC_FIELDS} }`)
   }
-  return docs.map(d => norm(d) as ProposalDoc).map(d => ({ ...d, owner: d.owner ?? ownerForCountry(d.brief.countrySlug) })).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+  return docs.filter(d => withSamples || !d.sample).map(d => norm(d) as ProposalDoc).map(d => ({ ...d, owner: d.owner ?? ownerForCountry(d.brief.countrySlug) })).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 }
 
 /** A longer run chosen from a suggestion: the brief's duration changes, the investment follows. */

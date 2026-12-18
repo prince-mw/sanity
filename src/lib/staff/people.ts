@@ -5,7 +5,8 @@
 // in step by hand when the team changes. Rif is the fallback and is always in
 // copy on the CRM side (launch checklist).
 
-export type Person = { name: string; email: string; title: string; markets: string[] }
+// cliqId: the person's Zoho Cliq user id, so a Cliq post @mentions them (Rif, 18 Dec 2026).
+export type Person = { name: string; email: string; title: string; markets: string[]; cliqId?: string }
 
 export const OWNER: Person = { name: 'Rif', email: 'rif-at.wanwang@movingwalls.com', title: 'SEO and paid search lead', markets: [] }
 

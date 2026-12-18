@@ -87,6 +87,11 @@ export type ProposalDoc = {
   creative: Creative | null                                        // the client's creative for the mock-ups
   owner: { name: string; email: string; market: string | null; fallback: boolean } | null   // the market lead for the country (staff/people.ts), stamped at creation
   approvedAt: string | null
+  teamStatus?: 'new' | 'replied' | 'deal' | 'not-lead'   // the team's own follow-up (staff dashboard), not the client's status
+  statusBy?: string
+  statusAt?: string
+  remindedAt?: string
+  sample?: boolean          // made-up test data: shown on staging and locally, never on movingwalls.com
   createdAt: string
   updatedAt: string
 }

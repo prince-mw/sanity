@@ -1,0 +1,73 @@
+import 'server-only'
+import { ownerForCountry, personByEmail } from './people'
+import { countrySlugOf } from './leadsStore'
+
+// Posts to Zoho Cliq #Website Leads through the channel's incoming webhook
+// (Rif, 18 Dec 2026: the team hears about every proposal, mock-up and enquiry
+// in Cliq, with the market lead @mentioned, and works it on the dashboard).
+// Env: CLIQ_WEBHOOK_URL = https://cliq.zoho.com/api/v2/channelsbyname/<channel>/message?zapikey=<key>
+// Without it nothing is posted and nothing fails. Test addresses
+// (@movingwalls.com) post only when CLIQ_POST_TESTS=1, so staging checks stay quiet.
+
+export const cliqConfigured = () => !!process.env.CLIQ_WEBHOOK_URL
+
+/** "{@123}" mentions a Cliq user by id; without an id, the plain name. */
+const mention = (email: string, name: string) => { const id = personByEmail(email)?.cliqId; return id ? `{@${id}}` : `@${name}` }
+
+export async function postToCliq(text: string): Promise<void> {
+  const url = process.env.CLIQ_WEBHOOK_URL
+  if (!url) return
+  const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, bot: { name: 'Website leads' } }) })
+  if (!r.ok) throw new Error(`Cliq ${r.status}: ${(await r.text()).slice(0, 200)}`)
+}
+
+const quiet = (email?: string | null) => /@movingwalls\.com$/i.test(email ?? '') && process.env.CLIQ_POST_TESTS !== '1'
+const line = (k: string, v?: string | null) => v ? `${k}: ${v}` : null
+const WHAT: Record<string, string> = { mockup: 'ad mock-up', enquiry: 'enquiry', proposal: 'proposal sign-up' }
+const TAB: Record<string, string> = { mockup: 'mockups', enquiry: 'enquiries', proposal: 'proposals' }
+
+/** A new mock-up or enquiry from the website form. */
+export async function notifyNewSubmission(s: { _id: string; purpose: string; name?: string; email?: string; company?: string; country?: string; businessType?: string; interest?: string; message?: string; siteName?: string; pageUrl?: string }, origin: string) {
+  if (!cliqConfigured() || quiet(s.email)) return
+  const owner = ownerForCountry(countrySlugOf(s.country))
+  const text = [
+    `New website ${WHAT[s.purpose] ?? s.purpose} from ${s.country || 'an unknown country'} for ${mention(owner.email, owner.name)}`,
+    '',
+    line('Name', s.name), line('Company', s.company), line('Email', s.email), line('I am a', s.businessType), line('Interested in', s.interest),
+    line('Site', s.siteName), line('Message', s.message?.slice(0, 600)), line('Page', s.pageUrl),
+    '',
+    `Open it on the dashboard: ${origin}/staff/${TAB[s.purpose] ?? 'enquiries'}?item=${encodeURIComponent(s._id)}`,
+  ].filter(x => x !== null).join('\n')
+  await postToCliq(text)
+}
+
+/** A proposal was created, approved or sent back with changes. */
+export async function notifyProposal(kind: 'created' | 'approved' | 'changes', p: { shareId: string; titleLine: string; countrySlug: string; creator?: { name?: string; email?: string; company?: string } | null; message?: string }, origin: string) {
+  if (!cliqConfigured() || quiet(p.creator?.email)) return
+  const owner = ownerForCountry(p.countrySlug)
+  const head = kind === 'created' ? 'New instant proposal' : kind === 'approved' ? 'Proposal APPROVED by the client' : 'Client asked for changes on a proposal'
+  const text = [
+    `${head} for ${mention(owner.email, owner.name)}`,
+    '',
+    line('Proposal', p.titleLine), line('Client', [p.creator?.name, p.creator?.company].filter(Boolean).join(', ')), line('Email', p.creator?.email),
+    line('Their note', p.message?.slice(0, 600)),
+    '',
+    `Proposal: ${origin}/proposals/${p.shareId}`,
+    `Dashboard: ${origin}/staff/proposals?item=${encodeURIComponent(p.shareId)}`,
+  ].filter(x => x !== null).join('\n')
+  await postToCliq(text)
+}
+
+/** The 1-working-day reminder: still "New". Rif is the backup on every reminder. */
+export async function notifyOverdue(items: { kind: string; label: string; ownerEmail: string; ownerName: string; href: string }[]) {
+  if (!cliqConfigured() || !items.length) return
+  const rif = personByEmail('rif-at.wanwang@movingwalls.com')
+  const text = [
+    `Still waiting for a reply after 1 working day (backup: ${rif ? mention(rif.email, rif.name) : '@Rif'})`,
+    '',
+    ...items.map(i => `• ${i.kind}: ${i.label} (${mention(i.ownerEmail, i.ownerName)}) ${i.href}`),
+    '',
+    'Mark it Replied, Deal or Not a lead on the dashboard and the reminder stops.',
+  ].join('\n')
+  await postToCliq(text)
+}

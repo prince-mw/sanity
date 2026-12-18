@@ -1,4 +1,6 @@
-import { randomUUID } from 'node:crypto'
+import { saveSubmission, patchSubmission } from '@/lib/staff/leadsStore'
+import { notifyNewSubmission } from '@/lib/staff/notify'
+import { siteOrigin } from '@/lib/siteAddress'
 import { NextRequest, NextResponse } from 'next/server'
 import { writeClient } from '@/sanity/lib/client'
 import { createLead, attachToLead, crmConfigured, getLeadOwner } from '@/lib/zoho-crm'
@@ -90,20 +92,18 @@ export async function POST(req: NextRequest) {
 
   // 1. durable copy in Sanity (and a public URL for the image, for the CRM email)
   let docId: string | null = null, mockupUrl: string | null = null
-  if (process.env.SANITY_API_TOKEN) {
+  if (process.env.SANITY_API_TOKEN || process.env.PROPOSAL_STORE === 'file') {
     try {
       let mockupAsset: { _type: 'image'; asset: { _type: 'reference'; _ref: string } } | undefined
-      if (mockup) {
+      if (mockup && process.env.SANITY_API_TOKEN && process.env.PROPOSAL_STORE !== 'file') {
         const asset = await writeClient.assets.upload('image', Buffer.from(mockup.bytes), { filename: `mockup-${siteId || 'site'}.png`, contentType: mockup.type })
         mockupAsset = { _type: 'image', asset: { _type: 'reference', _ref: asset._id } }
         mockupUrl = asset.url
       }
-      const doc = await writeClient.create({
-        _id: `leadSubmission.${randomUUID()}`, // the dot keeps it private (the dataset is readable without a token)
-        _type: 'leadSubmission', submittedAt: new Date().toISOString(), purpose, name, firstName, lastName, email, company, phone, businessType, interest, country, message,
-        siteId, siteName, pageUrl: pageUrl || undefined, utm, mockup: mockupAsset,
+      docId = await saveSubmission({
+        submittedAt: new Date().toISOString(), purpose, name, firstName, lastName, email, company, phone, businessType, interest, country, message,
+        siteId, siteName, pageUrl: pageUrl || undefined, utm, mockup: mockupAsset, teamStatus: 'new',
       })
-      docId = doc._id
     } catch (e) {
       console.error('[leads] Sanity write failed', e)
     }
@@ -131,7 +131,10 @@ export async function POST(req: NextRequest) {
   } else {
     crmError = 'CRM not configured'
   }
-  if (docId) await writeClient.patch(docId).set({ crmId: crmId ?? undefined, crmError: crmError ?? undefined }).commit().catch(() => {})
+  if (docId) await patchSubmission(docId, { crmId: crmId ?? undefined, crmError: crmError ?? undefined }).catch(() => {})
+
+  // Tell the team in Cliq (#Website Leads), with the market lead @mentioned. Never blocks the visitor.
+  if (docId && purpose !== 'proposal') await notifyNewSubmission({ _id: docId, purpose, name, email, company, country, businessType, interest, message, siteName, pageUrl }, siteOrigin(req)).catch(e => console.error('[leads] Cliq post failed', e))
 
   // Nothing could be saved (CRM not connected, Sanity token can't write): never block the
   // visitor over our back end. Log it loudly so the submission can be recovered from the logs.

@@ -78,6 +78,12 @@ export default defineType({
       { name: 'name', type: 'string' }, { name: 'email', type: 'string' }, { name: 'market', type: 'string' }, { name: 'fallback', type: 'boolean' },
     ] }),
     defineField({ name: 'approvedAt', type: 'datetime' }),
+    // The team's follow-up on the staff dashboard (Rif, 18 Dec 2026)
+    defineField({ name: 'teamStatus', title: 'Follow-up', type: 'string', options: { list: ['new', 'replied', 'deal', 'not-lead'] } }),
+    defineField({ name: 'statusBy', type: 'string' }),
+    defineField({ name: 'statusAt', type: 'datetime' }),
+    defineField({ name: 'remindedAt', title: 'Cliq reminder sent', type: 'datetime' }),
+    defineField({ name: 'sample', title: 'Sample data (testing only, hidden on movingwalls.com)', type: 'boolean' }),
     defineField({ name: 'createdAt', type: 'datetime' }),
     defineField({ name: 'updatedAt', type: 'datetime' }),
   ],
