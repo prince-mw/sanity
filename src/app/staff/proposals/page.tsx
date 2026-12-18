@@ -31,14 +31,15 @@ export default async function StaffProposalsPage({ searchParams }: { searchParam
   if (!staff) redirect('/staff/login?back=/staff/proposals')
   await ensureMarkets()
   const sp = await searchParams
-  const all = await listAllProposals()
+  let readError = false
+  const all = await listAllProposals().catch(e => { console.error('[staff] read failed', e); readError = true; return [] as Awaited<ReturnType<typeof listAllProposals>> })
   const me = marketLeads().find(p => p.email === staff.email)
   // a market lead opens on their own proposals; 'all' widens
   const owner = sp.owner ?? (me ? me.email : 'all')
   const rows = all.filter(p => p.shareId === sp.item || ((owner === 'all' || p.owner?.email === owner) && (!sp.country || p.brief.countrySlug === sp.country) && (!sp.status || (sp.status === 'overdue' ? overdue({ createdAt: p.createdAt, teamStatus: p.teamStatus }) : p.status === sp.status))))
   const mine = all.filter(p => owner === 'all' || (p.owner?.email ?? OWNER.email) === owner)
   const statsFor = owner === 'all' ? 'Everyone' : (marketLeads().find(p => p.email === owner)?.name ?? OWNER.name)
-  const samples = await showSamples() ? all.filter(p => p.sample).length + (await listSubmissions(['mockup', 'enquiry'])).filter(s => s.sample).length : null
+  const samples = await showSamples() && !readError ? all.filter(p => p.sample).length + (await listSubmissions(['mockup', 'enquiry']).catch(() => [])).filter(s => s.sample).length : null
   const countryName = (slug: string) => MARKETS.find(m => m.countrySlug === slug)?.countryName ?? slug
   const count = <K extends string>(items: typeof all, key: (p: typeof all[number]) => K) => { const m = new Map<K, number>(); for (const p of items) m.set(key(p), (m.get(key(p)) ?? 0) + 1); return [...m.entries()].sort((a, b) => b[1] - a[1]) }
   const byCountry = count(all, p => p.brief.countrySlug)
@@ -65,6 +66,7 @@ export default async function StaffProposalsPage({ searchParams }: { searchParam
         stats={[['All time', mine.length], ['This month', mine.filter(p => monthKey(p.createdAt) === monthKey(new Date().toISOString())).length], ['Approved', mine.filter(p => p.status === 'approved').length], ['Over 1 working day', mine.filter(p => overdue({ createdAt: p.createdAt, teamStatus: p.teamStatus })).length]]} />
 
       <section className="bg-gray-50 mw-section-sm">
+        {readError && <div className="mw-container mb-6"><p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">This site could not read the proposals from Sanity, so the lists are empty for now. The site's Sanity key needs fixing; nothing has been lost.</p></div>}
         {samples !== null && <div className="mw-container mb-6"><SampleButtons count={samples} /></div>}
         <div className="mw-container grid gap-6 lg:grid-cols-3">
           {[['By country', byCountry.map(([k, n]) => [countryName(k), n, link({ country: k })] as const)], ['Needs a reply', needs], ['By status', byStatus.map(([k, n]) => [STATUS[k]?.label ?? k, n, link({ status: k })] as const)]].map(([title, items]) => (

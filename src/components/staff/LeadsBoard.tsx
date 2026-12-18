@@ -15,7 +15,7 @@ type Filters = { owner?: string; status?: string; country?: string; item?: strin
 const fmt = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kuala_Lumpur' })
 const monthKey = (iso: string) => iso.slice(0, 7)
 
-export function LeadsBoard({ tab, staff, me, all, sp, counts, samples = null }: { tab: Extract<StaffTab, 'mockups' | 'enquiries'>; staff: { name: string }; me: Person | null; all: Submission[]; sp: Filters; counts: Partial<Record<StaffTab, number>>; samples?: number | null }) {
+export function LeadsBoard({ tab, staff, me, all, sp, counts, samples = null, readError = false }: { tab: Extract<StaffTab, 'mockups' | 'enquiries'>; staff: { name: string }; me: Person | null; all: Submission[]; sp: Filters; counts: Partial<Record<StaffTab, number>>; samples?: number | null; readError?: boolean }) {
   const base = `/staff/${tab}`
   const isMock = tab === 'mockups'
   // a market lead opens on their own; anyone can widen to everyone (?owner=all)
@@ -47,6 +47,7 @@ export function LeadsBoard({ tab, staff, me, all, sp, counts, samples = null }: 
 
       <section className="bg-gray-50 mw-section-sm">
         <div className="mw-container space-y-3">
+          {readError && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">This site could not read the submissions from Sanity, so the list below is empty for now. The site's Sanity key needs fixing; nothing has been lost.</p>}
           {samples !== null && <SampleButtons count={samples} />}
           <p className="text-sm font-semibold text-gray-700 sm:hidden">Market lead</p>
           <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
