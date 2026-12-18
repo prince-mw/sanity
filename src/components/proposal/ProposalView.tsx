@@ -15,7 +15,7 @@ import { PERSONA_ICONS, specRows } from './SiteDetailsDialog'
 import { SG_NAVY } from '../SingaporeShared'
 import { SiteCard } from '../inventory/InventoryShared'
 import { BrandMap, type MapPin } from '../inventory/BrandMap'
-import { OBJECTIVES, BUDGET_BANDS, citiesLabel } from '@/lib/proposal/markets'
+import { OBJECTIVES, ALL_BUDGET_LABELS, citiesLabel } from '@/lib/proposal/markets'
 import { ADDONS } from '@/lib/proposal/addons'
 import { effectiveShown, recommendedBecause } from '@/lib/proposal/shown'
 import { offerCopy } from '@/lib/proposal/offerCopy'
@@ -180,7 +180,7 @@ export function ProposalView({ view, canEdit, pagedIds, demo = false }: { view: 
     ['Dates', brief.startDate ? `From ${fmtDate(brief.startDate)}${brief.durationWeeks ? `, ${brief.durationWeeks} weeks` : ''}` : brief.durationWeeks ? `${brief.durationWeeks} weeks` : null],
     ['Audience', brief.audience || null], ['Industry', brief.industry || null], ['Formats', brief.formats.length ? brief.formats.join(', ') : 'Any'],
   ]
-  if (facts.some(([, v]) => v && BUDGET_BANDS.some(b => v.includes(b.label)))) throw new Error('budget on proposal page')
+  if (facts.some(([, v]) => v && ALL_BUDGET_LABELS.some(l => v.includes(l)))) throw new Error('budget on proposal page')
 
   const actions = (compact: boolean) => approved ? (
     <p className={`flex items-center gap-2 font-semibold ${compact ? 'text-sm text-emerald-700' : 'text-white'}`}><Check className="h-5 w-5 text-emerald-300" aria-hidden="true" /> Approved</p>

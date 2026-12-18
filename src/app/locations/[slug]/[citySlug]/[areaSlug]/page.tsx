@@ -6,7 +6,7 @@ import { InventoryAreaClient } from '@/components/inventory/InventoryAreaClient'
 import { getPlaceContent } from '@/lib/inventory/placeContent'
 import { CountryGuide } from '@/components/location/CountryGuide'
 import { AreaFaq } from '@/components/location/AreaFaq'
-import { ProposalPromo } from '@/components/proposal/ProposalPromo'
+import { ProposalPromo, newProposalHref } from '@/components/proposal/ProposalPromo'
 import { promoEnabled } from '@/lib/proposal/promo'
 import { marketOf } from '@/lib/proposal/markets'
 import { generatedAreaGuide } from '@/lib/location/generatedGuide'
@@ -78,7 +78,7 @@ export default async function AreaPage({ params }: Props) {
   const faqJsonLd = areaFaqJsonLd(draft)
   const guide = topics.length ? (
     <CountryGuide country={area.name} countrySlug={slug} topics={topics} data={areaGuideData(area.sites)} draft={draft}
-      linkBase={`/locations/${slug}/${citySlug}`} placeWord={['place', 'places']} proposalHref={showPromo ? '/proposals/new' : null} tone="brand" />
+      linkBase={`/locations/${slug}/${citySlug}`} placeWord={['place', 'places']} proposalHref={showPromo ? newProposalHref(slug, citySlug) : null} tone="brand" />
   ) : null
   const url = `https://www.movingwalls.com/locations/${slug}/${citySlug}/${areaSlug}`
   const breadcrumb = {
@@ -109,7 +109,7 @@ export default async function AreaPage({ params }: Props) {
         sample={usingSample()}
         /* Descriptions load with Details (api/inventory/site), not for every site up front. */
         heroImage={[...area.sites, ...nearby].find(s => s.photos[0])?.photos[0] ?? null}
-        promo={showPromo ? <ProposalPromo variant="band" market={first.countryName} place={area.name} /> : null}
+        promo={showPromo ? <ProposalPromo variant="band" market={first.countryName} place={area.name} countrySlug={slug} citySlug={citySlug} /> : null}
         guide={guide}
         faq={draft ? <AreaFaq placeName={area.name} faqs={draft.faqs} /> : null}
       />

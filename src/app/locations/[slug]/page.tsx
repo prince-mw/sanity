@@ -10,7 +10,7 @@ import { NEARBY_MARKETS, NEARBY_MARKETS_COPY } from '@/lib/nearbyMarkets'
 import { getStaticLocationData, STATIC_LOCATION_SLUGS, LocationData } from '@/data/staticLocationData'
 import { LOCATION_LANGUAGE_GROUPS, getLocationPageLang } from '@/lib/locationLanguageGroups'
 import { buildLocationJsonLd } from '@/lib/locationSchema'
-import { ProposalPromo } from '@/components/proposal/ProposalPromo'
+import { ProposalPromo, newProposalHref } from '@/components/proposal/ProposalPromo'
 import { marketOf } from '@/lib/proposal/markets'
 import { promoEnabled } from '@/lib/proposal/promo'
 import { LandingPageRenderer } from '@/components/location/landing'
@@ -148,7 +148,7 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
     const draft = COUNTRY_GUIDE_DRAFTS[slug] ?? null
     const countryName = sanityLocation.country || locationData.name
     // The page's own country name (Sanity), not the market list's (which spelled the UAE "Uae").
-    const promo = promoEnabled() && marketOf(slug) ? <ProposalPromo variant="band" market={countryName} /> : null
+    const promo = promoEnabled() && marketOf(slug) ? <ProposalPromo variant="band" market={countryName} countrySlug={slug} /> : null
     if (!locationData.hideDefaultHero) {
       const sections = (locationData.sections ?? []) as TemplateSection[]
       const [sites, related] = await Promise.all([sitesFor(slug), getCountryContent(countryName, cities.map(c => c.city))])
@@ -174,7 +174,7 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
             accents
             afterHero={promo}
             sectionsOverride={<>
-              <CountryGuide country={countryName} countrySlug={slug} topics={topics} data={data} draft={draft} cityLinks={Object.fromEntries(cities.map(c => [c.city.trim().toLowerCase(), c.href]))} proposalHref={promo ? '/proposals/new' : null} tone="brand" placeCards={cities.length === 0} />
+              <CountryGuide country={countryName} countrySlug={slug} topics={topics} data={data} draft={draft} cityLinks={Object.fromEntries(cities.map(c => [c.city.trim().toLowerCase(), c.href]))} proposalHref={promo ? newProposalHref(slug) : null} tone="brand" placeCards={cities.length === 0} />
               <LandingPageRenderer sections={legacySections(sections, !!draft)} />
               <LandingPageRenderer sections={tailSections(sections, 'proof', { hasSites: sites.length > 0 })} />
               <RelatedContent cityName={countryName} countryName={countryName} caseStudies={caseStudies} posts={posts} firstBg="bg-white" />
@@ -201,7 +201,7 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
           lang={getLocationPageLang(slug)}
           relatedCities={nearby}
           nearbyMarkets={useNearby ? NEARBY_MARKETS_COPY : undefined}
-          afterHero={promoEnabled() && marketOf(slug) ? <ProposalPromo variant="band" market={marketOf(slug)!.countryName} /> : null}
+          afterHero={promoEnabled() && marketOf(slug) ? <ProposalPromo variant="band" market={marketOf(slug)!.countryName} countrySlug={slug} /> : null}
         />
       </>
     )
@@ -222,7 +222,7 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
             dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
           />
         )}
-        <LocationDetailClient initialData={staticData} pageType="country" afterHero={promoEnabled() && marketOf(slug) ? <ProposalPromo variant="band" market={marketOf(slug)!.countryName} /> : null} />
+        <LocationDetailClient initialData={staticData} pageType="country" afterHero={promoEnabled() && marketOf(slug) ? <ProposalPromo variant="band" market={marketOf(slug)!.countryName} countrySlug={slug} /> : null} />
       </>
     )
   }

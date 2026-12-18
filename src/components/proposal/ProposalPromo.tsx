@@ -14,6 +14,9 @@ import { ArrowRight } from 'lucide-react'
 import { MockupPromo } from './MockupPromo'
 
 const NEW = '/proposals/new'
+/** The form link, starting on this page's country (and city), so the brief, budget currency and phone code match it. */
+export const newProposalHref = (countrySlug?: string | null, citySlug?: string | null) =>
+  countrySlug ? `${NEW}?country=${encodeURIComponent(countrySlug)}${citySlug ? `&city=${encodeURIComponent(citySlug)}` : ''}` : NEW
 const SAMPLE = '/proposals/demo'
 
 /** The flow in one drawing: a brief → picked sites → a link to share. Loops. */
@@ -47,8 +50,9 @@ function FlowArt() {
 
 const PROOF = ['Real sites with photos and specs', 'Who each site reaches', 'An indicative investment range', 'No sales call to get it']
 
-export function ProposalPromo({ variant, market = 'Malaysia', place }: { variant: 'home' | 'band' | 'card'; market?: string; place?: string }) {
+export function ProposalPromo({ variant, market = 'Malaysia', place, countrySlug, citySlug }: { variant: 'home' | 'band' | 'card'; market?: string; place?: string; countrySlug?: string; citySlug?: string }) {
   const where = place ?? market
+  const href = newProposalHref(countrySlug, citySlug)
   const primary = 'mw-tap inline-flex items-center gap-2 rounded-lg bg-[#2563eb] px-6 py-3 font-semibold text-white hover:bg-[#1d4ed8]'
   const ghost = 'mw-tap inline-flex items-center rounded-lg border-2 border-[#2563eb]/30 px-6 py-3 font-semibold text-[#2563eb] hover:bg-mw-blue-50'
 
@@ -64,7 +68,7 @@ export function ProposalPromo({ variant, market = 'Malaysia', place }: { variant
               {PROOF.map(p => <li key={p} className="flex items-center gap-2 text-sm font-semibold text-gray-800"><span className="h-2 w-2 flex-shrink-0 rounded-full bg-[#2563eb]" aria-hidden="true" />{p}</li>)}
             </ul>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href={NEW} className={primary}>Start a proposal <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+              <Link href={href} className={primary}>Start a proposal <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
               <Link href={SAMPLE} className={ghost}>See a sample</Link>
             </div>
           </div>
@@ -84,7 +88,7 @@ export function ProposalPromo({ variant, market = 'Malaysia', place }: { variant
           <p className="mt-3 text-cyan-200"><MockupPromo variant="inline" place={where} /></p>
         </div>
         <div className="flex flex-wrap gap-3 lg:flex-shrink-0">
-          <Link href={NEW} className="mw-tap inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 font-semibold text-[#2563eb] hover:bg-cyan-50">Start a proposal <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+          <Link href={href} className="mw-tap inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 font-semibold text-[#2563eb] hover:bg-cyan-50">Start a proposal <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
           <Link href={SAMPLE} className="mw-tap inline-flex items-center rounded-lg border-2 border-white/40 px-6 py-3 font-semibold text-white hover:bg-white/10">See a sample</Link>
         </div>
       </div>
@@ -102,7 +106,7 @@ export function ProposalPromo({ variant, market = 'Malaysia', place }: { variant
             <p className="mt-3 text-[#2563eb]"><MockupPromo variant="inline" place={where} /></p>
           </div>
           <div className="flex flex-wrap gap-3 lg:flex-shrink-0">
-            <Link href={NEW} className={primary}>Start a proposal <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+            <Link href={href} className={primary}>Start a proposal <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
             <Link href={SAMPLE} className={ghost}>See a sample</Link>
           </div>
         </div>

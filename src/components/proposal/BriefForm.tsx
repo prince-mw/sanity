@@ -15,20 +15,22 @@ import { LeadForm } from '../forms/LeadForm'
 import { CityPicker } from './CityPicker'
 import { SG_NAVY } from '../SingaporeShared'
 import { useShortlist } from '@/lib/proposal/shortlist'
-import { BUDGET_BANDS, DURATIONS, OBJECTIVES, targetSitesFor, type Market } from '@/lib/proposal/markets'
+import { budgetBands, DURATIONS, OBJECTIVES, targetSitesFor, type Market } from '@/lib/proposal/markets'
 import type { Objective } from '@/lib/proposal/types'
 
-type Props = { markets: Market[]; formats: Record<string, string[]> }
+type Props = { markets: Market[]; formats: Record<string, string[]>; startCountry?: string; startCity?: string | null; linked?: boolean }
 
 const input = 'mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-base text-gray-900 focus:border-mw-blue-500 focus:outline-none'
 
-export function BriefForm({ markets, formats }: Props) {
+export function BriefForm({ markets, formats, startCountry, startCity = null, linked = false }: Props) {
   const router = useRouter()
   const { items, remove, clear, ready } = useShortlist()
-  const [countrySlug, setCountrySlug] = useState(markets[0].countrySlug)
+  const startMarket = markets.find(m => m.countrySlug === startCountry) ?? markets[0]
+  const [countrySlug, setCountrySlug] = useState(startMarket.countrySlug)
   const firstCity = (m: Market | undefined) => m?.cities.find(c => c.available)?.slug ?? m?.cities[0]?.slug ?? null
-  const [cities, setCities] = useState<string[]>(firstCity(markets[0]) ? [firstCity(markets[0])!] : [])
-  const [countryWide, setCountryWide] = useState(!firstCity(markets[0]))
+  const startCities = startCity ? [startCity] : firstCity(startMarket) ? [firstCity(startMarket)!] : []
+  const [cities, setCities] = useState<string[]>(startCities)
+  const [countryWide, setCountryWide] = useState(!startCities.length)
   const [requested, setRequested] = useState<string | null>(null)
   const [startDate, setStartDate] = useState('')
   const [duration, setDuration] = useState<number>(4)
@@ -46,6 +48,17 @@ export function BriefForm({ markets, formats }: Props) {
 
   useEffect(() => { fetch('/api/proposals/access').then(r => r.json()).then(j => setRegistered(j.state === 'registered')).catch(() => setRegistered(false)) }, [])
   useEffect(() => { if (!countTouched) setCount(targetSitesFor(budget)) }, [budget, countTouched])
+  // No link chose the country: a shortlist's country wins, once, when the shortlist has loaded.
+  const [shortlistApplied, setShortlistApplied] = useState(false)
+  useEffect(() => {
+    if (!ready || shortlistApplied) return
+    setShortlistApplied(true)
+    const m = !linked && items.length ? markets.find(x => x.countrySlug === items[0].countrySlug) : undefined
+    if (!m || m.countrySlug === countrySlug) return
+    const own = Array.from(new Set(items.filter(i => i.countrySlug === m.countrySlug).map(i => i.citySlug))).filter(c => m.cities.some(x => x.slug === c))
+    const f = own.length ? own : firstCity(m) ? [firstCity(m)!] : []
+    setCountrySlug(m.countrySlug); setCities(f); setCountryWide(!f.length)
+  }, [ready, shortlistApplied, linked, items, markets, countrySlug])
 
   const marketDef = markets.find(m => m.countrySlug === countrySlug) ?? markets[0]
   const chosen = countryWide ? marketDef.cities.map(c => c.slug) : cities
@@ -150,7 +163,7 @@ export function BriefForm({ markets, formats }: Props) {
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block"><span className="text-sm font-semibold text-gray-700">Budget band</span>
                   <select value={budget} onChange={e => setBudget(e.target.value)} className={input}>
-                    {BUDGET_BANDS.map(b => <option key={b.id} value={b.id}>{b.label}</option>)}
+                    {budgetBands(countrySlug).map(b => <option key={b.id} value={b.id}>{b.label}</option>)}
                   </select>
                 </label>
                 <label className="block"><span className="text-sm font-semibold text-gray-700">Roughly how many sites</span>

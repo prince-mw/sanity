@@ -23,7 +23,7 @@ import { CityPicker } from './CityPicker'
 import { CreativePanel, type CreativePayload } from './CreativePanel'
 import { isDigitalSite } from '@/lib/mockup/spec'
 import { useShortlist } from '@/lib/proposal/shortlist'
-import { OBJECTIVES, DURATIONS, BUDGET_BANDS, cityNameOf as nameOfSlug, marketOf, type Market } from '@/lib/proposal/markets'
+import { OBJECTIVES, DURATIONS, budgetBands, cityNameOf as nameOfSlug, marketOf, type Market } from '@/lib/proposal/markets'
 import { ADDONS } from '@/lib/proposal/addons'
 import { autoShown } from '@/lib/proposal/shown'
 import type { PublicSite } from '@/lib/inventory/types'
@@ -361,7 +361,7 @@ export function ProposalEditor({ view, candidates, insights = {}, demo = false, 
             </label>
             <label className="block"><span className="text-sm font-semibold text-gray-700">Budget band <span className="font-normal text-gray-400">(never shown)</span></span>
               <select value={budget ?? ''} onChange={e => setBudget(e.target.value || null)} className={input}>
-                <option value="">Not stated</option>{BUDGET_BANDS.map(b => <option key={b.id} value={b.id}>{b.label}</option>)}
+                <option value="">Not stated</option>{budgetBands(doc.brief.countrySlug).map(b => <option key={b.id} value={b.id}>{b.label}</option>)}
               </select>
             </label>
             <label className="block sm:col-span-2"><span className="text-sm font-semibold text-gray-700">Audience</span>

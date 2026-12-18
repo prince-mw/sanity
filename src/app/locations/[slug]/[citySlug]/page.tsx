@@ -15,7 +15,7 @@ import { LOCATION_LANGUAGE_GROUPS, getLocationPageLang } from '@/lib/locationLan
 import { areasFor, inventoryEnabled, inventoryCountry, sitesFor, usingSample } from '@/lib/inventory/source'
 import { siteHasPage, toSiteCard } from '@/lib/inventory/normalize'
 import { CityInventorySection } from '@/components/inventory/CityInventorySection'
-import { ProposalPromo } from '@/components/proposal/ProposalPromo'
+import { ProposalPromo, newProposalHref } from '@/components/proposal/ProposalPromo'
 import { LandingPageRenderer } from '@/components/location/landing'
 import { CountryGuide } from '@/components/location/CountryGuide'
 import { cityGuideFor, dataGuideFor, guideFromDraft, legacySections, marketData, mergeRelated, pickedStories, tailSections, withoutRepeats, type TemplateSection } from '@/lib/location/countryTemplate'
@@ -181,7 +181,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
   const guide = templated && guideTopics.length > 0 ? (
     <CountryGuide key="guide" country={cityName} countrySlug={slug} topics={guideTopics} data={marketData(inventory, 'area')} draft={cityDraft}
       cityLinks={Object.fromEntries(inventoryAreas.map(a => [a.name.trim().toLowerCase(), `/locations/${slug}/${citySlug}/${a.slug}`]))}
-      linkBase={`/locations/${slug}/${citySlug}`} placeWord={['area', 'areas']} proposalHref={showPromo ? '/proposals/new' : null} tone="brand" />
+      linkBase={`/locations/${slug}/${citySlug}`} placeWord={['area', 'areas']} proposalHref={showPromo ? newProposalHref(slug, citySlug) : null} tone="brand" />
   ) : null
 
   const locationJsonLd = buildLocationJsonLd({
@@ -215,7 +215,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
         accents={templated}
         sectionsOverride={templated ? <><LandingPageRenderer sections={legacySections(citySections, !!cityDraft)} /><LandingPageRenderer sections={tailSections(citySections, 'all', { hasSites: inventory.length > 0 })} /></> : undefined}
         afterHero={inventory.length > 0 ? (<>
-          <ProposalPromo key="promo" variant="band" market={city.country?.country || slug} place={city.city || citySlug} />
+          <ProposalPromo key="promo" variant="band" market={city.country?.country || slug} place={city.city || citySlug} countrySlug={slug} citySlug={citySlug} />
           <CityInventorySection key="inventory"
             cityName={city.city || citySlug}
             citySlug={citySlug}
