@@ -19,34 +19,18 @@ export function setMarkets(list: Market[]) { MARKETS.splice(0, MARKETS.length, .
 const SMALL_WORDS = new Set(['and', 'of', 'the', 'bay', 'new', 'old'])
 export const nameFromSlug = (slug: string) => slug.split('-').filter(Boolean).map(w => w.length <= 3 && !SMALL_WORDS.has(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)).join(' ')
 
+// Budget bands in US dollars for every market (Rif, 18 Dec 2026: keep USD).
 export const BUDGET_BANDS: { id: string; label: string; targetSites: number }[] = [
-  { id: 'low', label: 'Under RM50k', targetSites: 3 },
-  { id: 'mid', label: 'RM50k – RM150k', targetSites: 5 },
-  { id: 'high', label: 'Over RM150k', targetSites: 8 },
+  { id: 'low', label: 'Under US$10k', targetSites: 3 },
+  { id: 'mid', label: 'US$10k – US$35k', targetSites: 5 },
+  { id: 'high', label: 'Over US$35k', targetSites: 8 },
 ]
 
-// The bands in each market's own money (Mehul, 18 Dec 2026: an Indonesian
-// brief must not ask in RM). Round local figures near RM50k / RM150k; any
-// country without its own pair asks in US dollars.
-const BAND_MONEY: Record<string, [string, string]> = {
-  malaysia: ['RM50k', 'RM150k'],
-  singapore: ['S$15k', 'S$45k'],
-  indonesia: ['Rp 200M', 'Rp 600M'],
-  thailand: ['฿400k', '฿1.2M'],
-  philippines: ['₱700k', '₱2M'],
-  vietnam: ['₫300M', '₫900M'],
-}
-const USD_BANDS: [string, string] = ['US$10k', 'US$35k']
+/** The budget bands (the same US$ bands in every market; the country is kept for callers). */
+export const budgetBands = (_countrySlug?: string | null) => BUDGET_BANDS
 
-/** The budget bands with their labels in the country's own currency. */
-export function budgetBands(countrySlug: string | null | undefined) {
-  const [lo, hi] = (countrySlug && BAND_MONEY[countrySlug]) || USD_BANDS
-  const label: Record<string, string> = { low: `Under ${lo}`, mid: `${lo} – ${hi}`, high: `Over ${hi}` }
-  return BUDGET_BANDS.map(b => ({ ...b, label: label[b.id] }))
-}
-
-/** Every band label in every currency: the proposal page checks none of them ever shows. */
-export const ALL_BUDGET_LABELS = [...Object.keys(BAND_MONEY), null].flatMap(c => budgetBands(c).map(b => b.label))
+/** Every band label: the proposal page checks none of them ever shows. */
+export const ALL_BUDGET_LABELS = BUDGET_BANDS.map(b => b.label)
 
 export const OBJECTIVES: { id: Objective; label: string; hint: string }[] = [
   { id: 'launch', label: 'Launch', hint: 'A new product, store or campaign needs a moment' },
