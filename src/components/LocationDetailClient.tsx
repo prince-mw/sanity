@@ -230,7 +230,12 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
   const sectionsPosition = location.sectionsPosition || 'after-faqs'
 
   const cmsSections = hasCmsSections ? (
-    <LandingPageRenderer sections={location.sections!} />
+    <LandingPageRenderer
+      sections={fastHero && location.hideDefaultHero
+        // The first custom-HTML section is this page's hero (e.g. /locations/americas): no fade-in, so it paints before JavaScript loads
+        ? location.sections!.map((sec, i) => (i === 0 && sec._type === 'customEmbed' ? { ...sec, noFade: true } : sec))
+        : location.sections!}
+    />
   ) : null
 
   // Render location page

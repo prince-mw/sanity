@@ -14,6 +14,10 @@ interface CustomEmbedSectionProps {
   code?: string;
   maxWidth?: MaxWidth;
   backgroundColor?: BackgroundColor;
+  /** The embed is the page's hero (e.g. /locations/americas): show it straight away, no fade-in. */
+  noFade?: boolean;
+  /** `code` was already sanitised on the server — skip running DOMPurify again in the browser. */
+  preSanitized?: boolean;
 }
 
 function closeModal(modal: HTMLElement) {
@@ -101,6 +105,8 @@ export function CustomEmbedSection({
   code,
   maxWidth = 'full',
   backgroundColor = 'transparent',
+  noFade = false,
+  preSanitized = false,
 }: CustomEmbedSectionProps) {
   useCustomEmbedModals();
 
@@ -118,16 +124,14 @@ export function CustomEmbedSection({
             element inside the embedded HTML (e.g. a custom contact-popup modal), so the
             modal would position itself relative to this wrapper instead of the viewport —
             getting clipped behind the site's fixed header instead of centering on screen. */}
+        {/* noFade: the embed is the hero, so its text must paint from the server HTML before JavaScript loads (PageSpeed LCP) */}
         <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          {...(noFade ? {} : { initial: { opacity: 0 }, whileInView: { opacity: 1 }, viewport: { once: true }, transition: { duration: 0.6 } })}
           className={isFull ? '' : `${widthClasses} mx-auto`}
         >
           <div 
             className="custom-embed"
-            dangerouslySetInnerHTML={{ __html: sanitizeHtml(code) }}
+            dangerouslySetInnerHTML={{ __html: preSanitized ? code : sanitizeHtml(code) }}
           />
         </motion.div>
       </div>
