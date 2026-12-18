@@ -6,4 +6,6 @@ export const FAST_HERO_COUNTRIES = new Set<string>([
   'india',
   // Americas region + LATAM country pages, in English, Spanish and Portuguese (2026-12-18)
   ...LATAM.flatMap((slug) => [slug, `${slug}-es`, `${slug}-pt`]),
+  // United States country page + its 8 city pages (2026-12-18)
+  'united-states',
 ])
