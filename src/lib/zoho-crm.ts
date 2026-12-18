@@ -12,8 +12,8 @@ import 'server-only'
 // non-US data centre (e.g. https://accounts.zoho.in, https://www.zohoapis.in),
 // optional ZOHO_LEAD_RULE_ID (a Lead Assignment Rule id to apply on create).
 
-const ACCOUNTS = (process.env.ZOHO_ACCOUNTS_URL ?? 'https://accounts.zoho.com').replace(/\/$/, '')
-const API = (process.env.ZOHO_API_URL ?? 'https://www.zohoapis.com').replace(/\/$/, '')
+const ACCOUNTS = (process.env.ZOHO_ACCOUNTS_URL || 'https://accounts.zoho.com').replace(/\/$/, '')
+const API = (process.env.ZOHO_API_URL || 'https://www.zohoapis.com').replace(/\/$/, '')
 
 export const crmConfigured = () =>
   !!(process.env.ZOHO_CRM_CLIENT_ID && process.env.ZOHO_CRM_CLIENT_SECRET && process.env.ZOHO_CRM_REFRESH_TOKEN)
