@@ -28,5 +28,10 @@
     "asset": "image-16ef98b72056ebb57a7f7ecf0c64640a9d54d9f4-1280x720-webp",
     "alt": "Santiago skyline with Gran Torre Costanera and the snow-capped Andes at dusk",
     "source": "https://commons.wikimedia.org/wiki/File:Skyline_of_Santiago,_Chile.jpg (CC0)"
+  },
+  "latam": {
+    "asset": "image-ccf8f7302825159efcf85e2bd3bcca8c8b9bb1a2-1280x720-webp",
+    "alt": "Rio de Janeiro skyline, Botafogo Bay and Corcovado at sunset",
+    "source": "https://commons.wikimedia.org/wiki/File:Rio_de_Janeiro_skyline_and_Sugarloaf_Mountain_at_sunset,_Brazil_4.jpg (CC0)"
   }
 }

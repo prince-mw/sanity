@@ -47,7 +47,7 @@ export const LOCATION_LANGUAGE_GROUPS: Record<string, Record<string, string>> = 
   ...cityPairs('thailand', 'thailand-th', 'th', ['bangkok']),
   ...countryPair('vietnam', 'vietnam-vi', 'vi'),
   // LATAM country pages (Dec 2026): English + Spanish + Portuguese, like the Americas region page.
-  ...['mexico', 'brazil', 'peru', 'chile', 'argentina', 'colombia'].reduce((acc, c) => ({ ...acc, ...latamTrio(c) }), {}),
+  ...['mexico', 'brazil', 'peru', 'chile', 'argentina', 'colombia', 'latam'].reduce((acc, c) => ({ ...acc, ...latamTrio(c) }), {}),
 }
 
 export const LATAM_COUNTRIES = ['mexico', 'brazil', 'peru', 'chile', 'argentina', 'colombia']
@@ -119,7 +119,7 @@ const LOCATION_OWN_GROUP_KEY: Record<string, string> = {
   'thailand-th': 'th',
   vietnam: 'en',
   'vietnam-vi': 'vi',
-  ...Object.fromEntries(LATAM_COUNTRIES.flatMap((c) => [[c, 'en'], [`${c}-es`, 'es'], [`${c}-pt`, 'pt-BR']])),
+  ...Object.fromEntries([...LATAM_COUNTRIES, 'latam'].flatMap((c) => [[c, 'en'], [`${c}-es`, 'es'], [`${c}-pt`, 'pt-BR']])),
 }
 
 // Should this location card show in the /locations grid for the given nav locale?
