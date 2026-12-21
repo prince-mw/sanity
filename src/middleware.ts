@@ -64,7 +64,9 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/_next') ||
     pathname.startsWith('/api') ||
     pathname.startsWith('/studio') ||
-    pathname.includes('.') // static files like .css, .js, .png, etc.
+    // static files like .css, .js, .png, etc. — except old WordPress uploads (/wp-content/…pdf),
+    // which go on to the CMS redirect list so old case-study PDFs can point at their new pages
+    (pathname.includes('.') && !pathname.startsWith('/wp-content/'))
   ) {
     return NextResponse.next()
   }
@@ -132,7 +134,11 @@ export async function middleware(request: NextRequest) {
   // Runs after the CMS redirects so an explicit rule in Studio always wins.
   const legacyTarget = legacyLanguageRedirect(normalizedPath)
   if (legacyTarget) {
-    return NextResponse.redirect(buildRedirectUrl(request, legacyTarget), 301)
+    // If the unprefixed path is itself an old URL with a CMS rule (e.g. /ja/measurement → /measurement →
+    // /mw-measure), go straight to the final page in one hop.
+    const next = redirects.find((r) => r.source.replace(/\/$/, '').toLowerCase() === legacyTarget.toLowerCase())
+    const finalTarget = next && !next.destination.startsWith('http') ? next.destination : legacyTarget
+    return NextResponse.redirect(buildRedirectUrl(request, finalTarget), 301)
   }
 
   // Handle trailing slash normalization (since skipTrailingSlashRedirect is enabled)
