@@ -7,7 +7,7 @@ import { motion } from 'framer-motion'
 import { LocationData } from '@/data/staticLocationData'
 import { CTAButton } from './CTAButton'
 import { LandingPageRenderer } from './landing'
-import { useZohoPopup } from './ZohoPopupProvider'
+import { useZohoPopup, useOwnLeadForm } from './ZohoPopupProvider'
 import { useLocale, PageLabelsProvider } from '@/i18n/LocaleContext'
 import { messagesMap, getMessage } from '@/i18n/messages'
 import { locationLabel } from '@/i18n/locationLabels'
@@ -146,6 +146,8 @@ interface LocationDetailClientProps {
   lang?: LocationPageLang
   /** Set when relatedCities holds neighbouring markets (country pages) instead of sibling cities */
   nearbyMarkets?: NearbyMarketsCopy
+  /** Language editions of the inventory countries: open the website's own lead form for this country (see ownLeadCountryFor) */
+  ownLeadCountry?: string | null
 }
 
 // Fixed labels in the page template (the page content itself comes from Sanity).
@@ -192,7 +194,7 @@ const LABELS = {
   },
 }
 
-export default function LocationDetailClient({ initialData, backHref = '/locations', backLabel: backLabelProp, cities = [], pageType = 'country', relatedCities = [], countryName, relatedHeading, lang = 'en', nearbyMarkets, fastHero = false }: LocationDetailClientProps) {
+export default function LocationDetailClient({ initialData, backHref = '/locations', backLabel: backLabelProp, cities = [], pageType = 'country', relatedCities = [], countryName, relatedHeading, lang = 'en', nearbyMarkets, fastHero = false, ownLeadCountry = null }: LocationDetailClientProps) {
   const { t } = useLocale()
   const location = initialData
   // Spanish/Portuguese pages (americas-es, americas-pt) keep their template labels in the page's own
@@ -205,6 +207,8 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
   const backLabel = backLabelProp ?? L.allLocations
   const [openFAQ, setOpenFAQ] = useState<number | null>(0)
   const { openZohoPopup, setCurrentPageFormUrl } = useZohoPopup()
+  // Null keeps the Zoho form; a country swaps every contact button on the page for the website's own form.
+  useOwnLeadForm(ownLeadCountry)
 
   // Tell the navbar CTA (and anything else listening) which form belongs to this page, so
   // "Get Started" opens this location/city's form instead of the site default while it's mounted.

@@ -6,7 +6,7 @@
 // conversion and the lead still lands in Zoho CRM (server side).
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { getUTMCookies } from '@/lib/utmCookies'
+import { getAttribution } from '@/lib/utmCookies'
 import { CRM_COUNTRIES } from '@/lib/crmCountries'
 import { BUSINESS_TYPES, INTERESTS, dialCodeFor, DIAL_CODES } from '@/lib/leadFields'
 
@@ -82,7 +82,7 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>
     const body = {
       ...f, phone: `${dialCodeFor(dialCountry)} ${f.phone ?? ''}`.trim(), purpose, siteId, siteName, pageUrl: location.href, startedAt: startedAt.current,
-      utm: getUTMCookies(), mockup: purpose === 'mockup' ? mockupDataUrl ?? undefined : undefined,
+      utm: getAttribution(), mockup: purpose === 'mockup' ? mockupDataUrl ?? undefined : undefined,
     }
     const r = await fetch('/api/leads', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null)
     setBusy(false)

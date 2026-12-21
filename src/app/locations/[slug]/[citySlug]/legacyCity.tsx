@@ -15,6 +15,7 @@ import { getCityBySlug, transformCityFull, getSanityImageUrl, getCitiesByCountry
 import { NEARBY_MARKETS, NEARBY_MARKETS_COPY } from '@/lib/nearbyMarkets'
 import { buildLocationJsonLd } from '@/lib/locationSchema'
 import { LOCATION_LANGUAGE_GROUPS, getLocationPageLang } from '@/lib/locationLanguageGroups'
+import { ownLeadCountryFor } from '@/lib/ownLeadForm'
 
 export async function legacyCityMetadata({ params }: { params: Promise<{ slug: string; citySlug: string }> }): Promise<Metadata> {
   const { slug, citySlug } = await params
@@ -110,6 +111,7 @@ export async function LegacyCityPage({ params }: { params: Promise<{ slug: strin
         fastHero={FAST_HERO_COUNTRIES.has(slug)}
         relatedCities={relatedCities}
         countryName={city.country?.country || undefined}
+        ownLeadCountry={await ownLeadCountryFor(slug)}
         relatedHeading={(city.country as { relatedPagesHeading?: string } | undefined)?.relatedPagesHeading || undefined}
         nearbyMarkets={useNearby ? NEARBY_MARKETS_COPY : undefined}
       />

@@ -77,3 +77,31 @@ function appendGaLinker(url: string): string {
     return url
   }
 }
+
+const SESSION_KEY = 'mw_attribution'
+
+/**
+ * UTM/click-id values for the website's own lead form: the landing URL's own params (kept for the visit in
+ * sessionStorage, so a visitor who browses on before sending the form keeps them), over the Zoho cookies above.
+ * Why: the Google click id must reach Zoho CRM (UTM_GCLID) for the offline conversion import, and the cookies
+ * come from Zoho's script, which goes when Zoho Forms are retired (Rif, 21 Dec 2026).
+ */
+export function getAttribution(): Record<string, string> {
+  if (typeof window === 'undefined') return {}
+  let saved: Record<string, string> = {}
+  try { saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || '{}') } catch { /* private mode */ }
+  const fromUrl: Record<string, string> = {}
+  const params = new URLSearchParams(window.location.search)
+  for (const key of ALL_PARAMS) {
+    const val = params.get(key)
+    if (val) fromUrl[key] = val.slice(0, 200)
+  }
+  if (Object.keys(fromUrl).length) {
+    saved = { ...saved, ...fromUrl }
+    try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(saved)) } catch { /* private mode */ }
+  }
+  return { ...getUTMCookies(), ...saved }
+}
+
+/** Call once per page load so the landing URL's params are kept even if the form opens on a later page. */
+export function rememberAttribution(): void { getAttribution() }

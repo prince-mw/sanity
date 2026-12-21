@@ -13,6 +13,7 @@ import { NEARBY_MARKETS, NEARBY_MARKETS_COPY } from '@/lib/nearbyMarkets'
 import { getStaticLocationData, LocationData } from '@/data/staticLocationData'
 import { LOCATION_LANGUAGE_GROUPS, getLocationPageLang } from '@/lib/locationLanguageGroups'
 import { buildLocationJsonLd } from '@/lib/locationSchema'
+import { ownLeadCountryFor } from '@/lib/ownLeadForm'
 
 export async function legacyCountryMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
@@ -120,6 +121,7 @@ export async function LegacyCountryPage({ params }: { params: Promise<{ slug: st
           lang={getLocationPageLang(slug)}
           relatedCities={nearby}
           nearbyMarkets={useNearby ? NEARBY_MARKETS_COPY : undefined}
+          ownLeadCountry={await ownLeadCountryFor(slug)}
         />
       </>
     )

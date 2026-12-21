@@ -4,7 +4,7 @@ import { createContext, useContext, useState, useCallback, useEffect, ReactNode 
 import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { appendReferrerName } from '@/lib/referrerName'
-import { appendUTMsToUrl } from '@/lib/utmCookies'
+import { appendUTMsToUrl, rememberAttribution } from '@/lib/utmCookies'
 import { useLocale } from '@/i18n/LocaleContext'
 import { trackFormOpen } from '@/lib/formTracking'
 import { LeadForm } from './forms/LeadForm'
@@ -45,6 +45,8 @@ export function ZohoPopupProvider({ children }: { children: ReactNode }) {
   const [ownTitle, setOwnTitle] = useState<string | null>(null)
   const pathname = usePathname()
   const { t } = useLocale()
+  // Keep the landing URL's UTM/gclid for the visit, for the website's own lead form (see getAttribution)
+  useEffect(() => { rememberAttribution() }, [])
 
   const openZohoPopup = useCallback((url: string, title?: string) => {
     if (!url) return
