@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { getAttribution } from '@/lib/utmCookies'
 import { CRM_COUNTRIES } from '@/lib/crmCountries'
 import { BUSINESS_TYPES, INTERESTS, dialCodeFor, DIAL_CODES } from '@/lib/leadFields'
+import { LEAD_FORM_TEXT, type LeadFormLang } from '@/lib/leadFormText'
 
 const dialCountryFor = (country: string, current = 'Malaysia') => DIAL_CODES.some(([c]) => c === country) ? country : current
 
@@ -33,6 +34,8 @@ type Props = {
   submitLabel?: string
   /** The country the visitor is looking at: the form's default Country and phone code. */
   country?: string
+  /** Language of the labels (the location page's language edition); values sent to the CRM stay English. */
+  lang?: LeadFormLang
 }
 
 declare global { interface Window { gtag?: (...args: unknown[]) => void; dataLayer?: unknown[] } }
@@ -52,7 +55,9 @@ function track(event: string, params: Record<string, unknown>) {
   } catch { /* analytics must never break the form */ }
 }
 
-export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSuccess, purpose, siteId, siteName, title, intro, mockupDataUrl, submitLabel, country: pageCountry }: Props) {
+export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSuccess, purpose, siteId, siteName, title, intro, mockupDataUrl, submitLabel, country: pageCountry, lang = 'en' }: Props) {
+  const T = LEAD_FORM_TEXT[lang]
+  const countryName = (c: string) => T.countries[c] ?? c
   const defaultCountry = pageCountry && CRM_COUNTRIES.includes(pageCountry) ? pageCountry : 'Malaysia'
   const [dialCountry, setDialCountry] = useState(dialCountryFor(defaultCountry))
   const [busy, setBusy] = useState(false)
@@ -88,7 +93,7 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
     setBusy(false)
     const j = await r?.json().catch(() => null)
     if (r && r.status === 409 && j?.error === 'already-used') { onAlreadyUsed?.({ siteName: j.siteName, owner: j.owner }); onClose(); return }
-    if (!r || !r.ok) { setError(j?.error ?? 'Something went wrong. Please try again or email us.'); return }
+    if (!r || !r.ok) { setError(lang === 'en' ? j?.error ?? T.error : T.error); return }
     // Conversion events: they only reach Google when the production analytics config is loaded (nothing on staging).
     const leadParams = { form_name: FORM_NAME[purpose], lead_purpose: purpose, country: f.country, business_type: f.businessType, interest: f.interest, site_id: siteId, site_name: siteName, currency: 'MYR', value: purpose === 'mockup' ? 20 : purpose === 'proposal' ? 30 : 50 }
     track('generate_lead', leadParams)
@@ -111,22 +116,22 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
   const heading = title ?? (purpose === 'mockup' ? 'See your ad on this screen' : purpose === 'proposal' ? 'Register once to build proposals' : `Enquire about ${siteName ?? 'this site'}`)
   const field = (name: string, label: string, type = 'text', required = true, extra: Record<string, unknown> = {}) => (
     <label key={name} className="block">
-      <span className="text-sm font-semibold text-gray-700">{label}{required ? '' : <span className="font-normal text-gray-400"> (optional)</span>}</span>
+      <span className="text-sm font-semibold text-gray-700">{label}{required ? '' : <span className="font-normal text-gray-400"> {T.optional}</span>}</span>
       <input ref={name === 'firstName' ? first : undefined} name={name} type={type} required={required} autoComplete={type === 'email' ? 'email' : name === 'firstName' ? 'given-name' : name === 'lastName' ? 'family-name' : name === 'company' ? 'organization' : 'on'}
         className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none" {...extra} />
     </label>
   )
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="lead-form-title" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
+    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" role="dialog" aria-modal="true" lang={lang} aria-labelledby="lead-form-title" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
       <div className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-white p-6 shadow-2xl">
         {done ? (
           <div>
-            <h2 id="lead-form-title" className="text-xl font-bold text-[#2563eb]">Thank you</h2>
+            <h2 id="lead-form-title" className="text-xl font-bold text-[#2563eb]">{T.thanks}</h2>
             <p className="mt-2 text-gray-700">
-              {purpose === 'mockup' ? 'Your mock-up is on its way to your inbox.' : purpose === 'proposal' ? 'You can now build proposals.' : `Our ${defaultCountry} team will reply within one working day.`}
+              {purpose === 'mockup' ? 'Your mock-up is on its way to your inbox.' : purpose === 'proposal' ? 'You can now build proposals.' : T.reply(countryName(defaultCountry))}
             </p>
-            <button type="button" onClick={onClose} className="mw-tap mt-5 w-full rounded-lg bg-[#2563eb] px-4 py-2.5 font-semibold text-white hover:bg-[#1d4ed8]">Close</button>
+            <button type="button" onClick={onClose} className="mw-tap mt-5 w-full rounded-lg bg-[#2563eb] px-4 py-2.5 font-semibold text-white hover:bg-[#1d4ed8]">{T.close}</button>
           </div>
         ) : (
           <form onSubmit={submit}>
@@ -135,47 +140,47 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
             <div className="mt-4 space-y-3">
               {/* The fields of the country Zoho forms (MalaysiaContact etc.), in their order, so the CRM gets the same lead (Mehul, 17 Dec 2026). */}
               <div className="grid grid-cols-2 gap-3">
-                {field('firstName', 'First name')}
-                {field('lastName', 'Last name', 'text', false)}
+                {field('firstName', T.firstName)}
+                {field('lastName', T.lastName, 'text', false)}
               </div>
-              {field('company', 'Company name')}
-              {field('email', 'Company email', 'email', true, { 'aria-describedby': 'lead-email-hint' })}
-              <p id="lead-email-hint" className="-mt-2 text-xs text-gray-500">Please use your company email.</p>
+              {field('company', T.company)}
+              {field('email', T.email, 'email', true, { 'aria-describedby': 'lead-email-hint' })}
+              <p id="lead-email-hint" className="-mt-2 text-xs text-gray-500">{T.emailHint}</p>
               <label className="block">
-                <span className="text-sm font-semibold text-gray-700">Phone number</span>
+                <span className="text-sm font-semibold text-gray-700">{T.phone}</span>
                 <span className="mt-1 flex gap-2">
-                  <select aria-label="Country code" value={dialCountry} onChange={e => setDialCountry(e.target.value)} className="w-36 flex-shrink-0 rounded-lg border border-gray-300 bg-white px-2 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none">
-                    {DIAL_CODES.map(([c, code]) => <option key={c} value={c}>{code} {c}</option>)}
+                  <select aria-label={T.dialCode} value={dialCountry} onChange={e => setDialCountry(e.target.value)} className="w-36 flex-shrink-0 rounded-lg border border-gray-300 bg-white px-2 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none">
+                    {DIAL_CODES.map(([c, code]) => <option key={c} value={c}>{code} {countryName(c)}</option>)}
                   </select>
-                  <input name="phone" type="tel" required inputMode="tel" autoComplete="tel-national" pattern="[0-9 ()-]{5,20}" title="Numbers only" className="w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none" />
+                  <input name="phone" type="tel" required inputMode="tel" autoComplete="tel-national" pattern="[0-9 ()-]{5,20}" title={T.numbersOnly} className="w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none" />
                 </span>
               </label>
               <fieldset>
-                <legend className="text-sm font-semibold text-gray-700">I am a…</legend>
+                <legend className="text-sm font-semibold text-gray-700">{T.iAm}</legend>
                 <div className="mt-1 grid grid-cols-2 gap-2">
                   {BUSINESS_TYPES.map(b => (
                     <label key={b} className="flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 has-[:checked]:border-[#2563eb] has-[:checked]:bg-blue-50">
-                      <input type="radio" name="businessType" value={b} required className="h-4 w-4 appearance-auto accent-[#2563eb]" style={{ appearance: 'auto' }} />{b}
+                      <input type="radio" name="businessType" value={b} required className="h-4 w-4 appearance-auto accent-[#2563eb]" style={{ appearance: 'auto' }} />{T.business[b]}
                     </label>
                   ))}
                 </div>
               </fieldset>
               <label className="block">
-                <span className="text-sm font-semibold text-gray-700">Country</span>
+                <span className="text-sm font-semibold text-gray-700">{T.country}</span>
                 <select name="country" required defaultValue={defaultCountry} onChange={e => setDialCountry(dialCountryFor(e.target.value, dialCountry))} className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none">
-                  {CRM_COUNTRIES.map(c => <option key={c} value={c}>{c}</option>)}
+                  {CRM_COUNTRIES.map(c => <option key={c} value={c}>{countryName(c)}</option>)}
                 </select>
               </label>
               <label className="block">
-                <span className="text-sm font-semibold text-gray-700">I am interested in…</span>
+                <span className="text-sm font-semibold text-gray-700">{T.interest}</span>
                 <select name="interest" required defaultValue={purpose === 'enquiry' ? '' : INTERESTS[0]} className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none">
-                  <option value="" disabled>Select one</option>
-                  {INTERESTS.map(i => <option key={i} value={i}>{i}</option>)}
+                  <option value="" disabled>{T.selectOne}</option>
+                  {INTERESTS.map(i => <option key={i} value={i}>{T.interests[i]}</option>)}
                 </select>
               </label>
               <label className="block">
-                <span className="text-sm font-semibold text-gray-700">Tell us more about your request{purpose === 'enquiry' ? '' : <span className="font-normal text-gray-400"> (optional)</span>}</span>
-                <textarea name="message" rows={3} required={purpose === 'enquiry'} placeholder="Dates, budget, what you want to achieve" className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none" />
+                <span className="text-sm font-semibold text-gray-700">{T.message}{purpose === 'enquiry' ? '' : <span className="font-normal text-gray-400"> {T.optional}</span>}</span>
+                <textarea name="message" rows={3} required={purpose === 'enquiry'} placeholder={T.messagePlaceholder} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none" />
               </label>
               {purpose === 'proposal' && (
                 <label className="flex items-start gap-2 text-sm text-gray-600">
@@ -187,12 +192,12 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
               <div className="absolute -left-[9999px] top-0" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
             </div>
             {error && <p className="mt-3 text-sm text-red-600" role="alert">{error}</p>}
-            <p className="mt-3 text-xs text-gray-500">By sending this you agree to be contacted by Moving Walls about outdoor advertising. We never share your details.</p>
+            <p className="mt-3 text-xs text-gray-500">{T.agree}</p>
             <div className="mt-5 flex gap-3">
               <button type="submit" disabled={busy} className="mw-tap flex-1 rounded-lg bg-[#2563eb] px-4 py-2.5 font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-60">
-                {busy ? 'Sending…' : submitLabel ?? (purpose === 'mockup' ? 'Show my mock-up' : purpose === 'proposal' ? 'Build my proposal' : 'Send enquiry')}
+                {busy ? T.sending : submitLabel ?? (purpose === 'mockup' ? 'Show my mock-up' : purpose === 'proposal' ? 'Build my proposal' : T.send)}
               </button>
-              <button type="button" onClick={onClose} className="mw-tap rounded-lg border border-gray-300 px-4 py-2.5 font-semibold text-gray-700">Cancel</button>
+              <button type="button" onClick={onClose} className="mw-tap rounded-lg border border-gray-300 px-4 py-2.5 font-semibold text-gray-700">{T.cancel}</button>
             </div>
           </form>
         )}

@@ -7,6 +7,7 @@ import { appendReferrerName } from '@/lib/referrerName'
 import { appendUTMsToUrl, rememberAttribution } from '@/lib/utmCookies'
 import { useLocale } from '@/i18n/LocaleContext'
 import { trackFormOpen } from '@/lib/formTracking'
+import { leadFormLangFor } from '@/lib/leadFormText'
 import { LeadForm } from './forms/LeadForm'
 
 interface ZohoPopupContextType {
@@ -66,7 +67,7 @@ export function ZohoPopupProvider({ children }: { children: ReactNode }) {
       value={{ openZohoPopup, closeZohoPopup, isOpen: activeUrl !== null || ownTitle !== null, currentPageFormUrl: currentPageFormUrl ?? (ownLeadForm ? OWN_FORM : null), setCurrentPageFormUrl, setOwnLeadForm }}
     >
       {children}
-      {ownLeadForm && <LeadForm open={ownTitle !== null} onClose={() => setOwnTitle(null)} purpose="enquiry" country={ownLeadForm} title={ownTitle ?? undefined} />}
+      {ownLeadForm && <LeadForm open={ownTitle !== null} onClose={() => setOwnTitle(null)} purpose="enquiry" country={ownLeadForm} lang={leadFormLangFor(pathname)} title={ownTitle ?? undefined} />}
       <AnimatePresence>
         {activeUrl && (
           <div data-form-popup className="fixed inset-0 z-[100] flex items-center justify-center p-4">
