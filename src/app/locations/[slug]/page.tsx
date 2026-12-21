@@ -9,7 +9,7 @@ import { sanitizeHtml } from '@/lib/sanitize'
 import { getLocationBySlug, transformLocationFull, getCitiesByCountry, transformCityForList, getSanityImageUrl, getLocationCardsBySlugs } from '@/sanity/lib/fetch'
 import { NEARBY_MARKETS, NEARBY_MARKETS_COPY } from '@/lib/nearbyMarkets'
 import { getStaticLocationData, STATIC_LOCATION_SLUGS, LocationData } from '@/data/staticLocationData'
-import { LOCATION_LANGUAGE_GROUPS, getLocationPageLang } from '@/lib/locationLanguageGroups'
+import { LOCATION_LANGUAGE_GROUPS, getLocationPageLang, latamHubBack } from '@/lib/locationLanguageGroups'
 import { buildLocationJsonLd } from '@/lib/locationSchema'
 import { ProposalPromo, newProposalHref } from '@/components/proposal/ProposalPromo'
 import { marketOf } from '@/lib/proposal/markets'
@@ -179,6 +179,7 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
             pageType="country"
             fastHero={FAST_HERO_COUNTRIES.has(slug)}
             lang={getLocationPageLang(slug)}
+            {...latamHubBack(slug)}
             accents
             afterHero={promo}
             sectionsOverride={<>
@@ -207,6 +208,7 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
           pageType="country"
           fastHero={FAST_HERO_COUNTRIES.has(slug)}
           lang={getLocationPageLang(slug)}
+          {...latamHubBack(slug)}
           relatedCities={nearby}
           nearbyMarkets={useNearby ? NEARBY_MARKETS_COPY : undefined}
           afterHero={promoEnabled() && marketOf(slug) ? <ProposalPromo variant="band" market={marketOf(slug)!.countryName} countrySlug={slug} /> : null}

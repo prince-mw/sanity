@@ -52,6 +52,15 @@ export const LOCATION_LANGUAGE_GROUPS: Record<string, Record<string, string>> = 
 
 export const LATAM_COUNTRIES = ['mexico', 'brazil', 'peru', 'chile', 'argentina', 'colombia']
 
+// LATAM country pages' hero button goes up to the LATAM page in the same language instead of "All Locations" (2026-12-21).
+const LATAM_HUB_LABEL: Record<string, string> = { en: 'All LATAM Markets', es: 'Todos los mercados LATAM', pt: 'Todos os mercados LATAM' }
+export function latamHubBack(slug: string): { backHref?: string; backLabel?: string } {
+  const m = slug.match(/^([a-z]+)(?:-(es|pt))?$/)
+  if (!m || !LATAM_COUNTRIES.includes(m[1])) return {}
+  const lang = m[2] || 'en'
+  return { backHref: `/locations/latam${m[2] ? `-${m[2]}` : ''}`, backLabel: LATAM_HUB_LABEL[lang] }
+}
+
 function latamTrio(country: string) {
   const group = {
     en: `https://www.movingwalls.com/locations/${country}`,
