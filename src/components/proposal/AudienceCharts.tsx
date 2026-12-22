@@ -5,7 +5,7 @@
 // location, area, and how many sites reach each audience group. The Inventory API has no measured
 // demographics yet; when it does, they get their own charts here, never mixed into these.
 
-import { kindOf, type SiteKind } from '@/lib/inventory/typicalPersonas'
+import { kindOfSite, type SiteKind } from '@/lib/inventory/typicalPersonas'
 import type { AudienceGroup } from '@/lib/proposal/types'
 import type { PublicSite } from '@/lib/inventory/types'
 
@@ -86,7 +86,7 @@ export function AudienceCharts({ sites, audience }: { sites: PublicSite[]; audie
   if (!sites.length) return null
   const total = sites.length
   const format = tally(sites.map(s => (s.digital || /digital/i.test(s.format ?? '') ? 'Digital' : 'Classic')))
-  const kinds = tally(sites.map(s => KIND_LABEL[kindOf(s.venueType, s.displayFormat)]))
+  const kinds = tally(sites.map(s => KIND_LABEL[kindOfSite(s)]))
   const areas = tally(sites.map(s => s.areaName || s.cityName)).slice(0, 6)
   // One donut, split by whichever of format and kind of location actually varies in this plan.
   const pie = kinds.length > 1 ? { title: 'Kind of location', parts: kinds } : { title: 'Digital and classic', parts: format }
