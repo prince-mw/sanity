@@ -40,7 +40,8 @@ const optionsOf = (sites: PublicSite[], get: (s: PublicSite) => [string, string]
   return Array.from(m.values()).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
 }
 
-export function SiteFinder({ sites, hasPage, mapTitle, insights = {}, showAreas = true }: { sites: PublicSite[]; hasPage: (s: PublicSite) => boolean; mapTitle: string; insights?: Record<string, SiteInsights>; showAreas?: boolean }) {
+/** `byCity`: a state page (Kerala) filters its sites by city, not by area. */
+export function SiteFinder({ sites, hasPage, mapTitle, insights = {}, showAreas = true, byCity = false }: { sites: PublicSite[]; hasPage: (s: PublicSite) => boolean; mapTitle: string; insights?: Record<string, SiteInsights>; showAreas?: boolean; byCity?: boolean }) {
   const [q, setQ] = useState('')
   const [area, setArea] = useState('all')
   const [format, setFormat] = useState('all')
@@ -61,15 +62,18 @@ export function SiteFinder({ sites, hasPage, mapTitle, insights = {}, showAreas 
   const shownDetail = detail ? full[detail.id]?.site ?? detail : null
   const detailInsights = detail ? insights[detail.id] ?? full[detail.id]?.insights ?? undefined : undefined
 
-  const areas = useMemo(() => optionsOf(sites, s => [s.areaSlug, s.areaName]), [sites])
+  const placeOf = (s: PublicSite) => (byCity ? s.citySlug : s.areaSlug)
+  const areas = useMemo(() => optionsOf(sites, s => (byCity ? [s.citySlug, s.cityName] : [s.areaSlug, s.areaName])), [sites, byCity])
   const formats = useMemo(() => optionsOf(sites, s => { const f = s.displayFormat ?? s.format ?? 'Other'; return [f, f] }), [sites])
   const venues = useMemo(() => optionsOf(sites, s => s.venueType ? [s.venueType, s.venueType] : null), [sites])
   const needle = q.trim().toLowerCase()
   // Memoised: a new array on every render (opening or closing Details) sent the list back to page 1.
-  const shown = useMemo(() => sites.filter(s => (area === 'all' || s.areaSlug === area)
+  const shown = useMemo(() => sites.filter(s => (area === 'all' || placeOf(s) === area)
     && (format === 'all' || (s.displayFormat ?? s.format ?? 'Other') === format)
     && (venue === 'all' || s.venueType === venue)
-    && (!needle || [s.name, s.areaName, s.address, s.displayFormat, s.format].some(v => v?.toLowerCase().includes(needle)))), [sites, area, format, venue, needle])
+    && (!needle || [s.name, s.areaName, byCity ? s.cityName : null, s.address, s.displayFormat, s.format].some(v => v?.toLowerCase().includes(needle)))),
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- placeOf only reads byCity
+  [sites, area, format, venue, needle, byCity])
   const active = [area, format, venue].filter(v => v !== 'all').length + (needle ? 1 : 0)
   const clear = () => { setQ(''); setArea('all'); setFormat('all'); setVenue('all') }
 
@@ -97,7 +101,7 @@ export function SiteFinder({ sites, hasPage, mapTitle, insights = {}, showAreas 
             <span className="relative mt-1 block"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden="true" />
               <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Site, area or address" className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm text-gray-900 focus:border-mw-blue-500 focus:outline-none" /></span>
           </label>
-          {showAreas && areas.length > 1 && <RadioGroup name="finder-area" legend="Area" options={areas} value={area} onChange={setArea} allLabel="All areas" />}
+          {showAreas && areas.length > 1 && <RadioGroup name="finder-area" legend={byCity ? 'City' : 'Area'} options={areas} value={area} onChange={setArea} allLabel={byCity ? 'All cities' : 'All areas'} />}
           {formats.length > 1 && <RadioGroup name="finder-format" legend="Format" options={formats} value={format} onChange={setFormat} allLabel="All formats" />}
           {venues.length > 1 && <RadioGroup name="finder-venue" legend="Venue type" options={venues} value={venue} onChange={setVenue} allLabel="All venues" />}
         </div>
