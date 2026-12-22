@@ -57,6 +57,7 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
   const [dialCountry, setDialCountry] = useState(dialCountryFor(defaultCountry))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [emailError, setEmailError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
   const startedAt = useRef(Date.now())
   const first = useRef<HTMLInputElement>(null)
@@ -64,7 +65,7 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
   useEffect(() => {
     if (!open) return
     startedAt.current = Date.now()
-    setError(null); setDone(false); setDialCountry(dialCountryFor(defaultCountry))
+    setError(null); setEmailError(null); setDone(false); setDialCountry(dialCountryFor(defaultCountry))
     // Same per-page funnel signal the Zoho popups send (lib/formTracking): visits -> form opens -> leads.
     track('form_open', { form_name: FORM_NAME[purpose], form_method: 'popup', page_path: location.pathname })
     const t = setTimeout(() => first.current?.focus(), 50)
@@ -78,7 +79,8 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    setBusy(true); setError(null)
+    setBusy(true); setError(null); setEmailError(null)
+    const form = e.currentTarget
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>
     const body = {
       ...f, phone: `${dialCodeFor(dialCountry)} ${f.phone ?? ''}`.trim(), purpose, siteId, siteName, pageUrl: location.href, startedAt: startedAt.current,
@@ -88,6 +90,8 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
     setBusy(false)
     const j = await r?.json().catch(() => null)
     if (r && r.status === 409 && j?.error === 'already-used') { onAlreadyUsed?.({ siteName: j.siteName, owner: j.owner }); onClose(); return }
+    // An address that can't receive mail: say so next to the field, not at the bottom of a long form.
+    if (r && j?.field === 'email') { setEmailError(j.error); form.querySelector<HTMLInputElement>('[name=email]')?.focus(); return }
     if (!r || !r.ok) { setError(j?.error ?? 'Something went wrong. Please try again or email us.'); return }
     // Conversion events: they only reach Google when the production analytics config is loaded (nothing on staging).
     const leadParams = { form_name: FORM_NAME[purpose], lead_purpose: purpose, country: f.country, business_type: f.businessType, interest: f.interest, site_id: siteId, site_name: siteName, currency: 'MYR', value: purpose === 'mockup' ? 20 : purpose === 'proposal' ? 30 : 50 }
@@ -140,8 +144,8 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
                 {field('lastName', 'Last name', 'text', false)}
               </div>
               {field('company', 'Company name')}
-              {field('email', 'Company email', 'email', true, { 'aria-describedby': 'lead-email-hint' })}
-              <p id="lead-email-hint" className="-mt-2 text-xs text-gray-500">Please use your company email.</p>
+              {field('email', 'Company email', 'email', true, { 'aria-describedby': 'lead-email-hint', 'aria-invalid': emailError ? true : undefined, onChange: () => setEmailError(null) })}
+              <p id="lead-email-hint" role={emailError ? 'alert' : undefined} className={`-mt-2 ${emailError ? 'text-sm font-semibold text-red-600' : 'text-xs text-gray-500'}`}>{emailError ?? 'Please use your company email.'}</p>
               <label className="block">
                 <span className="text-sm font-semibold text-gray-700">Phone number</span>
                 <span className="mt-1 flex gap-2">

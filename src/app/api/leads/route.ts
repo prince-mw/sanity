@@ -1,6 +1,7 @@
 import { saveSubmission, patchSubmission } from '@/lib/staff/leadsStore'
 import { notifyNewSubmission } from '@/lib/staff/notify'
 import { siteOrigin } from '@/lib/siteAddress'
+import { emailCanReceive, EMAIL_REFUSED } from '@/lib/emailCheck'
 import { NextRequest, NextResponse } from 'next/server'
 import { writeClient } from '@/sanity/lib/client'
 import { createLead, attachToLead, crmConfigured, getLeadOwner } from '@/lib/zoho-crm'
@@ -53,6 +54,8 @@ export async function POST(req: NextRequest) {
   if (purpose === 'enquiry' && !message) return NextResponse.json({ error: 'Please tell us a little about your request.' }, { status: 400 })
   if (str(b.website)) return NextResponse.json({ ok: true }) // honeypot filled: pretend success, store nothing
   if (typeof b.startedAt === 'number' && Date.now() - b.startedAt < 2500) return NextResponse.json({ ok: true })
+  // After the bot checks, so bots cause no lookups. Colleagues testing are never looked up.
+  if (!isStaffEmail(email) && !await emailCanReceive(email)) return NextResponse.json({ error: EMAIL_REFUSED, field: 'email' }, { status: 400 })
 
   // Proposal registration: one person, one lead. A company address makes no lead, but it is only typed,
   // not verified, so it gets an ordinary grant: its own proposals, never everyone's.
