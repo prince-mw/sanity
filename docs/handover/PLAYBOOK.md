@@ -171,7 +171,12 @@ keep the original. The rules are in `displayName()`, `siteTitle()` and `siteSlug
   the server. No clear intent, or Claude can't be reached: it stays a lead, and the market lead can still mark it "Deal".
 - Pipeline: AdTech for anything about buying ads or airtime; MediaTech for media owners who want to list their
   inventory on our platform. Stage: Qualification. Owner: the market lead.
+- The Zoho forms on the other pages follow the same rule: the server checks Zoho regularly for new leads from them,
+  until Release 3 replaces those forms.
 - Don't replace this with a manual step. A change to the rule needs Rif's yes.
+
+**Never promise a reply time** to a visitor (Rif, 22 Dec 2026): not in a form, a thank-you message or an email, in any
+language. Say the team "will be in touch soon". The one-working-day limit is internal, for the overdue reminder.
 
 ## 6. Mistake log
 

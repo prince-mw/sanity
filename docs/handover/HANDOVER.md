@@ -7,7 +7,7 @@ From today **Dinesh owns this code**: the inventory location pages, the proposal
 the website's own lead form and the staff dashboard. Rif keeps one piece until it ships, **Release 2**
 (CRM follow-up: auto-reply, lead → deal, email from the dashboard with an AI draft); after that it
 comes to Dinesh too. **Release 3** (replace the Zoho forms site-wide with the website's own form) is
-Dinesh's.
+also Rif's (changed 22 Dec 2026, so Dinesh can add countries); it follows Release 2.
 
 > This repo is **public**. Nothing in this folder may hold a key, token, password, price or personal
 > data. Secrets live only in Amplify (ask Lokman). Inventory data with prices stays in the git-ignored
@@ -177,7 +177,7 @@ Names only. Values are in Amplify (per branch); ask Lokman.
 | # | Item | Owner |
 |---|---|---|
 | 1 | Rebuild the language pages (ms, vi, id, th) on the SEA template (§5). The two lead-form language commits are on `staging` only; fold them in | Dinesh |
-| 2 | Release 3: replace the Zoho forms site-wide with the website's own form (forms only, no other page changes) | Dinesh |
+| 2 | Release 3: replace the Zoho forms site-wide with the website's own form (forms only, no other page changes) | Rif |
 | 3 | Release 2: CRM auto-reply, automatic lead → deal (rule in `PLAYBOOK.md` §5), email from the dashboard with an AI draft | Rif, then Dinesh |
 | 4 | Done 22 Dec: Cliq posts tag the market lead by work email | Rif |
 | 5 | Confirm a real lead posts to #Website Leads on production, and that the hourly reminder runs | Lokman, Rif |
