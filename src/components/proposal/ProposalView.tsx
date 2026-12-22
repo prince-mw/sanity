@@ -450,7 +450,7 @@ export function ProposalView({ view, canEdit, pagedIds, demo = false }: { view: 
                 ) })}
               </ul>
             )}
-            <p className="mt-5 max-w-2xl text-xs text-gray-500">{audience.some(g => g.members.some(m => m.typical))
+            <p className="mt-5 max-w-xl text-xs text-gray-500">{audience.some(g => g.members.some(m => m.typical))
               ? 'Audience groups are the typical audiences for each kind of site, or the planner\'s notes where a site has them. They are not measured data. Measured age, gender and reach figures are added when they are available.'
               : 'Audience groups come from the planner notes on each site. Measured age, gender and reach figures are added when they are available.'}</p>
           </div>
@@ -498,7 +498,7 @@ export function ProposalView({ view, canEdit, pagedIds, demo = false }: { view: 
         </section>
       )}
 
-      <div className={`mw-container pt-6 ${barOn && !approved ? 'pb-48 sm:pb-28' : 'pb-6'}`}><p className="max-w-3xl text-xs text-gray-500">Site photos, formats and audience figures are shown as published by the media owner; availability and final placements are confirmed by Moving Walls before booking.</p></div>
+      <div className={`mw-container pt-6 ${barOn && !approved ? 'pb-48 sm:pb-28' : 'pb-6'}`}><p className="max-w-xl text-xs text-gray-500">Site photos, formats and audience figures are shown as published by the media owner; availability and final placements are confirmed by Moving Walls before booking.</p></div>
 
       {/* Sticky bar: the numbers and the decision, once the hero's actions scroll away */}
       {barOn && !approved && (
