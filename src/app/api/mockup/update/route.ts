@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { writeClient } from '@/sanity/lib/client'
-import { attachToLead, crmConfigured, updateLead } from '@/lib/zoho-crm'
+import { addNoteToLead, attachToLead, crmConfigured } from '@/lib/zoho-crm'
 import { readGrant } from '@/lib/mockup/access'
 
 // "Send to our team": the version the visitor chose goes on their lead — a new
@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
       await attachToLead(g.leadId, { name: `ad-mockup-${g.siteId}-sent-${stamp}.${ext(img.type)}`, type: img.type, bytes: img.bytes })
       if (clip) await attachToLead(g.leadId, { name: `ad-mockup-${g.siteId}-clip-${stamp}.${ext(clip.type)}`, type: clip.type, bytes: clip.bytes })
       const when = new Date().toISOString().slice(0, 16).replace('T', ' ')
-      await updateLead(g.leadId, { Mockup_URL: url ?? undefined, Description: `Mock-up sent by the visitor on ${when} UTC${url ? `: ${url}` : ''}${clipUrl ? ` · moving clip: ${clipUrl}` : ''}` })
+      await addNoteToLead(g.leadId, `Mock-up sent by the visitor on ${when} UTC${url ? `: ${url}` : ''}${clipUrl ? ` · moving clip: ${clipUrl}` : ''}`, { Mockup_URL: url ?? undefined })
     } catch (e) { console.error('[mockup/update] CRM', e) }
   }
   return NextResponse.json({ ok: true })

@@ -49,7 +49,7 @@ export function MockupPromo({ variant, place }: { variant: 'home' | 'inline'; pl
           <div className="order-1 lg:order-2 lg:col-span-6">
             <p className="text-sm font-bold uppercase tracking-wider text-[#2563eb]">Ad mock-up</p>
             <h2 id="mp-home-title" className="mt-3 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">See your ad on a real billboard before you book one.</h2>
-            <p className="mt-4 max-w-xl text-lg text-gray-600">Pick a site, add your logo and a line, or upload your finished creative, and see it on that screen&apos;s real photo in seconds. Video too. Register once and we email you the version you choose.</p>
+            <p className="mt-4 max-w-xl text-lg text-gray-600">Pick a site, add your logo and a line, or upload your finished creative, and see it on that screen&apos;s real photo in seconds. Video too. Register once, then send the version you like to our team.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href={MOCKUP_HREF} className={primary}>Pick a billboard <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
             </div>

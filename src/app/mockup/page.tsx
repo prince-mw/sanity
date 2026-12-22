@@ -76,7 +76,7 @@ export default async function MockupIndexPage({ searchParams }: { searchParams: 
         <div className="mw-container">
           <p className="text-sm font-bold uppercase tracking-wider text-cyan-300">Ad mock-up</p>
           <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">See your ad on a real billboard.</h1>
-          <p className="mt-4 max-w-2xl text-lg text-blue-100">Pick a site below. On its page, add your logo and a line, or upload your finished image or video, and it appears on the screen in that site&apos;s real photo, at the right perspective and in the screen&apos;s own light. Register once to see it, and we email you the version you choose together with the person who books that site.</p>
+          <p className="mt-4 max-w-2xl text-lg text-blue-100">Pick a site below. On its page, add your logo and a line, or upload your finished image or video, and it appears on the screen in that site&apos;s real photo, at the right perspective and in the screen&apos;s own light. Register once to see it, then send the version you like to the person who books that site.</p>
           <ul className="mt-6 grid gap-2 sm:grid-cols-3">
             {['Your logo and a line, or your own creative', 'Image or video, fitted to the screen', 'Free: one registration, nothing to install'].map(t => <li key={t} className="flex items-center gap-2 text-sm font-semibold"><span className="h-2 w-2 flex-shrink-0 rounded-full bg-cyan-300" aria-hidden="true" />{t}</li>)}
           </ul>
@@ -128,7 +128,7 @@ export default async function MockupIndexPage({ searchParams }: { searchParams: 
           {[
             ['How the mock-up works', 'You place the ad on the screen in the photo, corner by corner, with zoom and snapping to help. Bent and curved screens have six points. Your creative is warped onto it in perspective, lit by the screen’s own light in the photo, and softened to the photo’s sharpness, so it looks placed, not pasted. You can drag the corners yourself if the fit is not exact.'],
             ['What you can upload', 'A logo (PNG, SVG or JPG) with a tagline, and we lay the ad out for you in your colour. Or your finished creative: an image, or a video up to 30 seconds. Each site page tells you the size the screen plays, with a blank template to download, and shows exactly how a different size would be fitted.'],
-            ['What happens next', 'Register once and the mock-up unlocks on that site. Press “Send to our team” and we email you that exact version, with the details of the person who books the site. In an instant proposal, every site in your plan is mocked up with the same creative once you approve it.'],
+            ['What happens next', 'Register once and the mock-up unlocks on that site. Press “Send to our team” and the person who books the site gets that exact version and will contact you. In an instant proposal, every site in your plan is mocked up with the same creative once you approve it.'],
           ].map(([h, b]) => <div key={h}><h3 className="font-bold text-gray-900">{h}</h3><p className="mt-2 text-sm leading-relaxed text-gray-600">{b}</p></div>)}
         </div>
       </section>

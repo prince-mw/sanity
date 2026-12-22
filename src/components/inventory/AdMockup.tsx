@@ -11,7 +11,7 @@
 // happens in the browser; nothing is uploaded until they submit.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Upload, Image as ImageIcon, Palette, RefreshCw, Move, Lock, Mail, Send, Check, Unlock, Film, Download, Ruler, Wand2 } from 'lucide-react'
+import { Upload, Image as ImageIcon, Palette, RefreshCw, Move, Lock, Send, Check, Unlock, Film, Download, Ruler, Wand2 } from 'lucide-react'
 import type { PublicSite } from '@/lib/inventory/types'
 import type { SiteContent } from '@/lib/inventory/siteContent'
 import type { Face } from '@/lib/mockup/compose'
@@ -301,7 +301,7 @@ export function AdMockup({ site, content }: { site: PublicSite; content: Pick<Si
             ) : (
               <>
                 <p className="max-w-sm text-sm font-semibold text-gray-900">Your ad is ready to see on {site.name}.</p>
-                <p className="mt-1 max-w-sm text-sm text-gray-600">Register once and we'll show it here, email it to you, and put you in touch with the person who can book this site.</p>
+                <p className="mt-1 max-w-sm text-sm text-gray-600">Register once and we'll show it here and put you in touch with the person who can book this site.</p>
                 <button type="button" onClick={() => setFormOpen(true)} className="mw-tap mt-4 inline-flex items-center gap-2 rounded-lg bg-[#2563eb] px-5 py-2.5 font-semibold text-white hover:bg-[#1d4ed8]">Show my mock-up</button>
               </>
             )}
@@ -462,8 +462,8 @@ export function AdMockup({ site, content }: { site: PublicSite; content: Pick<Si
             className="mw-tap flex w-full flex-1 basis-80 items-center gap-3 rounded-xl border-2 border-[#2563eb] bg-white px-5 py-4 text-left text-[#2563eb] transition-colors hover:bg-mw-blue-50 disabled:opacity-60">
             <span className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-mw-blue-50"><Send className="h-5 w-5" aria-hidden="true" /></span>
             <span className="flex-1">
-              <span className="block text-base font-bold">{sent === 'sending' ? 'Sending…' : sent === 'done' ? 'Sent — check your inbox' : sent === 'failed' ? 'Could not send — try again' : 'Send to our team'}</span>
-              <span className="block text-sm text-gray-600">{sent === 'done' ? 'You can keep editing and send a new version any time.' : 'We email you this exact version, with the details of the person who books this site.'}</span>
+              <span className="block text-base font-bold">{sent === 'sending' ? 'Sending…' : sent === 'done' ? 'Sent to our team' : sent === 'failed' ? 'Could not send — try again' : 'Send to our team'}</span>
+              <span className="block text-sm text-gray-600">{sent === 'done' ? 'You can keep editing and send a new version any time.' : 'The person who books this site gets this exact version and will contact you.'}</span>
             </span>
           </button>
           </div>
@@ -472,7 +472,7 @@ export function AdMockup({ site, content }: { site: PublicSite; content: Pick<Si
       <LeadForm open={formOpen} onClose={() => setFormOpen(false)} onSuccess={registered} closeOnSuccess purpose="mockup" country={site.countryName} siteId={site.id} siteName={site.name}
         onAlreadyUsed={info => setAccess({ state: 'other', siteName: info.siteName, owner: info.owner ?? null })}
         mockupDataUrl={cleanRef.current} title="See your ad on this screen"
-        intro={<>One registration shows you your ad on <strong>{site.name}</strong>, emails it to you, and connects you with the person who books this site.</>}
+        intro={<>One registration shows you your ad on <strong>{site.name}</strong> and connects you with the person who books this site.</>}
         submitLabel="Show my mock-up" />
 
       {thanks && (
@@ -483,7 +483,7 @@ export function AdMockup({ site, content }: { site: PublicSite; content: Pick<Si
             <p className="mt-2 text-gray-700">See your ad on {site.name} below. Change the words, logo, photo or layout as often as you like.</p>
             <ol className="mt-4 space-y-3 text-sm text-gray-700">
               <li className="flex gap-3"><span className="inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#2563eb] text-xs font-bold text-white">1</span><span>Use <strong>Adjust the fit</strong> if the ad isn't sitting exactly on the screen.</span></li>
-              <li className="flex gap-3"><span className="inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#2563eb] text-xs font-bold text-white">2</span><span>When you're happy, press <strong>Send to our team</strong>: we email you that version{thanks.owner?.name ? <> together with the details of <strong>{thanks.owner.name}</strong>, who books this site</> : <> with the details of the person who books this site</>}.</span></li>
+              <li className="flex gap-3"><span className="inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#2563eb] text-xs font-bold text-white">2</span><span>When you're happy, press <strong>Send to our team</strong>: {thanks.owner?.name ? <><strong>{thanks.owner.name}</strong>, who books this site,</> : <>the person who books this site</>} gets that version and will contact you.</span></li>
             </ol>
             <button type="button" onClick={() => setThanks(null)} className="mw-tap mt-5 w-full rounded-lg bg-[#2563eb] px-4 py-2.5 font-semibold text-white hover:bg-[#1d4ed8]">Show me my ad</button>
           </div>
@@ -493,9 +493,9 @@ export function AdMockup({ site, content }: { site: PublicSite; content: Pick<Si
       {sentPopup && (
         <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="mockup-sent-title" onClick={e => { if (e.target === e.currentTarget) setSentPopup(false) }}>
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-            <span className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-mw-blue-50 text-[#2563eb]"><Mail className="h-6 w-6" aria-hidden="true" /></span>
-            <h2 id="mockup-sent-title" className="text-xl font-bold text-[#2563eb]">Sent — check your inbox</h2>
-            <p className="mt-2 text-gray-700">This version of your ad on {site.name} is on its way to your email{access.owner?.name ? <>, together with a note from <strong>{access.owner.name}</strong>{access.owner.email ? <> ({access.owner.email})</> : null}, who looks after this site</> : ', with the details of the person who books this site'}.</p>
+            <span className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-mw-blue-50 text-[#2563eb]"><Check className="h-6 w-6" aria-hidden="true" /></span>
+            <h2 id="mockup-sent-title" className="text-xl font-bold text-[#2563eb]">Sent to our team</h2>
+            <p className="mt-2 text-gray-700">We have this version of your ad on {site.name}. {access.owner?.name ? <><strong>{access.owner.name}</strong>{access.owner.email ? <> ({access.owner.email})</> : null}, who looks after this site,</> : 'The person who books this site'} will contact you. To keep a copy, use <strong>Save still (PNG)</strong>.</p>
             <p className="mt-2 text-sm text-gray-600">Changed your mind? Keep editing and send again.</p>
             <button type="button" onClick={() => setSentPopup(false)} className="mw-tap mt-5 w-full rounded-lg bg-[#2563eb] px-4 py-2.5 font-semibold text-white hover:bg-[#1d4ed8]">Done</button>
           </div>
