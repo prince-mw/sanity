@@ -175,7 +175,7 @@ export function InventorySiteClient({ site, content, similar, pagedIds, faqs = [
       {site.photos[0] && (
         <section id="see-your-ad" className="bg-white mw-section scroll-mt-20">
           <div className="mw-container">
-            <SgSectionHeading title="See your ad here" intro={`Add your logo and a line, and see how your campaign would look on ${name}. Register once to see it on the screen; we'll email it to you and put you in touch with the person who books this site.`} />
+            <SgSectionHeading title="See your ad here" intro={`Add your logo and a line, and see how your campaign would look on ${name}. Register once to see it on the screen, and we'll put you in touch with the person who books this site.`} />
             <AdMockup site={site} content={content} />
           </div>
         </section>

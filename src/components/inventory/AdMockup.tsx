@@ -476,7 +476,7 @@ export function AdMockup({ site, content }: { site: PublicSite; content: Pick<Si
         submitLabel="Show my mock-up" />
 
       {thanks && (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="mockup-thanks-title" onClick={e => { if (e.target === e.currentTarget) setThanks(null) }}>
+        <div className="fixed inset-0 z-[10000] !m-0 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="mockup-thanks-title" onClick={e => { if (e.target === e.currentTarget) setThanks(null) }}>
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
             <span className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><Unlock className="h-6 w-6" aria-hidden="true" /></span>
             <h2 id="mockup-thanks-title" className="text-xl font-bold text-[#2563eb]">Your mock-up is unlocked</h2>
@@ -491,7 +491,7 @@ export function AdMockup({ site, content }: { site: PublicSite; content: Pick<Si
       )}
 
       {sentPopup && (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="mockup-sent-title" onClick={e => { if (e.target === e.currentTarget) setSentPopup(false) }}>
+        <div className="fixed inset-0 z-[10000] !m-0 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="mockup-sent-title" onClick={e => { if (e.target === e.currentTarget) setSentPopup(false) }}>
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
             <span className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-mw-blue-50 text-[#2563eb]"><Check className="h-6 w-6" aria-hidden="true" /></span>
             <h2 id="mockup-sent-title" className="text-xl font-bold text-[#2563eb]">Sent to our team</h2>
