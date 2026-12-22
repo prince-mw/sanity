@@ -132,18 +132,13 @@ export async function findLeadByEmail(email: string): Promise<string | null> {
  * set by Zoho and can't be changed. Owner, status and the other fields are left as they are.
  */
 async function addRequestToLead(id: string, input: LeadInput): Promise<void> {
-  const res = await api(`/Leads/${id}?fields=Description`, { method: 'GET' })
-  const old = String(res.json?.data?.[0]?.Description ?? '').trim()
   const when = new Date().toISOString().slice(0, 16).replace('T', ' ')
   const block = [
     `New request ${when} UTC`,
     input.description,
     [input.name && `Name: ${input.name}`, input.company && `Company: ${input.company}`, input.phone && `Phone: ${input.phone}`, input.country && `Country: ${input.country}`].filter(Boolean).join(' · '),
   ].filter(Boolean).join('\n')
-  // Zoho's Description (textarea) holds 32,000 characters; keep the newest text
-  const description = (old ? `${block}\n\n---\n\n${old}` : block).slice(0, 32000)
-  await updateLead(id, {
-    Description: description,
+  await addNoteToLead(id, block, {
     // what this request was for; the lead-source fields of the first visit are kept
     Mockup_Site: input.extra?.Mockup_Site, Proposal_Status: input.extra?.Proposal_Status,
   })
@@ -160,6 +155,28 @@ export async function updateLead(id: string, fields: Record<string, string | und
     if (bad.length) { for (const f of bad) delete data[f]; continue }
     throw new Error(`Zoho lead update failed: ${JSON.stringify(row ?? res.json).slice(0, 300)}`)
   }
+}
+
+/**
+ * Puts a note on top of the lead's description and keeps what is under it: the first request
+ * and anything the sales team typed there. Never write Description directly on an existing
+ * lead: "Send to our team" did, and wiped the notes (Rif, 22 Dec 2026).
+ * If the old text can't be read (tried twice), the description is left alone, `fields` are
+ * saved and this throws, so the caller records that the CRM missed the note.
+ */
+export async function addNoteToLead(id: string, note: string, fields: Record<string, string | undefined> = {}): Promise<void> {
+  const read = async () => {
+    const res = await api(`/Leads/${id}?fields=Description`, { method: 'GET' })
+    return res.ok ? res.json?.data?.[0] : undefined
+  }
+  const lead = await read() ?? await read()
+  if (!lead) {
+    await updateLead(id, fields)
+    throw new Error(`Zoho lead ${id}: description not readable, note not added`)
+  }
+  const old = String(lead.Description ?? '').trim()
+  // Zoho's Description (textarea) holds 32,000 characters; keep the newest text
+  await updateLead(id, { ...fields, Description: (old ? `${note}\n\n---\n\n${old}` : note).slice(0, 32000) })
 }
 
 /** The owner the CRM assigned (name and email), for the "your contact" message. */

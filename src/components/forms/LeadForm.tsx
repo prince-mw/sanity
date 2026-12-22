@@ -124,13 +124,13 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
 
   // Our pop-ups sit above the cookie banner (z-9999), which used to cover the send button on a first visit (22 Dec 2026).
   return (
-    <div className="fixed inset-0 z-[10000] flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" role="dialog" aria-modal="true" lang={lang} aria-labelledby="lead-form-title" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
+    <div className="fixed inset-0 z-[10000] !m-0 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" role="dialog" aria-modal="true" lang={lang} aria-labelledby="lead-form-title" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
       <div className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-white p-6 shadow-2xl">
         {done ? (
           <div>
             <h2 id="lead-form-title" className="text-xl font-bold text-[#2563eb]">{T.thanks}</h2>
             <p className="mt-2 text-gray-700">
-              {purpose === 'mockup' ? 'Your mock-up is on its way to your inbox.' : purpose === 'proposal' ? 'You can now build proposals.' : T.reply(countryName(defaultCountry))}
+              {purpose === 'mockup' ? 'Your mock-up is ready on the page.' : purpose === 'proposal' ? 'You can now build proposals.' : T.reply(countryName(defaultCountry))}
             </p>
             <button type="button" onClick={onClose} className="mw-tap mt-5 w-full rounded-lg bg-[#2563eb] px-4 py-2.5 font-semibold text-white hover:bg-[#1d4ed8]">{T.close}</button>
           </div>
