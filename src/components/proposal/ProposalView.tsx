@@ -209,8 +209,8 @@ export function ProposalView({ view, canEdit, pagedIds, demo = false }: { view: 
 
   // Offers that sell (Rif, 11 Nov 2026): the drawing, a benefit headline, one proof line about this plan, the ask. The first one leads as Recommended.
   const optionCard = (o: Option, tone: 'light' | 'dark' = 'light', lead = false) => (
-    <li key={o.id} className={`flex flex-col gap-5 rounded-2xl border p-5 sm:flex-row sm:p-6 ${tone === 'dark' ? 'border-white/20 bg-white/10 text-white' : o.done ? 'border-[#2563eb] bg-mw-blue-50/40' : lead ? 'border-[#2563eb] bg-white' : 'border-gray-200 bg-white'}`}>
-      <div className="sm:w-2/5 sm:flex-shrink-0"><OfferArt art={artFor(o.id, o.kind)} /></div>
+    <li key={o.id} className={`flex flex-col gap-5 rounded-2xl border p-5 sm:flex-row sm:p-6 lg:flex-col ${tone === 'dark' ? 'border-white/20 bg-white/10 text-white' : o.done ? 'border-[#2563eb] bg-mw-blue-50/40' : lead ? 'border-[#2563eb] bg-white' : 'border-gray-200 bg-white'}`}>
+      <div className="sm:w-2/5 sm:flex-shrink-0 lg:w-full"><OfferArt art={artFor(o.id, o.kind)} /></div>
       <div className="flex min-w-0 flex-1 flex-col">
         <p className={`text-xs font-bold uppercase tracking-wider ${tone === 'dark' ? 'text-cyan-300' : 'text-[#2563eb]'}`}>{lead ? recommendedBecause(brief.objective) : o.title}</p>
         <h3 className={`mt-1 text-lg font-bold leading-snug ${tone === 'dark' ? 'text-white' : 'text-gray-900'}`}>{o.headline}</h3>
@@ -450,7 +450,7 @@ export function ProposalView({ view, canEdit, pagedIds, demo = false }: { view: 
                 ) })}
               </ul>
             )}
-            <p className="mt-5 max-w-3xl text-xs text-gray-500">{audience.some(g => g.members.some(m => m.typical))
+            <p className="mt-5 max-w-2xl text-xs text-gray-500">{audience.some(g => g.members.some(m => m.typical))
               ? 'Audience groups are the typical audiences for each kind of site, or the planner\'s notes where a site has them. They are not measured data. Measured age, gender and reach figures are added when they are available.'
               : 'Audience groups come from the planner notes on each site. Measured age, gender and reach figures are added when they are available.'}</p>
           </div>
@@ -498,7 +498,7 @@ export function ProposalView({ view, canEdit, pagedIds, demo = false }: { view: 
         </section>
       )}
 
-      <p className="mw-container py-6 text-xs text-gray-500">Site photos, formats and audience figures are shown as published by the media owner; availability and final placements are confirmed by Moving Walls before booking.</p>
+      <div className={`mw-container pt-6 ${barOn && !approved ? 'pb-48 sm:pb-28' : 'pb-6'}`}><p className="max-w-3xl text-xs text-gray-500">Site photos, formats and audience figures are shown as published by the media owner; availability and final placements are confirmed by Moving Walls before booking.</p></div>
 
       {/* Sticky bar: the numbers and the decision, once the hero's actions scroll away */}
       {barOn && !approved && (
