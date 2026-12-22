@@ -178,6 +178,22 @@ keep the original. The rules are in `displayName()`, `siteTitle()` and `siteSlug
 **Never promise a reply time** to a visitor (Rif, 22 Dec 2026): not in a form, a thank-you message or an email, in any
 language. Say the team "will be in touch soon". The one-working-day limit is internal, for the overdue reminder.
 
+**How automatic deals work in the code (built 22 Dec 2026; off until `AUTO_DEALS_SINCE` is set).**
+- `src/lib/staff/deals.ts` makes the deal, `src/lib/staff/intent.ts` reads the message. What the message says beats
+  the interest picked on the form when choosing AdTech or MediaTech.
+- An automatic deal stays "New" on the dashboard until someone replies, so the reminder still works.
+- One open deal per person: a new request joins it. A deal the team made by hand is used, never doubled.
+- The hourly reminder call also reads new leads from the Zoho forms on other pages, each once. That call runs
+  Mon-Fri only, so it looks back 4 days. Never shorten that below a weekend.
+- Any new route that touches a proposal or mock-up calls `tellCrm(...)`, and awaits it.
+
+**Email addresses on forms.** Every form checks the address (`src/lib/emailCheck.ts`): throwaway domains and domains
+that receive no mail are refused, and when the check itself fails the visitor is let through. New forms must use it.
+
+**Replies from the dashboard.** "Reply" opens a draft written by Claude from the request; a person always checks and
+sends it. Drafts never state prices, availability or a time. Off until `LEAD_MAIL_FROM` is set (until then the draft
+opens in the person's own email app). Copies go to `LEAD_MAIL_CC` and the market lead, who also gets the answers.
+
 ## 6. Mistake log
 
 Add a row the moment a mistake is found, even a small one. **A fix isn't finished until its row is here, in the
@@ -263,3 +279,4 @@ same commit as the fix**, including when someone else found the cause or the fix
 | Git Bash made a broken `node_modules` link on Windows | Use PowerShell `New-Item -ItemType Junction` |
 | A new file in `.claude/` was missing from a push | `.claude/` is git-ignored: add new files there with `git add -f`, then check they are on the branch |
 | `staging` missed commits made straight on `main` | After any direct push to `main`, merge `main` into `staging` |
+| A check that runs on a schedule looked back 48 hours, but the schedule stops at weekends, so Friday-night leads would have been missed (caught before release) | Look up when the schedule really runs, and look back further than its longest gap |

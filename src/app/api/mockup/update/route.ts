@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { writeClient } from '@/sanity/lib/client'
-import { addNoteToLead, attachToLead, crmConfigured } from '@/lib/zoho-crm'
+import { crmConfigured } from '@/lib/zoho-crm'
+import { sendMockupToCrm } from '@/lib/staff/deals'
 import { readGrant } from '@/lib/mockup/access'
 
 // "Send to our team": the version the visitor chose goes on their lead — a new
@@ -51,10 +52,10 @@ export async function POST(req: NextRequest) {
   if (crmConfigured() && g.leadId) {
     try {
       const stamp = Date.now()
-      await attachToLead(g.leadId, { name: `ad-mockup-${g.siteId}-sent-${stamp}.${ext(img.type)}`, type: img.type, bytes: img.bytes })
-      if (clip) await attachToLead(g.leadId, { name: `ad-mockup-${g.siteId}-clip-${stamp}.${ext(clip.type)}`, type: clip.type, bytes: clip.bytes })
+      const files = [{ name: `ad-mockup-${g.siteId}-sent-${stamp}.${ext(img.type)}`, type: img.type, bytes: img.bytes }]
+      if (clip) files.push({ name: `ad-mockup-${g.siteId}-clip-${stamp}.${ext(clip.type)}`, type: clip.type, bytes: clip.bytes })
       const when = new Date().toISOString().slice(0, 16).replace('T', ' ')
-      await addNoteToLead(g.leadId, `Mock-up sent by the visitor on ${when} UTC${url ? `: ${url}` : ''}${clipUrl ? ` · moving clip: ${clipUrl}` : ''}`, { Mockup_URL: url ?? undefined })
+      await sendMockupToCrm({ leadId: g.leadId, email: g.email }, files, `Mock-up sent by the visitor on ${when} UTC${url ? `: ${url}` : ''}${clipUrl ? ` · moving clip: ${clipUrl}` : ''}`, url ?? undefined)
     } catch (e) { console.error('[mockup/update] CRM', e) }
   }
   return NextResponse.json({ ok: true })

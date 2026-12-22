@@ -20,6 +20,8 @@ export default defineType({
     ] }),
     defineField({ name: 'leadId', title: 'Zoho CRM lead id', type: 'string' }),
     defineField({ name: 'crmError', type: 'string' }),
+    defineField({ name: 'dealId', title: 'Zoho CRM deal id', type: 'string' }),
+    defineField({ name: 'dealError', type: 'string' }),
     defineField({ name: 'brief', type: 'object', fields: [
       { name: 'countrySlug', type: 'string' }, { name: 'cities', type: 'array', of: [{ type: 'string' }] }, { name: 'countryWide', type: 'boolean' },
       { name: 'citySlug', type: 'string', description: 'The lead city' }, { name: 'cityName', type: 'string' },

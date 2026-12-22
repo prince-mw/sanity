@@ -19,10 +19,15 @@ frontend:
         - echo "ZOHO_LEAD_RULE_ID=$ZOHO_LEAD_RULE_ID" >> .env.production
         - echo "CLIQ_WEBHOOK_URL=$CLIQ_WEBHOOK_URL" >> .env.production
         - echo "REMINDER_SECRET=$REMINDER_SECRET" >> .env.production
+        # Website leads become CRM deals from this moment on (an ISO time). Unset = off.
+        - echo "AUTO_DEALS_SINCE=$AUTO_DEALS_SINCE" >> .env.production
         - echo "MOCKUP_COOKIE_SECRET=$MOCKUP_COOKIE_SECRET" >> .env.production
         - echo "MOCKUP_TESTER_KEY=$MOCKUP_TESTER_KEY" >> .env.production
         - echo "STAFF_MAIL_FROM=$STAFF_MAIL_FROM" >> .env.production
         - echo "STAFF_MAIL_REGION=$STAFF_MAIL_REGION" >> .env.production
+        # Replies to website leads from the staff dashboard: the sender, and who is always copied (comma separated).
+        - echo "LEAD_MAIL_FROM=$LEAD_MAIL_FROM" >> .env.production
+        - echo "LEAD_MAIL_CC=$LEAD_MAIL_CC" >> .env.production
         - echo "PEXELS_API_KEY=$PEXELS_API_KEY" >> .env.production
         - echo "ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY" >> .env.production
         - echo "NEXT_PUBLIC_SANITY_PROJECT_ID=$NEXT_PUBLIC_SANITY_PROJECT_ID" >> .env.production

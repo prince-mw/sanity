@@ -3,12 +3,12 @@ import { siteOrigin } from '@/lib/siteAddress'
 import { NextRequest, NextResponse } from 'next/server'
 import { sitesFor } from '@/lib/inventory/source'
 import { readProposalGrant, canEdit } from '@/lib/proposal/access'
-import { getProposalByShareId, appendVersion, setBriefWeeks, addParticipant, CRM_FIELDS } from '@/lib/proposal/store'
+import { getProposalByShareId, appendVersion, setBriefWeeks, addParticipant } from '@/lib/proposal/store'
 import { addonOf } from '@/lib/proposal/addons'
 import { buildTiers } from '@/lib/proposal/tiers'
 import { pickPlan } from '@/lib/proposal/pick'
 import { marketOf, cityOf } from '@/lib/proposal/markets'
-import { crmConfigured, updateLead } from '@/lib/zoho-crm'
+import { tellCrm } from '@/lib/staff/deals'
 import type { Brief, VersionSite } from '@/lib/proposal/types'
 
 // The creator publishes a new version (the public link shows it at once):
@@ -118,9 +118,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ sha
     : null
   if (by) await addParticipant(doc._id, by).catch(() => {})
   const v = await appendVersion(doc._id, version, nextN)
-  if (doc.leadId && crmConfigured()) {
+  if (doc.leadId) {
     const url = `${siteOrigin(req)}/proposals/${shareId}`
-    await updateLead(doc.leadId, { [CRM_FIELDS.url]: url, [CRM_FIELDS.status]: by ? 'Updated (client)' : `Updated (v${v.n})`, [CRM_FIELDS.note]: by ? `${by.action} — by ${by.name || by.email} (${by.email})` : undefined }).catch(e => console.error('[proposals/versions] CRM update failed', e))
+    await tellCrm({ leadId: doc.leadId, dealId: doc.dealId, email: doc.creator?.email }, { person: by, url, status: by ? 'Updated (client)' : `Updated (v${v.n})`, note: by ? `${by.action} — by ${by.name || by.email} (${by.email})` : undefined }).catch(e => console.error('[proposals/versions] CRM update failed', e))
   }
   console.log(`[proposals] ${shareId} v${v.n} ${v.source} ${v.sites.length} sites`)
   return NextResponse.json({ ok: true, n: v.n, source: v.source })

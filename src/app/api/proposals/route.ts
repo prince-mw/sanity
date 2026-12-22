@@ -3,11 +3,11 @@ import { ensureMarkets } from '@/lib/proposal/marketsData'
 import { siteOrigin } from '@/lib/siteAddress'
 import { NextRequest, NextResponse } from 'next/server'
 import { inventoryEnabled } from '@/lib/inventory/source'
-import { readProposalGrant, proposalCookie, withProposal } from '@/lib/proposal/access'
-import { createProposal, getProposalByShareId, resolveSites, setCrm, addCityRequest, CRM_FIELDS } from '@/lib/proposal/store'
+import { readProposalGrant, proposalCookie, withProposal, isStaffEmail } from '@/lib/proposal/access'
+import { createProposal, getProposalByShareId, resolveSites, setCrm, setTeamFields, addCityRequest } from '@/lib/proposal/store'
 import { pickPlan } from '@/lib/proposal/pick'
 import { marketOf, cityOf, targetSitesFor, DURATIONS } from '@/lib/proposal/markets'
-import { crmConfigured, updateLead } from '@/lib/zoho-crm'
+import { autoDeals, ensureDeal, tellCrm } from '@/lib/staff/deals'
 import type { Brief, Objective } from '@/lib/proposal/types'
 
 // Instant proposals.
@@ -52,9 +52,12 @@ export async function POST(req: NextRequest) {
   // "Requested") and the visitor is told a planner builds it by hand.
   if (!availableCities.length) {
     const where = cities.length ? cities.map(c => cityOf(market.countrySlug, c)?.name ?? c).join(', ') : `${market.countryName}, nationwide`
-    if (grant.leadId && crmConfigured()) {
-      await updateLead(grant.leadId, { [CRM_FIELDS.status]: 'Requested', [CRM_FIELDS.note]: `Instant proposal requested for ${where} (${market.countryName}): ${str(raw.objective, 20) || 'no objective'}, ${Number(raw.durationWeeks) || '?'} weeks, budget ${str(raw.budgetBand, 10) || 'not stated'}. ${str(raw.audience, 300)}`.trim() })
-        .catch(e => console.error('[proposals] CRM request update failed', e))
+    if (grant.leadId) {
+      const ask = `Instant proposal requested for ${where} (${market.countryName}): ${str(raw.objective, 20) || 'no objective'}, ${Number(raw.durationWeeks) || '?'} weeks, budget ${str(raw.budgetBand, 10) || 'not stated'}. ${str(raw.audience, 300)}`.trim()
+      // The lead says "Requested" first: if the deal can't be made now, the hourly check finds it by that.
+      await tellCrm({ leadId: grant.leadId, email: grant.email }, { status: 'Requested', note: ask }).catch(e => console.error('[proposals] CRM request update failed', e))
+      if (autoDeals() && !isStaffEmail(grant.email)) await ensureDeal({ leadId: grant.leadId, email: grant.email, name: grant.name, company: grant.company, country: grant.country, pipeline: 'AdTech', what: 'Instant proposal request', text: ask, startDate: str(raw.startDate, 10) || null })
+        .catch(e => console.error('[proposals] deal failed, the hourly check tries again', e))
     }
     console.log(`[proposals] request (no inventory yet) ${market.countrySlug} ${where} for ${grant.email}`)
     return NextResponse.json({ requested: true, where })
@@ -102,12 +105,25 @@ export async function POST(req: NextRequest) {
   for (const c of cities.filter(c => !cityOf(market.countrySlug, c)?.available)) await addCityRequest(doc._id, c, grant.email).catch(() => {})
 
   // Tell the team: the CRM workflow emails the owner when Proposal_URL changes.
-  if (grant.leadId && crmConfigured()) {
+  let dealId: string | null = null
+  if (grant.leadId) {
     // Waited for: Amplify can pause the server once the visitor has the answer, and the save arrives late or never (22 Dec 2026).
-    await updateLead(grant.leadId, { [CRM_FIELDS.url]: url, [CRM_FIELDS.status]: 'Sent' })
+    const isDeal = autoDeals() && !isStaffEmail(grant.email)
+    // A lead that is already a deal gets its note from ensureDeal below, not twice.
+    await tellCrm({ leadId: grant.leadId, email: grant.email }, { url, status: 'Sent' }, { leadOnly: isDeal })
       .catch(async e => { console.error('[proposals] CRM update failed', e); await setCrm(doc._id, { crmError: String((e as Error).message ?? e).slice(0, 300) }).catch(() => {}) })
   }
-  await notifyProposal('created', { shareId: doc.shareId, titleLine: doc.titleLine, countrySlug: doc.brief.countrySlug, creator: doc.creator }, siteOrigin(req)).catch(e => console.error('[proposals] Cliq post failed', e))
+  // Every proposal is a deal (Rif, 18 Dec 2026). If Zoho can't make it now, the hourly check does.
+  if (grant.leadId && autoDeals() && !isStaffEmail(grant.email)) {
+    try {
+      dealId = (await ensureDeal({ leadId: grant.leadId, ...creator, pipeline: 'AdTech', what: 'Instant proposal', text: doc.titleLine, url, startDate: brief.startDate })).dealId
+      await setTeamFields(doc._id, { dealId })
+    } catch (e) {
+      console.error('[proposals] deal failed, the hourly check tries again', e)
+      await setTeamFields(doc._id, { dealError: String((e as Error).message ?? e).slice(0, 300) }).catch(() => {})
+    }
+  }
+  await notifyProposal('created', { dealId, shareId: doc.shareId, titleLine: doc.titleLine, countrySlug: doc.brief.countrySlug, creator: doc.creator }, siteOrigin(req)).catch(e => console.error('[proposals] Cliq post failed', e))
   console.log(`[proposals] ${doc.shareId} v1 ${pick.source} ${pick.sites.length} sites for ${grant.email}`)
 
   const res = NextResponse.json({ shareId: doc.shareId, editToken, url, source: pick.source })

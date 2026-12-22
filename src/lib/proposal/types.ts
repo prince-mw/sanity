@@ -76,6 +76,7 @@ export type ProposalDoc = {
   creator: { name: string; email: string; company: string; country: string }
   leadId: string | null
   crmError?: string | null
+  dealId?: string | null; dealError?: string | null   // the CRM deal it became (staff/deals.ts)
   brief: Brief
   currentVersion: number
   versions: ProposalVersion[]
