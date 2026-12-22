@@ -198,6 +198,8 @@ same commit as the fix**, including when someone else found the cause or the fix
 | India's API levels are state and district with no city: Bengaluru came out as "Karnataka" and Mumbai as two cities | For such a country, list which districts are a city in `CITY_DISTRICTS` (`place-names.ts`), then read the whole city list before going on |
 | India's country page drew 216 city cards | Above 72 cities, the page shows the 24 biggest and every city with its own Sanity page as cards, and links the rest (`inventoryPlaces.ts`) |
 | Generated city and area pages in India said Chinese New Year and Hari Raya are the busiest seasons | A new country needs its own `SEASON_TEXT` (`generatedGuide.ts`). Read one generated page of every level, not only the written ones |
+| A 20 ft screen in India was shown as "20m × 20m": the owner typed feet into the metres field | Compare a new country's sizes with its photos. A size that can't be trusted is not shown (`plausibleSize()`), and the source is corrected by the inventory team |
+| A big city's card said "sites across Nuh" because of one stray site | A card names only areas with enough sites for a page (`AREA_MIN_SITES`) |
 | The API renamed its "public" field and every site vanished from staging | A pull with no public site fails and keeps the last good one. If counts jump, check the API's fields first |
 | A setting was added in Amplify but the site never got it | Echo it in `amplify.yml` too. An unset one arrives as an empty string, so use `\|\|` for defaults, never `??` |
 | The new pages replaced the team's pages in countries without inventory | New templates run only when `inventoryCountry(slug)` is true. Compare other countries' pages with live before a release |

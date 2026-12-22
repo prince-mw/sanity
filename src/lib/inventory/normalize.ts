@@ -235,6 +235,9 @@ function sizeOf(r: InventoryRecord): string | null {
 export function plausibleSize(r: InventoryRecord, w: number, h: number): boolean {
   const px = r.panels?.find(x => x.pixelWidth && x.pixelHeight)
   if (Math.max(w, h) >= 300 || (px && Math.round(w) === px.pixelWidth && Math.round(h) === px.pixelHeight)) return false
+  // India's owners often type feet into the metres field (22 Dec 2026: "20m × 20m" over a screen that is
+  // 20 ft in its photo). Over 10 m, or pixels more than 12 mm apart, it can't be told from feet: no size.
+  if (level(r, 0) === 'India' && (Math.max(w, h) > 10 || (px && w / px.pixelWidth! > 0.012))) return false
   const top = (r.venues?.find(v => v.name)?.name ?? r.venueTaxonomyName?.split('>')[0] ?? '').trim().toLowerCase()
   const indoor = !!top && top !== 'outdoor'
   return !((indoor && Math.max(w, h) > 10) || Math.max(w, h) > 100 || Math.min(w, h) < 0.1)

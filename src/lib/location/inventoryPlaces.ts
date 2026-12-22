@@ -36,7 +36,8 @@ export async function inventoryCityCards(countrySlug: string, have: CityCard[]):
     .map(([slug, list]) => {
       const areaCounts = new Map<string, number>()
       for (const s of list) if (s.areaName !== s.cityName) areaCounts.set(s.areaName, (areaCounts.get(s.areaName) ?? 0) + 1)
-      const areas = [...areaCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([a]) => a)
+      // Only areas big enough for a page: one stray site made Gurugram "483 sites across Nuh".
+      const areas = [...areaCounts.entries()].filter(([, c]) => c >= AREA_MIN_SITES).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([a]) => a)
       const image = list.flatMap(s => s.photos).find(u => !used.has(u)) ?? ''
       if (image) used.add(image)
       return {
