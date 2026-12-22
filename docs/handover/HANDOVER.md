@@ -133,7 +133,8 @@ no translation team). Spec it first (§10).
 - Order: save Sanity `leadSubmission` → create the Zoho lead (`src/lib/zoho-crm.ts`, source
   "Website / Webform", assignment rule `ZOHO_LEAD_RULE_ID`) → attach the mock-up → read the owner →
   post to Cliq (`src/lib/staff/notify.ts`, channel #Website Leads).
-- `@movingwalls.com` addresses are testers: no CRM lead, no Cliq post (unless `CLIQ_POST_TESTS=1`).
+- `@movingwalls.com` addresses are testers. A mock-up or proposal sign-up unlocks the tool and saves nothing. An enquiry is saved (the dashboard marks it Test) and still creates a CRM lead, but posts nothing to Cliq (unless `CLIQ_POST_TESTS=1`).
+- Email is unique in this CRM. When someone who is already a lead sends the form again, `createLead` adds the new request on top of that lead's Description instead of making a second lead (Modified Time and Last Activity Time move to now; Created Time can't). It never drops the email to get round the duplicate.
 - **Market leads** are in `src/lib/staff/people.ts` (copied from the internal team list; keep it in
   step by hand). `cliqId` is empty for everyone, so posts say `@Name` without a real mention.
 - The Zoho self-client and the Cliq webhook token belong to Rif's account. They keep working; if Rif

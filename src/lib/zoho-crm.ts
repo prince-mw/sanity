@@ -83,12 +83,52 @@ export async function createLead(input: LeadInput): Promise<string> {
     const res = await post(data)
     const row = res.json?.data?.[0]
     if (res.ok && row?.code === 'SUCCESS') return String(row.details.id)
+    // The person is already a lead (Email is unique in this CRM). Never drop the email to get
+    // round it: that made a second lead nobody could reply to (Rif, 22 Dec 2026). Add the new
+    // request to the existing lead instead, which also moves its Modified Time to now.
+    if (row?.code === 'DUPLICATE_DATA') {
+      const existing = String(row?.details?.duplicate_record?.id ?? row?.details?.id ?? '') || await findLeadByEmail(input.email)
+      if (existing) { await addRequestToLead(existing, input); return existing }
+    }
     // Zoho names the field it didn't like: drop it and try again
     const bad: string | undefined = row?.details?.api_name
+    if (bad === 'Email') throw new Error(`Zoho refused the email: ${JSON.stringify(row).slice(0, 300)}`)
     if (bad && bad in data) { delete data[bad]; if (bad === 'Country1') data.Description = `${input.description}\nCountry (as typed): ${input.country ?? '-'}`; continue }
     throw new Error(`Zoho lead create failed: ${JSON.stringify(row ?? res.json).slice(0, 300)}`)
   }
   throw new Error('Zoho lead create failed after retries')
+}
+
+/** The id of the lead with this email, if there is one. */
+export async function findLeadByEmail(email: string): Promise<string | null> {
+  const res = await api(`/Leads/search?email=${encodeURIComponent(email)}&fields=id`, { method: 'GET' })
+  const id = res.json?.data?.[0]?.id
+  return id ? String(id) : null
+}
+
+/**
+ * A repeat request from someone who is already a lead: the new request goes on top of the
+ * lead's description (the older text stays under it) and the
+ * update moves Modified Time and Last Activity Time to now, so sorting leads by either puts it
+ * first. (Most Recent Visit belongs to SalesIQ: Zoho ignores writes to it.) Created Time is
+ * set by Zoho and can't be changed. Owner, status and the other fields are left as they are.
+ */
+async function addRequestToLead(id: string, input: LeadInput): Promise<void> {
+  const res = await api(`/Leads/${id}?fields=Description`, { method: 'GET' })
+  const old = String(res.json?.data?.[0]?.Description ?? '').trim()
+  const when = new Date().toISOString().slice(0, 16).replace('T', ' ')
+  const block = [
+    `New request ${when} UTC`,
+    input.description,
+    [input.name && `Name: ${input.name}`, input.company && `Company: ${input.company}`, input.phone && `Phone: ${input.phone}`, input.country && `Country: ${input.country}`].filter(Boolean).join(' · '),
+  ].filter(Boolean).join('\n')
+  // Zoho's Description (textarea) holds 32,000 characters; keep the newest text
+  const description = (old ? `${block}\n\n---\n\n${old}` : block).slice(0, 32000)
+  await updateLead(id, {
+    Description: description,
+    // what this request was for; the lead-source fields of the first visit are kept
+    Mockup_Site: input.extra?.Mockup_Site, Proposal_Status: input.extra?.Proposal_Status,
+  })
 }
 
 /** Updates fields on a lead; unknown fields are dropped the same way. */
