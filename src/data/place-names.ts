@@ -74,10 +74,13 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
 }
 
 /**
- * Live pages about a state, in a country whose inventory is grouped by city: they have no sites of their own,
- * so the country page would drop their card. Their card stays, after the cities (Kerala, 22 Dec 2026).
+ * Live pages about a state, in a country whose inventory is grouped by city (page key → the state's name in
+ * the map-point file, src/data/map-places-<country>.json). The state has no sites of its own: it shows its
+ * cities' sites, a city being the state's when most of its sites' map points resolve to that state
+ * (stateCities in src/lib/location/inventoryPlaces.ts). Its own CMS text stays (Kerala, Dinesh, 22 Dec 2026:
+ * the card had no count; the page ranks for "ooh advertising kerala", so it is kept, not redirected).
  */
-export const STATE_PAGES = new Set(['india/kerala'])
+export const STATE_PAGES: Record<string, string> = { 'india/kerala': 'Kerala' }
 
 /**
  * A country whose API levels are state and district, with no city level (India, 22 Dec 2026: Bengaluru came

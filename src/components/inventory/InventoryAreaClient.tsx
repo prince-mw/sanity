@@ -14,7 +14,8 @@ import { fillRows } from '../fillRows'
 import { SiteFinder } from './SiteFinder'
 import type { SiteInsights } from '../proposal/SiteDetailsDialog'
 
-export type AreaLink = { name: string; slug: string; kind: 'buyer' | 'supply'; count: number }
+/** `href`: a card that isn't one of the city's areas (a state page's cities link to their own city pages). */
+export type AreaLink = { name: string; slug: string; kind: 'buyer' | 'supply'; count: number; href?: string }
 
 export function InventoryAreaClient({
   kind, areaName, cityName, citySlug, countryName, countrySlug, sites, pagedIds, nearby, otherAreas, sample, content, insights = {}, promo = null, guide = null, faq = null, heroImage = null,

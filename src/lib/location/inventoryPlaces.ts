@@ -13,6 +13,32 @@ import { STATE_PAGES } from '@/data/place-names'
 
 export type CityCard = { country: string; city: string; href: string; description: string; billboards: string; image: string; imageAlt?: string; imageCredit?: { by: string; license: string; source: string }; compact?: boolean }
 
+/** Where each map point resolved (country, state, district…), for countries with a state page (STATE_PAGES). */
+const MAP_POINTS: Record<string, () => Promise<Record<string, (string | null)[]>>> = {
+  india: async () => (await import('@/data/map-places-india.json')).default as unknown as Record<string, (string | null)[]>,
+}
+
+export const isStatePage = (countrySlug: string, slug: string) => `${countrySlug}/${slug}` in STATE_PAGES
+
+/**
+ * A state page's cities, biggest first: every inventory city most of whose sites' map points resolve to the
+ * state (Kerala → Kochi, Thrissur, Thiruvananthapuram…). The inventory decides; no hand list of cities.
+ * Empty for any page that isn't a state page.
+ */
+export async function stateCities(countrySlug: string, stateSlug: string): Promise<{ name: string; slug: string; sites: PublicSite[] }[]> {
+  const state = STATE_PAGES[`${countrySlug}/${stateSlug}`]
+  const load = MAP_POINTS[countrySlug]
+  if (!state || !load) return []
+  const points = await load()
+  const inState = (s: PublicSite) => s.lat != null && s.lng != null && points[`${s.lat.toFixed(6)},${s.lng.toFixed(6)}`]?.[1] === state
+  const by = new Map<string, PublicSite[]>()
+  for (const s of await sitesFor(countrySlug)) by.set(s.citySlug, [...(by.get(s.citySlug) ?? []), s])
+  return Array.from(by.values())
+    .filter(list => list.filter(inState).length * 2 > list.length)
+    .map(list => ({ name: list[0].cityName, slug: list[0].citySlug, sites: list }))
+    .sort((a, b) => b.sites.length - a.sites.length)
+}
+
 /** Above CARDS_MAX cities a country page is a wall of cards (India has 216, 22 Dec 2026): the CARDS_TOP biggest
  *  and every city with its own CMS page stay cards, the rest are listed as links under them. */
 const CARDS_MAX = 72
@@ -28,7 +54,13 @@ export async function inventoryCityCards(countrySlug: string, have: CityCard[]):
   const by = new Map<string, PublicSite[]>()
   for (const s of await sitesFor(countrySlug)) by.set(s.citySlug, [...(by.get(s.citySlug) ?? []), s])
   if (!by.size) return have
-  const count = (href: string) => by.get(href.split('/').pop() ?? '')?.length ?? 0
+  // A state page's card counts its cities' sites (Kerala, 22 Dec 2026).
+  const stateCount = new Map<string, number>()
+  for (const c of have) {
+    const slug = c.href.split('/').pop() ?? ''
+    if (isStatePage(countrySlug, slug)) stateCount.set(slug, (await stateCities(countrySlug, slug)).reduce((n, city) => n + city.sites.length, 0))
+  }
+  const count = (href: string) => { const slug = href.split('/').pop() ?? ''; return stateCount.get(slug) ?? by.get(slug)?.length ?? 0 }
   const used = new Set(have.map(c => c.image).filter(Boolean))
   const added = Array.from(by.entries())
     .filter(([slug]) => !have.some(c => c.href === `/locations/${countrySlug}/${slug}`))
@@ -54,7 +86,7 @@ export async function inventoryCityCards(countrySlug: string, have: CityCard[]):
   // The inventory decides places: a CMS card with no sites (an old topic page such as the
   // Philippines' "EDSA" or "Universities", or a second spelling of a city) is not a city card
   // (Dinesh, 8 Dec 2026). Its page still exists.
-  const statePage = (c: CityCard) => STATE_PAGES.has(`${countrySlug}/${c.href.split('/').pop()}`)
+  const statePage = (c: CityCard) => isStatePage(countrySlug, c.href.split('/').pop() ?? '')
   const cards = [...have.filter(c => count(c.href) > 0 || statePage(c)).map(c => ({ ...c, billboards: count(c.href) ? String(count(c.href)) : '' })), ...added]
     .map(withPhoto)
     .sort((a, b) => count(b.href) - count(a.href))
