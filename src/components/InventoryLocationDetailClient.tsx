@@ -461,8 +461,10 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
             {cities.some(c => c.compact) && (
               <div className="mt-12">
                 <h3 className="mb-4 text-xl font-bold text-gray-900">{lang === 'zh' ? '更多城市' : `More cities in ${location.name}`}</h3>
+                {[cities.filter(c => c.compact).slice(0, 24), cities.filter(c => c.compact).slice(24)].map((group, g) => {
+                  const list = (
                 <ul className="grid grid-cols-2 gap-x-6 md:grid-cols-3 lg:grid-cols-4">
-                  {cities.filter(c => c.compact).map(c => (
+                  {group.map(c => (
                     <li key={c.href} className="border-b border-gray-100">
                       <Link href={c.href} prefetch={false} className="flex min-h-[44px] items-center justify-between gap-3 py-2 text-sm text-gray-700 hover:text-mw-blue-600">
                         <span className="min-w-0 break-words">{c.city}</span>
@@ -471,6 +473,15 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
                     </li>
                   ))}
                 </ul>
+                  )
+                  // The rest stay in the page for search engines, folded for readers.
+                  return g === 0 ? <div key={g}>{list}</div> : group.length > 0 && (
+                    <details key={g} className="mt-2">
+                      <summary className="mw-tap cursor-pointer text-sm font-semibold text-mw-blue-600">{lang === 'zh' ? `显示其余 ${group.length} 个城市` : `Show ${group.length} more cities`}</summary>
+                      {list}
+                    </details>
+                  )
+                })}
               </div>
             )}
             {cities.some(c => c.imageCredit) && (
