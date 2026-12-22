@@ -185,9 +185,11 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
   // Before, it followed each city's own CMS setting, so Metro Manila put the FAQ first (Dinesh, 8 Dec 2026).
   const shownData = templated ? { ...withoutRepeats(cityData, { hasSites: inventory.length > 0, topics: guideTopics }), sectionsPosition: 'before-faqs' as const } : cityData
   const guide = templated && guideTopics.length > 0 ? (
-    <CountryGuide key="guide" country={cityName} countrySlug={slug} topics={guideTopics} data={marketData(inventory, 'area')} draft={cityDraft}
-      cityLinks={Object.fromEntries(inventoryAreas.map(a => [a.name.trim().toLowerCase(), `/locations/${slug}/${citySlug}/${a.slug}`]))}
-      linkBase={`/locations/${slug}/${citySlug}`} placeWord={['area', 'areas']} proposalHref={showPromo ? newProposalHref(slug, citySlug) : null} tone="brand" />
+    <CountryGuide key="guide" country={cityName} countrySlug={slug} topics={guideTopics} data={marketData(inventory, statePage ? 'city' : 'area')} draft={cityDraft}
+      cityLinks={statePage
+        ? Object.fromEntries(stateCityList.map(c => [c.name.trim().toLowerCase(), `/locations/${slug}/${c.slug}`]))
+        : Object.fromEntries(inventoryAreas.map(a => [a.name.trim().toLowerCase(), `/locations/${slug}/${citySlug}/${a.slug}`]))}
+      linkBase={statePage ? `/locations/${slug}` : `/locations/${slug}/${citySlug}`} placeWord={statePage ? ['city', 'cities'] : ['area', 'areas']} proposalHref={showPromo ? newProposalHref(slug, statePage ? null : citySlug) : null} tone="brand" />
   ) : null
 
   const locationJsonLd = buildLocationJsonLd({

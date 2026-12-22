@@ -63,7 +63,9 @@ export function CityInventorySection({ cityName, citySlug, countrySlug, countryN
         <section className="bg-white mw-section">
           <div className="mw-container">
             <SgSectionHeading title={byCity ? `Cities in ${cityName}` : `Advertising areas in ${cityName}`} intro={byCity ? 'Pick a city to see every site there.' : 'Pick an area to see every site there.'} />
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {/* A state's cities (their count comes from the data): rows of three when that leaves no card alone
+                (Kerala's 9 = 3+3+3; row-check, 22 Dec 2026). Area cards keep their four columns. */}
+            <div className={`grid gap-4 ${byCity && (areas.length % 3 === 0 || areas.length % 4 === 1) ? 'md:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-4'}`}>
               {areas.map(a => (
                 <Link key={a.slug} href={a.href ?? areaPath(countrySlug, citySlug, a.slug)} className="group flex flex-col rounded-2xl border border-gray-200 bg-white p-5 hover:-translate-y-1 hover:border-mw-blue-200 hover:shadow-precision-lg transition-all">
                   <span className="text-xs font-bold uppercase tracking-wider text-mw-blue-600">{a.kind === 'buyer' ? `${a.count} site${a.count === 1 ? '' : 's'}` : a.count ? `${a.count} site${a.count === 1 ? '' : 's'} · growing` : 'Growing'}</span>
