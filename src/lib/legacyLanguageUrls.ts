@@ -3,7 +3,7 @@
 // the closest live page, for a 301 in middleware.
 import { LOCATION_LANGUAGE_GROUPS, getLocationGroupKeyForLocale } from './locationLanguageGroups'
 
-const LEGACY_PREFIX = /^\/(ja|ko|id|zh)(?=\/|$)/
+const LEGACY_PREFIX = /^\/(ja|ko|id|zh-hans|zh)(?=\/|$)/
 
 // Old Indonesian blog slugs → the English post they were translated from (Japanese/Korean copies
 // used the English slug, so they need no table).

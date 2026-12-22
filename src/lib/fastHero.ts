@@ -1,6 +1,6 @@
 // Country slugs whose location pages (country page + its city pages) use the faster hero — see
 // LocationDetailClient's fastHero prop. Rolled out market by market after checking PageSpeed (Dec 2026).
-const LATAM = ['americas', 'argentina', 'brazil', 'chile', 'colombia', 'mexico', 'peru']
+const LATAM = ['americas', 'latam', 'argentina', 'brazil', 'chile', 'colombia', 'mexico', 'peru']
 
 export const FAST_HERO_COUNTRIES = new Set<string>([
   'india',

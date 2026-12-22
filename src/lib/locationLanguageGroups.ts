@@ -47,10 +47,19 @@ export const LOCATION_LANGUAGE_GROUPS: Record<string, Record<string, string>> = 
   ...cityPairs('thailand', 'thailand-th', 'th', ['bangkok']),
   ...countryPair('vietnam', 'vietnam-vi', 'vi'),
   // LATAM country pages (Dec 2026): English + Spanish + Portuguese, like the Americas region page.
-  ...['mexico', 'brazil', 'peru', 'chile', 'argentina', 'colombia'].reduce((acc, c) => ({ ...acc, ...latamTrio(c) }), {}),
+  ...['mexico', 'brazil', 'peru', 'chile', 'argentina', 'colombia', 'latam'].reduce((acc, c) => ({ ...acc, ...latamTrio(c) }), {}),
 }
 
 export const LATAM_COUNTRIES = ['mexico', 'brazil', 'peru', 'chile', 'argentina', 'colombia']
+
+// LATAM country pages' hero button goes up to the LATAM page in the same language instead of "All Locations" (2026-12-21).
+const LATAM_HUB_LABEL: Record<string, string> = { en: 'All LATAM Markets', es: 'Todos los mercados LATAM', pt: 'Todos os mercados LATAM' }
+export function latamHubBack(slug: string): { backHref?: string; backLabel?: string } {
+  const m = slug.match(/^([a-z]+)(?:-(es|pt))?$/)
+  if (!m || !LATAM_COUNTRIES.includes(m[1])) return {}
+  const lang = m[2] || 'en'
+  return { backHref: `/locations/latam${m[2] ? `-${m[2]}` : ''}`, backLabel: LATAM_HUB_LABEL[lang] }
+}
 
 function latamTrio(country: string) {
   const group = {
@@ -119,7 +128,7 @@ const LOCATION_OWN_GROUP_KEY: Record<string, string> = {
   'thailand-th': 'th',
   vietnam: 'en',
   'vietnam-vi': 'vi',
-  ...Object.fromEntries(LATAM_COUNTRIES.flatMap((c) => [[c, 'en'], [`${c}-es`, 'es'], [`${c}-pt`, 'pt-BR']])),
+  ...Object.fromEntries([...LATAM_COUNTRIES, 'latam'].flatMap((c) => [[c, 'en'], [`${c}-es`, 'es'], [`${c}-pt`, 'pt-BR']])),
 }
 
 // Should this location card show in the /locations grid for the given nav locale?

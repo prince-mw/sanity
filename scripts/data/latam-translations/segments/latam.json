@@ -1,0 +1,470 @@
+[
+ {
+  "id": "s1",
+  "kind": "text",
+  "where": "country",
+  "en": "Latin America"
+ },
+ {
+  "id": "s2",
+  "kind": "text",
+  "where": "ctaButtonText",
+  "en": "Explore LATAM Opportunities"
+ },
+ {
+  "id": "s3",
+  "kind": "text",
+  "where": "description",
+  "en": "Plan OOH and DOOH across Mexico, Brazil, Argentina, Chile, Colombia and Peru from one connected platform."
+ },
+ {
+  "id": "s4",
+  "kind": "text",
+  "where": "faqs[0].answer",
+  "en": "Moving Walls supports OOH and DOOH campaign planning across Mexico, Brazil, Argentina, Chile, Colombia and Peru. Available formats and locations vary by market and participating media owners."
+ },
+ {
+  "id": "s5",
+  "kind": "text",
+  "where": "faqs[0].question",
+  "en": "Which Latin American markets can I advertise in with Moving Walls?"
+ },
+ {
+  "id": "s6",
+  "kind": "text",
+  "where": "faqs[1].answer",
+  "en": "Yes. Campaigns can be planned across multiple Latin American markets, with planning, activation and reporting brought together in one connected workflow, subject to partner coverage and inventory availability."
+ },
+ {
+  "id": "s7",
+  "kind": "text",
+  "where": "faqs[1].question",
+  "en": "Can I run one DOOH campaign across several LATAM countries?"
+ },
+ {
+  "id": "s8",
+  "kind": "text",
+  "where": "faqs[2].answer",
+  "en": "Programmatic activation is available where digital screens are connected to supported platforms. Integrations such as DOOHMAIN connect Latin American media owners to programmatic demand, and direct buying options can also be explored."
+ },
+ {
+  "id": "s9",
+  "kind": "text",
+  "where": "faqs[2].question",
+  "en": "Is programmatic DOOH available in Latin America?"
+ },
+ {
+  "id": "s10",
+  "kind": "text",
+  "where": "faqs[3].answer",
+  "en": "Start with your target audience and campaign objectives. MW Planner uses audience intelligence and location insights to compare cities, locations and dayparts before you activate."
+ },
+ {
+  "id": "s11",
+  "kind": "text",
+  "where": "faqs[3].question",
+  "en": "How do I choose the right cities for a LATAM campaign?"
+ },
+ {
+  "id": "s12",
+  "kind": "text",
+  "where": "faqs[4].answer",
+  "en": "MW Measure brings campaign delivery and available audience signals into one reporting view. Depending on the data available, measurement can also include footfall analysis and brand lift studies."
+ },
+ {
+  "id": "s13",
+  "kind": "text",
+  "where": "faqs[4].question",
+  "en": "How is campaign performance measured across markets?"
+ },
+ {
+  "id": "s14",
+  "kind": "text",
+  "where": "faqs[5].answer",
+  "en": "Contact the Moving Walls Americas team with your target markets, audience, campaign dates and objectives. The team can help explore available media opportunities and the right activation approach."
+ },
+ {
+  "id": "s15",
+  "kind": "text",
+  "where": "faqs[5].question",
+  "en": "How do I start planning a campaign in Latin America?"
+ },
+ {
+  "id": "s16",
+  "kind": "text",
+  "where": "fullDescription",
+  "en": "Connecting Brands to OOH Opportunities Across LATAM Discover, plan and activate Digital Out-of-Home (DOOH) advertising opportunities across Latin America with Moving Walls. From Mexico, Brazil and Argentina to Chile, Colombia and Peru, Moving Walls connects brands, agencies and media owners with DOOH opportunities through an integrated advertising technology ecosystem. Simplify media discovery, access audience intelligence and explore campaign activation opportunities across the region."
+ },
+ {
+  "id": "s17",
+  "kind": "text",
+  "where": "heroImage.alt",
+  "en": "Rio de Janeiro skyline, Botafogo Bay and Corcovado at sunset"
+ },
+ {
+  "id": "s18",
+  "kind": "text",
+  "where": "heroTitle",
+  "en": "OOH & DOOH Advertising Across Latin America"
+ },
+ {
+  "id": "s19",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "Explore Our LATAM Presence"
+ },
+ {
+  "id": "s20",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Discover advertising opportunities across key markets in Latin America."
+ },
+ {
+  "id": "s21",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "<a href=\"/locations/mexico\" style=\"color:inherit;text-decoration:none\">Mexico</a>"
+ },
+ {
+  "id": "s22",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Mexico City, Monterrey, Guadalajara, Cancún and Tijuana: reach audiences across business districts, retail destinations and tourism hotspots.<br><a href=\"/locations/mexico\" style=\"display:inline-block;margin-top:10px;color:#2F5FE0;font-weight:600;text-decoration:none\">Explore Mexico →</a>"
+ },
+ {
+  "id": "s23",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "<a href=\"/locations/brazil\" style=\"color:inherit;text-decoration:none\">Brazil</a>"
+ },
+ {
+  "id": "s24",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "São Paulo, Rio de Janeiro, Brasília, Belo Horizonte, Curitiba and Porto Alegre: plan DOOH through connected media partners.<br><a href=\"/locations/brazil\" style=\"display:inline-block;margin-top:10px;color:#2F5FE0;font-weight:600;text-decoration:none\">Explore Brazil →</a>"
+ },
+ {
+  "id": "s25",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "<a href=\"/locations/argentina\" style=\"color:inherit;text-decoration:none\">Argentina</a>"
+ },
+ {
+  "id": "s26",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Buenos Aires, Córdoba, Rosario, Mendoza and Mar del Plata, plus support for Argentine brands taking campaigns abroad.<br><a href=\"/locations/argentina\" style=\"display:inline-block;margin-top:10px;color:#2F5FE0;font-weight:600;text-decoration:none\">Explore Argentina →</a>"
+ },
+ {
+  "id": "s27",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "<a href=\"/locations/chile\" style=\"color:inherit;text-decoration:none\">Chile</a>"
+ },
+ {
+  "id": "s28",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Santiago’s comunas, from Las Condes and Providencia to Maipú, with campaign measurement built in.<br><a href=\"/locations/chile\" style=\"display:inline-block;margin-top:10px;color:#2F5FE0;font-weight:600;text-decoration:none\">Explore Chile →</a>"
+ },
+ {
+  "id": "s29",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "<a href=\"/locations/colombia\" style=\"color:inherit;text-decoration:none\">Colombia</a>"
+ },
+ {
+  "id": "s30",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Bogotá, Medellín, Cali and Barranquilla: one DOOH campaign with connected planning, activation and reporting.<br><a href=\"/locations/colombia\" style=\"display:inline-block;margin-top:10px;color:#2F5FE0;font-weight:600;text-decoration:none\">Explore Colombia →</a>"
+ },
+ {
+  "id": "s31",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "<a href=\"/locations/peru\" style=\"color:inherit;text-decoration:none\">Peru</a>"
+ },
+ {
+  "id": "s32",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Lima, from San Isidro and Miraflores to Lima Norte, plus Arequipa, Trujillo and Piura.<br><a href=\"/locations/peru\" style=\"display:inline-block;margin-top:10px;color:#2F5FE0;font-weight:600;text-decoration:none\">Explore Peru →</a>"
+ },
+ {
+  "id": "s33",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Planning across North and Latin America? See <a href=\"/locations/americas\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">Moving Walls Americas</a>."
+ },
+ {
+  "id": "s34",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "Moving Walls in Numbers"
+ },
+ {
+  "id": "s35",
+  "kind": "html",
+  "where": "sections[0].code <div>",
+  "en": "<span class=\"mw-lt-proof__num\">1M+</span><span class=\"mw-lt-proof__label\">Screens accessible worldwide</span>"
+ },
+ {
+  "id": "s36",
+  "kind": "html",
+  "where": "sections[0].code <div>",
+  "en": "<span class=\"mw-lt-proof__num\">10+</span><span class=\"mw-lt-proof__label\">Years of OOH technology &amp; measurement experience</span>"
+ },
+ {
+  "id": "s37",
+  "kind": "html",
+  "where": "sections[0].code <div>",
+  "en": "<span class=\"mw-lt-proof__num\">7</span><span class=\"mw-lt-proof__label\">Markets covered across the Americas</span>"
+ },
+ {
+  "id": "s38",
+  "kind": "html",
+  "where": "sections[0].code <div>",
+  "en": "<span class=\"mw-lt-proof__num\">3</span><span class=\"mw-lt-proof__label\">Integrated pillars: Software, Science, Media</span>"
+ },
+ {
+  "id": "s39",
+  "kind": "html",
+  "where": "sections[0].code <span>",
+  "en": "Simplifying DOOH Across Markets"
+ },
+ {
+  "id": "s40",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "One Connected Platform. Multiple Market Opportunities."
+ },
+ {
+  "id": "s41",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Moving Walls brings media discovery, planning, activation and measurement together, helping brands and agencies navigate OOH and DOOH advertising across markets."
+ },
+ {
+  "id": "s42",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Discover"
+ },
+ {
+  "id": "s43",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Explore DOOH inventory through a connected media ecosystem with <a href=\"/mw-market\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Market</a>."
+ },
+ {
+  "id": "s44",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Plan"
+ },
+ {
+  "id": "s45",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Leverage audience intelligence and location insights to inform campaign planning with <a href=\"/mw-planner\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Planner</a>."
+ },
+ {
+  "id": "s46",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Activate"
+ },
+ {
+  "id": "s47",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Access traditional and programmatic DOOH activation opportunities through <a href=\"/mw-activate\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Activate</a>."
+ },
+ {
+  "id": "s48",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "Measure"
+ },
+ {
+  "id": "s49",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Understand campaign delivery and performance through the measurement capabilities of <a href=\"/mw-measure\" style=\"color:#2F5FE0;font-weight:600;text-decoration:none\">MW Measure</a>."
+ },
+ {
+  "id": "s50",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Whether planning within an individual market or exploring cross-border opportunities, our technology ecosystem supports a more connected approach to OOH media transactions."
+ },
+ {
+  "id": "s51",
+  "kind": "html",
+  "where": "sections[0].code <h2>",
+  "en": "Building the DOOH Ecosystem in Latin America"
+ },
+ {
+  "id": "s52",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Partnerships connecting Latin American media owners, agencies and brands to programmatic DOOH."
+ },
+ {
+  "id": "s53",
+  "kind": "html",
+  "where": "sections[0].code <span>",
+  "en": "December 2026"
+ },
+ {
+  "id": "s54",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "<a href=\"/press-news/doohmain-integration-programmatic-dooh-latam\" style=\"color:inherit;text-decoration:none\">Moving Walls Integrates with DOOHMAIN</a>"
+ },
+ {
+  "id": "s55",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "DOOHMAIN’s CMS now connects to Moving Walls’ supply-side platform, opening programmatic access to DOOH inventory in markets including Mexico, Peru and Colombia."
+ },
+ {
+  "id": "s56",
+  "kind": "html",
+  "where": "sections[0].code <span>",
+  "en": "September 2026"
+ },
+ {
+  "id": "s57",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "<a href=\"/press-news/americas-leadership-expansion\" style=\"color:inherit;text-decoration:none\">Moving Walls Strengthens Leadership in the Americas</a>"
+ },
+ {
+  "id": "s58",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Mauricio Sabogal takes on the role of Head of Americas, leading business development, market expansion and strategic alliances across North and Latin America."
+ },
+ {
+  "id": "s59",
+  "kind": "html",
+  "where": "sections[0].code <span>",
+  "en": "October 2023"
+ },
+ {
+  "id": "s60",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "<a href=\"/press-news/central-de-outdoor-brazil-launches-ecoss-ooh-a-new-data-and-automation-platform-for-out-of-home-media\" style=\"color:inherit;text-decoration:none\">Central de Outdoor Brazil Launches ECOSS OOH</a>"
+ },
+ {
+  "id": "s61",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Brazil’s outdoor media association launched ECOSS OOH with Adsmovil OOH, bringing data intelligence, audience measurement and automation to OOH media."
+ },
+ {
+  "id": "s62",
+  "kind": "html",
+  "where": "sections[0].code <span>",
+  "en": "June 2023"
+ },
+ {
+  "id": "s63",
+  "kind": "html",
+  "where": "sections[0].code <h3>",
+  "en": "<a href=\"/press-news/adsmovil-partner-launch-automated-ooh-advertising-latin-america\" style=\"color:inherit;text-decoration:none\">Moving Walls and Adsmovil Partner in Latin America</a>"
+ },
+ {
+  "id": "s64",
+  "kind": "html",
+  "where": "sections[0].code <p>",
+  "en": "Adsmovil OOH launched an automated OOH advertising solution for Latin America, powered by Moving Walls technology."
+ },
+ {
+  "id": "s65",
+  "kind": "text",
+  "where": "sections[0].title",
+  "en": "custom html"
+ },
+ {
+  "id": "s66",
+  "kind": "text",
+  "where": "sections[1].heading",
+  "en": "Trusted Globally by Marketers"
+ },
+ {
+  "id": "s67",
+  "kind": "text",
+  "where": "sections[1].logos[3].name",
+  "en": "coca-cola"
+ },
+ {
+  "id": "s68",
+  "kind": "text",
+  "where": "sections[1].logos[8].name",
+  "en": "hbo go"
+ },
+ {
+  "id": "s69",
+  "kind": "text",
+  "where": "sections[1].logos[10].name",
+  "en": "L'Oreal Paris"
+ },
+ {
+  "id": "s70",
+  "kind": "text",
+  "where": "sections[1].logos[11].name",
+  "en": "McDonalds"
+ },
+ {
+  "id": "s71",
+  "kind": "text",
+  "where": "sections[1].logos[12].name",
+  "en": "Netflix"
+ },
+ {
+  "id": "s72",
+  "kind": "text",
+  "where": "sections[2].ctaText",
+  "en": "Talk to Our Team"
+ },
+ {
+  "id": "s73",
+  "kind": "text",
+  "where": "sections[2].heading",
+  "en": "Let’s Explore OOH Opportunities Across LATAM"
+ },
+ {
+  "id": "s74",
+  "kind": "text",
+  "where": "sections[2].secondaryCtaText",
+  "en": "Moving Walls Americas"
+ },
+ {
+  "id": "s75",
+  "kind": "text",
+  "where": "sections[2].subheading",
+  "en": "Looking to expand your OOH and DOOH advertising presence in Latin America? Connect with Moving Walls to explore media opportunities and discuss your campaign requirements."
+ },
+ {
+  "id": "s76",
+  "kind": "text",
+  "where": "seo.metaDescription",
+  "en": "Plan OOH and DOOH across Mexico, Brazil, Argentina, Chile, Colombia and Peru, with audience-led planning, programmatic buying and measurement."
+ },
+ {
+  "id": "s77",
+  "kind": "text",
+  "where": "seo.metaTitle",
+  "en": "OOH & DOOH Advertising in Latin America | LATAM Markets"
+ },
+ {
+  "id": "s78",
+  "kind": "text",
+  "where": "seo.ogImage.alt",
+  "en": "Rio de Janeiro skyline, Botafogo Bay and Corcovado at sunset"
+ }
+]

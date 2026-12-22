@@ -27,7 +27,11 @@ const mode = process.argv[2] || '--dry'
 const FORM_TRANSLATED = { es: true, pt: true }
 
 const COUNTRIES = ['mexico', 'brazil', 'peru', 'chile', 'argentina', 'colombia']
-const PAGES = COUNTRIES.flatMap((c) => ['es', 'pt'].map((lang) => ({ key: c, tkey: `${c}-${lang}`, lang, country: c, id: `location-${c}-${lang}`, slug: `${c}-${lang}` })))
+// --only=latam limits a run to the named pages (the LATAM hub is only run this way, so the 12 country pages
+// aren't re-drafted); --from-draft reads the English DRAFT instead of the published page.
+const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean)
+const FROM_DRAFT = process.argv.includes('--from-draft')
+const PAGES = (ONLY.length ? ONLY : COUNTRIES).flatMap((c) => ['es', 'pt'].map((lang) => ({ key: c, tkey: `${c}-${lang}`, lang, country: c, id: `location-${c}-${lang}`, slug: `${c}-${lang}` })))
 const fileKey = (p) => p.key
 
 // ---------- extraction (same rules as scripts/seed-japan-ja.mjs) ----------
@@ -129,7 +133,7 @@ function walkDoc(d, tr) {
 }
 
 // ---------- links & forms ----------
-const LINK_MAP = Object.fromEntries(['americas', ...COUNTRIES].flatMap((c) => ['es', 'pt'].map((l) => [`${l}:/locations/${c}`, `/locations/${c}-${l}`])))
+const LINK_MAP = Object.fromEntries(['americas', 'latam', ...COUNTRIES].flatMap((c) => ['es', 'pt'].map((l) => [`${l}:/locations/${c}`, `/locations/${c}-${l}`])))
 function localise(s, lang) {
   // Only pages that have a local version in the SAME language are re-pointed (an Indonesian page links to the
   // Indonesian Jakarta page, but never to a Thai page); every other link stays on the English page.
@@ -165,6 +169,11 @@ function englishLeftovers(doc) {
 }
 
 async function fetchEnglish(p) {
+  if (FROM_DRAFT && !p.city) {
+    const d = await client.getDocument(`drafts.location-${p.country}`)
+    if (!d) throw new Error(`English draft not found: ${p.key}`)
+    return d
+  }
   const q = p.city
     ? `*[_type == "locationCity" && !(_id in path("drafts.**")) && slug.current == $city && country->slug.current == $country][0]`
     : `*[_type == "location" && !(_id in path("drafts.**")) && slug.current == $country][0]`
@@ -225,12 +234,12 @@ if (mode === '--extract') {
     problems += left.length
     built.push(out)
   }
-  console.log(problems ? `\n${problems} problem(s) — fix before writing.` : '\nAll 12 pages localised.')
+  console.log(problems ? `\n${problems} problem(s) — fix before writing.` : `\nAll ${PAGES.length} pages localised.`)
   if (mode === '--draft') {
     if (problems) process.exit(1)
     const tx = client.transaction()
     for (const d of built) tx.createOrReplace({ ...d, _id: `drafts.${d._id}` })
     await tx.commit()
-    console.log('Wrote 12 drafts.')
+    console.log(`Wrote ${built.length} drafts.`)
   }
 }
