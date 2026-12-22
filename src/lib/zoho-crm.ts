@@ -2,10 +2,13 @@ import 'server-only'
 
 // Zoho CRM, server side only: creates a Lead from the website's own form,
 // attaches the ad mock-up to it and reads back the owner the CRM assigned.
-// Auth is a "self client" refresh token (made once at api-console.zoho.com
-// with scopes ZohoCRM.modules.leads.ALL and ZohoCRM.modules.attachments.CREATE);
+// Auth is a "self client" refresh token (made once at api-console.zoho.com);
 // the access token is refreshed here and kept in memory. Nothing in this
-// file reaches the browser.
+// file reaches the browser. Scopes, all needed once AUTO_DEALS_SINCE is set:
+//   ZohoCRM.modules.leads.ALL,ZohoCRM.modules.deals.ALL,ZohoCRM.modules.contacts.ALL,
+//   ZohoCRM.modules.accounts.ALL,ZohoCRM.modules.notes.CREATE,
+//   ZohoCRM.modules.attachments.CREATE,ZohoCRM.coql.READ,ZohoCRM.users.READ
+// (leads.ALL and attachments.CREATE alone are enough while deals are off).
 //
 // Env (Amplify, staging first): ZOHO_CRM_CLIENT_ID, ZOHO_CRM_CLIENT_SECRET,
 // ZOHO_CRM_REFRESH_TOKEN, optional ZOHO_ACCOUNTS_URL / ZOHO_API_URL for a
@@ -85,12 +88,12 @@ export async function createLead(input: LeadInput): Promise<string> {
     ...Object.fromEntries(Object.entries(input.extra ?? {}).filter(([, v]) => v)),
   }
   const rule = process.env.ZOHO_LEAD_RULE_ID
-  const post = (data: Record<string, unknown>) =>
+  const send = (data: Record<string, unknown>) =>
     api('/Leads', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ data: [data], ...(rule ? { lar_id: rule } : {}) }) })
 
   let data = { ...record }
   for (let attempt = 0; attempt < 6; attempt++) {
-    const res = await post(data)
+    const res = await send(data)
     const row = res.json?.data?.[0]
     if (res.ok && row?.code === 'SUCCESS') return String(row.details.id)
     // The person is already a lead (Email is unique in this CRM). Never drop the email to get
@@ -187,10 +190,208 @@ export async function getLeadOwner(id: string): Promise<{ name: string; email: s
   return { name: String(owner.name), email: owner.email ? String(owner.email) : null }
 }
 
-/** Attaches a file (e.g. the mock-up PNG) to the lead. */
-export async function attachToLead(leadId: string, file: { name: string; type: string; bytes: Uint8Array }): Promise<void> {
+async function attach(module: 'Leads' | 'Deals', id: string, file: { name: string; type: string; bytes: Uint8Array }): Promise<void> {
   const fd = new FormData()
   fd.append('file', new Blob([Buffer.from(file.bytes)], { type: file.type }), file.name)
-  const res = await api(`/Leads/${leadId}/Attachments`, { method: 'POST', body: fd })
+  const res = await api(`/${module}/${id}/Attachments`, { method: 'POST', body: fd })
   if (!res.ok) throw new Error(`Zoho attachment failed: ${res.status}`)
 }
+/** Attaches a file (e.g. the mock-up PNG) to the lead. */
+export async function attachToLead(leadId: string, file: { name: string; type: string; bytes: Uint8Array }): Promise<void> { await attach('Leads', leadId, file) }
+
+/* ------------------------------------------------------------------ deals
+ * Website leads that show intent become deals (Rif, 18 Dec 2026; lib/staff/deals.ts decides).
+ * Needs a refresh token with more scopes than Release 1's: leads.ALL, deals.ALL, contacts.ALL,
+ * accounts.ALL, notes.CREATE, attachments.CREATE (all ZohoCRM.modules.*), ZohoCRM.coql.READ
+ * and ZohoCRM.users.READ.
+ */
+
+const post = (path: string, body: unknown, method = 'POST') => api(path, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+const why = (res: { status: number; json: any }) => JSON.stringify(res.json?.data?.[0] ?? res.json).slice(0, 300) || String(res.status)
+
+/** A value for a COQL query, or null when it can't be put in one: Zoho has no working escape for a quote. */
+const quoted = (v: string) => /['\\]/.test(v) ? null : `'${v}'`
+async function coql(select_query: string): Promise<any[]> {
+  const res = await post('/coql', { select_query })
+  if (res.status === 204) return [] // nothing found
+  if (!res.ok) throw new Error(`Zoho query failed: ${why(res)}`)
+  return res.json?.data ?? []
+}
+
+export type LeadState = { converted: boolean; dealId: string | null; contactId: string | null }
+/** Whether a lead has been converted, and into which deal and contact. Null: no such lead. */
+export async function leadState(id: string): Promise<LeadState | null> {
+  if (!/^\d+$/.test(id)) return null
+  // Zoho leaves converted leads out of a plain query, so they are asked for first
+  const [row] = await coql(`select id, Converted_Deal, Converted_Contact from Leads where id = '${id}' and Converted__s = true limit 1`)
+  const ref = (v: any) => v ? String(v.id ?? v) : null
+  if (row) return { converted: true, dealId: ref(row.Converted_Deal), contactId: ref(row.Converted_Contact) }
+  const res = await api(`/Leads/${id}?fields=id`, { method: 'GET' })
+  if (res.ok && res.json?.data?.[0]) return { converted: false, dealId: null, contactId: null }
+  if (res.status === 204 || res.status === 404 || res.json?.code === 'INVALID_DATA' || res.json?.data?.[0]?.code === 'INVALID_DATA') return null
+  throw new Error(`Zoho lead not readable: ${why(res)}`)
+}
+
+export async function findContactByEmail(email: string): Promise<{ id: string; accountId: string | null } | null> {
+  const q = quoted(email)
+  if (!q) return null
+  const [c] = await coql(`select id, Account_Name.id from Contacts where Email = ${q} limit 1`)
+  return c ? { id: String(c.id), accountId: c['Account_Name.id'] ? String(c['Account_Name.id']) : null } : null
+}
+
+/** An account with exactly this name, so a colleague's company isn't created twice. */
+async function findAccount(name?: string): Promise<string | null> {
+  const q = name ? quoted(name) : null
+  if (!q) return null
+  const [a] = await coql(`select id from Accounts where Account_Name = ${q} limit 1`)
+  return a ? String(a.id) : null
+}
+
+export type DealPipeline = 'AdTech' | 'MediaTech'
+/** The person's open deal from the website in this pipeline: a new request joins it instead of making a second. */
+export async function findOpenDeal(email: string, pipeline: DealPipeline): Promise<string | null> {
+  const q = quoted(email)
+  if (!q) return null
+  const rows = await coql(`select id, Stage, Pipeline from Deals where (Contact_Name.Email = ${q} and Contact_Lead_Source = 'Website / Webform') order by Created_Time desc limit 20`)
+  const open = rows.find(d => d.Pipeline === pipeline && !isClosed(d.Stage))
+  return open ? String(open.id) : null
+}
+
+/** Whether this deal is still being worked on (not Closed Won or Closed Lost). */
+export async function dealIsOpen(id: string): Promise<boolean> {
+  const [d] = await coql(`select id, Stage from Deals where id = '${id}' limit 1`)
+  return !!d && !isClosed(d.Stage)
+}
+const isClosed = (stage: unknown) => /^closed|\blost\b|\bwon\b/i.test(String(stage ?? ''))
+
+let users: { at: number; byEmail: Map<string, string> } | null = null
+async function userId(email?: string | null): Promise<string | null> {
+  if (!email) return null
+  if (!users || Date.now() - users.at > 3600_000) {
+    const byEmail = new Map<string, string>()
+    for (let page = 1; page <= 5; page++) {
+      const res = await api(`/users?type=ActiveUsers&page=${page}&per_page=200`, { method: 'GET' })
+      if (!res.ok) throw new Error(`Zoho users not readable: ${why(res)}`)
+      for (const u of res.json?.users ?? []) byEmail.set(String(u.email).toLowerCase(), String(u.id))
+      if (!res.json?.info?.more_records) break
+    }
+    users = { at: Date.now(), byEmail }
+  }
+  return users.byEmail.get(email.toLowerCase()) ?? null
+}
+
+// These choices were renamed in the CRM: it shows (and normally takes) the first name, but the
+// API name behind it is the second. Send what people see; fall back when Zoho refuses it.
+const API_NAME: Record<string, string> = {
+  AdTech: 'Demand 2022', MediaTech: 'Supply 2022', Qualification: 'Prospecting',
+  'Adtech -Traditional': 'Adtech-Tech Fees', 'Mediatech - Fixed Subscription': 'Mediatech- Fixed Subscription',
+}
+
+export type DealInput = {
+  name: string; pipeline: DealPipeline; closing: string; country?: string; company?: string
+  ownerEmail?: string | null   // the market lead; null keeps the lead's CRM owner
+}
+const dealRecord = (d: DealInput): Record<string, unknown> => ({
+  Deal_Name: d.name.slice(0, 120), Closing_Date: d.closing, Stage: 'Qualification', Pipeline: d.pipeline,
+  revenue_type: d.pipeline === 'AdTech' ? 'Adtech -Traditional' : 'Mediatech - Fixed Subscription',
+  ...(d.country ? { Country: d.country } : {}),
+})
+
+/** Swaps or drops the deal fields Zoho refused. False when there is nothing left to change. */
+function repairDeal(row: any, deal: Record<string, unknown>): boolean {
+  let changed = false
+  for (const f of refusedFields(row, deal)) {
+    const other = API_NAME[String(deal[f])]
+    if (other) { deal[f] = other; changed = true } else if (f === 'Country') { delete deal[f]; changed = true }
+  }
+  return changed
+}
+
+/**
+ * Converts a lead into a contact, an account and (with `deal`) a deal. The lead's attachments move
+ * to the deal. Returns the ids; `already` when someone converted it first.
+ */
+export async function convertLead(leadId: string, o: { contactId?: string | null; accountId?: string | null; deal?: DealInput; ownerEmail?: string | null }): Promise<LeadState & { already?: boolean }> {
+  const deal = o.deal ? dealRecord(o.deal) : null
+  const owner = await userId(o.deal?.ownerEmail ?? o.ownerEmail).catch(e => { console.error('[crm] owner lookup failed', (e as Error).message); return null })
+  let contactId = o.contactId ?? null, accountId = o.accountId ?? (contactId ? null : await findAccount(o.deal?.company).catch(() => null)), assign = !!owner
+  for (let attempt = 0; attempt < 7; attempt++) {
+    const res = await post(`/Leads/${leadId}/actions/convert`, { data: [{
+      overwrite: false, notify_lead_owner: false, notify_new_entity_owner: true,
+      ...(contactId ? { Contacts: { id: contactId } } : {}), ...(accountId ? { Accounts: { id: accountId } } : {}),
+      ...(assign ? { assign_to: { id: owner } } : {}), ...(deal ? { Deals: deal, move_attachments_to: { api_name: 'Deals' } } : {}),
+    }] })
+    const row = res.json?.data?.[0] ?? res.json
+    if (res.ok && row?.code === 'SUCCESS') return { converted: true, dealId: row.details?.Deals?.id ? String(row.details.Deals.id) : null, contactId: row.details?.Contacts?.id ? String(row.details.Contacts.id) : contactId }
+    const errs = errorsOf(row)
+    if (errs.some(e => e.code === 'ID_ALREADY_CONVERTED')) { const s = await leadState(leadId); if (s?.converted) return { ...s, already: true } }
+    const twin = errs.find(e => e.code === 'DUPLICATE_DATA')
+    const twinId = twin?.details?.duplicate_record?.id ?? twin?.details?.id
+    if (twinId && !contactId) { contactId = String(twinId); accountId = null; continue }
+    if (deal && repairDeal(row, deal)) continue
+    if (assign && errs.some(e => e.details?.api_name === 'assign_to')) { assign = false; continue }
+    throw new Error(`Zoho convert failed: ${why(res)}`)
+  }
+  throw new Error('Zoho convert failed after retries')
+}
+
+/** A deal for someone who is already a contact (their lead was converted earlier). */
+export async function createDeal(d: DealInput, contact: { id: string; accountId: string | null }): Promise<string> {
+  const deal: Record<string, unknown> = { ...dealRecord(d), Contact_Lead_Source: 'Website / Webform', Contact_Name: { id: contact.id }, ...(contact.accountId ? { Account_Name: { id: contact.accountId } } : {}) }
+  const owner = await userId(d.ownerEmail).catch(() => null)
+  if (owner) deal.Owner = { id: owner }
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const res = await post('/Deals', { data: [deal] })
+    const row = res.json?.data?.[0]
+    if (res.ok && row?.code === 'SUCCESS') return String(row.details.id)
+    const spare = refusedFields(row, deal).filter(f => f === 'Contact_Lead_Source' || f === 'Owner')
+    for (const f of spare) delete deal[f]
+    if (!repairDeal(row, deal) && !spare.length) throw new Error(`Zoho deal create failed: ${why(res)}`)
+  }
+  throw new Error('Zoho deal create failed after retries')
+}
+
+export async function updateDeal(id: string, fields: Record<string, string | undefined>): Promise<void> {
+  const data = Object.fromEntries(Object.entries(fields).filter(([, v]) => v))
+  if (!Object.keys(data).length) return
+  const res = await post(`/Deals/${id}`, { data: [data] }, 'PUT')
+  if (!res.ok || res.json?.data?.[0]?.code !== 'SUCCESS') throw new Error(`Zoho deal update failed: ${why(res)}`)
+}
+
+export async function addDealNote(id: string, title: string, text: string): Promise<void> {
+  const res = await post(`/Deals/${id}/Notes`, { data: [{ Note_Title: title.slice(0, 120), Note_Content: text.slice(0, 30000) }] })
+  if (!res.ok || res.json?.data?.[0]?.code !== 'SUCCESS') throw new Error(`Zoho note failed: ${why(res)}`)
+}
+
+/** Puts another person (a colleague who approved, say) on the deal as a contact of the same company. */
+export async function addPersonToDeal(dealId: string, p: { name: string; email: string }): Promise<void> {
+  let id = (await findContactByEmail(p.email))?.id
+  if (!id) {
+    const [d] = await coql(`select id, Account_Name.id from Deals where id = '${dealId}' limit 1`)
+    const parts = (p.name || p.email.split('@')[0]).trim().split(/\s+/)
+    const last = parts.pop()!
+    const account = d?.['Account_Name.id']
+    const res = await post('/Contacts', { data: [{ First_Name: parts.join(' ') || undefined, Last_Name: last, Email: p.email, Lead_Source: 'Website / Webform', ...(account ? { Account_Name: { id: String(account) } } : {}) }] })
+    const row = res.json?.data?.[0]
+    id = row?.code === 'SUCCESS' ? row.details.id : row?.details?.duplicate_record?.id
+    if (!id) throw new Error(`Zoho contact create failed: ${why(res)}`)
+  }
+  const res = await post(`/Deals/${dealId}/Contact_Roles/${id}`, { data: [{}] }, 'PUT')
+  if (!res.ok) throw new Error(`Zoho contact not linked to the deal: ${why(res)}`)
+}
+
+export type WebsiteLead = { id: string; name: string; email: string; company: string; country: string; interest: string; businessType: string; message: string; proposalStatus: string; createdAt: string; ownForm: boolean }
+/** Unconverted website leads created since `iso`, newest first (the Zoho forms' leads included). */
+export async function recentWebsiteLeads(iso: string): Promise<WebsiteLead[]> {
+  const when = new Date(iso).toISOString().slice(0, 19) + '+00:00'
+  const rows = await coql(`select id, First_Name, Last_Name, Email, Company, Country1, Interested_In, Business_Type1, Proposal_Status, Lead_Status, Inquiry_Updated, Description, Created_Time from Leads where ((Lead_Source = 'Website / Webform' and Created_Time >= '${when}') and Converted__s = false) order by Created_Time desc limit 200`)
+  const s = (v: unknown) => v == null ? '' : Array.isArray(v) ? v.join(', ') : String(v)
+  return rows.filter(r => r.Email && !/junk|lost|not qualified|unqualified/i.test(s(r.Lead_Status))).map(r => ({
+    id: String(r.id), name: [r.First_Name, r.Last_Name].filter(Boolean).join(' '), email: s(r.Email).toLowerCase(), company: s(r.Company), country: s(r.Country1),
+    interest: s(r.Interested_In), businessType: s(r.Business_Type1), proposalStatus: s(r.Proposal_Status), createdAt: s(r.Created_Time),
+    message: s(r.Inquiry_Updated) || s(r.Description), ownForm: s(r.Description).startsWith('Website form:'),
+  }))
+}
+
+/** Attaches a file to a deal. */
+export async function attachToDeal(dealId: string, file: { name: string; type: string; bytes: Uint8Array }): Promise<void> { await attach('Deals', dealId, file) }

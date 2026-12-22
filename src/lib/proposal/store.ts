@@ -104,7 +104,7 @@ const AUDIENCE_LABELS: Record<string, string> = {
   family: 'Families', nightlife: 'Evening and nightlife crowd',
 }
 
-const DOC_FIELDS = `_id, shareId, editTokenHash, status, titleLine, creator, leadId, crmError, brief, currentVersion, versions, changeRequests, cityRequests, participants, shown, derivedFrom, creative, owner, approvedAt, teamStatus, statusBy, statusAt, remindedAt, sample, createdAt, updatedAt`
+const DOC_FIELDS = `_id, shareId, editTokenHash, status, titleLine, creator, leadId, crmError, dealId, dealError, brief, currentVersion, versions, changeRequests, cityRequests, participants, shown, derivedFrom, creative, owner, approvedAt, teamStatus, statusBy, statusAt, remindedAt, sample, createdAt, updatedAt`
 
 const norm = (d: ProposalDoc | null): ProposalDoc | null => d ? {
   ...d, versions: d.versions ?? [], changeRequests: d.changeRequests ?? [], cityRequests: d.cityRequests ?? [], participants: d.participants ?? [], leadId: d.leadId ?? null, approvedAt: d.approvedAt ?? null,
@@ -198,7 +198,7 @@ export async function listProposalsFor(email: string, shareIds: string[]): Promi
 }
 
 /** The team's follow-up fields (staff dashboard); never touches the client's status or updatedAt. */
-export async function setTeamFields(docId: string, set: { teamStatus?: ProposalDoc['teamStatus']; statusBy?: string; statusAt?: string; remindedAt?: string; sample?: boolean; status?: ProposalStatus; createdAt?: string; approvedAt?: string }): Promise<void> {
+export async function setTeamFields(docId: string, set: { teamStatus?: ProposalDoc['teamStatus']; statusBy?: string; statusAt?: string; remindedAt?: string; sample?: boolean; dealId?: string; dealError?: string; status?: ProposalStatus; createdAt?: string; approvedAt?: string }): Promise<void> {
   if (fileStore()) { const d = await fileRead(docId); if (d) await fileWrite({ ...d, ...set }); return }
   await writeClient.patch(docId).set(set).commit()
 }

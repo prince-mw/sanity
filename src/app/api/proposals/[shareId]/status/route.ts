@@ -1,9 +1,9 @@
 import { notifyProposal } from '@/lib/staff/notify'
 import { NextRequest, NextResponse } from 'next/server'
 import { siteOrigin } from '@/lib/siteAddress'
-import { getProposalByShareId, setStatus, addParticipant, CRM_FIELDS } from '@/lib/proposal/store'
+import { getProposalByShareId, setStatus, addParticipant } from '@/lib/proposal/store'
 import { readProposalGrant, canEdit } from '@/lib/proposal/access'
-import { crmConfigured, updateLead } from '@/lib/zoho-crm'
+import { tellCrm } from '@/lib/staff/deals'
 
 // The client's two actions on a proposal page (anyone with the link):
 //   POST /api/proposals/<shareId>/status { action: 'approve' | 'request-changes', message? }
@@ -36,12 +36,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ sha
     : null
   if (by) await addParticipant(doc._id, by).catch(() => {})
 
-  if (doc.leadId && crmConfigured()) {
+  if (doc.leadId) {
     const url = `${siteOrigin(req)}/proposals/${shareId}`
     // Waited for: Amplify can pause the server once the visitor has the answer, and the save arrives late or never (22 Dec 2026).
-    await updateLead(doc.leadId, { [CRM_FIELDS.status]: action === 'approve' ? 'Approved' : 'Changes requested', [CRM_FIELDS.note]: [by ? `${by.action} by ${by.name || by.email} (${by.email})` : null, message || null].filter(Boolean).join(' — ') || undefined, [CRM_FIELDS.url]: url })
+    await tellCrm({ leadId: doc.leadId, dealId: doc.dealId, email: doc.creator?.email }, { person: by, status: action === 'approve' ? 'Approved' : 'Changes requested', note: [by ? `${by.action} by ${by.name || by.email} (${by.email})` : null, message || null].filter(Boolean).join(' — ') || undefined, url })
       .catch(e => console.error('[proposals/status] CRM update failed', e))
   }
-  await notifyProposal(action === 'approve' ? 'approved' : 'changes', { shareId, titleLine: doc.titleLine, countrySlug: doc.brief.countrySlug, creator: by ? { name: by.name, email: by.email } : doc.creator, message }, siteOrigin(req)).catch(e => console.error('[proposals/status] Cliq post failed', e))
+  await notifyProposal(action === 'approve' ? 'approved' : 'changes', { dealId: doc.dealId, shareId, titleLine: doc.titleLine, countrySlug: doc.brief.countrySlug, creator: by ? { name: by.name, email: by.email } : doc.creator, message }, siteOrigin(req)).catch(e => console.error('[proposals/status] Cliq post failed', e))
   return NextResponse.json({ ok: true, status })
 }

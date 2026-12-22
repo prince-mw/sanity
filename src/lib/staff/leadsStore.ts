@@ -33,6 +33,7 @@ export type Submission = {
   utm?: Record<string, string | undefined>
   mockupUrl?: string | null
   crmId?: string | null; crmError?: string | null
+  intent?: 'advertise' | 'list' | 'none'; dealId?: string | null; dealError?: string | null   // deals.ts
   teamStatus?: TeamStatus; statusBy?: string; statusAt?: string
   remindedAt?: string
   sample?: boolean    // made-up test data: shown on staging and locally, never on movingwalls.com
@@ -88,7 +89,7 @@ export async function removeSamples(): Promise<number> {
   return ids.length
 }
 
-const FIELDS = `_id, submittedAt, purpose, name, firstName, lastName, email, company, phone, businessType, interest, country, message, siteId, siteName, pageUrl, utm, "mockupUrl": mockup.asset->url, crmId, crmError, teamStatus, statusBy, statusAt, remindedAt, sample`
+const FIELDS = `_id, submittedAt, purpose, name, firstName, lastName, email, company, phone, businessType, interest, country, message, siteId, siteName, pageUrl, utm, "mockupUrl": mockup.asset->url, crmId, crmError, intent, dealId, dealError, teamStatus, statusBy, statusAt, remindedAt, sample`
 
 /** Sample data shows everywhere except on the live site's own address. */
 export async function showSamples(): Promise<boolean> {

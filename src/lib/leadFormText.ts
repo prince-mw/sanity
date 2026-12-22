@@ -15,7 +15,7 @@ export function leadFormLangFor(pathname: string | null | undefined): LeadFormLa
 }
 
 type Text = {
-  firstName: string; lastName: string; optional: string; company: string; email: string; emailHint: string
+  firstName: string; lastName: string; optional: string; company: string; email: string; emailHint: string; emailWrong: string
   phone: string; dialCode: string; numbersOnly: string; iAm: string; business: Record<(typeof BUSINESS_TYPES)[number], string>
   country: string; interest: string; selectOne: string; interests: Record<(typeof INTERESTS)[number], string>
   message: string; messagePlaceholder: string; agree: string; send: string; sending: string; cancel: string
@@ -27,7 +27,7 @@ type Text = {
 export const LEAD_FORM_TEXT: Record<LeadFormLang, Text> = {
   en: {
     firstName: 'First name', lastName: 'Last name', optional: '(optional)', company: 'Company name', email: 'Company email',
-    emailHint: 'Please use your company email.', phone: 'Phone number', dialCode: 'Country code', numbersOnly: 'Numbers only',
+    emailHint: 'Please use your company email.', emailWrong: 'Please check your email address.', phone: 'Phone number', dialCode: 'Country code', numbersOnly: 'Numbers only',
     iAm: 'I am a…', business: { Brand: 'Brand', Agency: 'Agency', 'Media Owner': 'Media Owner', Others: 'Others' },
     country: 'Country', interest: 'I am interested in…', selectOne: 'Select one',
     interests: {
@@ -42,7 +42,7 @@ export const LEAD_FORM_TEXT: Record<LeadFormLang, Text> = {
   },
   vi: {
     firstName: 'Tên', lastName: 'Họ', optional: '(không bắt buộc)', company: 'Tên công ty', email: 'Email công ty',
-    emailHint: 'Vui lòng dùng email công ty của bạn.', phone: 'Số điện thoại', dialCode: 'Mã quốc gia', numbersOnly: 'Chỉ nhập số',
+    emailHint: 'Vui lòng dùng email công ty của bạn.', emailWrong: 'Vui lòng kiểm tra lại địa chỉ email của bạn.', phone: 'Số điện thoại', dialCode: 'Mã quốc gia', numbersOnly: 'Chỉ nhập số',
     iAm: 'Tôi là…', business: { Brand: 'Thương hiệu', Agency: 'Đại lý quảng cáo', 'Media Owner': 'Chủ sở hữu truyền thông', Others: 'Khác' },
     country: 'Quốc gia', interest: 'Tôi quan tâm đến…', selectOne: 'Chọn một mục',
     interests: {
@@ -58,7 +58,7 @@ export const LEAD_FORM_TEXT: Record<LeadFormLang, Text> = {
   },
   id: {
     firstName: 'Nama depan', lastName: 'Nama belakang', optional: '(opsional)', company: 'Nama perusahaan', email: 'Email perusahaan',
-    emailHint: 'Gunakan email perusahaan Anda.', phone: 'Nomor telepon', dialCode: 'Kode negara', numbersOnly: 'Hanya angka',
+    emailHint: 'Gunakan email perusahaan Anda.', emailWrong: 'Periksa kembali alamat email Anda.', phone: 'Nomor telepon', dialCode: 'Kode negara', numbersOnly: 'Hanya angka',
     iAm: 'Saya adalah…', business: { Brand: 'Merek', Agency: 'Agensi', 'Media Owner': 'Pemilik Media', Others: 'Lainnya' },
     country: 'Negara', interest: 'Saya tertarik dengan…', selectOne: 'Pilih salah satu',
     interests: {
@@ -74,7 +74,7 @@ export const LEAD_FORM_TEXT: Record<LeadFormLang, Text> = {
   },
   th: {
     firstName: 'ชื่อ', lastName: 'นามสกุล', optional: '(ไม่บังคับ)', company: 'ชื่อบริษัท', email: 'อีเมลบริษัท',
-    emailHint: 'กรุณาใช้อีเมลของบริษัท', phone: 'เบอร์โทรศัพท์', dialCode: 'รหัสประเทศ', numbersOnly: 'ตัวเลขเท่านั้น',
+    emailHint: 'กรุณาใช้อีเมลของบริษัท', emailWrong: 'กรุณาตรวจสอบอีเมลของคุณอีกครั้ง', phone: 'เบอร์โทรศัพท์', dialCode: 'รหัสประเทศ', numbersOnly: 'ตัวเลขเท่านั้น',
     iAm: 'ฉันเป็น…', business: { Brand: 'แบรนด์', Agency: 'เอเจนซี่', 'Media Owner': 'เจ้าของสื่อ', Others: 'อื่นๆ' },
     country: 'ประเทศ', interest: 'ฉันสนใจ…', selectOne: 'เลือกหนึ่งรายการ',
     interests: {
@@ -90,7 +90,7 @@ export const LEAD_FORM_TEXT: Record<LeadFormLang, Text> = {
   },
   ms: {
     firstName: 'Nama pertama', lastName: 'Nama akhir', optional: '(pilihan)', company: 'Nama syarikat', email: 'E-mel syarikat',
-    emailHint: 'Sila gunakan e-mel syarikat anda.', phone: 'Nombor telefon', dialCode: 'Kod negara', numbersOnly: 'Nombor sahaja',
+    emailHint: 'Sila gunakan e-mel syarikat anda.', emailWrong: 'Sila semak semula alamat e-mel anda.', phone: 'Nombor telefon', dialCode: 'Kod negara', numbersOnly: 'Nombor sahaja',
     iAm: 'Saya seorang…', business: { Brand: 'Jenama', Agency: 'Agensi', 'Media Owner': 'Pemilik Media', Others: 'Lain-lain' },
     country: 'Negara', interest: 'Saya berminat dengan…', selectOne: 'Pilih satu',
     interests: {

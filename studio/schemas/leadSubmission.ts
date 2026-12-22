@@ -33,6 +33,9 @@ export default defineType({
     defineField({ name: 'clip', type: 'file', description: 'A short recording of the moving mock-up, when their creative was a video.' }),
     defineField({ name: 'crmId', title: 'Zoho CRM lead id', type: 'string' }),
     defineField({ name: 'crmError', type: 'string' }),
+    defineField({ name: 'intent', title: 'What the message asks for', type: 'string', description: 'advertise | list | none, read by Claude on the server' }),
+    defineField({ name: 'dealId', title: 'Zoho CRM deal id', type: 'string' }),
+    defineField({ name: 'dealError', type: 'string' }),
     // The team's follow-up on the staff dashboard (Rif, 18 Dec 2026)
     defineField({ name: 'teamStatus', title: 'Follow-up', type: 'string', options: { list: ['new', 'replied', 'deal', 'not-lead'] } }),
     defineField({ name: 'statusBy', type: 'string' }),

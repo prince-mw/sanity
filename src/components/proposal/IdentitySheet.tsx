@@ -18,8 +18,11 @@ export function saveIdentity(i: Identity) { try { localStorage.setItem(KEY, JSON
 export function IdentitySheet({ open, action, onClose, onDone }: { open: boolean; action: string; onClose: () => void; onDone: (i: Identity) => void }) {
   const first = useRef<HTMLInputElement>(null)
   const [consent, setConsent] = useState(false)
+  const [emailError, setEmailError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
   useEffect(() => {
     if (!open) return
+    setEmailError(null); setBusy(false)
     const t = setTimeout(() => first.current?.focus(), 50)
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', onKey)
@@ -27,10 +30,17 @@ export function IdentitySheet({ open, action, onClose, onDone }: { open: boolean
     return () => { clearTimeout(t); window.removeEventListener('keydown', onKey); document.body.style.overflow = '' }
   }, [open, onClose])
   if (!open) return null
-  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>
+    if (busy) return
+    const form = e.currentTarget
+    const f = Object.fromEntries(new FormData(form)) as Record<string, string>
     const i = { name: (f.name || '').trim(), email: (f.email || '').trim().toLowerCase() }
+    // The address is remembered in this browser, so a wrong one must not get in. If the check can't run, carry on.
+    setBusy(true); setEmailError(null)
+    const j = await fetch('/api/email-check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: i.email }) }).then(r => r.json()).catch(() => null)
+    setBusy(false)
+    if (j?.ok === false) { setEmailError(j.error); form.querySelector<HTMLInputElement>('[name=email]')?.focus(); return }
     saveIdentity(i); onDone(i)
   }
   return (
@@ -43,15 +53,16 @@ export function IdentitySheet({ open, action, onClose, onDone }: { open: boolean
             <input ref={first} name="name" type="text" required autoComplete="name" className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none" />
           </label>
           <label className="block"><span className="text-sm font-semibold text-gray-700">Work email</span>
-            <input name="email" type="email" required autoComplete="email" className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none" />
+            <input name="email" type="email" required autoComplete="email" aria-invalid={emailError ? true : undefined} aria-describedby={emailError ? 'identity-email-error' : undefined} onChange={() => setEmailError(null)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none" />
           </label>
+          {emailError && <p id="identity-email-error" role="alert" className="-mt-2 text-sm font-semibold text-red-600">{emailError}</p>}
           <label className="flex items-start gap-2 text-sm text-gray-600">
             <input type="checkbox" required checked={consent} onChange={e => setConsent(e.target.checked)} className="mt-1 h-4 w-4 flex-shrink-0 appearance-auto accent-[#2563eb]" style={{ appearance: 'auto' }} />
             <span>Moving Walls may contact me about this proposal.</span>
           </label>
         </div>
         <div className="mt-5 flex gap-3">
-          <button type="submit" className="mw-tap flex-1 rounded-lg bg-[#2563eb] px-4 py-2.5 font-semibold text-white hover:bg-[#1d4ed8]">Continue</button>
+          <button type="submit" disabled={busy} className="mw-tap flex-1 rounded-lg bg-[#2563eb] px-4 py-2.5 font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-60">{busy ? 'Checking…' : 'Continue'}</button>
           <button type="button" onClick={onClose} className="mw-tap rounded-lg border border-gray-300 px-4 py-2.5 font-semibold text-gray-700">Cancel</button>
         </div>
       </form>

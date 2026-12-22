@@ -155,6 +155,9 @@ no translation team). Spec it first (§10).
   (`src/lib/staff/leadsStore.ts`). Overdue = still New after one working day (Malaysia time).
 - **Reminders:** `/api/staff/reminders?key=<REMINDER_SECRET>` posts overdue items to Cliq. It is
   called every hour, Mon–Fri, by a scheduler on Lokman's side (AWS EventBridge), not by GitHub.
+- **Automatic deals** run in the same call (`src/lib/staff/deals.ts`; rules in `PLAYBOOK.md` §5). Off until
+  `AUTO_DEALS_SINCE` is set, and they need a Zoho refresh token with the scopes listed in `src/lib/zoho-crm.ts`.
+- **Reply** (`src/components/staff/ReplyButton.tsx`, `src/lib/staff/reply.ts`): an AI draft, checked and sent by a person.
 - Sample data (3 per market) shows on staging and preview only, never on movingwalls.com
   (`showSamples()` in `src/lib/staff/leadsStore.ts`).
 
@@ -167,6 +170,7 @@ Names only. Values are in Amplify (per branch); ask Lokman.
 | Sanity | `SANITY_API_TOKEN` (needs write), `SANITY_API_READ_TOKEN`, `SANITY_PREVIEW_SECRET`, `SANITY_WEBHOOK_SECRET`, `NEXT_PUBLIC_SANITY_*` | yes |
 | Zoho CRM | `ZOHO_CRM_CLIENT_ID`, `ZOHO_CRM_CLIENT_SECRET`, `ZOHO_CRM_REFRESH_TOKEN`, `ZOHO_ACCOUNTS_URL`, `ZOHO_API_URL`, `ZOHO_LEAD_RULE_ID` | yes (empty URLs fall back to the defaults) |
 | Cliq | `CLIQ_WEBHOOK_URL`, `REMINDER_SECRET` | yes (since 21 Dec) |
+| Deals and replies (Release 2) | `AUTO_DEALS_SINCE` (ISO time; empty = off), `LEAD_MAIL_FROM` (empty = off), `LEAD_MAIL_CC` | yes (since 22 Dec) |
 | Sign-in and cookies | `MOCKUP_COOKIE_SECRET`, `MOCKUP_TESTER_KEY` (preview only), `STAFF_MAIL_FROM`, `STAFF_MAIL_REGION` | yes. `STAFF_COOKIE_SECRET` / `PROPOSAL_COOKIE_SECRET` are not echoed and fall back to `MOCKUP_COOKIE_SECRET` |
 | AI and photos | `ANTHROPIC_API_KEY` (mock-up screen corners, place names), `PEXELS_API_KEY` | yes |
 | Inventory | `INVENTORY_API_KEY` (build only, **never echo**), `INVENTORY_API_URL`, `INVENTORY_BUCKET` (optional) | key: no, on purpose |

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { emailCanReceive, EMAIL_REFUSED } from '@/lib/emailCheck'
 
 interface ZohoSubmissionRequest {
   zohoFormPermalink: string
@@ -56,6 +57,12 @@ export async function POST(request: NextRequest) {
     // Remove honeypot field before submission
     const sanitizedFields = { ...fields }
     delete sanitizedFields._honeypot
+
+    // Same email checks as the website's own form. Only fields named as an email are looked at.
+    const emails = Object.entries(sanitizedFields).filter(([k, v]) => /e-?mail/i.test(k) && typeof v === 'string' && /^[^\s@]+@[^\s@]+$/.test(v.trim())).map(([, v]) => v)
+    for (const email of emails) {
+      if (!await emailCanReceive(email)) return NextResponse.json({ success: false, error: EMAIL_REFUSED }, { status: 400 })
+    }
 
     // Build the Zoho Forms submission URL
     const portalName = zohoPortalName || 'movingwallsholdingpteltd'

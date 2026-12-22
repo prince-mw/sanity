@@ -1,11 +1,11 @@
 import { ensureMarkets } from '@/lib/proposal/marketsData'
 import { siteOrigin } from '@/lib/siteAddress'
 import { NextRequest, NextResponse } from 'next/server'
-import { readProposalGrant, canEdit, proposalCookie, withProposal } from '@/lib/proposal/access'
-import { getProposalByShareId, createProposal, CRM_FIELDS } from '@/lib/proposal/store'
+import { readProposalGrant, canEdit, proposalCookie, withProposal, isStaffEmail } from '@/lib/proposal/access'
+import { getProposalByShareId, createProposal, setTeamFields } from '@/lib/proposal/store'
 import { pickPlan } from '@/lib/proposal/pick'
 import { cityOf, marketOf } from '@/lib/proposal/markets'
-import { crmConfigured, updateLead } from '@/lib/zoho-crm'
+import { autoDeals, ensureDeal, tellCrm } from '@/lib/staff/deals'
 import type { Brief, Objective } from '@/lib/proposal/types'
 
 // "Start a new proposal from this brief": a new proposal (new link) built for
@@ -50,7 +50,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ sha
   if (!plan.sites.length) return NextResponse.json({ error: 'We could not match any sites for that brief.' }, { status: 422 })
   const { doc: fresh, editToken } = await createProposal({ creator: doc.creator, leadId: doc.leadId, brief, version: { source: plan.source, summary: plan.summary, sites: plan.sites, addons: current?.addons ?? [] }, derivedFrom: doc.shareId })
   const url = `${siteOrigin(req)}/proposals/${fresh.shareId}`
-  if (doc.leadId && crmConfigured()) await updateLead(doc.leadId, { [CRM_FIELDS.url]: url, [CRM_FIELDS.status]: 'Sent', [CRM_FIELDS.note]: `New proposal started from ${doc.shareId}` }).catch(e => console.error('[proposals/fork] CRM update failed', e))
+  const isDeal = autoDeals() && !isStaffEmail(doc.creator.email)
+  if (doc.leadId && isDeal) {
+    // joins the open deal, or makes a new one when that has closed
+    await ensureDeal({ leadId: doc.leadId, ...doc.creator, pipeline: 'AdTech', what: 'Instant proposal', text: `${fresh.titleLine}\nNew proposal started from ${doc.shareId}`, url, startDate: brief.startDate })
+      .then(d => setTeamFields(fresh._id, { dealId: d.dealId })).catch(e => console.error('[proposals/fork] deal failed, the hourly check tries again', e))
+  } else await tellCrm({ leadId: doc.leadId, dealId: doc.dealId, email: doc.creator.email }, { url, status: 'Sent', note: `New proposal started from ${doc.shareId}` }).catch(e => console.error('[proposals/fork] CRM update failed', e))
   const res = NextResponse.json({ shareId: fresh.shareId, editToken, url })
   res.cookies.set(proposalCookie(withProposal(grant, fresh.shareId)))
   return res
