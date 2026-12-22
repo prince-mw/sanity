@@ -24,7 +24,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ sha
   const by = typeof b.email === 'string' ? b.email.trim().slice(0, 200) : undefined
   if (!doc.cityRequests.some(r => r.citySlug === citySlug)) await addCityRequest(doc._id, citySlug, by)
   if (doc.leadId && crmConfigured()) {
-    updateLead(doc.leadId, { [CRM_FIELDS.status]: 'Updated (city requested)', [CRM_FIELDS.note]: `Asked to run the same campaign in ${city.name}${by ? ` (${by})` : ''}` })
+    await updateLead(doc.leadId, { [CRM_FIELDS.status]: 'Updated (city requested)', [CRM_FIELDS.note]: `Asked to run the same campaign in ${city.name}${by ? ` (${by})` : ''}` })
       .catch(e => console.error('[proposals/request-city] CRM update failed', e))
   }
   return NextResponse.json({ ok: true, citySlug })

@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
   if (!availableCities.length) {
     const where = cities.length ? cities.map(c => cityOf(market.countrySlug, c)?.name ?? c).join(', ') : `${market.countryName}, nationwide`
     if (grant.leadId && crmConfigured()) {
-      updateLead(grant.leadId, { [CRM_FIELDS.status]: 'Requested', [CRM_FIELDS.note]: `Instant proposal requested for ${where} (${market.countryName}): ${str(raw.objective, 20) || 'no objective'}, ${Number(raw.durationWeeks) || '?'} weeks, budget ${str(raw.budgetBand, 10) || 'not stated'}. ${str(raw.audience, 300)}`.trim() })
+      await updateLead(grant.leadId, { [CRM_FIELDS.status]: 'Requested', [CRM_FIELDS.note]: `Instant proposal requested for ${where} (${market.countryName}): ${str(raw.objective, 20) || 'no objective'}, ${Number(raw.durationWeeks) || '?'} weeks, budget ${str(raw.budgetBand, 10) || 'not stated'}. ${str(raw.audience, 300)}`.trim() })
         .catch(e => console.error('[proposals] CRM request update failed', e))
     }
     console.log(`[proposals] request (no inventory yet) ${market.countrySlug} ${where} for ${grant.email}`)
@@ -103,8 +103,9 @@ export async function POST(req: NextRequest) {
 
   // Tell the team: the CRM workflow emails the owner when Proposal_URL changes.
   if (grant.leadId && crmConfigured()) {
-    updateLead(grant.leadId, { [CRM_FIELDS.url]: url, [CRM_FIELDS.status]: 'Sent' })
-      .catch(e => { console.error('[proposals] CRM update failed', e); setCrm(doc._id, { crmError: String((e as Error).message ?? e).slice(0, 300) }).catch(() => {}) })
+    // Waited for: Amplify can pause the server once the visitor has the answer, and the save arrives late or never (22 Dec 2026).
+    await updateLead(grant.leadId, { [CRM_FIELDS.url]: url, [CRM_FIELDS.status]: 'Sent' })
+      .catch(async e => { console.error('[proposals] CRM update failed', e); await setCrm(doc._id, { crmError: String((e as Error).message ?? e).slice(0, 300) }).catch(() => {}) })
   }
   await notifyProposal('created', { shareId: doc.shareId, titleLine: doc.titleLine, countrySlug: doc.brief.countrySlug, creator: doc.creator }, siteOrigin(req)).catch(e => console.error('[proposals] Cliq post failed', e))
   console.log(`[proposals] ${doc.shareId} v1 ${pick.source} ${pick.sites.length} sites for ${grant.email}`)
