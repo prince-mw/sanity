@@ -154,7 +154,7 @@ keep the original. The rules are in `displayName()`, `siteTitle()` and `siteSlug
 
 ## 5. Mock-up, proposals and leads
 
-- Proposals show **no prices**.
+- Proposals show **no price per site**. The only money shown is one indicative investment range for the whole plan.
 - **One mock-up editor with every feature for everyone.** The only limit is the gate: one site per person,
   more by building a proposal and getting it approved. Add no other limits.
 - The ad always sits on the site's own photo, on the screen. If the screen isn't marked, ask for its corners.
