@@ -55,7 +55,7 @@ export function CityInventorySection({ cityName, citySlug, countrySlug, countryN
       <section className="bg-gray-50 mw-section">
         <div className="mw-container">
           <SgSectionHeading title={`Every advertising site in ${cityName}`} intro={`${sites.length.toLocaleString('en-US')} ${sites.length === 1 ? 'site' : 'sites'} across ${areaCount} ${word}. Filter on the left; open Details for a site's audience and screen specifications.`} />
-          <SiteFinder sites={sites} hasPage={s => paged.has(s.id)} mapTitle={`Map of advertising sites in ${cityName}`} insights={insights} />
+          <SiteFinder sites={sites} hasPage={s => paged.has(s.id)} mapTitle={`Map of advertising sites in ${cityName}`} insights={insights} byCity={byCity} />
         </div>
       </section>
       {guide}
@@ -66,7 +66,7 @@ export function CityInventorySection({ cityName, citySlug, countrySlug, countryN
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {areas.map(a => (
                 <Link key={a.slug} href={a.href ?? areaPath(countrySlug, citySlug, a.slug)} className="group flex flex-col rounded-2xl border border-gray-200 bg-white p-5 hover:-translate-y-1 hover:border-mw-blue-200 hover:shadow-precision-lg transition-all">
-                  <span className="text-xs font-bold uppercase tracking-wider text-mw-blue-600">{a.kind === 'buyer' ? `${a.count} sites` : a.count ? `${a.count} site${a.count === 1 ? '' : 's'} · growing` : 'Growing'}</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-mw-blue-600">{a.kind === 'buyer' ? `${a.count} site${a.count === 1 ? '' : 's'}` : a.count ? `${a.count} site${a.count === 1 ? '' : 's'} · growing` : 'Growing'}</span>
                   <span className="mt-2 text-lg font-bold text-gray-900">{a.name}</span>
                   <span className="mt-3 text-sm font-semibold text-mw-blue-600 group-hover:text-[#2563eb]">Explore {a.name} →</span>
                 </Link>
