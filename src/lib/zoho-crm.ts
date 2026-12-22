@@ -40,6 +40,16 @@ async function api(path: string, init: RequestInit): Promise<{ ok: boolean; stat
   return { ok: r.ok, status: r.status, json: await r.json().catch(() => ({})) }
 }
 
+/**
+ * The separate complaints in a refused row. With one, Zoho puts it on the row itself; with
+ * several it answers MULTIPLE_OR_MULTI_ERRORS and lists them under details.errors (seen live
+ * 22 Dec 2026: a repeat email plus a second field, which lost two proposal leads).
+ */
+type ZohoError = { code?: string; details?: { api_name?: string; id?: string; duplicate_record?: { id?: string } } }
+const errorsOf = (row: any): ZohoError[] => Array.isArray(row?.details?.errors) ? row.details.errors : row ? [row] : []
+/** Every field Zoho named that we sent, so all of them can be dropped in one go. */
+const refusedFields = (row: any, data: Record<string, unknown>) => errorsOf(row).map(e => e?.details?.api_name).filter((f): f is string => !!f && f in data)
+
 export type LeadInput = {
   name: string; firstName?: string; lastName?: string; email: string; company?: string; country?: string; phone?: string
   description: string
@@ -86,14 +96,22 @@ export async function createLead(input: LeadInput): Promise<string> {
     // The person is already a lead (Email is unique in this CRM). Never drop the email to get
     // round it: that made a second lead nobody could reply to (Rif, 22 Dec 2026). Add the new
     // request to the existing lead instead, which also moves its Modified Time to now.
-    if (row?.code === 'DUPLICATE_DATA') {
-      const existing = String(row?.details?.duplicate_record?.id ?? row?.details?.id ?? '') || await findLeadByEmail(input.email)
+    // Only the Email match counts: another unique field can belong to someone else's lead.
+    const twin = errorsOf(row).find(e => e.code === 'DUPLICATE_DATA' && e.details?.api_name === 'Email')
+    if (twin) {
+      const existing = String(twin.details?.duplicate_record?.id ?? twin.details?.id ?? '') || await findLeadByEmail(input.email)
       if (existing) { await addRequestToLead(existing, input); return existing }
     }
-    // Zoho names the field it didn't like: drop it and try again
-    const bad: string | undefined = row?.details?.api_name
-    if (bad === 'Email') throw new Error(`Zoho refused the email: ${JSON.stringify(row).slice(0, 300)}`)
-    if (bad && bad in data) { delete data[bad]; if (bad === 'Country1') data.Description = `${input.description}\nCountry (as typed): ${input.country ?? '-'}`; continue }
+    // Zoho names the fields it didn't like: drop them and try again
+    const bad = refusedFields(row, data)
+    if (bad.includes('Email')) throw new Error(`Zoho refused the email: ${JSON.stringify(row).slice(0, 300)}`)
+    if (bad.length) {
+      for (const f of bad) delete data[f]
+      // Phone is unique too: an office number already on a colleague's lead is kept as text
+      if (bad.includes('Phone')) data.Description = `${data.Description}\nPhone (also on another lead): ${input.phone ?? '-'}`
+      if (bad.includes('Country1')) data.Description = `${data.Description}\nCountry (as typed): ${input.country ?? '-'}`
+      continue
+    }
     throw new Error(`Zoho lead create failed: ${JSON.stringify(row ?? res.json).slice(0, 300)}`)
   }
   throw new Error('Zoho lead create failed after retries')
@@ -138,8 +156,8 @@ export async function updateLead(id: string, fields: Record<string, string | und
     const res = await api(`/Leads/${id}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ data: [data] }) })
     const row = res.json?.data?.[0]
     if (res.ok && row?.code === 'SUCCESS') return
-    const bad: string | undefined = row?.details?.api_name
-    if (bad && bad in data) { delete data[bad]; continue }
+    const bad = refusedFields(row, data)
+    if (bad.length) { for (const f of bad) delete data[f]; continue }
     throw new Error(`Zoho lead update failed: ${JSON.stringify(row ?? res.json).slice(0, 300)}`)
   }
 }
