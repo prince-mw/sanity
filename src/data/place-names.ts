@@ -65,5 +65,49 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
   philippines: { 'National Capital Region': 'Metro Manila', 'Metropolitan Manila': 'Metro Manila' },
   vietnam: { 'Hồ Chí Minh': 'Ho Chi Minh City', 'Hà Nội': 'Hanoi', 'Đà Nẵng': 'Da Nang' },
   // The names people search for (Dinesh, 8 Dec 2026: "Bang Lamung" should be Pattaya); Ban Suan is Chon Buri town.
+  // Delhi is one city; the API's district names need the city's to read as places.
+  india: {
+    West: 'West Delhi', South: 'South Delhi', East: 'East Delhi', North: 'North Delhi', 'South East': 'South East Delhi',
+    'North East': 'North East Delhi', Bangalore: 'Bengaluru', 'Bangalore Rural': 'Bengaluru',
+  },
   thailand: { 'Pattaya City': 'Pattaya', 'Bang Lamung': 'Pattaya', 'Ban Suan': 'Chon Buri' },
+}
+
+/**
+ * Live pages about a state, in a country whose inventory is grouped by city: they have no sites of their own,
+ * so the country page would drop their card. Their card stays, after the cities (Kerala, 22 Dec 2026).
+ */
+export const STATE_PAGES = new Set(['india/kerala'])
+
+/**
+ * A country whose API levels are state and district, with no city level (India, 22 Dec 2026: Bengaluru came
+ * out as "Karnataka", Noida as "Gautam Buddha Nagar", Mumbai as two cities). `cities` says which districts
+ * are a city people search for, and only for sites within `km` of its centre (35 when not given), first match
+ * wins; every other site is named by its district, never by its state. `wholeStates` are cities themselves.
+ * Applied by withCityDistricts() in normalize.ts, before the shared rule (mapCities). No site is dropped.
+ */
+export type CityDistricts = { wholeStates: string[]; cities: { name: string; lat: number; lng: number; km?: number; districts: string[] }[] }
+export const CITY_DISTRICTS: Record<string, CityDistricts> = {
+  india: {
+    wholeStates: ['Delhi', 'Goa', 'Chandigarh', 'Puducherry'],
+    cities: [
+      { name: 'Navi Mumbai', lat: 19.033, lng: 73.0297, km: 12, districts: ['Raigarh', 'Thane'] },
+      { name: 'Raigad', lat: 18.65, lng: 73.1, km: 70, districts: ['Raigarh'] },
+      { name: 'Mumbai', lat: 19.076, lng: 72.8777, districts: ['Mumbai', 'Mumbai Suburban'] },
+      { name: 'Bengaluru', lat: 12.9716, lng: 77.5946, districts: ['Bangalore', 'Bangalore Rural', 'Bengaluru Urban', 'Bengaluru Rural', 'Karnataka'] },
+      { name: 'Hyderabad', lat: 17.385, lng: 78.4867, km: 40, districts: ['Hyderabad', 'Ranga Reddy', 'Sangareddy', 'Medak', 'Medchal Malkajgiri', 'Telangana'] },
+      { name: 'Kolkata', lat: 22.5726, lng: 88.3639, districts: ['Kolkata', 'South Twenty Four Parganas', 'North Twenty Four Parganas', 'Haora'] },
+      { name: 'Chennai', lat: 13.0827, lng: 80.2707, districts: ['Chennai', 'Kancheepuram', 'Tiruvallur'] },
+      { name: 'Gurugram', lat: 28.4595, lng: 77.0266, districts: ['Gurgaon', 'Gurugram'] },
+      { name: 'Noida', lat: 28.5355, lng: 77.391, districts: ['Gautam Buddha Nagar'] },
+      { name: 'Kochi', lat: 9.9312, lng: 76.2673, districts: ['Ernakulam'] },
+      { name: 'Bhubaneswar', lat: 20.2961, lng: 85.8245, districts: ['Khordha'] },
+      { name: 'Guwahati', lat: 26.1445, lng: 91.7362, districts: ['Kamrup', 'Kamrup Metropolitan'] },
+      { name: 'Vijayawada', lat: 16.5062, lng: 80.648, districts: ['Krishna'] },
+      { name: 'Tirupati', lat: 13.6288, lng: 79.4192, districts: ['Chittoor'] },
+      { name: 'Mohali', lat: 30.7046, lng: 76.7179, districts: ['Sahibzada Ajit Singh Nagar'] },
+      { name: 'Kanpur', lat: 26.4499, lng: 80.3319, districts: ['Kanpur Dehat', 'Kanpur Nagar'] },
+      { name: 'Mangaluru', lat: 12.9141, lng: 74.856, districts: ['Dakshina Kannada'] },
+    ],
+  },
 }

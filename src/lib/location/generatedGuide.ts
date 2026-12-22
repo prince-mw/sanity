@@ -142,7 +142,15 @@ function formatCards(sites: PublicSite[]): (GuideFormat & { sites: number })[] {
   return groups.slice(0, groups.length >= 8 ? 8 : groups.length >= 6 ? 6 : groups.length)
 }
 
-function seasonText(place: string): string[] {
+/** A country whose calendar isn't the one below names its own (India, 22 Dec 2026: its pages said Chinese New Year). */
+const SEASON_TEXT: Record<string, (place: string) => string[]> = {
+  india: place => [
+    `When you advertise in ${place} matters as much as where. Navratri, Durga Puja and Diwali make October and November the busiest months for advertisers in most of India, and the wedding season follows, so the most wanted sites are booked early.`,
+    `Diwali and most other festivals move each year, so plan against the actual dates. The IPL cricket season and the Independence Day sales are the other peaks. Outside them the same sites in ${place} are easier to secure, and a longer booking builds steady frequency.`,
+  ],
+}
+function seasonText(countrySlug: string, place: string): string[] {
+  if (SEASON_TEXT[countrySlug]) return SEASON_TEXT[countrySlug](place)
   return [
     `When you advertise in ${place} matters as much as where. Demand follows the festive calendar: Chinese New Year, Ramadan and Hari Raya, and the year-end school holidays are the busiest periods, so the most wanted sites are booked early.`,
     `Ramadan moves about eleven days earlier each year, so plan against the actual dates. Outside the peaks the same sites in ${place} are easier to secure, and a longer booking builds steady frequency.`,
@@ -184,7 +192,7 @@ export function generatedCityGuide(countrySlug: string, citySlug: string, city: 
     },
     people: { intro: [`Who you reach in ${city} depends on the kind of site: ${list(kinds.slice(0, 3).map(([k, c]) => `${KIND[k].plural} (${num(c)})`))} each meet people at a different moment. These are the audiences typical of sites like these.`], list: peopleCards(sites) },
     formats: { intro: [`Outdoor advertising formats in ${city} range across ${list(kinds.slice(0, 3).map(([k]) => KIND[k].plural))}. Digital screens can change the message by time of day; static billboards hold one design for the whole booking.`], list: formatCards(sites) },
-    seasons: seasonText(city),
+    seasons: seasonText(countrySlug, city),
     moments: momentsFor(countrySlug, citySlug),
   }
 }
@@ -238,7 +246,7 @@ export function generatedAreaGuide(countrySlug: string, citySlug: string, area: 
     audiences: { intro: [`What draws people to ${area} is where they live, work and shop, and the roads between. These are the places in ${area} where you can advertise.`, 'Choose the spot your customers pass most often, then add a second one for frequency.'], cities: cards },
     people: { intro: [`Who you reach in ${area} depends on the kind of site: ${list(kinds.slice(0, 3).map(([k, c]) => `${KIND[k].plural} (${num(c)})`))}. These are the audiences typical of sites like these.`], list: peopleCards(sites) },
     formats: { intro: [`Advertising formats in ${area} include ${list(formats.slice(0, 3).map(f => lower(f.name)))}. The list above shows every site with its photo and size.`], list: formats },
-    seasons: seasonText(area),
+    seasons: seasonText(countrySlug, area),
     moments: momentsFor(countrySlug, citySlug),
     faqs: [
       bookFaq(area), formatFaq(area, sites),

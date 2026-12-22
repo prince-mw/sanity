@@ -31,4 +31,11 @@ INVENTORY_API_KEY="$key" INVENTORY_API_URL="$api" npm run inventory:pull -- mala
 for c in thailand indonesia philippines singapore vietnam; do
   INVENTORY_NO_NAMES=1 ANTHROPIC_API_KEY= INVENTORY_API_KEY="$key" INVENTORY_API_URL="$api" npm run inventory:pull -- "$c"     || echo "Inventory: $c pull failed, using the last cached pull if there is one"
 done
+# India, staging only until Dinesh says so (22 Dec 2026, docs/specs/india-location-pages.md): digital sites
+# with a photo, because the whole country is about 157,000 sites. Last, and stopped after 40 minutes, so a
+# slow India pull never costs the build or the other countries.
+if [ "$AWS_BRANCH" = "staging" ]; then
+  INVENTORY_TYPES=digital INVENTORY_PHOTO_ONLY=1 INVENTORY_NO_NAMES=1 ANTHROPIC_API_KEY= INVENTORY_API_KEY="$key" INVENTORY_API_URL="$api" timeout 40m npm run inventory:pull -- india \
+    || echo "Inventory: india pull failed or ran out of time, using the last cached pull if there is one"
+fi
 exit 0

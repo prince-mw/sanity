@@ -2,6 +2,7 @@
 // rules for which places get a page of their own. Pure — no fetching.
 
 import { isTestReference } from '../../data/test-records'
+import type { CityDistricts } from '../../data/place-names'
 import type { InventoryRecord, LevelMap, PublicSite, PriceQuote } from './types'
 
 export const slugify = (s: string) =>
@@ -64,6 +65,31 @@ function ownerCodesOut(input: string): string {
   return s.replace(/\s+/g, ' ').trim() || input
 }
 
+/**
+ * India's names carry the media owner's codes on most sites (22 Dec 2026, 14,856 read by pattern):
+ *   "RAJOURI GARDEN|181175", "Pride Green Field | e02ad806-3d42-…", "194268 | UDYOG PATH OPP ISBT" → the place
+ *   "Suchak Hospital-EM742", "SV Legacy-BB70", "Post Office - Vasant Kunj-OSP-346" → code dropped
+ *   "BB Lodha Primero" → "Lodha Primero"; "Kamla Mall - Lower Parel-121" → number dropped
+ *   "Kolkata UTS/PRS,(DDIS UTS/PRS),555" (railway ticketing) → "Kolkata Ticket Counter"
+ * Kept: "Sector-29", "Phase-2", "NH-48" and numbers after a space ("Tower 12").
+ */
+function indiaCodesOut(input: string): string {
+  let s = input
+  if (s.includes('|')) {
+    const parts = s.split('|').map(x => x.trim()).filter(Boolean)
+    const code = (t: string) => /^\d+$/.test(t) || /^[0-9a-f]{8}-[0-9a-f-]{9,}$/i.test(t)
+    s = parts.filter(t => !code(t)).join(' - ') || input
+  }
+  s = s.replace(/\s*,?\s*\(DDIS UTS\/PRS\)\s*,?\s*\d*$/i, '').replace(/\bUTS\/PRS\b/i, 'Ticket Counter')
+  s = s.replace(/\s*,?\s*\(pio\)\s*\d*$/i, '')
+  s = s.replace(/\s*,\s*\d{6}(?:\s*-\s*\d+)?$/, '') // a postcode: "DLF Gardencity,600119-47"
+  s = s.replace(/\s*[-–]\s*(?!NH|SH)[A-Z]{2,3}-?\d{1,5}$/i, '') // "-EM742", "-BB70", "-OSP-346", "-PH54"
+  s = s.replace(/\)\s*pv\d+$/i, ')')
+  if (!/\b(?:sector|sec|phase|block|gate|no|terminal|nh|sh|unit|platform|pf|tower|wing|floor|level|line|zone|plot|km)\s*[-–]\s*\d+$/i.test(s)) s = s.replace(/([^\d\s])\s*[-–]\s*\d{2,5}$/, '$1')
+  s = s.replace(/^BB\s+(?=\S)/, '')
+  return s.replace(/\s+/g, ' ').replace(/^[\s,–-]+|[\s,–-]+$/g, '') || input
+}
+
 export function displayName(raw: string, places: (string | null | undefined)[] = []): string {
   let s = raw.replace(/[“”"]/g, '').replace(/\s+/g, ' ').trim()
   // Device names (Rif, 17 Dec 2026, half of Thailand's production sites): the place, a six-digit
@@ -77,6 +103,7 @@ export function displayName(raw: string, places: (string | null | undefined)[] =
   }
   // Vietnam only: the same patterns are real names elsewhere ("Taxi-32" in Singapore).
   if (places.some(p => p && OWNER_CODE_COUNTRIES.has(p))) s = ownerCodesOut(s)
+  if (places.includes('India')) s = indiaCodesOut(s)
   // "Giant Sri Manja 1 - Giant Sri Manja 1" → once.
   const halves = s.split(/\s+[-–]\s+/)
   if (halves.length === 2 && halves[0].trim().toLowerCase() === halves[1].trim().toLowerCase()) s = halves[0].trim()
@@ -765,6 +792,22 @@ export function regionBelowState(parts: (Record<string, string> | null | undefin
 export function regionNameKeys(records: InventoryRecord[]): Set<string> {
   const key = (s: string) => slugify(s).replace(/-/g, '')
   return new Set(records.flatMap(r => [r.mapParts?.state, r.mapParts?.region, r.adminLevel1Name]).filter((n): n is string => !!n).map(n => key(n.replace(/\s+region$/i, ''))))
+}
+
+/**
+ * Names a site's city from its district, for a country in CITY_DISTRICTS (src/data/place-names.ts): the
+ * city becomes level 1, so mapCities groups by city instead of by state. Countries not listed are untouched.
+ */
+export function withCityDistricts(r: InventoryRecord, at: { lat: number | null; lng: number | null }, plan: CityDistricts | undefined): InventoryRecord {
+  if (!plan) return r
+  const state = levelOf(r, 1)
+  if (!state || plan.wholeStates.includes(state)) return r
+  const district = levelOf(r, 2)
+  const p = at.lat != null && at.lng != null ? { lat: at.lat, lng: at.lng } : null
+  // With no district, the state's own name may stand in ("Karnataka" near Bengaluru).
+  const own = plan.cities.find(c => c.districts.includes(district ?? state) && (!p || distanceKm(p, c) <= (c.km ?? 35)))
+  const city = own?.name ?? district
+  return city ? { ...r, adminLevel1Name: city, adminLevel2Name: levelOf(r, 3), adminLevel3Name: null, stored: undefined, mapRegion: false } as InventoryRecord : r
 }
 
 export function mapCities(sites: { r: InventoryRecord; s: PublicSite }[], names: Record<string, string> = {}): PublicSite[] {

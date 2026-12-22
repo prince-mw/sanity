@@ -23,6 +23,15 @@ const ROOT = process.cwd()
 const OUT = process.env.INVENTORY_SNAPSHOT_DIR || path.join(ROOT, '.inventory')
 const PAGE_SIZE = 100
 const PARALLEL = 8
+// Optional limits for a country too big to pull whole (India, 22 Dec 2026). Off unless set, per run:
+//   INVENTORY_TYPES=digital   only digital sites (the API's type path 01)
+//   INVENTORY_PHOTO_ONLY=1    drop sites without a photo before the map-point lookups; the pages hide them anyway
+const TYPE_PATHS = { digital: ['01'] }[(process.env.INVENTORY_TYPES || '').toLowerCase()] ?? null
+if (process.env.INVENTORY_TYPES && !TYPE_PATHS) { console.error(`INVENTORY_TYPES: only "digital" is known, got "${process.env.INVENTORY_TYPES}"`); process.exit(1) }
+const PHOTO_ONLY = process.env.INVENTORY_PHOTO_ONLY === '1'
+/** The same rule as needsPhoto() in src/lib/inventory/normalize.ts: a video is not a photo. */
+const hasPhoto = r => !!r.thumbnailUrlOriginal?.trim() || !!r.thumbnailUrl?.trim() ||
+  (r.medias ?? []).some(m => !!m.url && !/^video/i.test(m.mediaType ?? '') && !/\.(mp4|mov|webm|m4v)(\?|$)/i.test(m.url))
 
 function env() {
   const file = path.join(ROOT, '.env.local')
@@ -109,7 +118,7 @@ function slim(r) {
 async function pullCountry(country) {
   // Server-side filter = the website's rule (Sandeep, 13 Nov 2026: active + public
   // are safe to show); archived sites are left out too. normalize.ts checks again.
-  const body = JSON.stringify({ adminLevel0Ids: [country.id], status: 'active', publications: ['public'], archived: false })
+  const body = JSON.stringify({ adminLevel0Ids: [country.id], status: 'active', publications: ['public'], archived: false, ...(TYPE_PATHS ? { typePaths: TYPE_PATHS } : {}) })
   const page = async n => {
     const res = await call(`/inventories/search?page=${n}&pageSize=${PAGE_SIZE}`, { method: 'POST', body })
     const rows = await res.json()
@@ -122,7 +131,10 @@ async function pullCountry(country) {
     for (let n = todo.shift(); n; n = todo.shift()) rest.push(...(await page(n)).rows)
   }))
   const seen = new Set()
-  return [...first.rows, ...rest].filter(r => !seen.has(r.id) && seen.add(r.id)).map(slim)
+  const all = [...first.rows, ...rest].filter(r => !seen.has(r.id) && seen.add(r.id))
+  const kept = PHOTO_ONLY ? all.filter(hasPhoto) : all
+  if (PHOTO_ONLY) console.log(`  ${kept.length} of ${all.length} sites have a photo`)
+  return kept.map(slim)
 }
 
 /**

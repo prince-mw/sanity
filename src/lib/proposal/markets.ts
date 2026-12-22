@@ -35,6 +35,7 @@ const BAND_MONEY: Record<string, [string, string]> = {
   thailand: ['฿400k', '฿1.2M'],
   philippines: ['₱700k', '₱2M'],
   vietnam: ['₫300M', '₫900M'],
+  india: ['₹10 lakh', '₹30 lakh'],
 }
 const USD_BANDS: [string, string] = ['US$10k', 'US$35k']
 

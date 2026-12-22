@@ -10,6 +10,7 @@
 import type { GuideDraft } from './country-guide-drafts'
 
 import { CITY_GUIDES_BATCH_1 } from './city-guides-batch-1'
+import { INDIA_CITY_GUIDES } from './guides-india'
 
 export const CITY_GUIDE_DRAFTS: Record<string, GuideDraft> = {
   'malaysia/kuala-lumpur': {
@@ -140,4 +141,5 @@ export const CITY_GUIDE_DRAFTS: Record<string, GuideDraft> = {
   },
   // Batch 1 (12 Nov 2026), drafts awaiting Rif's review.
   ...CITY_GUIDES_BATCH_1,
+  ...INDIA_CITY_GUIDES,
 }

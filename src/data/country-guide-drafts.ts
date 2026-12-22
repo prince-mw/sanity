@@ -30,6 +30,7 @@ export type GuideDraft = {
 }
 
 import { COUNTRY_GUIDES_BATCH_1 } from './country-guides-batch-1'
+import { INDIA_COUNTRY_GUIDE } from './guides-india'
 
 export const COUNTRY_GUIDE_DRAFTS: Record<string, GuideDraft> = {
   malaysia: {
@@ -148,4 +149,5 @@ export const COUNTRY_GUIDE_DRAFTS: Record<string, GuideDraft> = {
   },
   // Batch 1 (12 Nov 2026), drafts awaiting Rif's review.
   ...COUNTRY_GUIDES_BATCH_1,
+  india: INDIA_COUNTRY_GUIDE,
 }
