@@ -11,18 +11,24 @@ import { countrySlugOf } from './leadsStore'
 
 export const cliqConfigured = () => !!process.env.CLIQ_WEBHOOK_URL
 
-/** "{@123}" mentions a Cliq user by id; without an id, the plain name. */
-const mention = (email: string, name: string) => { const id = personByEmail(email)?.cliqId; return id ? `{@${id}}` : `@${name}` }
+/** "{@email}" is a real Cliq mention that notifies the person (zoho.com/cliq/help/restapi/v2/mentions). People we don't know stay a plain name. */
+const mention = (email: string, name: string) => { const p = personByEmail(email); return p ? `{@${p.email}}` : `@${name}` }
+/** Text typed by a visitor can never mention anyone ("{@all}" would ping the whole channel). */
+const typed = (s?: string | null) => s?.replace(/\{(?=\s*@)/g, '(')
 
 export async function postToCliq(text: string): Promise<void> {
   const url = process.env.CLIQ_WEBHOOK_URL
   if (!url) return
-  const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, bot: { name: 'Website leads' } }) })
+  const send = (t: string) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: t, bot: { name: 'Website leads' } }) })
+  let r = await send(text)
+  // Cliq refuses the whole post when it can't mention someone; a lead must still be heard about, so send it with plain names.
+  const plain = text.replace(/\{@([^}\s]+)\}/g, (_, e: string) => `@${personByEmail(e)?.name ?? e}`)
+  if (r.status >= 400 && r.status < 500 && r.status !== 429 && plain !== text) r = await send(plain)
   if (!r.ok) throw new Error(`Cliq ${r.status}: ${(await r.text()).slice(0, 200)}`)
 }
 
 const quiet = (email?: string | null) => /@movingwalls\.com$/i.test(email ?? '') && process.env.CLIQ_POST_TESTS !== '1'
-const line = (k: string, v?: string | null) => v ? `${k}: ${v}` : null
+const line = (k: string, v?: string | null) => v ? `${k}: ${typed(v)}` : null
 const WHAT: Record<string, string> = { mockup: 'ad mock-up', enquiry: 'enquiry', proposal: 'proposal sign-up' }
 const TAB: Record<string, string> = { mockup: 'mockups', enquiry: 'enquiries', proposal: 'proposals' }
 
@@ -31,7 +37,7 @@ export async function notifyNewSubmission(s: { _id: string; purpose: string; nam
   if (!cliqConfigured() || quiet(s.email)) return
   const owner = ownerForCountry(countrySlugOf(s.country))
   const text = [
-    `New website ${WHAT[s.purpose] ?? s.purpose} from ${s.country || 'an unknown country'} for ${mention(owner.email, owner.name)}`,
+    `New website ${WHAT[s.purpose] ?? s.purpose} from ${typed(s.country) || 'an unknown country'} for ${mention(owner.email, owner.name)}`,
     '',
     line('Name', s.name), line('Company', s.company), line('Email', s.email), line('I am a', s.businessType), line('Interested in', s.interest),
     line('Site', s.siteName), line('Message', s.message?.slice(0, 600)), line('Page', s.pageUrl),
@@ -65,7 +71,7 @@ export async function notifyOverdue(items: { kind: string; label: string; ownerE
   const text = [
     `Still waiting for a reply after 1 working day (backup: ${rif ? mention(rif.email, rif.name) : '@Rif'})`,
     '',
-    ...items.map(i => `• ${i.kind}: ${i.label} (${mention(i.ownerEmail, i.ownerName)}) ${i.href}`),
+    ...items.map(i => `• ${i.kind}: ${typed(i.label)} (${mention(i.ownerEmail, i.ownerName)}) ${i.href}`),
     '',
     'Mark it Replied, Deal or Not a lead on the dashboard and the reminder stops.',
   ].join('\n')
