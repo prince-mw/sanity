@@ -22,6 +22,36 @@ export function kindOf(venue: string | null, format: string | null): SiteKind {
   return 'road'
 }
 
+
+// Rif, 22 Dec 2026: the proposal's Audience tab must show the right audiences for every site. The
+// API's venue type is often missing, or just "Outdoor", and only its last part reaches us
+// ("Lobby", "Elevator"), so the name and description decide in those cases. A name that places the
+// site outside something ("near", "opposite", "in front of") stays roadside: a billboard near a
+// mall faces the road, not the shoppers.
+const OUTSIDE = /\b(near|nearby|opp|opposite|facing|in\s+front\s+of|infront|from|beside|next to|berhampiran|berdekatan|dekat|bertentangan|berhadapan|hadapan|depan|towards|heading|headed|menghala)\b/
+// Road words: a roadside billboard is often named after the landmark it stands by ("Federal Highway - Sheraton Hotel").
+const ROAD = /\b(highway|lebuhraya|expressway|flyover|jalan|jln|lorong|persiaran|persimpangan|simpang|interchange|i\/c|toll?|tol|ldp|nse|fdh|elite|mrr2?|km\s?a?\s?\d|sb|nb|eb|wb|bridge|jambatan|roundabout|intersection|crossroad)\b/
+const BY_NAME: [SiteKind, RegExp][] = [
+  ['travel', /\b(airport|klia2?|klia|changi airport|arrival hall|departure hall|san bay)\b/],
+  ['transit', /\b(mrt|lrt|ktm|monorail|brt|bus hub|bus terminal|bus interchange|ferry terminal|train station|railway station|platform|concourse)\b/],
+  ['local', /\b(hdb|condo|condominium|apartment|residences?|residential|lobby|hospital|clinic|pharmacy|salon|convenience)\b/],
+  ['campus', /\b(universit\w*|college|campus|school|polytechnic)\b/],
+  ['office', /\b(office|corporate|business park|menara|tower)\b/],
+  ['mall', /\b(mall|megamall|shopping|aeon|mydin|lotus'?s|tesco|giant|hypermarket|supermarket|pasaraya|vincom|kiosk|retail)\b/],
+  ['leisure', /\b(hotel|cinema|stadium|arena|gym|coffee|cafe|restaurant|kfc|highlands coffee|food court)\b/],
+]
+
+/** The kind of site, using the venue type and, when that says nothing specific, the site's own name. */
+export function kindOfSite(site: Pick<PublicSite, 'venueType' | 'displayFormat' | 'name'> & { description?: string | null }): SiteKind {
+  const venue = (site.venueType ?? '').trim()
+  // Residential lobbies arrive as "Lobby" and hotel lifts as "Elevator": not offices.
+  if (/^lobby$/i.test(venue)) return 'local'
+  if (venue && !/^(outdoor|billboards?|other)$/i.test(venue)) return kindOf(site.venueType, site.displayFormat)
+  const text = `${site.name ?? ''} ${(site.description ?? '').slice(0, 200)}`.toLowerCase()
+  if (!OUTSIDE.test(text) && !ROAD.test(text)) for (const [kind, re] of BY_NAME) if (re.test(text)) return kind
+  return kindOf(site.venueType, site.displayFormat)
+}
+
 export function typicalPersonas(site: PublicSite): Persona[] {
   const area = site.areaName, city = site.cityName
   const P: Record<SiteKind, Persona[]> = {
@@ -58,5 +88,5 @@ export function typicalPersonas(site: PublicSite): Persona[] {
       { name: 'Families', icon: 'family', who: 'Households running daily errands', when: 'Weekday evenings and weekends', why: 'Everyday decisions made nearby' },
     ],
   }
-  return P[kindOf(site.venueType, site.displayFormat)]
+  return P[kindOfSite(site)]
 }
