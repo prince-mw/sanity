@@ -164,6 +164,15 @@ keep the original. The rules are in `displayName()`, `siteTitle()` and `siteSlug
   all in `src/lib/siteAddress.ts`.
 - Pop-ups sit above the cookie banner.
 
+**Lead to deal (Rif's rule, 18 Dec 2026; built in Release 2).** It is automatic; no click is needed.
+
+- Every proposal and every mock-up becomes a deal: both already show intent.
+- An enquiry becomes a deal straight away when its message shows intent to advertise. Claude reads the message on
+  the server. No clear intent, or Claude can't be reached: it stays a lead, and the market lead can still mark it "Deal".
+- Pipeline: AdTech for anything about buying ads or airtime; MediaTech for media owners who want to list their
+  inventory on our platform. Stage: Qualification. Owner: the market lead.
+- Don't replace this with a manual step. A change to the rule needs Rif's yes.
+
 ## 6. Mistake log
 
 Add a row the moment a mistake is found, even a small one. **A fix isn't finished until its row is here, in the
@@ -206,6 +215,7 @@ same commit as the fix**, including when someone else found the cause or the fix
 | The new pages replaced the team's pages in countries without inventory | New templates run only when `inventoryCountry(slug)` is true. Compare other countries' pages with live before a release |
 | Language pages were counted as extra countries, and still opened the old form | A slug plus a two-letter code is the same market. Check the language pages whenever a country's pages, form or lists change |
 | The new form didn't send the conversions Google Ads counts | When a form is replaced, send the same conversion events and keep the click id (`gclid`) from the landing page |
+| Release 2 was specced with a manual "Deal" click although the rule was already "intent becomes a deal automatically" | Before writing a spec, read the rules already given for that feature (this playbook, notes, earlier messages) and copy them in. Disagree openly, and never write your own preference as the decision |
 | A returning customer's second request was lost, or made a lead with no email | Email and phone are unique in Zoho CRM. Test every form twice with the same person: the request goes on top of the existing lead |
 | Sending a mock-up wiped the lead's earlier notes | Never overwrite a CRM description: `addNoteToLead()` puts the new note on top |
 | Proposal links and approvals never showed on the CRM lead: the fields didn't exist in Zoho and were dropped without an error | When code writes a new CRM field, create it in Zoho first, then open a real lead and see the value there |

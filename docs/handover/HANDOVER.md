@@ -178,7 +178,7 @@ Names only. Values are in Amplify (per branch); ask Lokman.
 |---|---|---|
 | 1 | Rebuild the language pages (ms, vi, id, th) on the SEA template (§5). The two lead-form language commits are on `staging` only; fold them in | Dinesh |
 | 2 | Release 3: replace the Zoho forms site-wide with the website's own form (forms only, no other page changes) | Dinesh |
-| 3 | Release 2: CRM auto-reply, lead → deal, email from the dashboard with an AI draft | Rif, then Dinesh |
+| 3 | Release 2: CRM auto-reply, automatic lead → deal (rule in `PLAYBOOK.md` §5), email from the dashboard with an AI draft | Rif, then Dinesh |
 | 4 | Done 22 Dec: Cliq posts tag the market lead by work email | Rif |
 | 5 | Confirm a real lead posts to #Website Leads on production, and that the hourly reminder runs | Lokman, Rif |
 | 6 | React hydration warning #418 on Ho Chi Minh City pages | Dinesh |
