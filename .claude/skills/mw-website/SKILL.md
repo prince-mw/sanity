@@ -7,6 +7,14 @@ description: Deep architectural knowledge of the Moving Walls marketing website 
 
 Marketing website for **Moving Walls** (an OOH/DOOH — Out-of-Home advertising — adtech company). Content-managed by **Sanity**, deployed on **AWS Amplify** (production `movingwalls.com` + staging `stg.movingwalls.com`).
 
+> **Since Dec 2026 this file is only half the picture.** The inventory location pages (6 SEA countries,
+> generated from the Inventory API), the proposal tool, the ad mock-up, the website's own lead form
+> (Zoho CRM + Cliq) and the staff dashboard are documented in `docs/handover/HANDOVER.md`. Read it
+> before touching `src/app/locations`, `src/lib/inventory`, `src/lib/proposal`, `src/lib/mockup`,
+> `src/lib/staff`, `/api/leads` or `amplify.yml`. Branches: `staging`, `preview-prd` (private copy with
+> the production API), `main`. Check scripts run with `npx tsx` (`src/lib/**/*.check.ts`,
+> `npm run inventory:check`).
+
 Two npm projects live in this one repo:
 - **Root** (`/`) — the Next.js website. `npm run dev` / `build` / `start` / `lint`. No test suite exists.
 - **`studio/`** — the Sanity Studio (CMS admin UI). `cd studio && npm run dev` / `build` / `deploy`.

@@ -9,7 +9,7 @@ import { notifyOverdue, cliqConfigured } from '@/lib/staff/notify'
 // working day (Mon-Fri, Malaysia time) after it arrived is posted once to
 // Cliq, @mentioning the market lead with Rif as backup.
 //   GET /api/staff/reminders?key=<REMINDER_SECRET>
-// Called every hour by a scheduler (.github/workflows/staff-reminders.yml).
+// Called every hour, Mon-Fri, by a scheduler outside the repo (AWS EventBridge, set up by DevOps).
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
