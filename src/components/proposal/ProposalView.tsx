@@ -512,7 +512,7 @@ export function ProposalView({ view, canEdit, pagedIds, demo = false }: { view: 
 
       {/* The rest of the options, in a sheet */}
       {sheet && (
-        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="More options" onClick={e => { if (e.target === e.currentTarget) setSheet(null) }}>
+        <div className="fixed inset-0 z-[10000] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="More options" onClick={e => { if (e.target === e.currentTarget) setSheet(null) }}>
           <div className="max-h-[85vh] w-full overflow-y-auto rounded-t-2xl bg-white p-6 shadow-2xl sm:max-w-2xl sm:rounded-2xl">
             <div className="flex items-center justify-between"><h2 className="text-xl font-bold text-[#2563eb]">More from your planner</h2><button type="button" onClick={() => setSheet(null)} className="mw-tap rounded-lg px-3 py-1 text-sm font-semibold text-gray-600 hover:bg-gray-100">Close</button></div>
             <ul className="mt-4 grid gap-4">{allShown.map(o => optionCard(o))}</ul>

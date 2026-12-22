@@ -34,7 +34,7 @@ export function IdentitySheet({ open, action, onClose, onDone }: { open: boolean
     saveIdentity(i); onDone(i)
   }
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="identity-title" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
+    <div className="fixed inset-0 z-[10000] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="identity-title" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
       <form onSubmit={submit} className="w-full rounded-t-2xl bg-white p-6 shadow-2xl sm:max-w-md sm:rounded-2xl">
         <h2 id="identity-title" className="text-xl font-bold text-[#2563eb]">One thing before we {action}</h2>
         <p className="mt-1 text-sm text-gray-600">Tell us who is deciding, so the Moving Walls planner knows who to confirm with. Asked once.</p>
