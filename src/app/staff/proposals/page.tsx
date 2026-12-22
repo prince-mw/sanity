@@ -76,7 +76,7 @@ export default async function StaffProposalsPage({ searchParams }: { searchParam
               <h2 className="text-sm font-bold uppercase tracking-wider text-gray-500">{title}</h2>
               <ul className="mt-3 space-y-1.5">
                 {(items as readonly (readonly [string, number, string])[]).length === 0 && <li className="text-sm text-gray-500">None yet</li>}
-                {(items as readonly (readonly [string, number, string])[]).map(([k, n, href]) => <li key={k} className="flex items-center justify-between text-sm"><Link href={href} className="font-semibold text-gray-800 hover:text-[#2563eb]">{k}</Link><span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-bold text-gray-700">{n}</span></li>)}
+                {(items as readonly (readonly [string, number, string])[]).map(([k, n, href]) => <li key={k} className="flex items-center justify-between text-sm"><Link href={href} className="flex min-h-11 flex-1 items-center font-semibold text-gray-800 hover:text-[#2563eb] xl:min-h-0">{k}</Link><span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-bold text-gray-700">{n}</span></li>)}
               </ul>
             </div>
           ))}
@@ -106,17 +106,17 @@ export default async function StaffProposalsPage({ searchParams }: { searchParam
                       <td className="px-3 py-3 text-gray-700">{p.creator.company || '—'}<span className="block text-xs text-gray-500">{p.creator.name}{p.creator.email ? ` · ${p.creator.email}` : ''}</span></td>
                       <td className="px-3 py-3 text-gray-700">{p.owner?.name ?? OWNER.name}{p.owner?.fallback ? <span className="block text-xs text-amber-700">no lead for this market</span> : null}</td>
                       <td className="px-3 py-3"><span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${STATUS[p.status]?.cls ?? ''}`}>{STATUS[p.status]?.label ?? p.status}</span></td>
-                      <td className="px-3 py-3"><StatusPicker kind="proposal" id={p.shareId} status={p.teamStatus ?? 'new'} by={p.statusBy} at={p.statusAt} label={p.titleLine} caption={false} />{p.creator?.email && <ReplyButton kind="proposal" id={p.shareId} who={p.creator.name || p.creator.email} primary={false} compact />}{overdue({ createdAt: p.createdAt, teamStatus: p.teamStatus }) && <span className="block text-xs font-semibold text-amber-800">Over 1 working day</span>}{p.dealId ? <a href={dealUrl(p.dealId)} target="_blank" rel="noreferrer" className="mt-1 block text-xs font-semibold text-emerald-700 hover:underline">Deal in Zoho CRM</a> : p.dealError ? <span className="mt-1 block text-xs text-amber-700">Deal not made yet; the site tries again every hour</span> : null}</td>
+                      <td className="px-3 py-3"><StatusPicker kind="proposal" id={p.shareId} status={p.teamStatus ?? 'new'} by={p.statusBy} at={p.statusAt} label={p.titleLine} caption={false} />{p.creator?.email && <ReplyButton kind="proposal" id={p.shareId} who={p.creator.name || p.creator.email} primary={false} compact />}{overdue({ createdAt: p.createdAt, teamStatus: p.teamStatus }) && <span className="block text-xs font-semibold text-amber-800">Over 1 working day</span>}{p.dealId ? <a href={dealUrl(p.dealId)} target="_blank" rel="noreferrer" className="flex min-h-11 items-center text-xs font-semibold text-emerald-700 hover:underline xl:min-h-0">Deal in Zoho CRM</a> : p.dealError ? <span className="mt-1 block text-xs text-amber-700">Deal not made yet; the site tries again every hour</span> : null}</td>
                       <td className="px-3 py-3 text-xs text-gray-600">{p.creative ? `${p.creative.mode === 'own' ? (p.creative.own?.kind === 'video' ? 'Video' : 'Image') : 'Logo + tagline'} · ${p.creative.by}` : '—'}</td>
                       <td className="px-3 py-3 text-xs text-gray-600">{fmt(p.createdAt)}</td>
-                      <td className="px-3 py-3 whitespace-nowrap"><Link href={`/proposals/${p.shareId}`} className="font-semibold text-[#2563eb] hover:underline">Open</Link> · <Link href={`/proposals/${p.shareId}/edit`} className="font-semibold text-[#2563eb] hover:underline">Edit</Link></td>
+                      <td className="px-3 py-3 whitespace-nowrap"><Link href={`/proposals/${p.shareId}`} className="inline-flex min-h-11 min-w-11 items-center justify-center font-semibold text-[#2563eb] hover:underline xl:min-h-0 xl:min-w-0">Open</Link> · <Link href={`/proposals/${p.shareId}/edit`} className="inline-flex min-h-11 min-w-11 items-center justify-center font-semibold text-[#2563eb] hover:underline xl:min-h-0 xl:min-w-0">Edit</Link></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           )}
-          <p className="mt-4 text-xs text-gray-500">Owner = the market lead for the proposal&apos;s country (from the team list); Rif when a market has no lead. The CRM lead follows the same rule once the assignment rule is set up.</p>
+          <p className="mt-4 max-w-xl text-xs text-gray-500">Owner = the market lead for the proposal&apos;s country (from the team list); Rif when a market has no lead. The CRM lead follows the same rule once the assignment rule is set up.</p>
         </div>
       </section>
     </div>

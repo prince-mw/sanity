@@ -95,8 +95,8 @@ export function LeadsBoard({ tab, staff, me, all, sp, counts, samples = null, re
                         <p className="text-base font-bold text-gray-900">{s.name || 'No name'}{(test || s.sample) && <span className="ml-2 rounded bg-gray-100 px-1.5 py-0.5 align-middle text-[11px] font-bold uppercase text-gray-600">{s.sample ? 'Sample' : 'Test'}</span>}</p>
                         <p className="text-sm text-gray-700">{s.company || '—'}{s.businessType ? ` · ${s.businessType}` : ''}</p>
                         <div className="mt-2 space-y-1 text-sm">
-                          {s.email && <a href={`mailto:${s.email}`} className="flex min-h-11 items-center gap-2 break-all text-[#2563eb] hover:underline lg:min-h-0"><Mail className="h-4 w-4 flex-shrink-0" aria-hidden="true" />{s.email}</a>}
-                          {s.phone && <a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`} className="flex min-h-11 items-center gap-2 text-[#2563eb] hover:underline lg:min-h-0"><Phone className="h-4 w-4 flex-shrink-0" aria-hidden="true" />{s.phone}</a>}
+                          {s.email && <a href={`mailto:${s.email}`} className="flex min-h-11 items-center gap-2 break-all text-[#2563eb] hover:underline xl:min-h-0"><Mail className="h-4 w-4 flex-shrink-0" aria-hidden="true" />{s.email}</a>}
+                          {s.phone && <a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`} className="flex min-h-11 items-center gap-2 text-[#2563eb] hover:underline xl:min-h-0"><Phone className="h-4 w-4 flex-shrink-0" aria-hidden="true" />{s.phone}</a>}
                         </div>
                       </div>
                       <div className="md:col-span-5">
@@ -105,7 +105,7 @@ export function LeadsBoard({ tab, staff, me, all, sp, counts, samples = null, re
                             {s.mockupUrl ? <a href={s.mockupUrl} target="_blank" rel="noreferrer" className="flex-shrink-0"><img src={`${s.mockupUrl}?w=240&h=160&fit=crop`} alt={`Mock-up on ${s.siteName ?? 'the site'}`} width={120} height={80} className="h-20 w-[120px] rounded-lg object-cover ring-1 ring-gray-200" /></a> : null}
                             <div className="min-w-0 text-sm">
                               <p className="font-semibold text-gray-900">{s.siteName || 'Site not recorded'}</p>
-                              {s.pageUrl && <a href={s.pageUrl} target="_blank" rel="noreferrer" className="text-[#2563eb] hover:underline">Open the site page</a>}
+                              {s.pageUrl && <a href={s.pageUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-[#2563eb] hover:underline xl:min-h-0">Open the site page</a>}
                               {s.interest && <p className="mt-1 text-gray-600">Interested in: {s.interest}</p>}
                             </div>
                           </div>
@@ -123,7 +123,7 @@ export function LeadsBoard({ tab, staff, me, all, sp, counts, samples = null, re
                         <p className={`flex items-center gap-1.5 text-xs ${late ? 'font-semibold text-amber-800' : 'text-gray-500'}`}>{late && <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />}{fmt(s.submittedAt)}{late ? ' · over 1 working day' : ''}</p>
                         <StatusPicker kind="lead" id={s._id} status={s.teamStatus ?? 'new'} by={s.statusBy} at={s.statusAt} label={s.name ?? s.email ?? 'this item'} />
                         {s.email && <ReplyButton kind="lead" id={s._id} who={s.name || s.email} primary={(s.teamStatus ?? 'new') === 'new'} />}
-                        <p className="text-xs text-gray-500">{s.dealId ? <a href={dealUrl(s.dealId)} target="_blank" rel="noreferrer" className="mw-tap inline-flex min-h-[40px] items-center gap-1.5 font-semibold text-emerald-700 hover:underline sm:min-h-0">Deal in Zoho CRM<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /></a> : s.crmId ? (s.dealError ? <span className="text-amber-700">In Zoho CRM. The deal is not made yet; the site tries again every hour.</span> : 'Lead in Zoho CRM') : s.crmError ? <span className="text-amber-700">Not in CRM yet</span> : test ? 'Test: not sent to CRM' : 'Not in CRM'}</p>
+                        <p className="text-xs text-gray-500">{s.dealId ? <a href={dealUrl(s.dealId)} target="_blank" rel="noreferrer" className="mw-tap inline-flex min-h-11 items-center gap-1.5 font-semibold text-emerald-700 hover:underline xl:min-h-0">Deal in Zoho CRM<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /></a> : s.crmId ? (s.dealError ? <span className="text-amber-700">In Zoho CRM. The deal is not made yet; the site tries again every hour.</span> : 'Lead in Zoho CRM') : s.crmError ? <span className="text-amber-700">Not in CRM yet</span> : test ? 'Test: not sent to CRM' : 'Not in CRM'}</p>
                       </div>
                     </div>
                   </li>
@@ -131,7 +131,7 @@ export function LeadsBoard({ tab, staff, me, all, sp, counts, samples = null, re
               })}
             </ul>
           )}
-          <p className="mt-6 text-xs text-gray-500">Oldest unanswered first. The market lead comes from the team list by country (Rif when a country has none). Anything still New one working day after it arrived (Mon–Fri, Malaysia time) is flagged here and posted once in Cliq.</p>
+          <p className="mt-6 max-w-xl text-xs text-gray-500">Oldest unanswered first. The market lead comes from the team list by country (Rif when a country has none). Anything still New one working day after it arrived (Mon–Fri, Malaysia time) is flagged here and posted once in Cliq.</p>
         </div>
       </section>
     </div>

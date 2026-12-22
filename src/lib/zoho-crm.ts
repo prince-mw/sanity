@@ -2,10 +2,13 @@ import 'server-only'
 
 // Zoho CRM, server side only: creates a Lead from the website's own form,
 // attaches the ad mock-up to it and reads back the owner the CRM assigned.
-// Auth is a "self client" refresh token (made once at api-console.zoho.com
-// with scopes ZohoCRM.modules.leads.ALL and ZohoCRM.modules.attachments.CREATE);
+// Auth is a "self client" refresh token (made once at api-console.zoho.com);
 // the access token is refreshed here and kept in memory. Nothing in this
-// file reaches the browser.
+// file reaches the browser. Scopes, all needed once AUTO_DEALS_SINCE is set:
+//   ZohoCRM.modules.leads.ALL,ZohoCRM.modules.deals.ALL,ZohoCRM.modules.contacts.ALL,
+//   ZohoCRM.modules.accounts.ALL,ZohoCRM.modules.notes.CREATE,
+//   ZohoCRM.modules.attachments.CREATE,ZohoCRM.coql.READ,ZohoCRM.users.READ
+// (leads.ALL and attachments.CREATE alone are enough while deals are off).
 //
 // Env (Amplify, staging first): ZOHO_CRM_CLIENT_ID, ZOHO_CRM_CLIENT_SECRET,
 // ZOHO_CRM_REFRESH_TOKEN, optional ZOHO_ACCOUNTS_URL / ZOHO_API_URL for a
