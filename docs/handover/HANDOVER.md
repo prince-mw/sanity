@@ -92,7 +92,8 @@ The inventory decides what exists. Steps the code needs (slug = the `/locations/
    Sandeep's team). Check with `INVENTORY_API_URL=<api> npm run inventory:pull -- <slug>` locally.
 2. **Build:** add the slug to the `for c in …` loop in `scripts/inventory-amplify.sh`. Big countries
    make the build slow (Vietnam's first pull was 38 min). Two limits, both checked with Lokman before the first
-   push: build time (120 min on staging) and build size (220 MiB, can't be raised). Do step 3 first.
+   push: build time (120 min on staging; six countries already take 41–43 min, Vietnam 25 of it) and build size (220 MiB,
+   can't be raised; about 98 MB used on 22 Dec 2026). Do step 3 first, and push it together with the loop change.
 3. **Map points:** after a local pull, save `.inventory/resolved-<slug>.json` as
    `src/data/map-places-<slug>.json` and commit it, so the build skips the lookups. Optional:
    `node scripts/inventory-addresses.mjs <slug> --code` for `map-addresses-<slug>.json` (OpenStreetMap,

@@ -193,7 +193,7 @@ same commit as the fix**, including when someone else found the cause or the fix
 | Mistake | Rule from now on |
 |---|---|
 | Adding Vietnam failed the staging build. We blamed the time limit; the log said the build was 257 MB, over Amplify's 220 MiB cap, which can't be raised | Read the build log before guessing. The server carries the inventory gzipped only (`inventory-pack.mjs`), never the raw `.inventory` folder; big videos stay out of `public/` |
-| A new country's first build spent most of its time looking up map points | Commit `src/data/map-places-<slug>.json` before the country joins the build (`HANDOVER.md` §4, step 3) |
+| A new country's first build spent most of its time looking up map points (Malaysia: 36 min once, 80 min another time) | Commit `src/data/map-places-<slug>.json` before the country joins the build (`HANDOVER.md` §4, step 3) |
 | The first visit to a fresh server took 18 seconds: it was unpacking a big country | Each country's public sites are worked out in the build (`inventory-prebuild.ts`). After adding a big country, time the first visit to `/mockup` and `/proposals/new` |
 | The API renamed its "public" field and every site vanished from staging | A pull with no public site fails and keeps the last good one. If counts jump, check the API's fields first |
 | A setting was added in Amplify but the site never got it | Echo it in `amplify.yml` too. An unset one arrives as an empty string, so use `\|\|` for defaults, never `??` |
