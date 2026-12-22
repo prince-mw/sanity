@@ -50,7 +50,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ sha
   if (!plan.sites.length) return NextResponse.json({ error: 'We could not match any sites for that brief.' }, { status: 422 })
   const { doc: fresh, editToken } = await createProposal({ creator: doc.creator, leadId: doc.leadId, brief, version: { source: plan.source, summary: plan.summary, sites: plan.sites, addons: current?.addons ?? [] }, derivedFrom: doc.shareId })
   const url = `${siteOrigin(req)}/proposals/${fresh.shareId}`
-  if (doc.leadId && crmConfigured()) updateLead(doc.leadId, { [CRM_FIELDS.url]: url, [CRM_FIELDS.status]: 'Sent', [CRM_FIELDS.note]: `New proposal started from ${doc.shareId}` }).catch(e => console.error('[proposals/fork] CRM update failed', e))
+  if (doc.leadId && crmConfigured()) await updateLead(doc.leadId, { [CRM_FIELDS.url]: url, [CRM_FIELDS.status]: 'Sent', [CRM_FIELDS.note]: `New proposal started from ${doc.shareId}` }).catch(e => console.error('[proposals/fork] CRM update failed', e))
   const res = NextResponse.json({ shareId: fresh.shareId, editToken, url })
   res.cookies.set(proposalCookie(withProposal(grant, fresh.shareId)))
   return res

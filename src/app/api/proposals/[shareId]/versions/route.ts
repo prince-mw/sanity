@@ -120,7 +120,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ sha
   const v = await appendVersion(doc._id, version, nextN)
   if (doc.leadId && crmConfigured()) {
     const url = `${siteOrigin(req)}/proposals/${shareId}`
-    updateLead(doc.leadId, { [CRM_FIELDS.url]: url, [CRM_FIELDS.status]: by ? 'Updated (client)' : `Updated (v${v.n})`, [CRM_FIELDS.note]: by ? `${by.action} — by ${by.name || by.email} (${by.email})` : undefined }).catch(e => console.error('[proposals/versions] CRM update failed', e))
+    await updateLead(doc.leadId, { [CRM_FIELDS.url]: url, [CRM_FIELDS.status]: by ? 'Updated (client)' : `Updated (v${v.n})`, [CRM_FIELDS.note]: by ? `${by.action} — by ${by.name || by.email} (${by.email})` : undefined }).catch(e => console.error('[proposals/versions] CRM update failed', e))
   }
   console.log(`[proposals] ${shareId} v${v.n} ${v.source} ${v.sites.length} sites`)
   return NextResponse.json({ ok: true, n: v.n, source: v.source })

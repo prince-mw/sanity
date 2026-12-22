@@ -38,7 +38,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ sha
 
   if (doc.leadId && crmConfigured()) {
     const url = `${siteOrigin(req)}/proposals/${shareId}`
-    updateLead(doc.leadId, { [CRM_FIELDS.status]: action === 'approve' ? 'Approved' : 'Changes requested', [CRM_FIELDS.note]: [by ? `${by.action} by ${by.name || by.email} (${by.email})` : null, message || null].filter(Boolean).join(' — ') || undefined, [CRM_FIELDS.url]: url })
+    // Waited for: Amplify can pause the server once the visitor has the answer, and the save arrives late or never (22 Dec 2026).
+    await updateLead(doc.leadId, { [CRM_FIELDS.status]: action === 'approve' ? 'Approved' : 'Changes requested', [CRM_FIELDS.note]: [by ? `${by.action} by ${by.name || by.email} (${by.email})` : null, message || null].filter(Boolean).join(' — ') || undefined, [CRM_FIELDS.url]: url })
       .catch(e => console.error('[proposals/status] CRM update failed', e))
   }
   await notifyProposal(action === 'approve' ? 'approved' : 'changes', { shareId, titleLine: doc.titleLine, countrySlug: doc.brief.countrySlug, creator: by ? { name: by.name, email: by.email } : doc.creator, message }, siteOrigin(req)).catch(e => console.error('[proposals/status] Cliq post failed', e))
