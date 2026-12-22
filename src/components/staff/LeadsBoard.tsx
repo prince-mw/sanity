@@ -95,8 +95,8 @@ export function LeadsBoard({ tab, staff, me, all, sp, counts, samples = null, re
                         <p className="text-base font-bold text-gray-900">{s.name || 'No name'}{(test || s.sample) && <span className="ml-2 rounded bg-gray-100 px-1.5 py-0.5 align-middle text-[11px] font-bold uppercase text-gray-600">{s.sample ? 'Sample' : 'Test'}</span>}</p>
                         <p className="text-sm text-gray-700">{s.company || '—'}{s.businessType ? ` · ${s.businessType}` : ''}</p>
                         <div className="mt-2 space-y-1 text-sm">
-                          {s.email && <a href={`mailto:${s.email}`} className="flex min-h-[40px] items-center gap-2 break-all text-[#2563eb] hover:underline sm:min-h-0"><Mail className="h-4 w-4 flex-shrink-0" aria-hidden="true" />{s.email}</a>}
-                          {s.phone && <a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`} className="flex min-h-[40px] items-center gap-2 text-[#2563eb] hover:underline sm:min-h-0"><Phone className="h-4 w-4 flex-shrink-0" aria-hidden="true" />{s.phone}</a>}
+                          {s.email && <a href={`mailto:${s.email}`} className="flex min-h-11 items-center gap-2 break-all text-[#2563eb] hover:underline lg:min-h-0"><Mail className="h-4 w-4 flex-shrink-0" aria-hidden="true" />{s.email}</a>}
+                          {s.phone && <a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`} className="flex min-h-11 items-center gap-2 text-[#2563eb] hover:underline lg:min-h-0"><Phone className="h-4 w-4 flex-shrink-0" aria-hidden="true" />{s.phone}</a>}
                         </div>
                       </div>
                       <div className="md:col-span-5">

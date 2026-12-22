@@ -17,7 +17,7 @@ export function StaffHeader({ tab, name, title, intro, stats, counts, statsFor }
       <div className="mw-container">
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-sm font-bold uppercase tracking-wider text-cyan-300">Moving Walls team</span>
-          <span className="ml-auto text-sm text-blue-100">{name} · <Link href="/api/staff/login?off=1" prefetch={false} className="underline">Sign out</Link></span>
+          <span className="ml-auto text-sm text-blue-100">{name} · <Link href="/api/staff/login?off=1" prefetch={false} className="inline-flex min-h-11 items-center underline">Sign out</Link></span>
         </div>
         <nav aria-label="Dashboard" className="mt-5 flex gap-1 overflow-x-auto rounded-xl bg-white/10 p-1 ring-1 ring-white/15 sm:inline-flex">
           {TABS.map(t => (
