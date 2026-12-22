@@ -3,13 +3,15 @@ import { timingSafeEqual } from 'node:crypto'
 import { siteOrigin } from '@/lib/siteAddress'
 import { listSubmissions, patchSubmission, overdue, ownerOf, isTest } from '@/lib/staff/leadsStore'
 import { listAllProposals, setTeamFields } from '@/lib/proposal/store'
+import { sweepDeals } from '@/lib/staff/deals'
 import { notifyOverdue, cliqConfigured } from '@/lib/staff/notify'
 
 // The 1-working-day reminder (Rif, 18 Dec 2026): anything still "New" one
 // working day (Mon-Fri, Malaysia time) after it arrived is posted once to
 // Cliq, @mentioning the market lead with Rif as backup.
 //   GET /api/staff/reminders?key=<REMINDER_SECRET>
-// Called every hour by a scheduler (.github/workflows/staff-reminders.yml).
+// Called every hour by a scheduler (AWS EventBridge). The same call checks for website leads that should
+// be deals but aren't yet (lib/staff/deals), after the reminders, so it can never hold them up.
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -21,8 +23,15 @@ export async function GET(req: NextRequest) {
   const secret = process.env.REMINDER_SECRET
   const key = req.nextUrl.searchParams.get('key') ?? ''
   if (!secret || !ok(key, secret)) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-  if (!cliqConfigured()) return NextResponse.json({ ok: true, posted: 0, note: 'Cliq not configured' })
-  const origin = siteOrigin(req), now = new Date().toISOString()
+  const origin = siteOrigin(req)
+  let posted = 0, note: string | undefined
+  try { if (cliqConfigured()) posted = await remind(origin); else note = 'Cliq not configured' } catch (e) { console.error('[reminders] failed', e); note = 'Reminders failed' }
+  const deals = await sweepDeals(origin).catch(e => { console.error('[deals] hourly check failed', e); return { made: 0, read: 0, failed: 1 } })
+  return NextResponse.json({ ok: note !== 'Reminders failed', posted, note, deals }, { status: note === 'Reminders failed' ? 500 : 200 })
+}
+
+async function remind(origin: string): Promise<number> {
+  const now = new Date().toISOString()
   const items: { kind: string; label: string; ownerEmail: string; ownerName: string; href: string; done: () => Promise<void> }[] = []
 
   for (const s of await listSubmissions(['mockup', 'enquiry'])) {
@@ -37,8 +46,8 @@ export async function GET(req: NextRequest) {
     items.push({ kind: 'Proposal', label: [p.titleLine, p.creator?.company].filter(Boolean).join(', '), ownerEmail: o.email, ownerName: o.name,
       href: `${origin}/staff/proposals?item=${encodeURIComponent(p.shareId)}`, done: () => setTeamFields(p._id, { remindedAt: now }) })
   }
-  if (!items.length) return NextResponse.json({ ok: true, posted: 0 })
+  if (!items.length) return 0
   await notifyOverdue(items.slice(0, 30))
   await Promise.all(items.slice(0, 30).map(i => i.done().catch(() => {})))
-  return NextResponse.json({ ok: true, posted: Math.min(items.length, 30) })
+  return Math.min(items.length, 30)
 }

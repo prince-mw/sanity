@@ -33,7 +33,7 @@ const WHAT: Record<string, string> = { mockup: 'ad mock-up', enquiry: 'enquiry',
 const TAB: Record<string, string> = { mockup: 'mockups', enquiry: 'enquiries', proposal: 'proposals' }
 
 /** A new mock-up or enquiry from the website form. */
-export async function notifyNewSubmission(s: { _id: string; purpose: string; name?: string; email?: string; company?: string; country?: string; businessType?: string; interest?: string; message?: string; siteName?: string; pageUrl?: string }, origin: string) {
+export async function notifyNewSubmission(s: { _id: string; purpose: string; name?: string; email?: string; company?: string; country?: string; businessType?: string; interest?: string; message?: string; siteName?: string; pageUrl?: string; dealId?: string | null }, origin: string) {
   if (!cliqConfigured() || quiet(s.email)) return
   const owner = ownerForCountry(countrySlugOf(s.country))
   const text = [
@@ -42,13 +42,29 @@ export async function notifyNewSubmission(s: { _id: string; purpose: string; nam
     line('Name', s.name), line('Company', s.company), line('Email', s.email), line('I am a', s.businessType), line('Interested in', s.interest),
     line('Site', s.siteName), line('Message', s.message?.slice(0, 600)), line('Page', s.pageUrl),
     '',
+    s.dealId ? `It is a deal in the CRM: ${crmDeal(s.dealId)}` : null,
     `Open it on the dashboard: ${origin}/staff/${TAB[s.purpose] ?? 'enquiries'}?item=${encodeURIComponent(s._id)}`,
   ].filter(x => x !== null).join('\n')
   await postToCliq(text)
 }
 
+const crmDeal = (id: string) => `https://crm.zoho.com/crm/tab/Potentials/${id}`
+
+/** The hourly check turned a lead into a deal: one from a Zoho form on another page, or one we could not read on the spot. */
+export async function notifyDeal(s: { name?: string; email?: string; company?: string; country?: string; message?: string; intent: string; dealId: string; href: string | null }) {
+  if (!cliqConfigured() || quiet(s.email)) return
+  const owner = ownerForCountry(countrySlugOf(s.country))
+  await postToCliq([
+    `New deal from a website ${s.intent === 'list' ? 'media owner' : 'enquiry'} in ${typed(s.country) || 'an unknown country'} for ${mention(owner.email, owner.name)}`,
+    '',
+    line('Name', s.name), line('Company', s.company), line('Email', s.email), line('Message', s.message?.slice(0, 600)),
+    '',
+    `Deal in the CRM: ${crmDeal(s.dealId)}`, s.href && `Dashboard: ${s.href}`,
+  ].filter(x => x !== null).join('\n'))
+}
+
 /** A proposal was created, approved or sent back with changes. */
-export async function notifyProposal(kind: 'created' | 'approved' | 'changes', p: { shareId: string; titleLine: string; countrySlug: string; creator?: { name?: string; email?: string; company?: string } | null; message?: string }, origin: string) {
+export async function notifyProposal(kind: 'created' | 'approved' | 'changes', p: { shareId: string; titleLine: string; countrySlug: string; creator?: { name?: string; email?: string; company?: string } | null; message?: string; dealId?: string | null }, origin: string) {
   if (!cliqConfigured() || quiet(p.creator?.email)) return
   const owner = ownerForCountry(p.countrySlug)
   const head = kind === 'created' ? 'New instant proposal' : kind === 'approved' ? 'Proposal APPROVED by the client' : 'Client asked for changes on a proposal'
@@ -59,6 +75,7 @@ export async function notifyProposal(kind: 'created' | 'approved' | 'changes', p
     line('Their note', p.message?.slice(0, 600)),
     '',
     `Proposal: ${origin}/proposals/${p.shareId}`,
+    p.dealId ? `Deal in the CRM: ${crmDeal(p.dealId)}` : null,
     `Dashboard: ${origin}/staff/proposals?item=${encodeURIComponent(p.shareId)}`,
   ].filter(x => x !== null).join('\n')
   await postToCliq(text)

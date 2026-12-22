@@ -1,9 +1,10 @@
 import Link from 'next/link'
-import { Mail, Phone, AlertTriangle } from 'lucide-react'
+import { Mail, Phone, AlertTriangle, ExternalLink } from 'lucide-react'
 import { StaffHeader, type StaffTab } from './StaffHeader'
 import { StatusPicker } from './StatusPicker'
 import { SampleButtons } from './SampleButtons'
 import { type Submission, TEAM_STATUS, ownerOf, overdue, isTest } from '@/lib/staff/leadsStore'
+import { dealUrl } from '@/lib/staff/deals'
 import { marketLeads, OWNER, type Person } from '@/lib/staff/people'
 
 // The Mock-ups and Enquiries tabs of the staff dashboard (Rif, 18 Dec 2026):
@@ -15,6 +16,9 @@ type Filters = { owner?: string; status?: string; country?: string; item?: strin
 const fmt = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kuala_Lumpur' })
 const monthKey = (iso: string) => iso.slice(0, 7)
 
+// Deals made by the website stay New until someone replies, so the reminder still works; the Deal filter shows both.
+const inStatus = (s: Submission, k: string) => s.teamStatus === k || (k === 'deal' && !!s.dealId)
+
 export function LeadsBoard({ tab, staff, me, all, sp, counts, samples = null, readError = false }: { tab: Extract<StaffTab, 'mockups' | 'enquiries'>; staff: { name: string }; me: Person | null; all: Submission[]; sp: Filters; counts: Partial<Record<StaffTab, number>>; samples?: number | null; readError?: boolean }) {
   const base = `/staff/${tab}`
   const isMock = tab === 'mockups'
@@ -24,7 +28,7 @@ export function LeadsBoard({ tab, staff, me, all, sp, counts, samples = null, re
   const match = (s: Submission) =>
     (owner === 'all' || ownerOf(s).email === owner) &&
     (!sp.country || s.country === sp.country) &&
-    (!sp.status || (sp.status === 'overdue' ? overdue(s, now) : s.teamStatus === sp.status))
+    (!sp.status || (sp.status === 'overdue' ? overdue(s, now) : inStatus(s, sp.status)))
   const rank = (s: Submission) => overdue(s, now) ? 0 : s.teamStatus === 'new' ? 1 : 2
   const rows = all.filter(s => s._id === sp.item || match(s)).sort((a, b) => rank(a) - rank(b) || (rank(a) === 0 ? a.submittedAt.localeCompare(b.submittedAt) : b.submittedAt.localeCompare(a.submittedAt)))
   const link = (q: Filters) => { const u = new URLSearchParams(); for (const [k, v] of Object.entries({ owner, status: sp.status, country: sp.country, ...q })) if (v && !(k === 'owner' && v === (me ? me.email : 'all') && !q.owner)) u.set(k, v); const s = u.toString(); return `${base}${s ? `?${s}` : ''}` }
@@ -35,7 +39,7 @@ export function LeadsBoard({ tab, staff, me, all, sp, counts, samples = null, re
   const statusChips: [string | undefined, string, number][] = [
     [undefined, 'All', mine.length],
     ['overdue', 'Over 1 working day', mine.filter(s => overdue(s, now)).length],
-    ...(['new', 'replied', 'deal', 'not-lead'] as const).map(k => [k, TEAM_STATUS[k].label, mine.filter(s => s.teamStatus === k).length] as [string, string, number]),
+    ...(['new', 'replied', 'deal', 'not-lead'] as const).map(k => [k, TEAM_STATUS[k].label, mine.filter(s => inStatus(s, k)).length] as [string, string, number]),
   ]
 
   return (
@@ -119,7 +123,7 @@ export function LeadsBoard({ tab, staff, me, all, sp, counts, samples = null, re
                         <p className={`flex items-center gap-1.5 text-xs ${late ? 'font-semibold text-amber-800' : 'text-gray-500'}`}>{late && <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />}{fmt(s.submittedAt)}{late ? ' · over 1 working day' : ''}</p>
                         <StatusPicker kind="lead" id={s._id} status={s.teamStatus ?? 'new'} by={s.statusBy} at={s.statusAt} label={s.name ?? s.email ?? 'this item'} />
                         {s.email && <a href={`mailto:${s.email}?subject=${subject}`} className={`mw-tap inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold ${s.teamStatus === 'new' ? 'bg-[#2563eb] text-white hover:bg-[#1d4ed8]' : 'border border-gray-300 bg-white text-[#2563eb] hover:border-[#2563eb]'}`}><Mail className="h-4 w-4" aria-hidden="true" />Reply by email</a>}
-                        <p className="text-xs text-gray-500">{s.crmId ? 'In Zoho CRM' : s.crmError ? <span className="text-amber-700">Not in CRM yet</span> : test ? 'Test: not sent to CRM' : 'Not in CRM'}</p>
+                        <p className="text-xs text-gray-500">{s.dealId ? <a href={dealUrl(s.dealId)} target="_blank" rel="noreferrer" className="mw-tap inline-flex min-h-[40px] items-center gap-1.5 font-semibold text-emerald-700 hover:underline sm:min-h-0">Deal in Zoho CRM<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /></a> : s.crmId ? (s.dealError ? <span className="text-amber-700">In Zoho CRM. The deal is not made yet; the site tries again every hour.</span> : 'Lead in Zoho CRM') : s.crmError ? <span className="text-amber-700">Not in CRM yet</span> : test ? 'Test: not sent to CRM' : 'Not in CRM'}</p>
                       </div>
                     </div>
                   </li>

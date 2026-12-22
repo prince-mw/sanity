@@ -1,8 +1,8 @@
 import { ensureMarkets } from '@/lib/proposal/marketsData'
 import { NextRequest, NextResponse } from 'next/server'
-import { getProposalByShareId, addCityRequest, CRM_FIELDS } from '@/lib/proposal/store'
+import { getProposalByShareId, addCityRequest } from '@/lib/proposal/store'
 import { cityOf } from '@/lib/proposal/markets'
-import { crmConfigured, updateLead } from '@/lib/zoho-crm'
+import { tellCrm } from '@/lib/staff/deals'
 
 // "Run it in <city> too" for a city with no inventory on the site yet: the
 // request is kept on the proposal and the CRM lead, and the team follows up.
@@ -23,8 +23,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ sha
   if (!city) return NextResponse.json({ error: 'Unknown city' }, { status: 400 })
   const by = typeof b.email === 'string' ? b.email.trim().slice(0, 200) : undefined
   if (!doc.cityRequests.some(r => r.citySlug === citySlug)) await addCityRequest(doc._id, citySlug, by)
-  if (doc.leadId && crmConfigured()) {
-    await updateLead(doc.leadId, { [CRM_FIELDS.status]: 'Updated (city requested)', [CRM_FIELDS.note]: `Asked to run the same campaign in ${city.name}${by ? ` (${by})` : ''}` })
+  if (doc.leadId) {
+    await tellCrm({ leadId: doc.leadId, dealId: doc.dealId, email: doc.creator?.email }, { status: 'Updated (city requested)', note: `Asked to run the same campaign in ${city.name}${by ? ` (${by})` : ''}` })
       .catch(e => console.error('[proposals/request-city] CRM update failed', e))
   }
   return NextResponse.json({ ok: true, citySlug })
