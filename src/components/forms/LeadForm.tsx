@@ -152,7 +152,7 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
                   <select aria-label="Country code" value={dialCountry} onChange={e => setDialCountry(e.target.value)} className="w-36 flex-shrink-0 rounded-lg border border-gray-300 bg-white px-2 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none">
                     {DIAL_CODES.map(([c, code]) => <option key={c} value={c}>{code} {c}</option>)}
                   </select>
-                  <input name="phone" type="tel" required inputMode="tel" autoComplete="tel-national" pattern="[0-9 ()-]{5,20}" title="Numbers only" className="w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none" />
+                  <input name="phone" type="tel" required inputMode="tel" autoComplete="tel-national" pattern="[0-9 \(\)\-]{5,20}" title="Numbers only" className="w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2.5 text-base focus:border-mw-blue-500 focus:outline-none" />
                 </span>
               </label>
               <fieldset>

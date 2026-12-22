@@ -3,7 +3,7 @@
 // One select per item: New / Replied / Deal / Not a lead. Saves at once and
 // shows who set it (Rif, 18 Dec 2026).
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 const OPTIONS = [['new', 'New'], ['replied', 'Replied'], ['deal', 'Deal'], ['not-lead', 'Not a lead']] as const
@@ -12,7 +12,10 @@ const TONE: Record<string, string> = { new: 'border-amber-300 bg-amber-50', repl
 export function StatusPicker({ kind, id, status, by, at, label, caption = true }: { kind: 'lead' | 'proposal'; id: string; status: string; by?: string; at?: string; label: string; caption?: boolean }) {
   const router = useRouter()
   const [value, setValue] = useState(status)
-  const [who, setWho] = useState(by && at ? `${by}, ${new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : '')
+  const setBy = by && at ? `${by}, ${new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''
+  const [who, setWho] = useState(setBy)
+  // sending a reply changes the status from outside this control
+  useEffect(() => { setValue(status); setWho(setBy) }, [status, setBy])
   const [state, setState] = useState<'idle' | 'saving' | 'error'>('idle')
   const [problem, setProblem] = useState('')
   const save = async (next: string) => {

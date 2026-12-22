@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Mail, Phone, AlertTriangle, ExternalLink } from 'lucide-react'
 import { StaffHeader, type StaffTab } from './StaffHeader'
 import { StatusPicker } from './StatusPicker'
+import { ReplyButton } from './ReplyButton'
 import { SampleButtons } from './SampleButtons'
 import { type Submission, TEAM_STATUS, ownerOf, overdue, isTest } from '@/lib/staff/leadsStore'
 import { dealUrl } from '@/lib/staff/deals'
@@ -87,7 +88,6 @@ export function LeadsBoard({ tab, staff, me, all, sp, counts, samples = null, re
             <ul className="space-y-4">
               {rows.map(s => {
                 const o = ownerOf(s), late = overdue(s, now), test = isTest(s), focus = s._id === sp.item
-                const subject = encodeURIComponent(isMock ? `Your Moving Walls ad mock-up${s.siteName ? `: ${s.siteName}` : ''}` : 'Your enquiry to Moving Walls')
                 return (
                   <li key={s._id} id={s._id} className={`scroll-mt-24 rounded-2xl border bg-white p-5 ${focus ? 'border-[#2563eb] ring-2 ring-[#2563eb]/30' : late ? 'border-amber-300' : 'border-gray-200'}`}>
                     <div className="grid gap-5 md:grid-cols-12">
@@ -122,7 +122,7 @@ export function LeadsBoard({ tab, staff, me, all, sp, counts, samples = null, re
                         <p className="text-sm text-gray-700"><span className="font-semibold">{s.country || 'Country not given'}</span> · {o.name}{o.fallback ? <span className="block text-xs text-amber-700">no market lead for this country</span> : null}</p>
                         <p className={`flex items-center gap-1.5 text-xs ${late ? 'font-semibold text-amber-800' : 'text-gray-500'}`}>{late && <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />}{fmt(s.submittedAt)}{late ? ' · over 1 working day' : ''}</p>
                         <StatusPicker kind="lead" id={s._id} status={s.teamStatus ?? 'new'} by={s.statusBy} at={s.statusAt} label={s.name ?? s.email ?? 'this item'} />
-                        {s.email && <a href={`mailto:${s.email}?subject=${subject}`} className={`mw-tap inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold ${s.teamStatus === 'new' ? 'bg-[#2563eb] text-white hover:bg-[#1d4ed8]' : 'border border-gray-300 bg-white text-[#2563eb] hover:border-[#2563eb]'}`}><Mail className="h-4 w-4" aria-hidden="true" />Reply by email</a>}
+                        {s.email && <ReplyButton kind="lead" id={s._id} who={s.name || s.email} primary={(s.teamStatus ?? 'new') === 'new'} />}
                         <p className="text-xs text-gray-500">{s.dealId ? <a href={dealUrl(s.dealId)} target="_blank" rel="noreferrer" className="mw-tap inline-flex min-h-[40px] items-center gap-1.5 font-semibold text-emerald-700 hover:underline sm:min-h-0">Deal in Zoho CRM<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /></a> : s.crmId ? (s.dealError ? <span className="text-amber-700">In Zoho CRM. The deal is not made yet; the site tries again every hour.</span> : 'Lead in Zoho CRM') : s.crmError ? <span className="text-amber-700">Not in CRM yet</span> : test ? 'Test: not sent to CRM' : 'Not in CRM'}</p>
                       </div>
                     </div>

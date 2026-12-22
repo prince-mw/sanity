@@ -8,6 +8,7 @@ import { MARKETS, citiesLabel } from '@/lib/proposal/markets'
 import { marketLeads, marketOfCountry, OWNER } from '@/lib/staff/people'
 import { StaffHeader } from '@/components/staff/StaffHeader'
 import { dealUrl } from '@/lib/staff/deals'
+import { ReplyButton } from '@/components/staff/ReplyButton'
 import { StatusPicker } from '@/components/staff/StatusPicker'
 import { overdue, showSamples, listSubmissions } from '@/lib/staff/leadsStore'
 import { SampleButtons } from '@/components/staff/SampleButtons'
@@ -105,7 +106,7 @@ export default async function StaffProposalsPage({ searchParams }: { searchParam
                       <td className="px-3 py-3 text-gray-700">{p.creator.company || '—'}<span className="block text-xs text-gray-500">{p.creator.name}{p.creator.email ? ` · ${p.creator.email}` : ''}</span></td>
                       <td className="px-3 py-3 text-gray-700">{p.owner?.name ?? OWNER.name}{p.owner?.fallback ? <span className="block text-xs text-amber-700">no lead for this market</span> : null}</td>
                       <td className="px-3 py-3"><span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${STATUS[p.status]?.cls ?? ''}`}>{STATUS[p.status]?.label ?? p.status}</span></td>
-                      <td className="px-3 py-3"><StatusPicker kind="proposal" id={p.shareId} status={p.teamStatus ?? 'new'} by={p.statusBy} at={p.statusAt} label={p.titleLine} caption={false} />{overdue({ createdAt: p.createdAt, teamStatus: p.teamStatus }) && <span className="block text-xs font-semibold text-amber-800">Over 1 working day</span>}{p.dealId ? <a href={dealUrl(p.dealId)} target="_blank" rel="noreferrer" className="mt-1 block text-xs font-semibold text-emerald-700 hover:underline">Deal in Zoho CRM</a> : p.dealError ? <span className="mt-1 block text-xs text-amber-700">Deal not made yet; the site tries again every hour</span> : null}</td>
+                      <td className="px-3 py-3"><StatusPicker kind="proposal" id={p.shareId} status={p.teamStatus ?? 'new'} by={p.statusBy} at={p.statusAt} label={p.titleLine} caption={false} />{p.creator?.email && <ReplyButton kind="proposal" id={p.shareId} who={p.creator.name || p.creator.email} primary={false} compact />}{overdue({ createdAt: p.createdAt, teamStatus: p.teamStatus }) && <span className="block text-xs font-semibold text-amber-800">Over 1 working day</span>}{p.dealId ? <a href={dealUrl(p.dealId)} target="_blank" rel="noreferrer" className="mt-1 block text-xs font-semibold text-emerald-700 hover:underline">Deal in Zoho CRM</a> : p.dealError ? <span className="mt-1 block text-xs text-amber-700">Deal not made yet; the site tries again every hour</span> : null}</td>
                       <td className="px-3 py-3 text-xs text-gray-600">{p.creative ? `${p.creative.mode === 'own' ? (p.creative.own?.kind === 'video' ? 'Video' : 'Image') : 'Logo + tagline'} · ${p.creative.by}` : '—'}</td>
                       <td className="px-3 py-3 text-xs text-gray-600">{fmt(p.createdAt)}</td>
                       <td className="px-3 py-3 whitespace-nowrap"><Link href={`/proposals/${p.shareId}`} className="font-semibold text-[#2563eb] hover:underline">Open</Link> · <Link href={`/proposals/${p.shareId}/edit`} className="font-semibold text-[#2563eb] hover:underline">Edit</Link></td>

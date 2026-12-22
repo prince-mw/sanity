@@ -112,6 +112,14 @@ export async function tellCrm(s: Subject, f: { url?: string; status?: string; no
   if (f.person) await addPersonToDeal(deal, f.person).catch(e => console.error('[deals] person not added', (e as Error).message))
 }
 
+/** A reply sent from the dashboard, kept on the deal or the lead. */
+export async function logReply(s: Subject, title: string, text: string): Promise<void> {
+  if (!crmConfigured() || (!s.leadId && !s.dealId)) return
+  const deal = await dealOf(s.leadId, s.email, s.dealId)
+  if (deal) await addDealNote(deal, title, text)
+  else if (s.leadId) await addNoteToLead(s.leadId, `${title} (${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC)\n${text}`)
+}
+
 /** The mock-up version the visitor chose to send. */
 export async function sendMockupToCrm(s: Subject, files: { name: string; type: string; bytes: Uint8Array }[], note: string, url?: string): Promise<void> {
   const deal = await dealOf(s.leadId, s.email, s.dealId)
@@ -130,7 +138,7 @@ export async function sendMockupToCrm(s: Subject, files: { name: string; type: s
  * into the CRM. Each of those is read once: `leadIntent.<leadId>` remembers it, with no personal data.
  */
 const fileStore = () => process.env.PROPOSAL_STORE === 'file'
-const LEDGER = path.join(process.cwd(), '.proposals-dev', 'lead-intent.json')
+const LEDGER = path.join(process.cwd(), '.proposals-dev', 'intent', 'ledger.json')
 const ledgerFile = async (): Promise<Record<string, unknown>> => { try { return JSON.parse(await fs.readFile(LEDGER, 'utf8')) } catch { return {} } }
 async function alreadyRead(ids: string[]): Promise<Set<string>> {
   if (!ids.length) return new Set()

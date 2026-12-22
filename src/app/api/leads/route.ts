@@ -38,6 +38,18 @@ type Body = {
   startedAt?: number         // when the form opened; bots submit instantly
 }
 
+// One connection can send 5 forms an hour (per server instance; enough to stop a loop). Colleagues and local tests are not counted.
+const HOURLY = 5, sentBy = new Map<string, number[]>()
+function tooMany(req: NextRequest): boolean {
+  const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim()
+  if (!ip || /^(::1|127\.|::ffff:127\.)/.test(ip)) return false
+  const now = Date.now(), hist = (sentBy.get(ip) ?? []).filter(t => now - t < 3600_000)
+  if (hist.length >= HOURLY) return true
+  if (sentBy.size > 5000) sentBy.clear()
+  sentBy.set(ip, [...hist, now])
+  return false
+}
+
 const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 
 export async function POST(req: NextRequest) {
@@ -80,6 +92,8 @@ export async function POST(req: NextRequest) {
     if (g && g.siteId !== siteId) return NextResponse.json({ error: 'already-used', siteName: g.siteName, owner: g.owner }, { status: 409 })
     if (g && g.siteId === siteId) return NextResponse.json({ ok: true, owner: g.owner, leadId: g.leadId })
   }
+
+  if (!isStaffEmail(email) && tooMany(req)) return NextResponse.json({ error: 'We already have several requests from you. Our team will be in touch soon.' }, { status: 429 })
 
   const utm = Object.fromEntries(
     ['source', 'medium', 'campaign', 'term', 'content', 'gclid', 'fbclid']
