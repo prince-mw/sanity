@@ -96,7 +96,7 @@ export function ScreenAdjuster({ sites, faces, creative, index, onIndex, onClose
   const go = (d: number) => { const i = index + d; if (i >= 0 && i < sites.length) onIndex(i) }
 
   return (
-    <div className="fixed inset-0 z-[70] flex flex-col bg-white" role="dialog" aria-modal="true" aria-labelledby="adjust-title">
+    <div className="fixed inset-0 z-[10010] flex flex-col bg-white" role="dialog" aria-modal="true" aria-labelledby="adjust-title">
       {/* top bar */}
       <div className="flex items-center gap-3 border-b border-gray-200 px-4 py-3 sm:px-6">
         <span className="hidden text-sm font-semibold text-gray-500 sm:inline">Screen {index + 1} of {sites.length}</span>

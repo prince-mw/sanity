@@ -117,8 +117,9 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
     </label>
   )
 
+  // Our pop-ups sit above the cookie banner (z-9999), which used to cover the send button on a first visit (22 Dec 2026).
   return (
-    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="lead-form-title" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
+    <div className="fixed inset-0 z-[10000] flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="lead-form-title" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
       <div className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-white p-6 shadow-2xl">
         {done ? (
           <div>
