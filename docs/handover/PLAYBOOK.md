@@ -202,6 +202,7 @@ same commit as the fix**, including when someone else found the cause or the fix
 | The new form didn't send the conversions Google Ads counts | When a form is replaced, send the same conversion events and keep the click id (`gclid`) from the landing page |
 | A returning customer's second request was lost, or made a lead with no email | Email and phone are unique in Zoho CRM. Test every form twice with the same person: the request goes on top of the existing lead |
 | Sending a mock-up wiped the lead's earlier notes | Never overwrite a CRM description: `addNoteToLead()` puts the new note on top |
+| Proposal links and approvals never showed on the CRM lead: the fields didn't exist in Zoho and were dropped without an error | When code writes a new CRM field, create it in Zoho first, then open a real lead and see the value there |
 | The page promised an email that nothing sends | Every promise on a page is tested for real before launch |
 | The cookie banner covered the send button on a first visit | Test every pop-up as a first-time visitor, with the banner showing |
 | Cliq posts showed `@Name` as plain text, so nobody was notified | Tag people as `{@work email}`, and check that a real person got the notification |

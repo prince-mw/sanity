@@ -136,6 +136,8 @@ no translation team). Spec it first (§10).
   post to Cliq (`src/lib/staff/notify.ts`, channel #Website Leads).
 - `@movingwalls.com` addresses are testers. A mock-up or proposal sign-up unlocks the tool and saves nothing. An enquiry is saved (the dashboard marks it Test) and still creates a CRM lead, but posts nothing to Cliq (unless `CLIQ_POST_TESTS=1`).
 - Email is unique in this CRM. When someone who is already a lead sends the form again, `createLead` adds the new request on top of that lead's Description instead of making a second lead (Modified Time and Last Activity Time move to now; Created Time can't). It never drops the email to get round the duplicate.
+- Proposal and mock-up fields on Leads (created 22 Dec 2026): `Proposal_URL`, `Proposal_Status`, `Proposal_Note`,
+  `Mockup_Site`, `Mockup_URL`. Don't rename their API names. A field the CRM doesn't have is dropped without an error.
 - **Market leads** are in `src/lib/staff/people.ts` (copied from the internal team list; keep it in
   step by hand). Cliq posts tag the market lead by the work email in `people.ts` (`{@email}`), so keep it correct.
 - The Zoho self-client and the Cliq webhook token belong to Rif's account. They keep working; if Rif
