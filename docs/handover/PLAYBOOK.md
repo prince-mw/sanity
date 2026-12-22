@@ -166,7 +166,8 @@ keep the original. The rules are in `displayName()`, `siteTitle()` and `siteSlug
 
 ## 6. Mistake log
 
-Add a row the moment a mistake is found, even a small one.
+Add a row the moment a mistake is found, even a small one. **A fix isn't finished until its row is here, in the
+same commit as the fix**, including when someone else found the cause or the fix was outside the code.
 
 **Design and code**
 
@@ -186,6 +187,25 @@ Add a row the moment a mistake is found, even a small one.
 | Every title looked wrong after `sites.map(siteTitle)` | Call helpers with optional arguments as `x => f(x)` |
 | The ad stood over people instead of on the screen, and was called fine | Working isn't the same as right: UI review before showing it |
 | Districts listed as cities; the same place twice under two spellings | Places come from the shared rules in `normalize.ts`; `places.check.ts` must pass |
+
+**Builds, data and leads** (launch, December 2026)
+
+| Mistake | Rule from now on |
+|---|---|
+| Adding Vietnam failed the staging build. We blamed the time limit; the log said the build was 257 MB, over Amplify's 220 MiB cap, which can't be raised | Read the build log before guessing. The server carries the inventory gzipped only (`inventory-pack.mjs`), never the raw `.inventory` folder; big videos stay out of `public/` |
+| A new country's first build spent most of its time looking up map points | Commit `src/data/map-places-<slug>.json` before the country joins the build (`HANDOVER.md` §4, step 3) |
+| The first visit to a fresh server took 18 seconds: it was unpacking a big country | Each country's public sites are worked out in the build (`inventory-prebuild.ts`). After adding a big country, time the first visit to `/mockup` and `/proposals/new` |
+| The API renamed its "public" field and every site vanished from staging | A pull with no public site fails and keeps the last good one. If counts jump, check the API's fields first |
+| A setting was added in Amplify but the site never got it | Echo it in `amplify.yml` too. An unset one arrives as an empty string, so use `\|\|` for defaults, never `??` |
+| The new pages replaced the team's pages in countries without inventory | New templates run only when `inventoryCountry(slug)` is true. Compare other countries' pages with live before a release |
+| Language pages were counted as extra countries, and still opened the old form | A slug plus a two-letter code is the same market. Check the language pages whenever a country's pages, form or lists change |
+| The new form didn't send the conversions Google Ads counts | When a form is replaced, send the same conversion events and keep the click id (`gclid`) from the landing page |
+| A returning customer's second request was lost, or made a lead with no email | Email and phone are unique in Zoho CRM. Test every form twice with the same person: the request goes on top of the existing lead |
+| Sending a mock-up wiped the lead's earlier notes | Never overwrite a CRM description: `addNoteToLead()` puts the new note on top |
+| The page promised an email that nothing sends | Every promise on a page is tested for real before launch |
+| The cookie banner covered the send button on a first visit | Test every pop-up as a first-time visitor, with the banner showing |
+| Cliq posts showed `@Name` as plain text, so nobody was notified | Tag people as `{@work email}`, and check that a real person got the notification |
+| The overdue reminder depended on a schedule outside the repo that nobody had confirmed | A job someone else runs isn't done until it has run once by itself and we saw the result |
 
 **Testing**
 

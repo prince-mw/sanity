@@ -6,7 +6,7 @@ Read before any change:
 1. `docs/handover/HANDOVER.md`: what is live, how the inventory location pages, proposals, mock-ups,
    lead form and staff dashboard work, how to add a country, settings, open items.
 2. `docs/handover/PLAYBOOK.md`: every design, content, inventory and process rule, and the mistake log.
-   Follow it on every build. Add a row the moment a mistake is found.
+   Follow it on every build. A fix isn't finished until its playbook row is in the same commit.
 3. `.claude/skills/mw-website/SKILL.md`: the Sanity → page pattern and the rest of the codebase.
 4. `.claude/skills/mw-device-audit/SKILL.md` and `LEARNINGS.md`: run the device audit before every push.
 
