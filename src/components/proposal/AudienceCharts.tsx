@@ -36,7 +36,7 @@ function Donut({ parts, total }: { parts: Part[]; total: number }) {
         return el
       })}
       <text x="70" y="68" textAnchor="middle" className="fill-gray-900" style={{ fontSize: 26, fontWeight: 700 }}>{total}</text>
-      <text x="70" y="88" textAnchor="middle" className="fill-gray-500" style={{ fontSize: 11 }}>{total === 1 ? 'site' : 'sites'}</text>
+      <text x="70" y="90" textAnchor="middle" className="fill-gray-500" style={{ fontSize: 15 }}>{total === 1 ? 'site' : 'sites'}</text>
     </svg>
   )
 }
