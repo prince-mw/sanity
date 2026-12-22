@@ -12,8 +12,16 @@ Rules:
 
 - This repo is public. Never commit keys, tokens, passwords, prices or personal data. Inventory
   snapshots (`.inventory*`) and `.proposals-dev` stay git-ignored.
-- Every build: write a short spec first, review the UI once it renders (phone, tablet, desktop), then
-  run the device audit (13 devices, Chrome + Safari) on a private production build. None replaces another.
+- Every build uses these three skills, in this order, without being asked. None replaces another:
+  1. `product-management:write-spec` before building: a short spec.
+  2. `ui-design-review:ui-review` as soon as it renders (phone, tablet, desktop), then fix what it finds.
+  3. `mw-device-audit` before the push: 13 devices, Chrome + Safari, on a private production build.
+  Staff dashboard pages also use `dashboard-design:dashboard-layout` before building. Only text or data
+  fixes that change no layout or behaviour can skip 1 and 2. If a skill is missing, stop and tell the
+  person to install its plugin (`docs/handover/SETUP.md`, step 4); don't skip the step.
+- Spacing comes first: align whole blocks (heading + text together), no stray gaps, no columns starting at
+  different heights. Look at desktop and phone screenshots yourself before showing any layout work.
+- The design and content rules in `docs/handover/HANDOVER.md` §10 apply to every page.
 - Server settings reach the site only if `amplify.yml` echoes them into `.env.production`; never echo
   `INVENTORY_API_KEY`.
 - Run `npx next lint --dir src` before pushing. Push `staging` first, then `preview-prd`, then `main`.

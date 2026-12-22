@@ -186,9 +186,10 @@ Names only. Values are in Amplify (per branch); ask Lokman.
 
 Rules that came out of two months of mistakes:
 
-1. **Spec first** (who uses it, the one thing they must do, must-haves, what's left out, how we know it
-   works), **UI review once it renders** (phone, tablet, desktop), **then the device audit**. None
-   replaces another.
+1. **Spec first** (skill `write-spec`: who uses it, the one thing they must do, must-haves, what's left
+   out, how we know it works), **UI review once it renders** (skill `ui-review`: phone, tablet, desktop),
+   **then the device audit** (skill `mw-device-audit`). Every build, none replaces another. Staff pages
+   also use `dashboard-layout`.
 2. **Device audit before every push**, staging included: 13 devices, Chrome and Safari (WebKit; every
    iPhone browser is WebKit). Use `.claude/skills/mw-device-audit` on a **private production build in
    its own folder**, never a dev server. Then `row-check.mjs` and `header-check.mjs`.
@@ -198,7 +199,11 @@ Rules that came out of two months of mistakes:
 6. **No notice bars or SAMPLE tags** on the site.
 7. Never point `next/image` at an API route (Amplify's resizer 404s); use the loader in `photo.ts`.
 8. A new image host goes in `next.config.ts` **and** the proxy allowlist in `src/app/api/mockup/photo/route.ts`.
-9. Push with `git fetch` first and `git push origin HEAD:<branch>`; check what you push.
+9. **Spacing first**: align whole blocks (heading + text together), no stray gaps, no columns starting at
+   different heights. Check desktop and phone screenshots before showing layout work.
+10. **One template per level** (country, city, area, site): a new place matches the Kuala Lumpur pages
+    section for section. Change the shared template, never one place's page.
+11. Push with `git fetch` first and `git push origin HEAD:<branch>`; check what you push.
 
 **First time? Follow [`SETUP.md`](SETUP.md)**: code, audit tool, the three Claude plugins, access.
 
