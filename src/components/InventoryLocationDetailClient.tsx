@@ -463,10 +463,10 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
                 <h3 className="mb-4 text-xl font-bold text-gray-900">{lang === 'zh' ? '更多城市' : `More cities in ${location.name}`}</h3>
                 {[cities.filter(c => c.compact).slice(0, 24), cities.filter(c => c.compact).slice(24)].map((group, g) => {
                   const list = (
-                <ul className="grid grid-cols-2 gap-x-6 md:grid-cols-3 lg:grid-cols-4">
+                <ul className="grid grid-cols-2 gap-x-4 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
                   {group.map(c => (
                     <li key={c.href} className="border-b border-gray-100">
-                      <Link href={c.href} prefetch={false} className="flex min-h-[44px] items-center justify-between gap-3 py-2 text-sm text-gray-700 hover:text-mw-blue-600">
+                      <Link href={c.href} prefetch={false} className="flex min-h-[44px] items-center justify-between gap-1.5 py-2 text-sm text-gray-700 hover:text-mw-blue-600">
                         <span className="min-w-0 break-words">{c.city}</span>
                         {c.billboards && <span className="shrink-0 text-xs text-gray-500">{c.billboards}</span>}
                       </Link>
