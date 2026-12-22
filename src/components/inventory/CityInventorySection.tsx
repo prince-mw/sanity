@@ -17,7 +17,7 @@ import { ShoppingBag, Route, TrainFront, Building2, Landmark, Store, Plane, Tree
 
 const HIGHLIGHT_ICONS: Record<Highlight['icon'], LucideIcon> = { shopping: ShoppingBag, road: Route, rail: TrainFront, tower: Building2, landmark: Landmark, mall: Store, airport: Plane, park: Trees }
 
-export function CityInventorySection({ cityName, citySlug, countrySlug, countryName, sites, pagedIds, areas, sample, content, guide, insights = {}, showAreas }: {
+export function CityInventorySection({ cityName, citySlug, countrySlug, countryName, sites, pagedIds, areas, sample, content, guide, insights = {}, showAreas, placeWord = 'area' }: {
   cityName: string
   citySlug: string
   countrySlug: string
@@ -33,9 +33,13 @@ export function CityInventorySection({ cityName, citySlug, countrySlug, countryN
   insights?: Record<string, SiteInsights>
   /** Area cards. Default: only without a guide; a guide without its own area cards still wants them. */
   showAreas?: boolean
+  /** 'city' on a state page (Kerala): its sites are counted, and its cards headed, by city. */
+  placeWord?: 'area' | 'city'
 }) {
   const paged = new Set(pagedIds)
-  const areaCount = new Set(sites.map(s => s.areaSlug)).size
+  const byCity = placeWord === 'city'
+  const areaCount = new Set(sites.map(s => (byCity ? s.citySlug : s.areaSlug))).size
+  const word = byCity ? (areaCount === 1 ? 'city' : 'cities') : (areaCount === 1 ? 'area' : 'areas')
   return (
     <div id="all-sites">
       {!guide && (content.highlights.length > 0 || content.description) && (
@@ -50,7 +54,7 @@ export function CityInventorySection({ cityName, citySlug, countrySlug, countryN
       )}
       <section className="bg-gray-50 mw-section">
         <div className="mw-container">
-          <SgSectionHeading title={`Every advertising site in ${cityName}`} intro={`${sites.length.toLocaleString('en-US')} ${sites.length === 1 ? 'site' : 'sites'} across ${areaCount} ${areaCount === 1 ? 'area' : 'areas'}. Filter on the left; open Details for a site's audience and screen specifications.`} />
+          <SgSectionHeading title={`Every advertising site in ${cityName}`} intro={`${sites.length.toLocaleString('en-US')} ${sites.length === 1 ? 'site' : 'sites'} across ${areaCount} ${word}. Filter on the left; open Details for a site's audience and screen specifications.`} />
           <SiteFinder sites={sites} hasPage={s => paged.has(s.id)} mapTitle={`Map of advertising sites in ${cityName}`} insights={insights} />
         </div>
       </section>
@@ -58,10 +62,10 @@ export function CityInventorySection({ cityName, citySlug, countrySlug, countryN
       {(showAreas ?? !guide) && areas.length > 0 && (
         <section className="bg-white mw-section">
           <div className="mw-container">
-            <SgSectionHeading title={`Advertising areas in ${cityName}`} intro="Pick an area to see every site there." />
+            <SgSectionHeading title={byCity ? `Cities in ${cityName}` : `Advertising areas in ${cityName}`} intro={byCity ? 'Pick a city to see every site there.' : 'Pick an area to see every site there.'} />
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {areas.map(a => (
-                <Link key={a.slug} href={areaPath(countrySlug, citySlug, a.slug)} className="group flex flex-col rounded-2xl border border-gray-200 bg-white p-5 hover:-translate-y-1 hover:border-mw-blue-200 hover:shadow-precision-lg transition-all">
+                <Link key={a.slug} href={a.href ?? areaPath(countrySlug, citySlug, a.slug)} className="group flex flex-col rounded-2xl border border-gray-200 bg-white p-5 hover:-translate-y-1 hover:border-mw-blue-200 hover:shadow-precision-lg transition-all">
                   <span className="text-xs font-bold uppercase tracking-wider text-mw-blue-600">{a.kind === 'buyer' ? `${a.count} sites` : a.count ? `${a.count} site${a.count === 1 ? '' : 's'} · growing` : 'Growing'}</span>
                   <span className="mt-2 text-lg font-bold text-gray-900">{a.name}</span>
                   <span className="mt-3 text-sm font-semibold text-mw-blue-600 group-hover:text-[#2563eb]">Explore {a.name} →</span>

@@ -24,7 +24,7 @@ import { CITY_GUIDE_DRAFTS } from '@/data/city-guide-drafts'
 import { promoEnabled } from '@/lib/proposal/promo'
 import { marketOf } from '@/lib/proposal/markets'
 import { getPlaceContent } from '@/lib/inventory/placeContent'
-import { inventoryCity, inventoryCityCards } from '@/lib/location/inventoryPlaces'
+import { inventoryCity, inventoryCityCards, isStatePage, stateCities } from '@/lib/location/inventoryPlaces'
 import { PLACE_PHOTOS } from '@/data/place-photos'
 import { PLACE_PLANS } from '@/data/place-names'
 import type { SanityLocationCity } from '@/sanity/lib/fetch'
@@ -112,12 +112,18 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
   const relatedCities = useNearby ? await getLocationCardsBySlugs(NEARBY_MARKETS[slug], isPreview) : ownRelated
 
   // Inventory from the Inventory API (sample until the key is set): only cities that have some.
-  const [inventory, inventoryAreas] = await Promise.all([sitesFor(slug, citySlug), areasFor(slug, citySlug)])
+  // A state page (Kerala) has no sites of its own: it shows its cities' sites and links each city, and keeps
+  // its own CMS text, so no generated guide replaces it (docs/specs/kerala-state-page.md).
+  const statePage = isStatePage(slug, citySlug)
+  const stateCityList = statePage && inventoryEnabled() ? await stateCities(slug, citySlug) : []
+  const [inventory, inventoryAreas] = statePage
+    ? [stateCityList.flatMap(c => c.sites), []]
+    : await Promise.all([sitesFor(slug, citySlug), areasFor(slug, citySlug)])
   // Every city page has Kuala Lumpur's sections (Rif, 30 Nov 2026). What the CMS page doesn't fill
   // comes from the sites, and from the country page for client logos, stories and the closing banner.
   const placeName = city.city || citySlug
   const cityTemplated = !(cityData as { hideDefaultHero?: boolean }).hideDefaultHero
-  const standIn = inventory.length > 0 && cityTemplated ? generatedCityGuide(slug, citySlug, placeName, inventory) : null
+  const standIn = inventory.length > 0 && cityTemplated && !statePage ? generatedCityGuide(slug, citySlug, placeName, inventory) : null
   if (standIn) {
     const ownFaqs = generatedCityFaqs(slug, citySlug, placeName, inventory)
     // A count written by hand goes stale ("71 sites" beside 847): the "how many" answer is always the inventory's.
@@ -215,7 +221,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
         accents={templated}
         sectionsOverride={templated ? <><LandingPageRenderer sections={legacySections(citySections, !!cityDraft)} /><LandingPageRenderer sections={tailSections(citySections, 'all', { hasSites: inventory.length > 0 })} /></> : undefined}
         afterHero={inventory.length > 0 ? (<>
-          <ProposalPromo key="promo" variant="band" market={city.country?.country || slug} place={city.city || citySlug} countrySlug={slug} citySlug={citySlug} />
+          <ProposalPromo key="promo" variant="band" market={city.country?.country || slug} place={city.city || citySlug} countrySlug={slug} citySlug={statePage ? undefined : citySlug} />
           <CityInventorySection key="inventory"
             cityName={city.city || citySlug}
             citySlug={citySlug}
@@ -224,10 +230,13 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
             content={placeContent!}
             sites={inventory.map(toSiteCard)}
             pagedIds={inventory.filter(siteHasPage).map(s => s.id)}
-            areas={inventoryAreas.filter(a => a.slug !== citySlug).map(a => ({ name: a.name, slug: a.slug, kind: a.kind, count: a.sites.length }))}
+            areas={statePage
+              ? stateCityList.map(c => ({ name: c.name, slug: c.slug, kind: 'buyer' as const, count: c.sites.length, href: `/locations/${slug}/${c.slug}` }))
+              : inventoryAreas.filter(a => a.slug !== citySlug).map(a => ({ name: a.name, slug: a.slug, kind: a.kind, count: a.sites.length }))}
             sample={usingSample()}
             guide={guide ?? undefined}
-            showAreas={!cityDraft?.audiences?.cities?.length}
+            showAreas={statePage || !cityDraft?.audiences?.cities?.length}
+            placeWord={statePage ? 'city' : 'area'}
             /* Descriptions load with Details (api/inventory/site), not for every site up front. */
           />
         </>) : templated ? <>{guide}<RelatedContent key="related" cityName={cityName} countryName={city.country?.country || slug} caseStudies={placeContent.caseStudies} posts={placeContent.posts} firstBg="bg-white" /></> : null}
