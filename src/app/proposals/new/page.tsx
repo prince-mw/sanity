@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: 'Build an instant OOH proposal | Movi
 // building from): the ?country=&city= a location page's link carries, else
 // the visitor's own country when it is a market, else Malaysia. The form then
 // prefers the country of a shortlist, if there is one and no link chose.
-const ISO: Record<string, string> = { MY: 'malaysia', SG: 'singapore', ID: 'indonesia', TH: 'thailand', PH: 'philippines', VN: 'vietnam' }
+const ISO: Record<string, string> = { MY: 'malaysia', SG: 'singapore', ID: 'indonesia', TH: 'thailand', PH: 'philippines', VN: 'vietnam', IN: 'india' }
 
 export default async function NewProposalPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!inventoryEnabled()) notFound()

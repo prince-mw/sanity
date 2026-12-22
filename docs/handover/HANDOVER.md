@@ -97,6 +97,8 @@ The inventory decides what exists. Steps the code needs (slug = the `/locations/
    `src/data/map-places-<slug>.json` and commit it, so the build skips the lookups. Optional:
    `node scripts/inventory-addresses.mjs <slug> --code` for `map-addresses-<slug>.json` (OpenStreetMap,
    4 requests a minute, run by hand only).
+   A very large country can be pulled in part: `INVENTORY_TYPES=digital` and `INVENTORY_PHOTO_ONLY=1`
+   (India: digital sites with a photo, on staging only, spec in `docs/specs/india-location-pages.md`).
 4. **Names and places:** add `PLACE_NAMES[<slug>]` for English names if the API's are local; a
    `PLACE_PLANS` entry only if the country needs Malaysia-style state cards.
 5. **Text:** optional written guides in the guide-draft files; without them the generated guide fills

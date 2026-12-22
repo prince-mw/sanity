@@ -111,7 +111,7 @@ keep the original. The rules are in `displayName()`, `siteTitle()` and `siteSlug
 - **Tidied everywhere:** quotes and repeats ("X - X") removed, ALL CAPS to normal case, a place name cut off at
   the end dropped, a device number replaced by what the screen is ("Hat Yai Digital Signage").
 - **A name that is only a code** becomes the kind of site and its area ("Digital Screen in Bang Na").
-- **Media owners' own codes** are removed per country (`OWNER_CODE_COUNTRIES`, only Vietnam today), because the
+- **Media owners' own codes** are removed per country (`OWNER_CODE_COUNTRIES`, only Vietnam today; India has its own rule, `indiaCodesOut()`), because the
   same pattern can be a real name elsewhere.
 - **Every new country, India included:** read a large sample of its real names before launch, list the bad
   patterns, add a rule for each with a test in `normalize.check.ts`, then compare names before and after.
@@ -195,6 +195,9 @@ same commit as the fix**, including when someone else found the cause or the fix
 | Adding Vietnam failed the staging build. We blamed the time limit; the log said the build was 257 MB, over Amplify's 220 MiB cap, which can't be raised | Read the build log before guessing. The server carries the inventory gzipped only (`inventory-pack.mjs`), never the raw `.inventory` folder; big videos stay out of `public/` |
 | A new country's first build spent most of its time looking up map points | Commit `src/data/map-places-<slug>.json` before the country joins the build (`HANDOVER.md` §4, step 3) |
 | The first visit to a fresh server took 18 seconds: it was unpacking a big country | Each country's public sites are worked out in the build (`inventory-prebuild.ts`). After adding a big country, time the first visit to `/mockup` and `/proposals/new` |
+| India's API levels are state and district with no city: Bengaluru came out as "Karnataka" and Mumbai as two cities | For such a country, list which districts are a city in `CITY_DISTRICTS` (`place-names.ts`), then read the whole city list before going on |
+| India's country page drew 216 city cards | Above 72 cities, the page shows the 24 biggest and every city with its own Sanity page as cards, and links the rest (`inventoryPlaces.ts`) |
+| Generated city and area pages in India said Chinese New Year and Hari Raya are the busiest seasons | A new country needs its own `SEASON_TEXT` (`generatedGuide.ts`). Read one generated page of every level, not only the written ones |
 | The API renamed its "public" field and every site vanished from staging | A pull with no public site fails and keeps the last good one. If counts jump, check the API's fields first |
 | A setting was added in Amplify but the site never got it | Echo it in `amplify.yml` too. An unset one arrives as an empty string, so use `\|\|` for defaults, never `??` |
 | The new pages replaced the team's pages in countries without inventory | New templates run only when `inventoryCountry(slug)` is true. Compare other countries' pages with live before a release |

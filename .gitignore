@@ -51,3 +51,6 @@ scripts/*-backup-*.json
 /.inventory/
 /.inventory-corrections/
 /.inventory-server/
+
+# device-audit tool dependencies
+.claude/skills/mw-device-audit/node_modules/

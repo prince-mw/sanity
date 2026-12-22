@@ -124,6 +124,8 @@ interface LocationCityCard {
   imageAlt?: string
   /** Shown on the photo and in the credits list under the cards (free-licence landmark photos). */
   imageCredit?: { by: string; license: string; source: string }
+  /** A country with many cities: listed as a link under the cards, not as a card. */
+  compact?: boolean
 }
 
 /** Copy for the "nearby markets" fallback shown when a page has no sibling cities to link to */
@@ -416,7 +418,7 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
 
             <div className="flex flex-wrap justify-center gap-8">
               {/* Reveals start within 0.3s (playbook): the stagger runs inside a row, never down the list. */}
-              {cities.map((city, index) => (
+              {cities.filter(c => !c.compact).map((city, index) => (
                 <motion.div
                   key={index}
                   initial={{ opacity: 0, y: 20 }}
@@ -456,6 +458,21 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
                 </motion.div>
               ))}
             </div>
+            {cities.some(c => c.compact) && (
+              <div className="mt-12">
+                <h3 className="mb-4 text-xl font-bold text-gray-900">{lang === 'zh' ? '更多城市' : `More cities in ${location.name}`}</h3>
+                <ul className="grid grid-cols-2 gap-x-6 md:grid-cols-3 lg:grid-cols-4">
+                  {cities.filter(c => c.compact).map(c => (
+                    <li key={c.href} className="border-b border-gray-100">
+                      <Link href={c.href} prefetch={false} className="flex min-h-[44px] items-center justify-between gap-3 py-2 text-sm text-gray-700 hover:text-mw-blue-600">
+                        <span className="min-w-0 break-words">{c.city}</span>
+                        {c.billboards && <span className="shrink-0 text-xs text-gray-500">{c.billboards}</span>}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {cities.some(c => c.imageCredit) && (
               <details className="mt-8 text-xs text-gray-500">
                 <summary className="mw-tap cursor-pointer font-semibold text-gray-600">Photo credits</summary>

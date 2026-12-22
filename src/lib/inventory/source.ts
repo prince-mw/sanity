@@ -8,8 +8,8 @@
 import { SAMPLE_RECORDS, SAMPLE_LEVELS, FAMOUS_AREAS } from '@/data/inventory-sample'
 import { CITY_GUIDE_DRAFTS } from '@/data/city-guide-drafts'
 import { COUNTRY_GUIDE_DRAFTS } from '@/data/country-guide-drafts'
-import { PLACE_PLANS, PLACE_NAMES } from '@/data/place-names'
-import { isPublishable, placementOf, defaultPins, isOutdoorRecord, needsPhoto, toPublicSite, areaPages, assignAreas, uniqueSlugs, placeOf, buildPlaceRules, mapCities, withMapLevels, regionBelowState, regionNameKeys, slugify, type AreaPage, type AreaAnchor, type PlaceRules } from './normalize'
+import { PLACE_PLANS, PLACE_NAMES, CITY_DISTRICTS } from '@/data/place-names'
+import { isPublishable, placementOf, defaultPins, isOutdoorRecord, needsPhoto, toPublicSite, areaPages, assignAreas, uniqueSlugs, placeOf, buildPlaceRules, mapCities, withCityDistricts, withMapLevels, regionBelowState, regionNameKeys, slugify, type AreaPage, type AreaAnchor, type PlaceRules } from './normalize'
 import { withPinState } from './pinStates'
 import { countrySnapshot, snapshotIndex, snapshotVersion, englishNames, prebuiltSites } from './snapshot'
 import { listCorrections, correctionsStamp } from './corrections'
@@ -167,7 +167,7 @@ function countrySites(countrySlug: string, corrections: Correction[] = []): Publ
   const regions = regionNameKeys(rows)
   const regionArea = (s: PublicSite) => s.areaSlug !== s.citySlug && regions.has(s.areaSlug.replace(/-/g, ''))
   const base = rules ? kept.map(({ r, s }) => placeOf(r, s, rules))
-    : snapshotIndex() ? [...kept.filter(k => locked(k.r)).map(k => k.s), ...mapCities(kept.filter(k => !locked(k.r)).map(k => ({ r: withMapLevels(k.r, regionIsCity), s: k.s })), PLACE_NAMES[countrySlug])
+    : snapshotIndex() ? [...kept.filter(k => locked(k.r)).map(k => k.s), ...mapCities(kept.filter(k => !locked(k.r)).map(k => ({ r: withCityDistricts(withMapLevels(k.r, regionIsCity), k.s, CITY_DISTRICTS[countrySlug]), s: k.s })), PLACE_NAMES[countrySlug])
       .map(s => (noArea.has(s.id) || regionArea(s) ? { ...s, areaName: s.cityName, areaSlug: s.citySlug } : s))]
     : kept.map(({ s }) => s)
   const byCity = new Map<string, PublicSite[]>()

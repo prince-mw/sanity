@@ -55,6 +55,8 @@ async function main() {
       const near = a.c && b.c && distanceKm(a.c, b.c) <= 5
       // Names inside each other only when close: Johor (the state's other sites) and Johor Bahru are apart.
       const inside = (key(a.name).includes(key(b.name)) || key(b.name).includes(key(a.name))) && !!a.c && !!b.c && distanceKm(a.c, b.c) <= 30
+      // Two real cities, one name inside the other: Navi Mumbai is a planned city across the harbour from Mumbai.
+      if (`${a.name} + ${b.name}` === 'Mumbai + Navi Mumbai' && !near) continue
       if (near || inside) twins.push(`${a.name} + ${b.name}`)
     }
     add('Two city cards for one place', twins)

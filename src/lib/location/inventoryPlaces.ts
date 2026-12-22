@@ -9,8 +9,14 @@ import { areasFor, sitesFor } from '@/lib/inventory/source'
 import type { PublicSite } from '@/lib/inventory/types'
 import { AREA_MIN_SITES } from '@/lib/inventory/normalize'
 import { PLACE_PHOTOS } from '@/data/place-photos'
+import { STATE_PAGES } from '@/data/place-names'
 
-export type CityCard = { country: string; city: string; href: string; description: string; billboards: string; image: string; imageAlt?: string; imageCredit?: { by: string; license: string; source: string } }
+export type CityCard = { country: string; city: string; href: string; description: string; billboards: string; image: string; imageAlt?: string; imageCredit?: { by: string; license: string; source: string }; compact?: boolean }
+
+/** Above CARDS_MAX cities a country page is a wall of cards (India has 216, 22 Dec 2026): the CARDS_TOP biggest
+ *  and every city with its own CMS page stay cards, the rest are listed as links under them. */
+const CARDS_MAX = 72
+const CARDS_TOP = 24
 
 /**
  * The country page's place cards: the CMS cards plus a card for every place
@@ -47,9 +53,13 @@ export async function inventoryCityCards(countrySlug: string, have: CityCard[]):
   // The inventory decides places: a CMS card with no sites (an old topic page such as the
   // Philippines' "EDSA" or "Universities", or a second spelling of a city) is not a city card
   // (Dinesh, 8 Dec 2026). Its page still exists.
-  return [...have.filter(c => count(c.href) > 0).map(c => ({ ...c, billboards: String(count(c.href)) })), ...added]
+  const statePage = (c: CityCard) => STATE_PAGES.has(`${countrySlug}/${c.href.split('/').pop()}`)
+  const cards = [...have.filter(c => count(c.href) > 0 || statePage(c)).map(c => ({ ...c, billboards: count(c.href) ? String(count(c.href)) : '' })), ...added]
     .map(withPhoto)
     .sort((a, b) => count(b.href) - count(a.href))
+  if (cards.length <= CARDS_MAX) return cards
+  const own = new Set(have.map(c => c.href))
+  return cards.map((c, i): CityCard => (i < CARDS_TOP || own.has(c.href) ? c : { ...c, description: '', image: '', imageAlt: undefined, imageCredit: undefined, compact: true }))
 }
 
 /** The fields a city page needs, built from the inventory when Sanity has no page for the city. */
