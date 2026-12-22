@@ -187,7 +187,7 @@ export function InventoryAreaClient({
         showArrow={false}
       />
       <LeadForm open={!!form} onClose={() => setForm(null)} purpose="enquiry" country={countryName} siteName={`${areaName}, ${cityName}`} title={form ?? undefined}
-        intro={<>Tell us what you have in mind for <strong>{areaName}</strong>. Our {countryName} team replies within one working day.</>} />
+        intro={<>Tell us what you have in mind for <strong>{areaName}</strong>. Our {countryName} team will be in touch soon.</>} />
     </div>
   )
 }

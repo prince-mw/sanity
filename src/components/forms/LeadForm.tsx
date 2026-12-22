@@ -125,7 +125,7 @@ export function LeadForm({ open, onClose, onSuccess, onAlreadyUsed, closeOnSucce
           <div>
             <h2 id="lead-form-title" className="text-xl font-bold text-[#2563eb]">Thank you</h2>
             <p className="mt-2 text-gray-700">
-              {purpose === 'mockup' ? 'Your mock-up is ready on the page.' : purpose === 'proposal' ? 'You can now build proposals.' : `Our ${defaultCountry} team will reply within one working day.`}
+              {purpose === 'mockup' ? 'Your mock-up is ready on the page.' : purpose === 'proposal' ? 'You can now build proposals.' : `Our ${defaultCountry} team will be in touch soon.`}
             </p>
             <button type="button" onClick={onClose} className="mw-tap mt-5 w-full rounded-lg bg-[#2563eb] px-4 py-2.5 font-semibold text-white hover:bg-[#1d4ed8]">Close</button>
           </div>
