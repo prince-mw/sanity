@@ -20,6 +20,7 @@ import { ADDONS } from '@/lib/proposal/addons'
 import { effectiveShown, recommendedBecause } from '@/lib/proposal/shown'
 import { offerCopy } from '@/lib/proposal/offerCopy'
 import { OfferArt, artFor } from './OfferArt'
+import { AudienceCharts } from './AudienceCharts'
 import { IdentitySheet, loadIdentity, type Identity } from './IdentitySheet'
 import { SiteMockup } from './SiteMockup'
 import { CreativePanel, type CreativePayload } from './CreativePanel'
@@ -418,6 +419,7 @@ export function ProposalView({ view, canEdit, pagedIds, demo = false }: { view: 
           <div id="panel-audience" role="tabpanel" aria-labelledby="tab-audience" className={`${tab === 'audience' ? '' : 'hidden'} print:block print:mt-10`}>
             <h2 className="print-only mb-4 text-2xl font-bold text-[#2563eb]">Audience</h2>
             <p className="mb-6 max-w-3xl text-gray-600">The audiences that pass the proposed sites, and which sites reach each of them.{brief.audience ? ` Your brief: ${brief.audience.trim()}.` : ''}</p>
+            <AudienceCharts sites={sites} audience={audience} />
             {audience.length === 0 ? <p className="text-gray-600">Audience notes are added as the planner writes them.</p> : (
               <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {audience.map(g => { const Icon = PERSONA_ICONS[g.icon] ?? Users; return (
@@ -427,6 +429,13 @@ export function ProposalView({ view, canEdit, pagedIds, demo = false }: { view: 
                       <span className="rounded-full bg-mw-blue-50 px-3 py-1 text-xs font-bold text-[#2563eb]">{g.members.length} of {sites.length} sites</span>
                     </div>
                     <h3 className="mt-4 font-bold text-gray-900">{g.label}</h3>
+                    {g.members.every(m => m.typical) ? (
+                      <div className="mt-3 text-sm">
+                        <p className="text-gray-700">{g.members[0].when}. {g.members[0].why}.</p>
+                        <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-500">Sites</p>
+                        <p className="mt-1 text-gray-800">{g.members.map(m => m.siteName).join(' · ')}</p>
+                      </div>
+                    ) : (
                     <ul className="mt-3 space-y-3">
                       {g.members.map(m => (
                         <li key={m.siteId} className="border-l-2 border-mw-blue-100 pl-3 text-sm">
@@ -436,11 +445,14 @@ export function ProposalView({ view, canEdit, pagedIds, demo = false }: { view: 
                         </li>
                       ))}
                     </ul>
+                    )}
                   </li>
                 ) })}
               </ul>
             )}
-            <p className="mt-5 text-xs text-gray-500">Audience groups come from the planner notes on each site. Measured age, gender and frequency figures are added as media owners publish them.</p>
+            <p className="mt-5 max-w-3xl text-xs text-gray-500">{audience.some(g => g.members.some(m => m.typical))
+              ? 'Audience groups are the typical audiences for each kind of site, or the planner\'s notes where a site has them. They are not measured data. Measured age, gender and reach figures are added when they are available.'
+              : 'Audience groups come from the planner notes on each site. Measured age, gender and reach figures are added when they are available.'}</p>
           </div>
 
           <div id="panel-map" role="tabpanel" aria-labelledby="tab-map" className={`${tab === 'map' ? '' : 'hidden'} print:block print:mt-10`}>

@@ -99,7 +99,8 @@ export type ProposalDoc = {
 export type ProposalTotals = { sites: number; withFigures: number; reach: number | null; impressions: number | null; investment: { currency: string; low: number; high: number; priced: number } | null }
 
 /** One audience type the plan reaches (commuters, shoppers…), with each site's own persona note for it. */
-export type AudienceMember = { siteId: string; siteName: string; name: string; who: string; when: string; why: string }
+/** `typical`: no planner notes for this site, so the typical audience for its kind of site (never measured data). */
+export type AudienceMember = { siteId: string; siteName: string; name: string; who: string; when: string; why: string; typical?: boolean }
 export type AudienceGroup = { key: string; label: string; icon: string; members: AudienceMember[] }
 
 export type TierId = 'essentials' | 'recommended' | 'full'

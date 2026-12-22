@@ -1,4 +1,5 @@
 import 'server-only'
+import { typicalPersonas } from '@/lib/inventory/typicalPersonas'
 import { createHash, randomBytes } from 'node:crypto'
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
@@ -83,10 +84,14 @@ export async function audienceFor(sites: PublicSite[], contents?: Contents): Pro
   const groups = new Map<string, AudienceGroup>()
   contents ??= await contentsFor(sites)
   sites.forEach((s, i) => {
-    for (const p of contents[i]?.personas ?? []) {
+    // A site with no written personas (every API site today) gets the typical audiences for its kind of
+    // site, the same ones its public page shows, marked typical so the page never presents them as measured.
+    const written = contents[i]?.personas ?? []
+    const typical = written.length === 0
+    for (const p of typical ? typicalPersonas(s) : written) {
       const key = p.icon || 'other'
       const g = groups.get(key) ?? { key, label: AUDIENCE_LABELS[key] ?? 'Other audiences', icon: p.icon, members: [] }
-      if (!g.members.some(m => m.siteId === s.id)) g.members.push({ siteId: s.id, siteName: s.name, name: p.name, who: p.who, when: p.when, why: p.why })
+      if (!g.members.some(m => m.siteId === s.id)) g.members.push({ siteId: s.id, siteName: s.name, name: p.name, who: p.who, when: p.when, why: p.why, ...(typical ? { typical: true } : {}) })
       groups.set(key, g)
     }
   })
