@@ -136,7 +136,7 @@ no translation team). Spec it first (§10).
 - `@movingwalls.com` addresses are testers. A mock-up or proposal sign-up unlocks the tool and saves nothing. An enquiry is saved (the dashboard marks it Test) and still creates a CRM lead, but posts nothing to Cliq (unless `CLIQ_POST_TESTS=1`).
 - Email is unique in this CRM. When someone who is already a lead sends the form again, `createLead` adds the new request on top of that lead's Description instead of making a second lead (Modified Time and Last Activity Time move to now; Created Time can't). It never drops the email to get round the duplicate.
 - **Market leads** are in `src/lib/staff/people.ts` (copied from the internal team list; keep it in
-  step by hand). `cliqId` is empty for everyone, so posts say `@Name` without a real mention.
+  step by hand). Cliq posts tag the market lead by the work email in `people.ts` (`{@email}`), so keep it correct.
 - The Zoho self-client and the Cliq webhook token belong to Rif's account. They keep working; if Rif
   leaves, they must be re-created under another account and Lokman swaps the values in Amplify.
 
@@ -173,7 +173,7 @@ Names only. Values are in Amplify (per branch); ask Lokman.
 | 1 | Rebuild the language pages (ms, vi, id, th) on the SEA template (§5). The two lead-form language commits are on `staging` only; fold them in | Dinesh |
 | 2 | Release 3: replace the Zoho forms site-wide with the website's own form (forms only, no other page changes) | Dinesh |
 | 3 | Release 2: CRM auto-reply, lead → deal, email from the dashboard with an AI draft | Rif, then Dinesh |
-| 4 | Fill `cliqId` in `people.ts` so Cliq posts @mention the market lead | Dinesh |
+| 4 | Done 22 Dec: Cliq posts tag the market lead by work email | Rif |
 | 5 | Confirm a real lead posts to #Website Leads on production, and that the hourly reminder runs | Lokman, Rif |
 | 6 | React hydration warning #418 on Ho Chi Minh City pages | Dinesh |
 | 7 | `/proposals/demo/edit` is 5.6 MB: trim | Dinesh |

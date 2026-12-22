@@ -101,6 +101,23 @@ place matches them section for section. Fix the template, never one place's page
   are hidden.
 - A pin in a reservoir, catchment, forest or nature reserve hides the site until the pin is fixed.
 
+**Cleaning up site names**
+
+The API's names are typed by media owners. The website tidies them for visitors; the API and the staff pages
+keep the original. The rules are in `displayName()`, `siteTitle()` and `siteSlug()` in `normalize.ts`.
+
+- **English only:** a name written as local-language directions becomes a short English name
+  (`scripts/inventory-names.mjs`). Road names, place names, KM markers and direction of travel stay.
+- **Tidied everywhere:** quotes and repeats ("X - X") removed, ALL CAPS to normal case, a place name cut off at
+  the end dropped, a device number replaced by what the screen is ("Hat Yai Digital Signage").
+- **A name that is only a code** becomes the kind of site and its area ("Digital Screen in Bang Na").
+- **Media owners' own codes** are removed per country (`OWNER_CODE_COUNTRIES`, only Vietnam today), because the
+  same pattern can be a real name elsewhere.
+- **Every new country, India included:** read a large sample of its real names before launch, list the bad
+  patterns, add a rule for each with a test in `normalize.check.ts`, then compare names before and after.
+- **Fix the rule, never one name in code.** A single wrong name is corrected by staff on `/staff/inventory`,
+  and a staff correction always wins.
+
 **Places**
 
 - Malaysia has an approved place plan in `src/data/place-names.ts`. Every other country uses one rule:
