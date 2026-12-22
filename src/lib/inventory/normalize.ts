@@ -86,6 +86,7 @@ function indiaCodesOut(input: string): string {
   s = s.replace(/\s*[-–]\s*(?!NH|SH)[A-Z]{2,3}-?\d{1,5}$/i, '') // "-EM742", "-BB70", "-OSP-346", "-PH54"
   s = s.replace(/\)\s*pv\d+$/i, ')')
   if (!/\b(?:sector|sec|phase|block|gate|no|terminal|nh|sh|unit|platform|pf|tower|wing|floor|level|line|zone|plot|km)\s*[-–]\s*\d+$/i.test(s)) s = s.replace(/([^\d\s])\s*[-–]\s*\d{2,5}$/, '$1')
+  s = s.replace(/\s*,\s*-\s*\d+$/, '') // "Opp. Palladium Mall,-2"
   s = s.replace(/^BB\s+(?=\S)/, '')
   return s.replace(/\s+/g, ' ').replace(/^[\s,–-]+|[\s,–-]+$/g, '') || input
 }

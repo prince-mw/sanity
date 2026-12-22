@@ -33,6 +33,8 @@ async function main() {
   for (const slug of Object.keys(snapshotIndex()?.countries ?? {})) {
     try {
       const t = Date.now()
+      // An earlier run's list would be read back as the answer, hiding a changed rule.
+      fs.rmSync(path.join(out, `sites-${slug}.json.gz`), { force: true })
       const corrections = await listCorrections(slug)
       const sites = await sitesFor(slug)
       const body = { key: prebuiltKey(slug, corrections), sites, ...sitePrices(slug) }
