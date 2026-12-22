@@ -184,7 +184,7 @@ Names only. Values are in Amplify (per branch); ask Lokman.
 
 ## 10. How to work on this repo
 
-Rules that came out of two months of mistakes:
+The short list. **All the rules and the mistake log are in [`PLAYBOOK.md`](PLAYBOOK.md).**
 
 1. **Spec first** (skill `write-spec`: who uses it, the one thing they must do, must-haves, what's left
    out, how we know it works), **UI review once it renders** (skill `ui-review`: phone, tablet, desktop),

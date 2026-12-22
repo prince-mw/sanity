@@ -1,0 +1,205 @@
+# Website playbook
+
+Every rule Rif set for movingwalls.com, and every mistake we already paid for. **Read it before any
+website work, and keep it current:** the moment a mistake is found, add a row to section 6; when Rif or
+the reviewer decides something, add it to the section it belongs to.
+
+This repo is public. Never write keys, passwords, prices, client names, people's details, unfixed security
+problems or counts of bad inventory data here. Tell the person instead.
+
+- What is live, settings and open items: [`HANDOVER.md`](HANDOVER.md)
+- New computer: [`SETUP.md`](SETUP.md)
+- Audit findings per device: `.claude/skills/mw-device-audit/LEARNINGS.md`
+
+## 1. Every build, in this order
+
+| When | Skill | It answers |
+|---|---|---|
+| Before building | `product-management:write-spec`, short: who uses it, the one thing they must be able to do, must-haves, what is left out, how we know it works | Is this the right thing? |
+| Before building a staff page | also `dashboard-design:dashboard-layout` | Can staff read it at a glance? |
+| When it first renders, before saying it looks fine | `ui-design-review:ui-review` on phone, tablet and desktop; fix with `ui-polish`, then look again | Is it easy to use, and does it look right? |
+| Before the push | `mw-device-audit`: `audit.mjs`, `safari.mjs` for map pages, `row-check.mjs`, `header-check.mjs`, and look at the sheets | Does it work on every device? |
+
+None replaces another. A spec and a review miss clipped buttons and iPhone-only bugs; the audit passes a
+screen nobody can use. Only a text or data fix that changes no layout or behaviour can skip the first two.
+
+**Checklist**
+
+1. Read this file and `LEARNINGS.md`.
+2. Re-read what was agreed and tick each answer against the build.
+3. Screenshot from someone? Confirm 100% browser zoom, device and browser before changing any size.
+4. Third-party widget? Check 44 px taps, 12 px text, CSS order and font first.
+5. Private production build in its own folder, then Chrome and Safari on all 13 devices.
+6. Audit again after every fix. A fix isn't done until the audit says so.
+7. `npx next lint --dir src` shows no `Error:`. TypeScript doesn't catch lint errors, and one fails the
+   build while the site silently keeps the old version.
+8. Inventory pages: the `src/lib/inventory/*.check.ts` files (with `npx tsx`) and
+   `npm run inventory:check -- <country>` pass.
+9. `git fetch`, look at what you push, push `HEAD:staging`. Then `preview-prd`, then `main` after the
+   reviewer's OK.
+10. Check the deployed site too.
+11. Add new mistakes to section 6.
+
+**Working on location pages:** one level at a time, country → city → area → site, reviewed before the next.
+Quick checks in between; the full device audit once at the end, always before the push.
+
+## 2. Design rules
+
+- **Spacing first.** Align whole blocks (heading and text together). No stray gaps, no two columns starting
+  at different heights, no heading floating away from its paragraph.
+- **Cards in one row are the same height**, site-wide: `h-full` on the wrapper, `flex h-full flex-col` on
+  the card, `mt-auto` on the footer.
+- **No uneven rows.** Text boxes use `fillRows(n)`, photo cards `photoCols(n)`. Related rows always show 3
+  cards. Only a filtered site list may end on a short row.
+- Cards with text never get a fixed height: `min-h-*`. Three-column grids are two columns until `lg`.
+- Taps at least 44 px (`.mw-tap`), text at least 12 px, lines under about 95 characters.
+- Graphic beside text only when there is room: stack below `lg`; a map with its list side by side from `xl`.
+- Never long text beside a short panel, or the reverse: long content becomes a card grid under a short intro.
+- **No text that scales inside an SVG.** Numbers on the map, names outside it. Crop from the data, never by hand.
+- Reveals start within 0.3 s of scrolling in; stagger only inside one graphic.
+- **No notice bars and no SAMPLE tags.** Test data keeps noindex instead.
+- The header never wraps, in all 7 languages, at every width: run `header-check.mjs` when it or its labels change.
+- Buttons in a card share a row when both labels fit and stack when they don't. Icons never shrink.
+
+## 3. Content and SEO rules
+
+- **150+ words of the page's own content.** Menus, footer, related links and CTAs don't count.
+- **Each topic once per page.** No repeated cities, formats or case studies.
+- **Say only what is true:** counts and names from the inventory, or common public knowledge. No invented
+  figures, reach numbers or client claims.
+- Site links are `/locations/{country}/{city}/{site}`: no area, unique, at most 70 characters, ending in the
+  site's code. Old links redirect.
+- Site titles are unique and at most 70 characters: short name, format, place. Headings use the short name;
+  the full name shows once under the H1. Measure length and duplicates together after any title change.
+- English place names on English pages (Penang, Melaka, Johor Bahru).
+- Existing URLs keep their rankings. Before replacing a page's text, export the search phrases it ranks for
+  and check that the new text still covers them.
+- Landmark photos: free licences only (CC0, CC BY, CC BY-SA), with author, licence and source shown. Look at
+  every photo: a search for Labuan returned Labuan Bajo.
+- Sanity copy changes are drafts until someone publishes them.
+- Translations are made with AI; there is no translation team.
+
+## 4. Inventory location pages
+
+**The inventory decides.** Countries, cities, states and areas come from the Inventory API, never from a hand
+list or name matching. Written content attaches to a place when it matches and never hides inventory. If a
+level is missing, a site falls back to the level above.
+
+**One template per level.** The Kuala Lumpur city, area and site pages are the approved model. Every other
+place matches them section for section. Fix the template, never one place's page: every new country gets it.
+
+**What shows**
+
+- Active and public sites only. Test records are hidden: `TEST_NAME` in `normalize.ts` and
+  `src/data/test-records.ts`.
+- **No photo, no page**, indoor or outdoor. A video or an empty link isn't a photo.
+- **Two of three must agree on where a site is:** stored state, map point, address (`placementOf()`). Point
+  confirmed: shown with a pin. Point wrong but the other two agree: shown without a pin or a page of its own.
+  Otherwise: held for onboarding.
+- **Never on a page:** media owner names and prices. `toPublicSite()` drops both.
+- Never show a raw API code. Size comes from the panel's metres, resolution from its pixels; impossible sizes
+  are hidden.
+- A pin in a reservoir, catchment, forest or nature reserve hides the site until the pin is fixed.
+
+**Places**
+
+- Malaysia has an approved place plan in `src/data/place-names.ts`. Every other country uses one rule:
+  `mapCities` in `normalize.ts`, based on map points. No per-country switches.
+- After any change to naming or grouping, compare the full city and area list before and after.
+- The guide on a place without a written one is generated from its own sites (`generatedGuide.ts`).
+
+**Page sections**
+
+- "High Visibility Billboards", the old media types and the old photo gallery don't show on a place with
+  inventory: the site list and the guide replace them.
+- One case-study row: the page's hand-picked stories first, then the automatic ones. E-books go in the
+  reading row.
+- Lists show numbered pages of 24 cards. The map shows every pin. Cards stay slim, and Details loads the full
+  record.
+
+**Data flow**
+
+- Pages read a snapshot pulled during the build, never a live API call per page. Fresh data = a new build.
+- The key is build-only and has full access, delete included: never in `.env.production`, the browser, a log,
+  chat, email or a commit.
+- Staging data must never pass as live.
+- Addresses missing from the API come from OpenStreetMap, looked up by hand within its usage policy, saved,
+  and credited "© OpenStreetMap contributors". Never look them up in the build.
+- Google Street View is cancelled. Its terms forbid copying or storing the images. Never use AI to invent or
+  "improve" a photo of a media owner's site.
+
+**Staff corrections** (`/staff/inventory`)
+
+- Per field, not per site: fields nobody corrected keep updating.
+- A correction retires itself once the API has the same value. If the API changes to something else, it goes
+  back to the review queue.
+- A staff correction wins over every automatic rule.
+
+## 5. Mock-up, proposals and leads
+
+- Proposals show **no prices**.
+- **One mock-up editor with every feature for everyone.** The only limit is the gate: one site per person,
+  more by building a proposal and getting it approved. Add no other limits.
+- The ad always sits on the site's own photo, on the screen. If the screen isn't marked, ask for its corners.
+- Website tools and their staff pages stay on the website, behind the staff login.
+- Typing a company email address never opens staff pages. Only the emailed link does.
+- Redirects use `redirectTo()`, links that leave the site `siteOrigin(req)`, and any `back` value `safePath()`,
+  all in `src/lib/siteAddress.ts`.
+- Pop-ups sit above the cookie banner.
+
+## 6. Mistake log
+
+Add a row the moment a mistake is found, even a small one.
+
+**Design and code**
+
+| Mistake | Rule from now on |
+|---|---|
+| Maps blank on iPhone: `whileInView` on SVG children never fires in Safari | Trigger only on the outer `motion.svg`; children use `variants` |
+| Graphics stayed invisible: variants didn't reach mixed SVG and HTML children | Each element gets its own `initial` and `animate` from `useReveal()` |
+| Map 0 px tall, zoom buttons too small: MapLibre's CSS loads after ours | Size third-party boxes with inline styles; double the class to override |
+| Hovering a card scrolled the page to the map | `focusAfterOpen: false` on MapLibre popups; `hovertest.mjs` checks it |
+| "Unique key" warnings from `key` plus a spread on motion elements | Write the props out on keyed motion elements; give a `key` to elements passed into a list |
+| Photos wider than a phone on sites with six photos | Rows of fixed-width items `flex-wrap`; grid columns `min-w-0`; audit with real data |
+| Site photos blank on staging, fine locally | Never point `next/image` at an API route: Amplify can't resize it. Use the loader in `photo.ts` |
+| Mock-up refused a new photo host | A new image host goes in `next.config.ts` **and** the allowlist in `src/app/api/mockup/photo/route.ts` |
+| Edit links and sign-in redirected to `localhost` on staging | On Amplify the app sees itself as localhost: use `siteAddress.ts`, and test with a foreign Host header |
+| A form button named `action` broke the page's script | Never name a control `action`, `submit`, `method` or `name` |
+| City page several MB, hydration error on wide screens | Send slim cards, page the list, load details on demand |
+| Every title looked wrong after `sites.map(siteTitle)` | Call helpers with optional arguments as `x => f(x)` |
+| The ad stood over people instead of on the screen, and was called fine | Working isn't the same as right: UI review before showing it |
+| Districts listed as cities; the same place twice under two spellings | Places come from the shared rules in `normalize.ts`; `places.check.ts` must pass |
+
+**Testing**
+
+| Mistake | Rule from now on |
+|---|---|
+| Audit ran only Chrome's engine | Chrome **and** Safari, every time |
+| Two dev servers shared one `.next`: false 404s and 500s | Audit a private production build in its own folder, never a dev server |
+| Private build returned 404 on area and site pages | Build it with `INVENTORY_PREVIEW=1` |
+| An old server held the port, so the audit tested an old build | Check the port first; stop your own servers when done, and only yours |
+| Build failed with `.next` locked | Stop the dev server in that folder before building |
+| An empty report looked like a pass | An empty report is a failure: check the device count |
+| Runs cut off by a time limit, reported as done | Run in the background; report only when every device finished |
+| Tabs in one browser froze and gave false failures | One browser per lane (already built in) |
+| Timeouts on a busy computer | Use `--parallel 2` and run again. Never push on them, never ignore them |
+| Watchers said "ready" from an old log, or looked for code that loads separately | Delete old logs; wait for a page to answer; look for something in the page's HTML |
+| Chased console errors that were already fixed | Judge the console from a fresh load (`console-check.mjs`) |
+| "The audit passed" after looking at only some of the screens | Measured and looked at are two results: report both |
+
+**Process and git**
+
+| Mistake | Rule from now on |
+|---|---|
+| Built something other than what was agreed | Re-read the answers before auditing |
+| Changed the page width because of a screenshot at under 100% zoom | Ask about zoom first |
+| Said a fix worked, or that a page was hidden from Google, without checking | Check the page itself before saying it |
+| Slipped an extra behaviour change into an approved task | Explain every behaviour change and its cost before asking for a yes |
+| Built on an outside service before reading its usage policy | Read the whole policy first |
+| Wrote server instructions that would have failed | Test on a build packaged like the host before writing instructions for someone else |
+| Counted test records as real sites | Spot-check samples behind every count |
+| Pushed an old local `staging` | `git fetch` first, push `HEAD:staging`, check what you push |
+| A script emptied a file: opened for writing before reading | Read every input first, write last |
+| Git Bash made a broken `node_modules` link on Windows | Use PowerShell `New-Item -ItemType Junction` |
+| A new file in `.claude/` was missing from a push | `.claude/` is git-ignored: add new files there with `git add -f`, then check they are on the branch |
+| `staging` missed commits made straight on `main` | After any direct push to `main`, merge `main` into `staging` |

@@ -73,7 +73,7 @@ Two more skills come with the repo, nothing to install: `mw-website` (how the co
 
 Open the repo folder in Claude Code, start a **new** session and paste:
 
-> Read CLAUDE.md and docs/handover/HANDOVER.md. List which of these skills you can see: mw-website,
+> Read CLAUDE.md, docs/handover/HANDOVER.md and docs/handover/PLAYBOOK.md. List which of these skills you can see: mw-website,
 > mw-device-audit, write-spec, ui-review, dashboard-layout. Then start the site locally and open
 > /locations/malaysia.
 
