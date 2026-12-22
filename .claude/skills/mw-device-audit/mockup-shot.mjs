@@ -2,13 +2,14 @@
 // image, so the composite can be judged by eye without the browser pane.
 //   node mockup-shot.mjs <base> <outDir> <tagline> <logoUrl|-> <industry|-> <pagePath>...
 import puppeteer from 'puppeteer-core'
+import { CHROME_PATH } from './chrome.mjs'
 import fs from 'fs'
 import path from 'path'
 
 const [base, out, tagline, logoUrl, industry, ...pages] = process.argv.slice(2)
 const brand = process.env.MOCKUP_BRAND || ''
 fs.mkdirSync(out, { recursive: true })
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const b = await puppeteer.launch({ executablePath: CHROME_PATH, headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 const p = await b.newPage()
 await p.setViewport({ width: 1366, height: 900 })
 const errs = []

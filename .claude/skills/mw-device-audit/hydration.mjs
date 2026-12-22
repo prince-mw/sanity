@@ -1,8 +1,9 @@
 // Prints the full hydration-mismatch message for one page on a phone.
 //   node hydration.mjs http://localhost:3200/locations/malaysia
 import puppeteer from 'puppeteer-core'
+import { CHROME_PATH } from './chrome.mjs'
 const url = process.argv[2]
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
+const b = await puppeteer.launch({ executablePath: CHROME_PATH, headless: true })
 const p = await b.newPage()
 p.on('console', m => { if (/hydrat/i.test(m.text())) console.log(m.text().slice(0, 4000)) })
 p.on('pageerror', e => console.log(String(e.message || e).slice(0, 4000)))

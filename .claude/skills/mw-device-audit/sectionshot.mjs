@@ -1,10 +1,11 @@
 // Screenshot named sections of a page after their reveal animations ran.
 //   node sectionshot.mjs <url> <outDir> <width> <selector>...
 import puppeteer from 'puppeteer-core'
+import { CHROME_PATH } from './chrome.mjs'
 import fs from 'fs'; import path from 'path'
 const [url, out, width, ...sels] = process.argv.slice(2)
 fs.mkdirSync(out, { recursive: true })
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] })
+const b = await puppeteer.launch({ executablePath: CHROME_PATH, headless: true, args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] })
 const p = await b.newPage(); await p.setViewport({ width: Number(width), height: 900 })
 await p.goto(url, { waitUntil: 'networkidle2', timeout: 180000 })
 await p.evaluate(() => { for (const e of document.querySelectorAll('div')) if (getComputedStyle(e).position === 'fixed' && /cookies/i.test(e.textContent || '') && e.textContent.length < 400) e.style.display = 'none' })

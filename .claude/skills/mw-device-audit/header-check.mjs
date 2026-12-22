@@ -2,9 +2,10 @@
 //   node header-check.mjs <base> [path] [screenshotDir]
 // Found 30 Nov 2026: at 1024-1279 the logo shrank to nothing and the buttons wrapped; audit.mjs passes that.
 import puppeteer from 'puppeteer-core'
+import { CHROME_PATH } from './chrome.mjs'
 const [base, path = '/locations/malaysia/kuala-lumpur', out] = process.argv.slice(2)
 const WIDTHS = [768, 1023, 1024, 1060, 1100, 1180, 1240, 1279, 1280, 1366, 1440, 1536, 1920]
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--disable-gpu'] })
+const b = await puppeteer.launch({ executablePath: CHROME_PATH, headless: true, args: ['--disable-gpu'] })
 const p = await b.newPage(); await p.setViewport({ width: 1366, height: 800 })
 await p.setRequestInterception(true)
 p.on('request', r => (/clarity|google-analytics|googletagmanager|aplo|openfreemap|_next\/image/.test(r.url()) ? r.abort() : r.continue()))

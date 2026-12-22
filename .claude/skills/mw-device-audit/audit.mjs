@@ -11,6 +11,7 @@
 // plus one screenshot per scroll step per device. Exit code 1 when any check fails.
 
 import puppeteer from 'puppeteer-core'
+import { CHROME_PATH } from './chrome.mjs'
 import { webkit, devices as PW } from 'playwright'
 import fs from 'fs'
 import path from 'path'
@@ -21,7 +22,7 @@ const PAGES = arg('pages', '/locations/malaysia').split(',').map(s => s.trim()).
 const GROUPS = arg('devices', 'phone,tablet,desktop').split(',')
 const ENGINES = arg('engines', 'chrome,safari').split(',')
 const OUT = path.resolve(arg('out', path.join(process.cwd(), '.audit', new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-'))))
-const CHROME = arg('chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe')
+const CHROME = arg('chrome', CHROME_PATH)
 
 const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36'
 const IPAD = 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'

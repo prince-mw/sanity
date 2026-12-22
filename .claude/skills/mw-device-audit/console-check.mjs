@@ -1,5 +1,6 @@
 import puppeteer from 'puppeteer-core'
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] })
+import { CHROME_PATH } from './chrome.mjs'
+const b = await puppeteer.launch({ executablePath: CHROME_PATH, headless: true, args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] })
 const p = await b.newPage(); await p.setViewport({ width: 1280, height: 900 })
 const errs = []
 p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text().slice(0, 160)) })

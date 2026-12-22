@@ -2,6 +2,7 @@
 // step can be reviewed in a single image.
 //   node contact.mjs <auditDir> [columns]
 import puppeteer from 'puppeteer-core'
+import { CHROME_PATH } from './chrome.mjs'
 import fs from 'fs'
 import path from 'path'
 
@@ -12,7 +13,7 @@ const colsFor = name => fixedCols || (/desktop/.test(name) ? 3 : /tablet/.test(n
 const groups = {}
 for (const f of fs.readdirSync(dir).filter(f => /__\d+\.jpg$/.test(f)).sort()) (groups[f.replace(/__\d+\.jpg$/, '')] ||= []).push(f)
 
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
+const b = await puppeteer.launch({ executablePath: CHROME_PATH, headless: true })
 const p = await b.newPage()
 for (const [name, files] of Object.entries(groups)) {
   const html = `<html><body style="margin:0;background:#334;font:12px system-ui;color:#fff">

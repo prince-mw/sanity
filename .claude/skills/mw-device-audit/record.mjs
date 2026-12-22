@@ -15,11 +15,12 @@
 //   { goto: 'url' }                               navigate (camera keeps rolling)
 // Cookie banner, chat widgets and the Next.js dev badge are hidden.
 import puppeteer from 'puppeteer-core'
+import { CHROME_PATH } from './chrome.mjs'
 import fs from 'fs'
 const [url, out, stepsFile] = process.argv.slice(2)
 const raw = JSON.parse(fs.readFileSync(stepsFile, 'utf8'))
 const { setup = [], steps = [] } = Array.isArray(raw) ? { steps: raw } : raw
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, defaultViewport: { width: 1920, height: 1080 }, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--hide-scrollbars', '--window-size=1920,1080', '--autoplay-policy=no-user-gesture-required'] })
+const b = await puppeteer.launch({ executablePath: CHROME_PATH, headless: true, defaultViewport: { width: 1920, height: 1080 }, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--hide-scrollbars', '--window-size=1920,1080', '--autoplay-policy=no-user-gesture-required'] })
 const p = await b.newPage()
 const sleep = s => new Promise(r => setTimeout(r, s * 1000))
 const tidy = () => p.evaluate(() => {

@@ -200,6 +200,8 @@ Rules that came out of two months of mistakes:
 8. A new image host goes in `next.config.ts` **and** the proxy allowlist in `src/app/api/mockup/photo/route.ts`.
 9. Push with `git fetch` first and `git push origin HEAD:<branch>`; check what you push.
 
+**First time? Follow [`SETUP.md`](SETUP.md)**: code, audit tool, the three Claude plugins, access.
+
 With Claude Code: open the repo and Claude picks up `CLAUDE.md` and the skills in `.claude/skills/`
 (`mw-website` for the codebase, `mw-device-audit` for audits). Ask it to read this file first.
 

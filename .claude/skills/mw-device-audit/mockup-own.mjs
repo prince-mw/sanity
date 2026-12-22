@@ -2,10 +2,11 @@
 // upload (letterbox + fill), video upload (live canvas), clip recording.
 //   node mockup-own.mjs <base> <sitePath> <png> <mp4> <outDir>
 import puppeteer from 'puppeteer-core'
+import { CHROME_PATH } from './chrome.mjs'
 import fs from 'fs'; import path from 'path'
 const [base, sitePath, png, mp4, out] = process.argv.slice(2)
 fs.mkdirSync(out, { recursive: true })
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+const b = await puppeteer.launch({ executablePath: CHROME_PATH, headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const p = await b.newPage(); await p.setViewport({ width: 1280, height: 900 })
 const errs = []; p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)) }); p.on('pageerror', e => errs.push('PAGEERROR ' + e.message))
 await p.goto(`${base}/api/mockup/tester?back=${encodeURIComponent(sitePath)}`, { waitUntil: 'networkidle2', timeout: 180000 })

@@ -2,8 +2,9 @@
 // map canvas until a popup opens, then compares scrollY before and after.
 //   node hovertest.mjs <url>
 import puppeteer from 'puppeteer-core'
+import { CHROME_PATH } from './chrome.mjs'
 const url = process.argv[2]
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+const b = await puppeteer.launch({ executablePath: CHROME_PATH, headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 const p = await b.newPage(); await p.setViewport({ width: 1280, height: 900 })
 await p.goto(url, { waitUntil: 'networkidle2', timeout: 180000 })
 const h = await p.evaluate(() => document.documentElement.scrollHeight)

@@ -4,8 +4,9 @@
 // it is reported as "list" and does not fail). Clipped = a button whose content is wider than its inside.
 // Found 30 Nov 2026: audit.mjs passes both.
 import puppeteer from 'puppeteer-core'
+import { CHROME_PATH } from './chrome.mjs'
 const [base, paths, widths = '390,768,820,1024,1180,1280,1366'] = process.argv.slice(2)
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--disable-gpu'] })
+const b = await puppeteer.launch({ executablePath: CHROME_PATH, headless: true, args: ['--disable-gpu'] })
 let fails = 0
 for (const path of paths.split(',')) {
   const p = await b.newPage(); await p.setRequestInterception(true)

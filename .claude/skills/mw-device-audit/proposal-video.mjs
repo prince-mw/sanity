@@ -2,8 +2,9 @@
 // checks it is shrunk under the cap and shows as a moving mock-up.
 //   node proposal-video.mjs <base> <mp4> <outFile>
 import puppeteer from 'puppeteer-core'
+import { CHROME_PATH } from './chrome.mjs'
 const [base, mp4, out] = process.argv.slice(2)
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+const b = await puppeteer.launch({ executablePath: CHROME_PATH, headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const p = await b.newPage(); await p.setViewport({ width: 1280, height: 900 })
 const errs = []; p.on('pageerror', e => errs.push('PAGEERROR ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)) })
 await p.goto(`${base}/proposals/demo/edit#creative`, { waitUntil: 'networkidle2', timeout: 180000 })

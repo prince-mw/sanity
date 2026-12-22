@@ -1,10 +1,11 @@
 // Screenshots of the per-screen adjuster on the approved demo proposal.
 //   node adjust-shots.mjs <base> <outDir> <png> [width]
 import puppeteer from 'puppeteer-core'
+import { CHROME_PATH } from './chrome.mjs'
 import fs from 'fs'; import path from 'path'
 const [base, out, png, width = '1440'] = process.argv.slice(2)
 fs.mkdirSync(out, { recursive: true })
-const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const b = await puppeteer.launch({ executablePath: CHROME_PATH, headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 const p = await b.newPage(); await p.setViewport({ width: Number(width), height: 900 })
 const errs = []; p.on('pageerror', e => errs.push('PAGEERROR ' + e.message))
 const sleep = s => new Promise(r => setTimeout(r, s * 1000))

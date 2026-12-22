@@ -2,6 +2,7 @@
 
 Read before any change:
 
+0. New computer? `docs/handover/SETUP.md`, step by step.
 1. `docs/handover/HANDOVER.md`: what is live, how the inventory location pages, proposals, mock-ups,
    lead form and staff dashboard work, how to add a country, settings, open items.
 2. `.claude/skills/mw-website/SKILL.md`: the Sanity → page pattern and the rest of the codebase.
