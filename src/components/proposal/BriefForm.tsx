@@ -48,17 +48,24 @@ export function BriefForm({ markets, formats, startCountry, startCity = null, li
 
   useEffect(() => { fetch('/api/proposals/access').then(r => r.json()).then(j => setRegistered(j.state === 'registered')).catch(() => setRegistered(false)) }, [])
   useEffect(() => { if (!countTouched) setCount(targetSitesFor(budget)) }, [budget, countTouched])
-  // No link chose the country: a shortlist's country wins, once, when the shortlist has loaded.
+  // The shortlist decides where the brief starts, once, when it has loaded:
+  // no link chose the country → the shortlist's country and its cities win;
+  // a link chose only the country → that country's shortlisted cities are
+  // picked; a link chose the city → the link wins. Cities are set even when
+  // the country already matches (a Mumbai shortlist opened from India showed
+  // Bengaluru and "None yet", 23 Dec 2026).
   const [shortlistApplied, setShortlistApplied] = useState(false)
   useEffect(() => {
     if (!ready || shortlistApplied) return
     setShortlistApplied(true)
-    const m = !linked && items.length ? markets.find(x => x.countrySlug === items[0].countrySlug) : undefined
-    if (!m || m.countrySlug === countrySlug) return
+    if (!items.length || (linked && startCity)) return
+    const m = linked ? markets.find(x => x.countrySlug === countrySlug) : markets.find(x => x.countrySlug === items[0].countrySlug)
+    if (!m) return
     const own = Array.from(new Set(items.filter(i => i.countrySlug === m.countrySlug).map(i => i.citySlug))).filter(c => m.cities.some(x => x.slug === c))
+    if (m.countrySlug === countrySlug && !own.length) return
     const f = own.length ? own : firstCity(m) ? [firstCity(m)!] : []
     setCountrySlug(m.countrySlug); setCities(f); setCountryWide(!f.length)
-  }, [ready, shortlistApplied, linked, items, markets, countrySlug])
+  }, [ready, shortlistApplied, linked, startCity, items, markets, countrySlug])
 
   const marketDef = markets.find(m => m.countrySlug === countrySlug) ?? markets[0]
   const chosen = countryWide ? marketDef.cities.map(c => c.slug) : cities
