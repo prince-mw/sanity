@@ -30,6 +30,7 @@ Contents: [1 What is live](#1-what-is-live) · [2 How the pages are made](#2-how
 | Ad mock-up | `/mockup` and the mock-up on every site page | One site per person; more screens through a proposal |
 | The website's own lead form | Location pages (6 countries) | Goes to Zoho CRM + Sanity `leadSubmission` + a Cliq post |
 | Staff dashboard | `/staff/login` → `/staff/enquiries`, `/staff/mockups`, `/staff/proposals` | Any `@movingwalls.com` address signs in with an emailed link |
+| AI class points | `/staff/class` | Groups, showcase vote and scoreboard for the company AI classes. Same staff sign-in; rules in `PLAYBOOK.md` §5b. On `staging` only until Rif says yes |
 | Inventory hygiene page | `/staff/inventory` | Sites held back (no photo, bad pin) and staff corrections |
 
 Not changed: home, blog, team pages, every non-inventory country page, the Zoho forms elsewhere on the site.

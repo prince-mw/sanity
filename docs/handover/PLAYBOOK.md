@@ -194,6 +194,22 @@ that receive no mail are refused, and when the check itself fails the visitor is
 sends it. Drafts never state prices, availability or a time. Off until `LEAD_MAIL_FROM` is set (until then the draft
 opens in the person's own email app). Copies go to `LEAD_MAIL_CC` and the market lead, who also gets the answers.
 
+## 5b. Class points page (`/staff/class`)
+
+For the company AI classes (Rif, 23 Dec 2026). The rules live in `src/lib/class/points.ts`; check them with
+`npx -y tsx src/lib/class/points.check.ts` after any change.
+
+- Ask a question 5, answer one 5, right or wrong, no limit. Showcase 50 / 30 / 20 for everyone in the group.
+- Vote: first choice counts 2, second 1, never your own group. Ties: more first choices, then a shared place.
+- Recognition only, no prizes. Hosts are not ranked. The hosts' addresses are in `src/lib/class/store.ts`.
+- **Nobody sees a result while voting is open, and no email address or other person's vote is ever sent to the
+  browser.** Host actions are checked in the API route, not only hidden on the page.
+- movingwalls.com and the test sites share one dataset: the page keeps `live` and `test` scores apart by the
+  address it was opened on. Only test scores can be cleared.
+- One Sanity document per person, so 30 people voting at once can't overwrite each other. Never move votes into
+  one shared document.
+- It has no tab in the sales dashboard, because colleagues outside sales use it.
+
 ## 6. Mistake log
 
 Add a row the moment a mistake is found, even a small one. **A fix isn't finished until its row is here, in the
