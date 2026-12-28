@@ -110,8 +110,8 @@ export function useZohoPopup() {
   return context
 }
 
-/** Stands in for a form URL on pages that use the website's own form, so the navbar shows its contact button. */
-const OWN_FORM = 'website-lead-form'
+/** Stands in for a form URL on pages that use the website's own form, for buttons on a page with no Zoho form of its own. */
+export const OWN_FORM = 'website-lead-form'
 
 /** On an inventory country's location page: open the website's own lead form instead of any Zoho form. */
 export function useOwnLeadForm(country: string | null | undefined) {

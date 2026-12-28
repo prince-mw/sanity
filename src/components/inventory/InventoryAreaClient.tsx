@@ -181,9 +181,9 @@ export function InventoryAreaClient({
 
       <SgClosingCta
         heading={kind === 'buyer' ? `Ready to advertise in ${areaName}?` : `Put ${areaName} on the map with us`}
-        body={kind === 'buyer' ? 'Tell us your dates and audience — we will come back with live availability and a plan.' : 'Media owner or advertiser, our Malaysia team will get back to you.'}
-        button="Contact our Malaysia team"
-        onOpen={contact(`Contact our Malaysia team`)}
+        body={kind === 'buyer' ? 'Tell us your dates and audience — we will come back with live availability and a plan.' : `Media owner or advertiser, our ${countryName} team will get back to you.`}
+        button={`Contact our ${countryName} team`}
+        onOpen={contact(`Contact our ${countryName} team`)}
         showArrow={false}
       />
       <LeadForm open={!!form} onClose={() => setForm(null)} purpose="enquiry" country={countryName} siteName={`${areaName}, ${cityName}`} title={form ?? undefined}
