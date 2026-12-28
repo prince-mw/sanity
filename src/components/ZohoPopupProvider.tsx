@@ -48,7 +48,8 @@ export function ZohoPopupProvider({ children }: { children: ReactNode }) {
 
   const openZohoPopup = useCallback((url: string, title?: string) => {
     if (!url) return
-    if (ownLeadForm) { setOwnTitle(title || t('ui.shared.contactUs')); return }
+    // OWN_FORM can be clicked a moment before the page has named its country: remember it, the form opens when it has.
+    if (ownLeadForm || url === OWN_FORM) { setOwnTitle(title || t('ui.shared.contactUs')); return }
     trackFormOpen(url, 'popup')
     setActiveUrl(url)
     setActiveSrc(appendUTMsToUrl(appendReferrerName(url, pathname)))
@@ -110,8 +111,8 @@ export function useZohoPopup() {
   return context
 }
 
-/** Stands in for a form URL on pages that use the website's own form, so the navbar shows its contact button. */
-const OWN_FORM = 'website-lead-form'
+/** Stands in for a form URL on pages that use the website's own form, for buttons on a page with no Zoho form of its own. */
+export const OWN_FORM = 'website-lead-form'
 
 /** On an inventory country's location page: open the website's own lead form instead of any Zoho form. */
 export function useOwnLeadForm(country: string | null | undefined) {
