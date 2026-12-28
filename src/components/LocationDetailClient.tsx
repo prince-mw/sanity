@@ -210,7 +210,7 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
   // Null keeps the Zoho form; a country swaps every contact button on the page for the website's own form.
   useOwnLeadForm(ownLeadCountry)
   // With our own form on, a page without one in Sanity still opens it instead of leaving for /contact.
-  const formUrl = location.contactFormUrl || (ownLeadCountry ? OWN_FORM : null)
+  const formUrl = ownLeadCountry ? OWN_FORM : location.contactFormUrl
 
   // Tell the navbar CTA (and anything else listening) which form belongs to this page, so
   // "Get Started" opens this location/city's form instead of the site default while it's mounted.

@@ -1,6 +1,6 @@
 // Opens the main button on location pages and checks OUR form opens with the page's country, then sends it to a
 // stand-in server and checks the country's Google Ads event. Nothing reaches the real site's API.
-//   node location-form.mjs http://localhost:3320 [--no-send]
+//   node location-form.mjs http://localhost:3320 [--no-send] [--iphone | --desktop]
 import { chromium, webkit, devices } from 'playwright'
 const base = process.argv[2], send = !process.argv.includes('--no-send')
 const PAGES = [
@@ -10,11 +10,13 @@ const PAGES = [
   ['/locations/thailand/phuket', 'Thailand'], ['/locations/indonesia/bandung-city', 'Indonesia'], ['/locations/vietnam/hue', 'Vietnam'],
   ['/locations/malaysia/kuala-lumpur', 'Malaysia'], ['/locations/philippines', 'Philippines'],
 ]
+const only = process.argv.includes('--iphone') ? 'iphone' : process.argv.includes('--desktop') ? 'desktop' : ''
 let fail = 0
 const run = async (name, type, opts, ctxOpts) => {
-  const b = await type.launch(opts), queue = [...PAGES]
-  await Promise.all([0, 1].map(async () => { while (queue.length) {
-    const [p, country] = queue.shift(), ctx = await b.newContext(ctxOpts), pg = await ctx.newPage(), bad = []
+  const queue = PAGES.map(x => [...x, 1])
+  await Promise.all((type === webkit ? [0] : [0, 1]).map(async () => { while (queue.length) { // two WebKits at once crash on Windows
+    // A fresh browser per page, like a visitor.
+    const [p, country, attempt] = queue.shift(), b = await type.launch(opts), ctx = await b.newContext(ctxOpts), pg = await ctx.newPage(), bad = []
     let sent = null
     try {
       await pg.route('**/api/leads', r => { sent = JSON.parse(r.request().postData()); r.fulfill({ json: { ok: true } }) })
@@ -26,13 +28,15 @@ const run = async (name, type, opts, ctxOpts) => {
       const closing = pg.locator('button', { hasText: /^Contact our .* team$/ })
       if (area) {
         const t = (await closing.last().innerText()).trim(); if (t !== `Contact our ${country} team`) bad.push(`closing button says "${t}"`)
-        await closing.last().click(); const c = await pg.locator('[role=dialog] select[name=country]').inputValue(); if (c !== country) bad.push(`closing form country ${c}`)
+        await closing.last().evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await closing.last().click(); const c = await pg.locator('[role=dialog] select[name=country]').inputValue(); if (c !== country) bad.push(`closing form country ${c}`)
         const h = await pg.locator('#lead-form-title').innerText(); if (!h.includes(country)) bad.push('closing form title ' + h)
         await pg.keyboard.press('Escape')
       }
       if (country !== 'Malaysia' && /Malaysia team/.test(await pg.locator('main, body').first().innerText())) bad.push('still says Malaysia team')
       const hero = pg.locator('section').filter({ has: pg.locator('h1') }).first().locator('button').first()
-      const label = (await hero.innerText()).trim(); await hero.click()
+      const label = (await hero.innerText()).trim()
+      // Mid-screen first, as a visitor would: on a phone the cookie banner can lie over the button, and the page glides.
+      await hero.evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await hero.click()
       const sel = pg.locator('[role=dialog] select[name=country]'); await sel.waitFor({ timeout: 5000 })
       if (new URL(pg.url()).pathname !== p) bad.push('left the page: ' + pg.url())
       if (await sel.inputValue() !== country) bad.push('country ' + await sel.inputValue())
@@ -45,15 +49,37 @@ const run = async (name, type, opts, ctxOpts) => {
         await d.locator('input[type=radio]').first().check()
         for (const s of await d.locator('select').all()) if (!(await s.inputValue())) await s.selectOption({ index: 1 })
         if (await d.locator('textarea').count()) await d.locator('textarea').first().fill('Local check')
-        await d.locator('button[type=submit]').click(); await pg.waitForTimeout(1200)
+        await d.locator('button[type=submit]').click()
+        const want = 'generate_lead_' + country.toLowerCase()
+        // Wait for the event itself, not a fixed time: a busy machine needs longer.
+        const got = await pg.waitForFunction(w => JSON.stringify(window.__ev, (k, v) => v && typeof v === 'object' && 'length' in v ? [...v] : v).includes(w), want, { timeout: 8000 }).catch(() => null)
         if (sent?.country !== country) bad.push('sent country ' + sent?.country)
-        const want = 'generate_lead_' + country.toLowerCase(); if (!(await pg.evaluate(() => JSON.stringify(window.__ev, (k, v) => v && typeof v === 'object' && 'length' in v ? [...v] : v))).includes(want)) bad.push('no ' + want)
+        if (!got) bad.push('no ' + want)
       }
       console.log(bad.length ? 'FAIL' : 'PASS', name, p, `"${label}" → "${title}"`, bad.join('; '))
-    } catch (e) { bad.push(e.message.split('\n')[0]); console.log('FAIL', name, p, bad.join('; ')) }
+    } catch (e) {
+      // The test browser itself crashing says nothing about the page: try again, and say so. Anything else fails at once.
+      if (attempt < 3 && /crashed|internal error|has been closed/.test(e.message)) { console.log('RETRY', name, p, 'the test browser crashed'); queue.push([p, country, attempt + 1]); await b.close().catch(() => {}); continue }
+      bad.push(e.message.split('\n')[0]); console.log('FAIL', name, p, bad.join('; ')) }
     if (bad.length) fail++
-    await ctx.close()
-  } })); await b.close()
+    await b.close()
+  } }))
 }
-await Promise.all([run('desktop Chrome', chromium, { channel: 'chrome' }, { viewport: { width: 1440, height: 900 } }), run('iPhone Safari', webkit, {}, devices['iPhone 13'])])
+// The moment the button responds, before the page has settled: it must be our form, never an empty or Zoho pop-up.
+const early = async () => {
+  const b = await webkit.launch()
+  for (const [p, country] of [PAGES[0], PAGES[4], PAGES[9], PAGES[4]]) {
+    const ctx = await b.newContext(devices['iPhone 13']), pg = await ctx.newPage()
+    await pg.route(/google|doubleclick|clarity|facebook|linkedin/, r => r.abort())
+    await pg.addInitScript(() => { const iv = setInterval(() => { const e = document.querySelector('h1')?.closest('section')?.querySelector('button'); if (e && Object.keys(e).some(k => k.startsWith('__reactProps'))) { clearInterval(iv); e.click() } }, 5) })
+    await pg.goto(base + p, { waitUntil: 'load', timeout: 60000 })
+    const got = await pg.locator('[aria-labelledby=lead-form-title] select[name=country]').inputValue({ timeout: 6000 }).catch(() => 'no form')
+    const frame = await pg.locator('[data-form-popup]').count(), ok = got === country && !frame
+    if (!ok) fail++; console.log(ok ? 'PASS' : 'FAIL', 'earliest click', p, got, frame ? 'other pop-up open' : ''); await ctx.close()
+  } await b.close()
+}
+// One browser type at a time, for the same reason.
+if (only !== 'iphone') await run('desktop Chrome', chromium, { channel: 'chrome' }, { viewport: { width: 1440, height: 900 } })
+if (only !== 'desktop') await run('iPhone Safari', webkit, {}, devices['iPhone 13'])
+if (only !== 'desktop') await early() // after the others: a busy machine makes its timing meaningless
 console.log(fail ? `${fail} FAILED` : 'ALL PASS'); process.exit(fail ? 1 : 0)
