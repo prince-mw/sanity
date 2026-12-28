@@ -12,6 +12,13 @@ const PAGES = [
 ]
 const only = process.argv.includes('--iphone') ? 'iphone' : process.argv.includes('--desktop') ? 'desktop' : ''
 let fail = 0
+// Mid-screen first, as a visitor would (a phone's cookie banner can lie over the button). On the iPhone, tap the point
+// on the screen: WebKit on Windows draws about one frame a second low on these long pages, so click() waits for ever.
+const press = async (pg, l) => {
+  await l.evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  if (!(await pg.evaluate(() => navigator.maxTouchPoints > 0 || 'ontouchstart' in window))) return l.click()
+  const r = await l.boundingBox(); await pg.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2)
+}
 const run = async (name, type, opts, ctxOpts) => {
   const queue = PAGES.map(x => [...x, 1])
   await Promise.all((type === webkit ? [0] : [0, 1]).map(async () => { while (queue.length) { // two WebKits at once crash on Windows
@@ -28,15 +35,14 @@ const run = async (name, type, opts, ctxOpts) => {
       const closing = pg.locator('button', { hasText: /^Contact our .* team$/ })
       if (area) {
         const t = (await closing.last().innerText()).trim(); if (t !== `Contact our ${country} team`) bad.push(`closing button says "${t}"`)
-        await closing.last().evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await closing.last().click(); const c = await pg.locator('[role=dialog] select[name=country]').inputValue(); if (c !== country) bad.push(`closing form country ${c}`)
+        await press(pg, closing.last()); const c = await pg.locator('[role=dialog] select[name=country]').inputValue(); if (c !== country) bad.push(`closing form country ${c}`)
         const h = await pg.locator('#lead-form-title').innerText(); if (!h.includes(country)) bad.push('closing form title ' + h)
         await pg.keyboard.press('Escape')
       }
       if (country !== 'Malaysia' && /Malaysia team/.test(await pg.locator('main, body').first().innerText())) bad.push('still says Malaysia team')
       const hero = pg.locator('section').filter({ has: pg.locator('h1') }).first().locator('button').first()
       const label = (await hero.innerText()).trim()
-      // Mid-screen first, as a visitor would: on a phone the cookie banner can lie over the button, and the page glides.
-      await hero.evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await hero.click()
+      await press(pg, hero)
       const sel = pg.locator('[role=dialog] select[name=country]'); await sel.waitFor({ timeout: 5000 })
       if (new URL(pg.url()).pathname !== p) bad.push('left the page: ' + pg.url())
       if (await sel.inputValue() !== country) bad.push('country ' + await sel.inputValue())
