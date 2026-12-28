@@ -191,6 +191,8 @@ export async function sweepDeals(origin: string, budgetMs = 18_000): Promise<{ m
   const leads = (await recentWebsiteLeads(new Date(Math.max(since, Date.now() - 96 * 3600_000)).toISOString()))
     // our own form's leads are handled above, except a proposal request for a place with no sites yet: it has no document of its own
     .filter(l => !isStaffEmail(l.email) && Date.parse(l.createdAt) < settled && (!l.ownForm || l.proposalStatus === 'Requested'))
+    // no message, no intent: bulk imports carry none, and must not use up the time real enquiries need
+    .filter(l => l.message.trim() || l.proposalStatus === 'Requested')
   const done = await alreadyRead(leads.map(l => l.id))
   for (const l of leads) {
     if (late()) return out

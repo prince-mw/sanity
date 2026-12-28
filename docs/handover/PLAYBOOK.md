@@ -187,6 +187,9 @@ language. Say the team "will be in touch soon". The one-working-day limit is int
 - One open deal per person: a new request joins it. A deal the team made by hand is used, never doubled.
 - The hourly reminder call also reads new leads from the Zoho forms on other pages, each once. That call runs
   Mon-Fri only, so it looks back 4 days. Never shorten that below a weekend.
+- That call reads every page of website leads (up to 10,000) and skips leads with no message. The team's bulk imports
+  carry the same lead source as real enquiries ("Website / Webform"), so never read only "the newest N", and never
+  count website leads by that source alone.
 - Any new route that touches a proposal or mock-up calls `tellCrm(...)`, and awaits it.
 
 **Email addresses on forms.** Every form checks the address (`src/lib/emailCheck.ts`): throwaway domains and domains
@@ -300,6 +303,7 @@ same commit as the fix**, including when someone else found the cause or the fix
 | A new file in `.claude/` was missing from a push | `.claude/` is git-ignored: add new files there with `git add -f`, then check they are on the branch |
 | `staging` missed commits made straight on `main` | After any direct push to `main`, merge `main` into `staging` |
 | A check that runs on a schedule looked back 48 hours, but the schedule stops at weekends, so Friday-night leads would have been missed (caught before release) | Look up when the schedule really runs, and look back further than its longest gap |
+| An hourly check read only the newest 200 website leads; a bulk import with the same lead source could have hidden real enquiries (caught before release) | A list from another system needs every page, or a loud error when it stops. Test with an import far bigger than one page |
 | City pages without a form in Sanity (182 of them) sent the main button to `/contact`, and area pages in every country said "Malaysia team"; both went live | When a shared page gets a new form or wording, scan every page that uses it, not just the approved sample. Never type a country name into a shared component |
 | A tap the moment the main button responded opened the old Zoho or an empty pop-up, because the page names its country just after the button wakes up | A button that opens our form uses `OWN_FORM`, never a stored form address. Repeat a single failed click before calling it a fluke. `location-form.mjs` also taps at the earliest moment |
 | The cookie banner floated over the main button of area pages on a first visit by phone | On phones the banner is one slim bar on the bottom edge, 57px or less in English at 390px wide. Check a page's first screen as a new visitor, banner showing, at 360, 390 and 430px |

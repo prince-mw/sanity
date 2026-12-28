@@ -381,12 +381,23 @@ export async function addPersonToDeal(dealId: string, p: { name: string; email: 
 }
 
 export type WebsiteLead = { id: string; name: string; email: string; company: string; country: string; interest: string; businessType: string; message: string; proposalStatus: string; createdAt: string; ownForm: boolean }
-/** Unconverted website leads created since `iso`, newest first (the Zoho forms' leads included). */
+const PAGE = 2000, MAX_PAGES = 5 // Zoho gives at most 2,000 rows per query
+/**
+ * Unconverted website leads created since `iso`, newest first (the Zoho forms' leads included).
+ * Reads every page: the team's bulk imports carry the same lead source (thousands at
+ * once), so a "newest 200" limit would push real enquiries out of sight.
+ */
 export async function recentWebsiteLeads(iso: string): Promise<WebsiteLead[]> {
   const when = new Date(iso).toISOString().slice(0, 19) + '+00:00'
-  const rows = await coql(`select id, First_Name, Last_Name, Email, Company, Country1, Interested_In, Business_Type1, Proposal_Status, Lead_Status, Inquiry_Updated, Description, Created_Time from Leads where ((Lead_Source = 'Website / Webform' and Created_Time >= '${when}') and Converted__s = false) order by Created_Time desc limit 200`)
+  const byId = new Map<string, any>() // a lead arriving between two pages shifts the rest: keep each once
+  for (let page = 0; ; page++) {
+    if (page === MAX_PAGES) { console.error(`[crm] more than ${PAGE * MAX_PAGES} website leads since ${iso}: the oldest were not read`); break }
+    const rows = await coql(`select id, First_Name, Last_Name, Email, Company, Country1, Interested_In, Business_Type1, Proposal_Status, Lead_Status, Inquiry_Updated, Description, Created_Time from Leads where ((Lead_Source = 'Website / Webform' and Created_Time >= '${when}') and Converted__s = false) order by Created_Time desc limit ${page * PAGE}, ${PAGE}`)
+    for (const r of rows) byId.set(String(r.id), r)
+    if (rows.length < PAGE) break
+  }
   const s = (v: unknown) => v == null ? '' : Array.isArray(v) ? v.join(', ') : String(v)
-  return rows.filter(r => r.Email && !/junk|lost|not qualified|unqualified/i.test(s(r.Lead_Status))).map(r => ({
+  return [...byId.values()].filter(r => r.Email && !/junk|lost|not qualified|unqualified/i.test(s(r.Lead_Status))).map(r => ({
     id: String(r.id), name: [r.First_Name, r.Last_Name].filter(Boolean).join(' '), email: s(r.Email).toLowerCase(), company: s(r.Company), country: s(r.Country1),
     interest: s(r.Interested_In), businessType: s(r.Business_Type1), proposalStatus: s(r.Proposal_Status), createdAt: s(r.Created_Time),
     message: s(r.Inquiry_Updated) || s(r.Description), ownForm: s(r.Description).startsWith('Website form:'),
