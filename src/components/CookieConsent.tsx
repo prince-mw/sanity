@@ -98,45 +98,47 @@ export default function CookieConsent() {
     <AnimatePresence>
       {isVisible && (
         <>
-          {/* Cookie Banner */}
+          {/* Cookie Banner. On phones it is one slim bar on the bottom edge: the old floating card covered the page's
+              main button on a first visit (28 Dec 2026). Keep it to 57px or less in English at 390px wide; where a language's
+              buttons leave the words too little room, the words go on their own line above. */}
           <motion.div
             initial={{ y: 100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 100, opacity: 0 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed bottom-0 left-0 right-0 z-[9999] p-3 md:p-4"
+            className={`fixed bottom-0 left-0 right-0 z-[9999] md:p-4 ${showSettings ? 'p-3' : 'sm:p-3'}`}
           >
             <div className="max-w-5xl mx-auto">
-              <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+              <div className={`bg-white shadow-lg border-gray-200 overflow-hidden sm:rounded-xl sm:border ${showSettings ? 'rounded-xl border' : 'border-t'}`}>
                 {!showSettings ? (
                   // Main Banner View
-                  <div className="px-4 py-3 md:px-6 md:py-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                  <div className="px-3 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] sm:px-4 sm:py-3 md:px-6 md:py-4">
+                    <div className="flex flex-wrap items-center gap-x-2 sm:flex-nowrap sm:gap-4">
                       {/* Text */}
-                      <div className="flex-1">
-                        <p className="text-gray-600 text-sm">
+                      <div className="min-w-0 grow basis-[118px] pt-0.5 sm:basis-0 sm:pt-0">
+                        <p className="text-gray-600 text-xs leading-[15px] sm:text-sm sm:leading-5">
                           {t('cookieConsent.message')}{' '}
                           <Link href="/cookies" className="text-blue-600 hover:underline" aria-label={t('cookieConsent.learnMoreAria')}>{t('cookieConsent.learnMore')}</Link>
                         </p>
                       </div>
 
                       {/* Buttons */}
-                      <div className="flex items-center gap-2 flex-shrink-0">
+                      <div className="ml-auto flex items-center gap-1 sm:ml-0 sm:gap-2 flex-shrink-0">
                         <button
                           onClick={() => setShowSettings(true)}
-                          className="px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-gray-800 transition-colors"
+                          className="min-h-[44px] px-1.5 sm:min-h-0 sm:px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-gray-800 transition-colors"
                         >
                           {t('cookieConsent.settings')}
                         </button>
                         <button
                           onClick={handleRejectAll}
-                          className="px-3 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"
+                          className="min-h-[44px] px-2.5 sm:min-h-0 sm:px-3 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"
                         >
                           {t('cookieConsent.reject')}
                         </button>
                         <button
                           onClick={handleAcceptAll}
-                          className="px-4 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md transition-colors"
+                          className="min-h-[44px] px-2.5 sm:min-h-0 sm:px-4 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md transition-colors"
                         >
                           {t('cookieConsent.acceptAll')}
                         </button>
