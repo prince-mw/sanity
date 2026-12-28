@@ -48,7 +48,8 @@ export function ZohoPopupProvider({ children }: { children: ReactNode }) {
 
   const openZohoPopup = useCallback((url: string, title?: string) => {
     if (!url) return
-    if (ownLeadForm) { setOwnTitle(title || t('ui.shared.contactUs')); return }
+    // OWN_FORM can be clicked a moment before the page has named its country: remember it, the form opens when it has.
+    if (ownLeadForm || url === OWN_FORM) { setOwnTitle(title || t('ui.shared.contactUs')); return }
     trackFormOpen(url, 'popup')
     setActiveUrl(url)
     setActiveSrc(appendUTMsToUrl(appendReferrerName(url, pathname)))

@@ -223,9 +223,9 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
   // Every contact button on these pages opens the website's own form, not the Zoho one (Rif, 17 Dec 2026).
   const formCountry = pageType === 'city' ? countryName : location.name
   useOwnLeadForm(formCountry)
-  // Most city pages have no form of their own in Sanity: their button must still open ours, not leave for /contact,
-  // where the lead loses its country and Google Ads can't count it (28 Dec 2026).
-  const formUrl = location.contactFormUrl || (formCountry ? OWN_FORM : null)
+  // The main button opens our form whether or not Sanity has a Zoho one: most city pages have none, and /contact
+  // loses the lead's country, so Google Ads can't count it (28 Dec 2026).
+  const formUrl = formCountry ? OWN_FORM : location.contactFormUrl
 
   // Tell the navbar CTA (and anything else listening) which form belongs to this page, so
   // "Get Started" opens this location/city's form instead of the site default while it's mounted.
