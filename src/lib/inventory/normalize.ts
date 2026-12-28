@@ -808,23 +808,24 @@ export function withCityDistricts(r: InventoryRecord, at: { lat: number | null; 
   if (!plan) return r
   const state = levelOf(r, 1)
   if (!state || plan.wholeStates.includes(state)) return r
-  // Older map-point answers put the district one level down ([state, null, district]).
-  const district = levelOf(r, 2) ?? levelOf(r, 3)
+  const district = levelOf(r, 2)
   const p = at.lat != null && at.lng != null ? { lat: at.lat, lng: at.lng } : null
   // With no district, the state's own name may stand in ("Karnataka" near Bengaluru).
   const own = plan.cities.find(c => c.districts.includes(district ?? state) && (!p || distanceKm(p, c) <= (c.km ?? 35)))
+  const city = own?.name ?? district
+  // The area is the map answer's own level 3, never the stored one: production's stored levels named Noida's
+  // areas "Bindki" and "Etmadpur", towns 100s of km away (28 Dec 2026).
+  if (city) return { ...r, adminLevel1Name: city, adminLevel2Name: level(r, 3), adminLevel3Name: null, stored: undefined, mapRegion: false } as InventoryRecord
   // A state is never a city (Rif, 28 Dec 2026: production made "Maharashtra" of 81 Mumbai sites whose point
-  // lookup came back without a district). With no district, the map point decides: the nearest listed city
-  // within its radius; else mapCities places the site by the nearest city or its address, or holds it.
-  const near = own || district || !p ? null
-    : plan.cities.map(c => ({ c, km: distanceKm(p, c) })).filter(x => x.km <= (x.c.km ?? 35)).sort((a, b) => a.km - b.km)[0]?.c ?? null
-  const city = own?.name ?? near?.name ?? district
-  if (city) return { ...r, adminLevel1Name: city, adminLevel2Name: district && district !== levelOf(r, 2) ? null : levelOf(r, 3), adminLevel3Name: null, stored: undefined, mapRegion: false } as InventoryRecord
+  // lookup came back without a district). mapCities places such a site with the nearest city or the one its
+  // address names, or holds it back. Never by its lower address levels ("Bindki" on 590 Noida sites) and never
+  // by this list alone (Delhi is not on it: West Delhi's sites went to Gurugram). Both seen on production, 28 Dec.
   return { ...r, adminLevel1Name: null, adminLevel2Name: null, adminLevel3Name: null, stored: undefined, mapRegion: false, noCity: true } as InventoryRecord
 }
 
-export function mapCities(sites: { r: InventoryRecord; s: PublicSite }[], names: Record<string, string> = {}): PublicSite[] {
+export function mapCities(sites: { r: InventoryRecord; s: PublicSite }[], names: Record<string, string> = {}, cityNames: string[] = []): PublicSite[] {
   if (!sites.length) return []
+  const keepApart = new Set(cityNames.map(n => placeKey(n)))
   const nameOf = (n: string | null) => (n ? tidyPlace(names[n.trim()] ?? n) : null)
   const ptOf = (s: PublicSite): Pt | null => (s.lat != null && s.lng != null ? { lat: s.lat, lng: s.lng } : null)
   const all = sites.map(x => ptOf(x.s)).filter((p): p is Pt => !!p)
@@ -878,12 +879,11 @@ export function mapCities(sites: { r: InventoryRecord; s: PublicSite }[], names:
     groups.sort((a, b) => b.members.length - a.members.length)
     const out: Group[] = []
     for (const g of groups) {
-      // A city of its own (MIN_CITY_SITES or more) joins by distance only when the two really overlap: most of
-      // its sites inside the bigger one's reach, not just its middle. Neighbours are not one place (Rif, 28 Dec
-      // 2026: production's Noida grew to 11.2 km and took Ghaziabad, whose middle is 10.7 km away but whose
-      // sites mostly lie beyond). A smaller place joins as before (two "Angeles" sites name Pampanga's group).
-      const inside = (b: Group) => { if (g.members.length < MIN_CITY_SITES) return true; const pts = g.members.map(m => ptOf(m.s)).filter((p): p is Pt => !!p); return pts.filter(p => distanceKm(p, b.c!) <= Math.max(b.r80, 3)).length >= 0.8 * pts.length }
-      const into = out.find(b => b.key === g.key || (b.c && g.c && b.r80 <= CITY_KM && g.r80 <= CITY_KM && distanceKm(g.c, b.c) <= Math.max(b.r80, 3) && inside(b)))
+      // Two cities a country lists as cities people search for (CITY_DISTRICTS) are never one place by distance
+      // (Rif, 28 Dec 2026: production's wider Noida took Ghaziabad, 10.7 km away). Wrongly named groups still
+      // join by distance (production's "Paschim Medinipur" sites in Salt Lake belong to Kolkata).
+      const apart = (b: Group) => keepApart.has(placeKey(b.name)) && keepApart.has(placeKey(g.name))
+      const into = out.find(b => b.key === g.key || (b.c && g.c && b.r80 <= CITY_KM && g.r80 <= CITY_KM && distanceKm(g.c, b.c) <= Math.max(b.r80, 3) && !apart(b)))
       if (into) {
         // The merged city keeps the bigger one's name, unless the smaller one's name is where its
         // sites say they are: Vietnam files Ho Chi Minh City under "Southeast" (Rif, 8 Dec 2026).
@@ -943,11 +943,13 @@ export function mapCities(sites: { r: InventoryRecord; s: PublicSite }[], names:
   }
   for (const m of loose) {
     const to = nearest(ptOf(m.s))
-    // A site withCityDistricts found no city for (only its state): the nearest city, else a city its address
-    // names (within 100 km of its point), else held back. A state is never a city (Rif, 28 Dec 2026).
+    // A site withCityDistricts found no city for (only its state): the nearest city, else the nearest smaller
+    // place, else a city its address names (within 100 km of its point), else held back. A state is never a city
+    // (Rif, 28 Dec 2026).
     if ((m.r as { noCity?: boolean }).noCity) {
       const p = ptOf(m.s), a = ` ${slugify(m.s.address ?? '').replace(/-/g, ' ')} `
-      const said = to ?? cities.filter(c => a.includes(` ${slugify(c.name).replace(/-/g, ' ')} `) && (!p || distanceKm(p, c.c!) <= 100))
+      const anyNear = p ? groups.filter(g => g.c && distanceKm(p, g.c) <= JOIN_KM).sort((x, y) => distanceKm(p, x.c!) - distanceKm(p, y.c!))[0] : undefined
+      const said = to ?? anyNear ?? cities.filter(c => a.includes(` ${slugify(c.name).replace(/-/g, ' ')} `) && (!p || distanceKm(p, c.c!) <= 100))
         .sort((x, y) => y.members.length - x.members.length)[0]
       if (said) put(said.name, m, m.area)
       continue

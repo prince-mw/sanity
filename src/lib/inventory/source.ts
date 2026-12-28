@@ -95,6 +95,9 @@ const inWaterOrReserve = (s: PublicSite) => WATER_OR_RESERVE.test(s.areaName ?? 
 
 /** What a build-time list depends on: the pull, staff corrections, English names and whether inventory shows. */
 const pullKey = (countrySlug: string) => { const c = snapshotIndex()?.countries[countrySlug]; return `${c?.pulledAt ?? ''}|${c?.sites ?? 0}` }
+/** The cities a country's plan lists (CITY_DISTRICTS, its whole-state cities included): never one place by distance. */
+const listedCities = (countrySlug: string) => { const p = CITY_DISTRICTS[countrySlug]; return p ? [...p.cities.map(c => c.name), ...p.wholeStates] : [] }
+
 export const prebuiltKey = (countrySlug: string, corrections: Correction[]) =>
   `${pullKey(countrySlug)}|${correctionsStamp(corrections)}|${Object.keys(englishNames(countrySlug)).length}|${inventoryEnabled()}`
 
@@ -167,7 +170,7 @@ function countrySites(countrySlug: string, corrections: Correction[] = []): Publ
   const regions = regionNameKeys(rows)
   const regionArea = (s: PublicSite) => s.areaSlug !== s.citySlug && regions.has(s.areaSlug.replace(/-/g, ''))
   const base = rules ? kept.map(({ r, s }) => placeOf(r, s, rules))
-    : snapshotIndex() ? [...kept.filter(k => locked(k.r)).map(k => k.s), ...mapCities(kept.filter(k => !locked(k.r)).map(k => ({ r: withCityDistricts(withMapLevels(k.r, regionIsCity), k.s, CITY_DISTRICTS[countrySlug]), s: k.s })), PLACE_NAMES[countrySlug])
+    : snapshotIndex() ? [...kept.filter(k => locked(k.r)).map(k => k.s), ...mapCities(kept.filter(k => !locked(k.r)).map(k => ({ r: withCityDistricts(withMapLevels(k.r, regionIsCity), k.s, CITY_DISTRICTS[countrySlug]), s: k.s })), PLACE_NAMES[countrySlug], listedCities(countrySlug))
       .map(s => (noArea.has(s.id) || regionArea(s) ? { ...s, areaName: s.cityName, areaSlug: s.citySlug } : s))]
     : kept.map(({ s }) => s)
   const byCity = new Map<string, PublicSite[]>()

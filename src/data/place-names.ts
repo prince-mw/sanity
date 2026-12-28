@@ -89,9 +89,10 @@ export const STATE_PAGES: Record<string, string> = { 'india/kerala': 'Kerala' }
  * out as "Karnataka", Noida as "Gautam Buddha Nagar", Mumbai as two cities). `cities` says which districts
  * are a city people search for, and only for sites within `km` of its centre (35 when not given), first match
  * wins; every other site is named by its district, never by its state. `wholeStates` are cities themselves.
- * Applied by withCityDistricts() in normalize.ts, before the shared rule (mapCities). A site with no district goes to
- * the nearest listed city within its radius, else the nearest city or one its address names; with none it is held
- * back, never named by its state (Rif, 28 Dec 2026).
+ * Two listed cities (whole states included) are never merged into one by distance (mapCities, 28 Dec 2026).
+ * Applied by withCityDistricts() in normalize.ts, before the shared rule (mapCities). A site with no district joins
+ * the nearest place by its map point, else the city its address names; with neither it is held back, never named by
+ * its state (Rif, 28 Dec 2026).
  */
 export type CityDistricts = { wholeStates: string[]; cities: { name: string; lat: number; lng: number; km?: number; districts: string[] }[] }
 export const CITY_DISTRICTS: Record<string, CityDistricts> = {
@@ -107,6 +108,8 @@ export const CITY_DISTRICTS: Record<string, CityDistricts> = {
       { name: 'Chennai', lat: 13.0827, lng: 80.2707, districts: ['Chennai', 'Kancheepuram', 'Tiruvallur'] },
       { name: 'Gurugram', lat: 28.4595, lng: 77.0266, districts: ['Gurgaon', 'Gurugram'] },
       { name: 'Noida', lat: 28.5355, lng: 77.391, districts: ['Gautam Buddha Nagar'] },
+      // Its own page beside Noida (Rif, 28 Dec 2026): listed cities never merge by distance (mapCities).
+      { name: 'Ghaziabad', lat: 28.6692, lng: 77.4538, districts: ['Ghaziabad'] },
       { name: 'Kochi', lat: 9.9312, lng: 76.2673, districts: ['Ernakulam'] },
       { name: 'Bhubaneswar', lat: 20.2961, lng: 85.8245, districts: ['Khordha'] },
       { name: 'Guwahati', lat: 26.1445, lng: 91.7362, districts: ['Kamrup', 'Kamrup Metropolitan'] },

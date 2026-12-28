@@ -197,7 +197,16 @@ check(withPinState('singapore', known) === known && penKey.length > 0, 'other co
     ...grid('noi', 'Uttar Pradesh', 'Gautam Buddha Nagar', 28.47, 77.33, 36, 0.03),
     ...grid('ghz', 'Uttar Pradesh', 'Ghaziabad', 28.59, 77.4, 12, 0.012),
     ...grid('mys', 'Karnataka', 'Mysore', 12.3, 76.64, 6),
-  ], PLACE_NAMES.india)
+    // Production, 28 Dec: no district but a wrong lower level ("Bindki" on Noida sites); a Haryana site with no
+    // district in West Delhi; a group with a wrong district name inside Kolkata.
+    ...grid('del', 'Delhi', 'West', 28.63, 77.08, 12),
+    ...grid('bnk', 'Uttar Pradesh', null, 28.5, 77.36, 3).map(x => ({ ...x, r: { ...x.r, adminLevel3Name: 'Bindki' } })),
+    mk('hry', 'Haryana', null, 28.6, 77.06),
+    ...grid('kol', 'West Bengal', 'Kolkata', 22.57, 88.36, 24, 0.01),
+    ...grid('pmd', 'West Bengal', 'Paschim Medinipur', 22.6, 88.39, 6, 0.004),
+    // Production's stored levels name a Noida site's area "Bindki" (the map answer has no level 3).
+    { ...mk('stb', 'Uttar Pradesh', 'Gautam Buddha Nagar', 28.53, 77.39), r: withCityDistricts({ id: 'stb', name: 'Site stb', adminLevel0Name: 'India', adminLevel1Name: 'Uttar Pradesh', adminLevel2Name: 'Gautam Buddha Nagar', stored: { adminLevel1Name: 'Uttar Pradesh', adminLevel2Name: null, adminLevel3Name: 'Bindki' } } as unknown as InventoryRecord, { lat: 28.53, lng: 77.39 }, CITY_DISTRICTS.india) },
+  ], PLACE_NAMES.india, [...CITY_DISTRICTS.india.cities.map(c => c.name), ...CITY_DISTRICTS.india.wholeStates])
   const at = (id: string) => placed.find(s => s.id === id)
   check(!placed.some(s => /^(maharashtra|telangana|andaman-and-nicobar-islands|uttar-pradesh|karnataka)$/.test(s.citySlug)), 'IN: a state is never a city')
   check(at('mah0')?.citySlug === 'mumbai', 'IN: a site with only "Maharashtra" in Mumbai is on the Mumbai page')
@@ -206,6 +215,10 @@ check(withPinState('singapore', known) === known && penKey.length > 0, 'other co
   check(!at('and'), 'IN: a state-only site with no city near or in its address is held back')
   check(at('noi0')?.citySlug === 'noida' && at('ghz0')?.citySlug === 'ghaziabad', 'IN: neighbouring cities stay two pages (Noida, Ghaziabad)')
   check(at('mys0')?.citySlug === 'mysuru', 'IN: production\'s "Mysore" is the Mysuru page')
+  check(at('bnk0')?.citySlug === 'noida', 'IN: a site with no district never takes its lower address level ("Bindki")')
+  check(at('hry')?.citySlug === 'delhi', 'IN: a state-only site joins the nearest place, Delhi included (not Gurugram)')
+  check(at('pmd0')?.citySlug === 'kolkata', 'IN: a wrongly named group inside a city still joins it by distance')
+  check(at('stb')?.citySlug === 'noida' && at('stb')?.areaName !== 'Bindki', 'IN: an area never comes from the stored levels ("Bindki" in Noida)')
   check(isTestRecord({ name: 'Himmatnagar Untitled Advertising' } as InventoryRecord) && !isTestRecord({ name: 'Titled Plaza' } as InventoryRecord), 'an "Untitled" name is a placeholder')
 }
 
