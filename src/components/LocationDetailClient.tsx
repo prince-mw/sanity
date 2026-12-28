@@ -7,7 +7,7 @@ import { motion } from 'framer-motion'
 import { LocationData } from '@/data/staticLocationData'
 import { CTAButton } from './CTAButton'
 import { LandingPageRenderer } from './landing'
-import { useZohoPopup, useOwnLeadForm } from './ZohoPopupProvider'
+import { useZohoPopup, useOwnLeadForm, OWN_FORM } from './ZohoPopupProvider'
 import { useLocale, PageLabelsProvider } from '@/i18n/LocaleContext'
 import { messagesMap, getMessage } from '@/i18n/messages'
 import { locationLabel } from '@/i18n/locationLabels'
@@ -209,6 +209,8 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
   const { openZohoPopup, setCurrentPageFormUrl } = useZohoPopup()
   // Null keeps the Zoho form; a country swaps every contact button on the page for the website's own form.
   useOwnLeadForm(ownLeadCountry)
+  // With our own form on, a page without one in Sanity still opens it instead of leaving for /contact.
+  const formUrl = location.contactFormUrl || (ownLeadCountry ? OWN_FORM : null)
 
   // Tell the navbar CTA (and anything else listening) which form belongs to this page, so
   // "Get Started" opens this location/city's form instead of the site default while it's mounted.
@@ -305,9 +307,9 @@ export default function LocationDetailClient({ initialData, backHref = '/locatio
               </p>
               
               <div className="flex flex-wrap gap-4">
-                {location.contactFormUrl ? (
+                {formUrl ? (
                   <button
-                    onClick={() => openZohoPopup(location.contactFormUrl!, L.contactTeam(location.name))}
+                    onClick={() => openZohoPopup(formUrl, L.contactTeam(location.name))}
                     className="inline-flex items-center gap-2 bg-white text-mw-blue-900 px-6 py-3 rounded-lg font-semibold hover:bg-mw-blue-50 transition-all hover:scale-105"
                   >
                     {location.ctaButtonText || L.getStarted}
