@@ -163,6 +163,8 @@ keep the original. The rules are in `displayName()`, `siteTitle()` and `siteSlug
 - Redirects use `redirectTo()`, links that leave the site `siteOrigin(req)`, and any `back` value `safePath()`,
   all in `src/lib/siteAddress.ts`.
 - Pop-ups sit above the cookie banner.
+- On an inventory country's pages every contact button opens our own form with that country chosen. None may link to
+  `/contact`: the general form there loses the country, so Google Ads can't count the lead.
 
 **Lead to deal (Rif's rule, 18 Dec 2026; built in Release 2).** It is automatic; no click is needed.
 
@@ -298,3 +300,4 @@ same commit as the fix**, including when someone else found the cause or the fix
 | A new file in `.claude/` was missing from a push | `.claude/` is git-ignored: add new files there with `git add -f`, then check they are on the branch |
 | `staging` missed commits made straight on `main` | After any direct push to `main`, merge `main` into `staging` |
 | A check that runs on a schedule looked back 48 hours, but the schedule stops at weekends, so Friday-night leads would have been missed (caught before release) | Look up when the schedule really runs, and look back further than its longest gap |
+| City pages without a form in Sanity (182 of them) sent the main button to `/contact`, and area pages in every country said "Malaysia team"; both went live | When a shared page gets a new form or wording, scan every page that uses it, not just the approved sample. Never type a country name into a shared component |
