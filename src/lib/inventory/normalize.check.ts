@@ -1,8 +1,8 @@
 // Checks for the inventory rules. No test runner in this repo, so run directly:
 //   npx -y tsx src/lib/inventory/normalize.check.ts
 import { SAMPLE_RECORDS, SAMPLE_LEVELS, FAMOUS_AREAS } from '../../data/inventory-sample'
-import { PLACE_PLANS } from '../../data/place-names'
-import { isPublishable, isTestRecord, trustedLevels, placementOf, needsPhoto, plausibleSize, toPublicSite, toSiteCard, areaPages, siteHasPage, parsePoint, assignAreas, distanceKm, AREA_MIN_SITES, weakAddress, mapCities, mapLevels, withMapLevels, regionBelowState, shortName, siteTitle, displayName } from './normalize'
+import { PLACE_PLANS, PLACE_NAMES, CITY_DISTRICTS } from '../../data/place-names'
+import { isPublishable, isTestRecord, trustedLevels, placementOf, needsPhoto, plausibleSize, toPublicSite, toSiteCard, areaPages, siteHasPage, parsePoint, assignAreas, distanceKm, AREA_MIN_SITES, weakAddress, mapCities, mapLevels, withMapLevels, withCityDistricts, regionBelowState, shortName, siteTitle, displayName } from './normalize'
 import type { InventoryRecord, PublicSite } from './types'
 import { withPinState, pointKey } from './pinStates'
 import pinStatesFile from '../../data/pin-states-malaysia.json'
@@ -175,6 +175,38 @@ check(withPinState('singapore', known) === known && penKey.length > 0, 'other co
   check(at('a0').areaName === 'Pathum Wan' && at('f0').areaName === 'Geylang', 'the area is the next level down, without ALL CAPS')
   const tiny = mapCities(city(1.3, 103.8, 'Central', 'Tampines', 6, 's').concat(city(1.35, 103.9, 'East', 'Bedok', 6, 't')))
   check(tiny.every(s => s.citySlug === 'testland'), 'a city-sized country is one city')
+}
+
+// India's clean-up before go-live (Rif, 28 Dec 2026; docs/specs/india-city-cleanup.md).
+{
+  const mk = (id: string, l1: string | null, l2: string | null, lat: number, lng: number, address: string | null = null) => {
+    const r = { id, name: `Site ${id}`, adminLevel0Name: 'India', adminLevel1Name: l1, adminLevel2Name: l2 } as unknown as InventoryRecord
+    const s = { id, countryName: 'India', cityName: l1 ?? '', citySlug: '', areaName: '', areaSlug: '', lat, lng, address } as unknown as PublicSite
+    return { r: withCityDistricts(r, s, CITY_DISTRICTS.india), s }
+  }
+  const grid = (p: string, l1: string, l2: string | null, lat: number, lng: number, n: number, step = 0.004) =>
+    Array.from({ length: n }, (_, i) => mk(`${p}${i}`, l1, l2, lat + (i % 6) * step, lng + Math.floor(i / 6) * step))
+  const placed = mapCities([
+    ...grid('mum', 'Maharashtra', 'Mumbai', 19.0, 72.84, 12),
+    ...grid('mah', 'Maharashtra', null, 18.98, 72.84, 4),
+    ...grid('war', 'Telangana', 'Warangal', 17.97, 79.59, 6),
+    ...grid('tel', 'Telangana', null, 17.99, 79.6, 2),
+    mk('adr', 'Telangana', null, 18.4, 79.6, 'Main Road, Hanamkonda, Warangal, Telangana 506001'),
+    mk('and', 'Andaman and Nicobar Islands', null, 11.67, 92.73),
+    // Noida spread wide, Ghaziabad compact beside it: its middle inside Noida's reach, its sites mostly not.
+    ...grid('noi', 'Uttar Pradesh', 'Gautam Buddha Nagar', 28.47, 77.33, 36, 0.03),
+    ...grid('ghz', 'Uttar Pradesh', 'Ghaziabad', 28.59, 77.4, 12, 0.012),
+    ...grid('mys', 'Karnataka', 'Mysore', 12.3, 76.64, 6),
+  ], PLACE_NAMES.india)
+  const at = (id: string) => placed.find(s => s.id === id)
+  check(!placed.some(s => /^(maharashtra|telangana|andaman-and-nicobar-islands|uttar-pradesh|karnataka)$/.test(s.citySlug)), 'IN: a state is never a city')
+  check(at('mah0')?.citySlug === 'mumbai', 'IN: a site with only "Maharashtra" in Mumbai is on the Mumbai page')
+  check(at('tel0')?.citySlug === 'warangal', 'IN: a state-only site joins the nearest city')
+  check(at('adr')?.citySlug === 'warangal', 'IN: a state-only site with no city near goes to the city its address names')
+  check(!at('and'), 'IN: a state-only site with no city near or in its address is held back')
+  check(at('noi0')?.citySlug === 'noida' && at('ghz0')?.citySlug === 'ghaziabad', 'IN: neighbouring cities stay two pages (Noida, Ghaziabad)')
+  check(at('mys0')?.citySlug === 'mysuru', 'IN: production\'s "Mysore" is the Mysuru page')
+  check(isTestRecord({ name: 'Himmatnagar Untitled Advertising' } as InventoryRecord) && !isTestRecord({ name: 'Titled Plaza' } as InventoryRecord), 'an "Untitled" name is a placeholder')
 }
 
 // Levels from the map point's OpenStreetMap address (Dinesh's check, 8 Dec 2026).

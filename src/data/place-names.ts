@@ -69,6 +69,8 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
   india: {
     West: 'West Delhi', South: 'South Delhi', East: 'East Delhi', North: 'North Delhi', 'South East': 'South East Delhi',
     'North East': 'North East Delhi', Bangalore: 'Bengaluru', 'Bangalore Rural': 'Bengaluru',
+    // One page per city, at the address staging made (Rif, 28 Dec 2026: production spells these the old way).
+    Mysore: 'Mysuru', Sabarkantha: 'Sabar Kantha',
   },
   thailand: { 'Pattaya City': 'Pattaya', 'Bang Lamung': 'Pattaya', 'Ban Suan': 'Chon Buri' },
 }
@@ -87,7 +89,9 @@ export const STATE_PAGES: Record<string, string> = { 'india/kerala': 'Kerala' }
  * out as "Karnataka", Noida as "Gautam Buddha Nagar", Mumbai as two cities). `cities` says which districts
  * are a city people search for, and only for sites within `km` of its centre (35 when not given), first match
  * wins; every other site is named by its district, never by its state. `wholeStates` are cities themselves.
- * Applied by withCityDistricts() in normalize.ts, before the shared rule (mapCities). No site is dropped.
+ * Applied by withCityDistricts() in normalize.ts, before the shared rule (mapCities). A site with no district goes to
+ * the nearest listed city within its radius, else the nearest city or one its address names; with none it is held
+ * back, never named by its state (Rif, 28 Dec 2026).
  */
 export type CityDistricts = { wholeStates: string[]; cities: { name: string; lat: number; lng: number; km?: number; districts: string[] }[] }
 export const CITY_DISTRICTS: Record<string, CityDistricts> = {

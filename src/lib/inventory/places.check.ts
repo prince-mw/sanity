@@ -1,7 +1,9 @@
 // Which place pages a country's inventory makes, and what sits inside each.
 //   npx -y tsx src/lib/inventory/places.check.ts malaysia          (snapshot)
 //   npx -y tsx src/lib/inventory/places.check.ts malaysia sample   (built-in sample)
+//   npx -y tsx@4 --tsconfig tsconfig.json src/lib/inventory/places.check.ts india   (a map-rule country: places-map.check.ts)
 import fs from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import { SAMPLE_RECORDS, SAMPLE_LEVELS } from '../../data/inventory-sample'
 import { CITY_GUIDE_DRAFTS } from '../../data/city-guide-drafts'
 import { COUNTRY_GUIDE_DRAFTS } from '../../data/country-guide-drafts'
@@ -11,6 +13,8 @@ import { withPinState } from './pinStates'
 import type { InventoryRecord, PublicSite } from './types'
 
 const country = process.argv[2] ?? 'malaysia', sample = process.argv[3] === 'sample'
+// A country without a place plan gets its cities from the map rule: checked by the site builder itself (28 Dec 2026).
+if (!sample && !PLACE_PLANS[country]) process.exit(spawnSync(process.execPath, [...process.execArgv, 'src/lib/inventory/places-map.check.ts', country], { stdio: 'inherit' }).status ?? 1)
 const rows: InventoryRecord[] = sample ? SAMPLE_RECORDS : JSON.parse(fs.readFileSync(`.inventory/${country}.json`, 'utf8')).records
 const levels = SAMPLE_LEVELS[country] ?? { city: 2, area: 3 }
 const pub = rows.filter(isPublishable)
