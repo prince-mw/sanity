@@ -34,18 +34,23 @@ Production inventory made pages that are wrong for a visitor and for search:
 ## Requirements (P0)
 
 1. **State never a city (normalize.ts, shared rules, no hand list of sites).** For a country grouped by district
-   (CITY_DISTRICTS), a site with no district is placed by its map point: the nearest listed city within its radius;
-   otherwise it joins the nearest city within JOIN_KM. A city named in its address also counts. If none is found, the site
-   is held back (off the website), never shown under the state's name.
-   - Given a Byculla site with only "Maharashtra", then it is on the Mumbai page.
-   - Given a site with only a state and no city within reach, then no page shows it.
+   (CITY_DISTRICTS), a site with no district joins the nearest place by its map point (any size, within JOIN_KM), else
+   the city its address names; with neither it is held back (off the website), never shown under the state's name.
+   It never takes its lower stored levels ("Bindki"), and never goes by the city list alone (Delhi is a whole state).
 2. **One spelling per city.** India's place names: Mysore → Mysuru, Sabarkantha → Sabar Kantha (names only).
-3. **Neighbouring cities stay apart.** The distance merge joins two places only when they really overlap: most (80%) of the
-   smaller place's sites lie within the bigger place's spread, not just its centre. Same-name matches still merge.
-   - Given production's Noida and Ghaziabad, then two pages.
-   - Given the other five map-rule countries' staging data, then the city list is unchanged.
-4. **Placeholder names hidden.** "Untitled" as a word in a site name makes it a test record (the existing TEST_NAME rule),
-   with a check in normalize.check.ts.
+3. **Listed cities stay apart.** Two cities CITY_DISTRICTS lists (whole states included) never merge by distance.
+   Ghaziabad is listed. Everything else merges as before, so wrongly named groups inside a city still join it.
+4. **No areas from below the district.** A district city's areas come from its city guide's places, never from the
+   address level below the district: production named Noida's areas "Bindki" and "Etmadpur" (pages /noida/bindki,
+   /noida/etmadpur, /ghaziabad/etmadpur). Staging's cities and areas are the same either way.
+5. **Placeholder names hidden.** "Untitled" as a word in a site name makes it a test record (TEST_NAME).
+
+### What happened on the way (28 Dec)
+
+The first version (fd32fae5) fell back to the stored level 3 and to the nearest listed city, and merged only on 80%
+overlap. On production that put Noida's 590 sites under "Bindki", West Delhi's under Gurugram and Salt Lake's under
+"Paschim Medinipur". Staging's stored levels are clean, so the staging comparison could not show it. Fixed in e9d2de52;
+normalize.check.ts now has a case for each.
 
 ## Checks
 

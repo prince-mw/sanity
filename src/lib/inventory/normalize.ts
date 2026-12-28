@@ -813,9 +813,10 @@ export function withCityDistricts(r: InventoryRecord, at: { lat: number | null; 
   // With no district, the state's own name may stand in ("Karnataka" near Bengaluru).
   const own = plan.cities.find(c => c.districts.includes(district ?? state) && (!p || distanceKm(p, c) <= (c.km ?? 35)))
   const city = own?.name ?? district
-  // The area is the map answer's own level 3, never the stored one: production's stored levels named Noida's
-  // areas "Bindki" and "Etmadpur", towns 100s of km away (28 Dec 2026).
-  if (city) return { ...r, adminLevel1Name: city, adminLevel2Name: level(r, 3), adminLevel3Name: null, stored: undefined, mapRegion: false } as InventoryRecord
+  // No area from the address levels below the district: production's named Noida's areas "Bindki" and "Etmadpur",
+  // towns 100s of km away (28 Dec 2026). Areas come from the city guide's places (assignAreas); staging's lists
+  // were the same without them.
+  if (city) return { ...r, adminLevel1Name: city, adminLevel2Name: null, adminLevel3Name: null, stored: undefined, mapRegion: false } as InventoryRecord
   // A state is never a city (Rif, 28 Dec 2026: production made "Maharashtra" of 81 Mumbai sites whose point
   // lookup came back without a district). mapCities places such a site with the nearest city or the one its
   // address names, or holds it back. Never by its lower address levels ("Bindki" on 590 Noida sites) and never

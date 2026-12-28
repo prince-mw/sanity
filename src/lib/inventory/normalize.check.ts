@@ -204,7 +204,8 @@ check(withPinState('singapore', known) === known && penKey.length > 0, 'other co
     mk('hry', 'Haryana', null, 28.6, 77.06),
     ...grid('kol', 'West Bengal', 'Kolkata', 22.57, 88.36, 24, 0.01),
     ...grid('pmd', 'West Bengal', 'Paschim Medinipur', 22.6, 88.39, 6, 0.004),
-    // Production's stored levels name a Noida site's area "Bindki" (the map answer has no level 3).
+    // Production names a Noida site's area "Bindki", stored and as level 3 when its map lookup failed.
+    { ...mk('st3', 'Uttar Pradesh', 'Gautam Buddha Nagar', 28.531, 77.391), r: withCityDistricts({ id: 'st3', name: 'Site st3', adminLevel0Name: 'India', adminLevel1Name: 'Uttar Pradesh', adminLevel2Name: 'Gautam Buddha Nagar', adminLevel3Name: 'Bindki' } as unknown as InventoryRecord, { lat: 28.531, lng: 77.391 }, CITY_DISTRICTS.india) },
     { ...mk('stb', 'Uttar Pradesh', 'Gautam Buddha Nagar', 28.53, 77.39), r: withCityDistricts({ id: 'stb', name: 'Site stb', adminLevel0Name: 'India', adminLevel1Name: 'Uttar Pradesh', adminLevel2Name: 'Gautam Buddha Nagar', stored: { adminLevel1Name: 'Uttar Pradesh', adminLevel2Name: null, adminLevel3Name: 'Bindki' } } as unknown as InventoryRecord, { lat: 28.53, lng: 77.39 }, CITY_DISTRICTS.india) },
   ], PLACE_NAMES.india, [...CITY_DISTRICTS.india.cities.map(c => c.name), ...CITY_DISTRICTS.india.wholeStates])
   const at = (id: string) => placed.find(s => s.id === id)
@@ -218,7 +219,7 @@ check(withPinState('singapore', known) === known && penKey.length > 0, 'other co
   check(at('bnk0')?.citySlug === 'noida', 'IN: a site with no district never takes its lower address level ("Bindki")')
   check(at('hry')?.citySlug === 'delhi', 'IN: a state-only site joins the nearest place, Delhi included (not Gurugram)')
   check(at('pmd0')?.citySlug === 'kolkata', 'IN: a wrongly named group inside a city still joins it by distance')
-  check(at('stb')?.citySlug === 'noida' && at('stb')?.areaName !== 'Bindki', 'IN: an area never comes from the stored levels ("Bindki" in Noida)')
+  check(at('stb')?.citySlug === 'noida' && at('stb')?.areaName !== 'Bindki' && at('st3')?.citySlug === 'noida' && at('st3')?.areaName !== 'Bindki', 'IN: an area never comes from the levels below the district ("Bindki" in Noida)')
   check(isTestRecord({ name: 'Himmatnagar Untitled Advertising' } as InventoryRecord) && !isTestRecord({ name: 'Titled Plaza' } as InventoryRecord), 'an "Untitled" name is a placeholder')
 }
 
