@@ -3,6 +3,7 @@ import { client } from '@/sanity/lib/client'
 import { defaultPartners } from '@/data/partners'
 import { SG_BASE_PATH } from '@/data/singapore'
 import { getSingaporeVenues } from '@/sanity/lib/singapore'
+import { sitemapPlaces } from '@/lib/inventory/sitemapPlaces'
 
 // Rendered on request rather than kept in the server's page cache: on Amplify the cached copy stopped
 // refreshing (webhook and hourly revalidation never reached it), so pages published after a deploy were
@@ -52,15 +53,20 @@ async function getSitemapData() {
       "slug": slug.current,
       "lastModified": _updatedAt
     },
-    "locations": *[_type == "location" && isActive == true] {
+    "locations": *[_type == "location" && isActive == true && seo.noIndex != true] {
       "slug": slug.current,
       "lastModified": _updatedAt
     },
-    "locationCities": *[_type == "locationCity" && isActive == true && defined(country->slug.current) && defined(slug.current)] {
+    "locationCities": *[_type == "locationCity" && isActive == true && seo.noIndex != true && defined(country->slug.current) && defined(slug.current)] {
       "countrySlug": country->slug.current,
       "citySlug": slug.current,
       "lastModified": _updatedAt
     },
+    "noIndexCities": *[_type == "locationCity" && seo.noIndex == true && defined(country->slug.current) && defined(slug.current)] {
+      "countrySlug": country->slug.current,
+      "citySlug": slug.current
+    },
+    "locationRedirects": *[_type == "redirectSettings" && _id == "redirectSettings"][0].redirects[isActive == true && string::startsWith(lower(source), "/locations/")].source,
     "partnerPages": *[_type == "partnerPage" && isPublished != false && defined(slug.current)] {
       "slug": slug.current,
       "lastModified": _updatedAt
@@ -157,6 +163,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     teamMembers: [] as Array<{ slug: string; lastModified: string }>,
     locations: [] as Array<{ slug: string; lastModified: string }>,
     locationCities: [] as Array<{ countrySlug: string; citySlug: string; lastModified: string }>,
+    noIndexCities: [] as Array<{ countrySlug: string; citySlug: string }>,
+    locationRedirects: [] as string[] | null,
     partnerPages: [] as Array<{ slug: string; lastModified: string }>,
     partnerPageTotal: 0,
     pageSeoDocs: [] as Array<{ pageId: string; lastModified: string }>,
@@ -290,6 +298,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.55,
     }))
 
+  // City and area pages made from the inventory, listed once: Sanity's entry wins, and a page that is
+  // noindex or redirected in Sanity stays out (docs/specs/sitemap-inventory-places.md).
+  // No lastModified: the day of the pull is not the day the page changed.
+  const skip = new Set([
+    ...[...locationEntries, ...singaporeVenueEntries, ...locationCityEntries].map(e => e.url.slice(baseUrl.length)),
+    ...sanityData.noIndexCities.map(c => `/locations/${c.countrySlug}/${c.citySlug}`),
+    ...(sanityData.locationRedirects ?? []).map(source => source.toLowerCase().replace(/\/$/, '')),
+  ])
+  const inventoryPlaceEntries: MetadataRoute.Sitemap = (await sitemapPlaces())
+    .filter(place => !skip.has(place.path))
+    .map(place => ({
+      url: `${baseUrl}${place.path}`,
+      changeFrequency: 'weekly' as const,
+      priority: place.level === 'city' ? 0.55 : 0.5,
+    }))
+
   // Partner pages — falls back to the bundled defaults until partnerPage docs exist in Sanity
   const partnerSlugs = sanityData.partnerPageTotal > 0
     ? sanityData.partnerPages
@@ -317,5 +341,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...landingPageEntries,
     ...leadershipEntries,
     ...locationCityEntries,
+    ...inventoryPlaceEntries,
   ]
 }
