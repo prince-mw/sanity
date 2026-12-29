@@ -220,6 +220,8 @@ check(withPinState('singapore', known) === known && penKey.length > 0, 'other co
   check(at('noi0')?.citySlug === 'noida' && at('ghz0')?.citySlug === 'ghaziabad', 'IN: neighbouring cities stay two pages (Noida, Ghaziabad)')
   check(at('mys0')?.citySlug === 'mysuru', 'IN: production\'s "Mysore" is the Mysuru page')
   check(at('blg0')?.citySlug === 'belagavi' && at('bjp0')?.citySlug === 'vijayapura', 'IN: Belgaum is Belagavi and Karnataka\'s Bijapur is Vijayapura')
+  // Production's accented spelling: Babaleshwar Bus Station, 22 km from Vijayapura, kept its own page (29 Dec).
+  check(withCityDistricts({ id: 'bja', name: 'Site bja', adminLevel0Name: 'India', adminLevel1Name: 'Karnataka', adminLevel2Name: 'Bijāpur' } as unknown as InventoryRecord, { lat: 16.67, lng: 75.58 }, CITY_DISTRICTS.india).adminLevel1Name === 'Vijayapura', 'IN: "Bijāpur" with an accent is Vijayapura too')
   check(at('cgb0')?.citySlug === 'bijapur', 'IN: Chhattisgarh\'s Bijapur keeps its own name')
   check(at('bnk0')?.citySlug === 'noida', 'IN: a site with no district never takes its lower address level ("Bindki")')
   check(at('hry')?.citySlug === 'delhi', 'IN: a state-only site joins the nearest place, Delhi included (not Gurugram)')

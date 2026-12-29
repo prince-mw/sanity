@@ -811,7 +811,10 @@ export function withCityDistricts(r: InventoryRecord, at: { lat: number | null; 
   const district = levelOf(r, 2)
   const p = at.lat != null && at.lng != null ? { lat: at.lat, lng: at.lng } : null
   // With no district, the state's own name may stand in ("Karnataka" near Bengaluru).
-  const own = plan.cities.find(c => c.districts.includes(district ?? state) && (!p || distanceKm(p, c) <= (c.km ?? 35)))
+  // Accents don't count: production writes "Bijāpur" for some Vijayapura sites (Rif, 29 Dec 2026).
+  const bare = (n: string) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  const want = bare(district ?? state)
+  const own = plan.cities.find(c => c.districts.some(d => bare(d) === want) && (!p || distanceKm(p, c) <= (c.km ?? 35)))
   const city = own?.name ?? district
   // No area from the address levels below the district: production's named Noida's areas "Bindki" and "Etmadpur",
   // towns 100s of km away (28 Dec 2026). Areas come from the city guide's places (assignAreas); staging's lists

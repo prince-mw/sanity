@@ -40,6 +40,7 @@ Production inventory made pages that are wrong for a visitor and for search:
 2. **One spelling per city.** India's place names: Mysore → Mysuru, Sabarkantha → Sabar Kantha (names only).
    Rif's review (29 Dec): Belgaum → Belagavi and Karnataka's Bijapur → Vijayapura, by map point on the CITY_DISTRICTS
    list (Chhattisgarh's Bijapur keeps its name).
+   District names match without accents: production's "Bijāpur" (Babaleshwar) is Vijayapura too.
 3. **Listed cities stay apart.** Two cities CITY_DISTRICTS lists (whole states included) never merge by distance.
    Ghaziabad is listed. Everything else merges as before, so wrongly named groups inside a city still join it.
 4. **No areas from below the district.** A district city's areas come from its city guide's places, never from the
