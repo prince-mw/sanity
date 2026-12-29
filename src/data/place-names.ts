@@ -118,6 +118,10 @@ export const CITY_DISTRICTS: Record<string, CityDistricts> = {
       { name: 'Mohali', lat: 30.7046, lng: 76.7179, districts: ['Sahibzada Ajit Singh Nagar'] },
       { name: 'Kanpur', lat: 26.4499, lng: 80.3319, districts: ['Kanpur Dehat', 'Kanpur Nagar'] },
       { name: 'Mangaluru', lat: 12.9141, lng: 74.856, districts: ['Dakshina Kannada'] },
+      // One page each, at staging's address (Rif, 29 Dec 2026: production had Belgaum and Bijapur pages beside them).
+      // By map point, not by name: Chhattisgarh also has a Bijapur district, 580 km away.
+      { name: 'Belagavi', lat: 15.8497, lng: 74.4977, km: 100, districts: ['Belgaum', 'Belagavi'] },
+      { name: 'Vijayapura', lat: 16.8302, lng: 75.71, km: 90, districts: ['Bijapur', 'Vijayapura'] },
     ],
   },
 }

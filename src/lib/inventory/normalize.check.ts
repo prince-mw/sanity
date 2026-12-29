@@ -197,6 +197,9 @@ check(withPinState('singapore', known) === known && penKey.length > 0, 'other co
     ...grid('noi', 'Uttar Pradesh', 'Gautam Buddha Nagar', 28.47, 77.33, 36, 0.03),
     ...grid('ghz', 'Uttar Pradesh', 'Ghaziabad', 28.59, 77.4, 12, 0.012),
     ...grid('mys', 'Karnataka', 'Mysore', 12.3, 76.64, 6),
+    ...grid('blg', 'Karnataka', 'Belgaum', 15.85, 74.51, 3),
+    ...grid('bjp', 'Karnataka', 'Bijapur', 16.82, 75.71, 6),
+    ...grid('cgb', 'Chhattisgarh', 'Bijapur', 18.8, 80.8, 6),
     // Production, 28 Dec: no district but a wrong lower level ("Bindki" on Noida sites); a Haryana site with no
     // district in West Delhi; a group with a wrong district name inside Kolkata.
     ...grid('del', 'Delhi', 'West', 28.63, 77.08, 12),
@@ -216,6 +219,8 @@ check(withPinState('singapore', known) === known && penKey.length > 0, 'other co
   check(!at('and'), 'IN: a state-only site with no city near or in its address is held back')
   check(at('noi0')?.citySlug === 'noida' && at('ghz0')?.citySlug === 'ghaziabad', 'IN: neighbouring cities stay two pages (Noida, Ghaziabad)')
   check(at('mys0')?.citySlug === 'mysuru', 'IN: production\'s "Mysore" is the Mysuru page')
+  check(at('blg0')?.citySlug === 'belagavi' && at('bjp0')?.citySlug === 'vijayapura', 'IN: Belgaum is Belagavi and Karnataka\'s Bijapur is Vijayapura')
+  check(at('cgb0')?.citySlug === 'bijapur', 'IN: Chhattisgarh\'s Bijapur keeps its own name')
   check(at('bnk0')?.citySlug === 'noida', 'IN: a site with no district never takes its lower address level ("Bindki")')
   check(at('hry')?.citySlug === 'delhi', 'IN: a state-only site joins the nearest place, Delhi included (not Gurugram)')
   check(at('pmd0')?.citySlug === 'kolkata', 'IN: a wrongly named group inside a city still joins it by distance')
