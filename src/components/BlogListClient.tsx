@@ -6,6 +6,7 @@ import { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import ZohoCampaignsEmbed from "./ZohoCampaignsEmbed";
 import { useLocale } from "@/i18n/LocaleContext";
+import { usePageTr } from "@/i18n/usePageTr";
 
 interface BlogPost {
   slug: string;
@@ -34,6 +35,7 @@ type SortOption = "newest" | "oldest" | "title-asc" | "title-desc";
 
 export default function BlogListClient({ posts, categories }: BlogListClientProps) {
   const { locale, t } = useLocale();
+  const { tr } = usePageTr();
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("newest");
@@ -194,7 +196,7 @@ export default function BlogListClient({ posts, categories }: BlogListClientProp
                     : localizedPosts.filter(p => p.category === category).length;
                   return (
                     <option key={category} value={category}>
-                      {category === "All" ? t("ui.blog.allCategories") : category} ({count})
+                      {category === "All" ? t("ui.blog.allCategories") : tr(category)} ({count})
                     </option>
                   );
                 })}
@@ -272,7 +274,7 @@ export default function BlogListClient({ posts, categories }: BlogListClientProp
                 : part === "{total}" ? <span key={i} className="font-semibold">{processedArticles.length}</span>
                 : part
               )}
-              {selectedCategory !== "All" && t("ui.blog.inCategory").replace("{category}", selectedCategory)}
+              {selectedCategory !== "All" && t("ui.blog.inCategory").replace("{category}", tr(selectedCategory))}
               {searchQuery && t("ui.blog.matchingQuery").replace("{query}", searchQuery)}
             </p>
           </div>
@@ -319,7 +321,7 @@ export default function BlogListClient({ posts, categories }: BlogListClientProp
                         )}
                         <div className="absolute top-4 left-4">
                           <span className="px-3 py-1 bg-white/90 backdrop-blur-sm rounded-full text-xs font-medium text-mw-blue-600">
-                            {article.category}
+                            {tr(article.category)}
                           </span>
                         </div>
                       </div>

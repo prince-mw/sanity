@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { useMemo } from 'react'
 import { useLocale } from '@/i18n/LocaleContext'
+import { usePageTr } from '@/i18n/usePageTr'
 import { shouldShowLocationForLocale } from '@/lib/locationLanguageGroups'
 
 // Animation variants
@@ -111,6 +112,7 @@ interface LocationsPageClientProps {
 
 export default function LocationsPageClient({ initialLocations }: LocationsPageClientProps) {
   const { locale } = useLocale()
+  const { tr } = usePageTr()
   const locations = initialLocations && initialLocations.length > 0 ? initialLocations : staticLocations
 
   // Only affects locations that have a language-paired sibling (e.g. china/china-zh) —
@@ -149,15 +151,15 @@ export default function LocationsPageClient({ initialLocations }: LocationsPageC
               <svg className="w-5 h-5 text-mw-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              <span className="text-white text-sm font-medium">Global Presence</span>
+              <span className="text-white text-sm font-medium">{tr('Global Presence')}</span>
             </motion.div>
 
             <motion.h1 variants={fadeUp} className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
-              Our Global <span className="text-mw-blue-300">Locations</span>
+              {tr('Our Global')}{locale === 'ja' || locale === 'zh' ? '' : ' '}<span className="text-mw-blue-300">{tr('Locations')}</span>
             </motion.h1>
 
             <motion.p variants={fadeUp} className="text-xl text-mw-blue-100 max-w-3xl mx-auto mb-12">
-              With offices across Asia-Pacific and beyond, we provide localized support and access to premium OOH inventory worldwide.
+              {tr('With offices across Asia-Pacific and beyond, we provide localized support and access to premium OOH inventory worldwide.')}
             </motion.p>
 
             {/* Stats */}
@@ -169,7 +171,7 @@ export default function LocationsPageClient({ initialLocations }: LocationsPageC
                   className="bg-white/10 backdrop-blur-sm rounded-xl p-6 text-center"
                 >
                   <div className="text-3xl md:text-4xl font-bold text-white mb-1">{stat.value}</div>
-                  <div className="text-mw-blue-200 text-sm">{stat.label}</div>
+                  <div className="text-mw-blue-200 text-sm">{tr(stat.label)}</div>
                 </motion.div>
               ))}
             </motion.div>
@@ -188,10 +190,10 @@ export default function LocationsPageClient({ initialLocations }: LocationsPageC
             className="text-center mb-16"
           >
             <motion.h2 variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
-              Explore Our Markets
+              {tr('Explore Our Markets')}
             </motion.h2>
             <motion.p variants={fadeUp} className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Click on any location to discover available billboard inventory and local advertising opportunities.
+              {tr('Click on any location to discover available billboard inventory and local advertising opportunities.')}
             </motion.p>
           </motion.div>
 
@@ -209,8 +211,8 @@ export default function LocationsPageClient({ initialLocations }: LocationsPageC
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
-                <h3 className="text-xl font-semibold text-gray-700 mb-2">No Locations Available</h3>
-                <p className="text-gray-500 max-w-md mx-auto">Office location information is not available at the moment. Check back soon.</p>
+                <h3 className="text-xl font-semibold text-gray-700 mb-2">{tr('No Locations Available')}</h3>
+                <p className="text-gray-500 max-w-md mx-auto">{tr('Office location information is not available at the moment. Check back soon.')}</p>
               </div>
             ) : localizedLocations.map((location) => (
               <motion.div key={location.country} variants={staggerItem}>
@@ -224,14 +226,14 @@ export default function LocationsPageClient({ initialLocations }: LocationsPageC
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                       <div className="absolute bottom-4 left-4">
-                        <h3 className="text-xl font-bold text-white">{location.country}</h3>
-                        <p className="text-white/80 text-sm">{location.city}</p>
+                        <h3 className="text-xl font-bold text-white">{tr(location.country)}</h3>
+                        <p className="text-white/80 text-sm">{tr(location.city)}</p>
                       </div>
                     </div>
 
                     {/* Content */}
                     <div className="p-6">
-                      <p className="text-gray-600 mb-4">{location.description}</p>
+                      <p className="text-gray-600 mb-4">{tr(location.description)}</p>
                       <div className="flex items-center justify-end">
                         <span className="text-mw-blue-600 group-hover:translate-x-1 transition-transform">
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

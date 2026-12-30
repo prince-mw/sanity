@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
-import { getUpcomingWebinars, getPastWebinars, transformWebinar, getPageSeo, getSanityImageUrl } from '@/sanity/lib/fetch'
+import { getUpcomingWebinars, getPastWebinars, transformWebinar, getPageSeo, getSanityImageUrl, getPageTranslations } from '@/sanity/lib/fetch'
 import WebinarsPageClient, { UpcomingWebinar, PastWebinar } from '@/components/WebinarsPageClient'
+import { PageTranslationsProvider } from '@/i18n/PageTranslationsContext'
 
 const defaultMeta = {
   title: 'Webinars & Live Events | Moving Walls',
@@ -100,6 +101,7 @@ const fallbackPastWebinars: PastWebinar[] = [
 ]
 
 export default async function WebinarsPage() {
+  const translationsPromise = getPageTranslations('webinars')
   let upcomingWebinars: UpcomingWebinar[] = fallbackUpcomingWebinars
   let pastWebinars: PastWebinar[] = fallbackPastWebinars
   
@@ -154,5 +156,11 @@ export default async function WebinarsPage() {
     console.error('Error fetching webinars from Sanity:', error)
   }
   
-  return <WebinarsPageClient upcomingWebinars={upcomingWebinars} pastWebinars={pastWebinars} />
+  const translations = await translationsPromise
+
+  return (
+    <PageTranslationsProvider translations={translations}>
+      <WebinarsPageClient upcomingWebinars={upcomingWebinars} pastWebinars={pastWebinars} />
+    </PageTranslationsProvider>
+  )
 }

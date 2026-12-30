@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
-import { getAllEvents, transformEvent, getPageSeo, getSanityImageUrl } from '@/sanity/lib/fetch'
+import { getAllEvents, transformEvent, getPageSeo, getSanityImageUrl, getPageTranslations } from '@/sanity/lib/fetch'
 import EventsPageClient, { Event } from '@/components/EventsPageClient'
+import { PageTranslationsProvider } from '@/i18n/PageTranslationsContext'
 
 const defaultMeta = {
   title: 'Events & Training | Moving Walls',
@@ -155,6 +156,7 @@ function sortPastEventsByLatest(events: Event[]): Event[] {
 }
 
 export default async function EventsPage() {
+  const translationsPromise = getPageTranslations('events')
   let upcomingEvents: Event[] = fallbackUpcomingEvents
   let pastEvents: Event[] = sortPastEventsByLatest(fallbackPastEvents)
   
@@ -189,5 +191,11 @@ export default async function EventsPage() {
     console.error('Error fetching events from Sanity:', error)
   }
   
-  return <EventsPageClient upcomingEvents={upcomingEvents} pastEvents={pastEvents} />
+  const translations = await translationsPromise
+
+  return (
+    <PageTranslationsProvider translations={translations}>
+      <EventsPageClient upcomingEvents={upcomingEvents} pastEvents={pastEvents} />
+    </PageTranslationsProvider>
+  )
 }

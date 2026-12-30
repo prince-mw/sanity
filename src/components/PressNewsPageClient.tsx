@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { useState } from 'react'
 import ContactForm from './ContactForm'
 import { useLocale } from '@/i18n/LocaleContext'
+import { usePageTr } from '@/i18n/usePageTr'
 
 const ITEMS_PER_PAGE = 12
 
@@ -24,6 +25,8 @@ interface PressNewsPageClientProps {
 
 export default function PressNewsPageClient({ pressReleases }: PressNewsPageClientProps) {
   const { t } = useLocale()
+  // Category badges translated; press release titles, excerpts and dates stay English
+  const { tr } = usePageTr()
   const [currentPage, setCurrentPage] = useState(1)
 
   const totalPages = Math.ceil(pressReleases.length / ITEMS_PER_PAGE)
@@ -149,7 +152,7 @@ export default function PressNewsPageClient({ pressReleases }: PressNewsPageClie
                             </svg>
                           )}
                         </div>
-                        <p className="text-mw-blue-700 text-sm font-medium">{release.category}</p>
+                        <p className="text-mw-blue-700 text-sm font-medium">{tr(release.category)}</p>
                       </div>
                     </div>
                   )}
@@ -157,7 +160,7 @@ export default function PressNewsPageClient({ pressReleases }: PressNewsPageClie
                   {release.thumbnail && (
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-4">
                       <span className="px-3 py-1 bg-mw-blue-600 text-white text-xs font-medium rounded-full">
-                        {release.category}
+                        {tr(release.category)}
                       </span>
                     </div>
                   )}
@@ -166,7 +169,7 @@ export default function PressNewsPageClient({ pressReleases }: PressNewsPageClie
                 <div className="p-6">
                   <div className="flex items-center gap-3 mb-4">
                     <span className="px-3 py-1 bg-mw-blue-100 text-mw-blue-600 text-xs font-medium rounded-full">
-                      {release.category}
+                      {tr(release.category)}
                     </span>
                     <span className="text-mw-gray-500 text-sm">{release.date}</span>
                   </div>

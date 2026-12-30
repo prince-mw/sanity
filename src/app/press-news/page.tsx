@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
-import { getPressReleases, transformPressRelease, getPageSeo, getSanityImageUrl } from '@/sanity/lib/fetch'
+import { getPressReleases, transformPressRelease, getPageSeo, getSanityImageUrl, getPageTranslations } from '@/sanity/lib/fetch'
 import PressNewsPageClient, { PressRelease } from '@/components/PressNewsPageClient'
+import { PageTranslationsProvider } from '@/i18n/PageTranslationsContext'
 
 const defaultMeta = {
   title: 'Press & News | Moving Walls',
@@ -77,6 +78,7 @@ const fallbackPressReleases: PressRelease[] = [
 
 export default async function PressNewsPage() {
   let pressReleases: PressRelease[] = fallbackPressReleases
+  const translationsPromise = getPageTranslations('press-news')
 
   try {
     const sanityPressReleases = await getPressReleases()
@@ -98,5 +100,11 @@ export default async function PressNewsPage() {
     console.error('Error fetching press data from Sanity:', error)
   }
 
-  return <PressNewsPageClient pressReleases={pressReleases} />
+  const translations = await translationsPromise
+
+  return (
+    <PageTranslationsProvider translations={translations}>
+      <PressNewsPageClient pressReleases={pressReleases} />
+    </PageTranslationsProvider>
+  )
 }

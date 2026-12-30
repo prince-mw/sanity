@@ -4,11 +4,13 @@
 //   solutions → scripts/data/solutions-translations   (agencies, brands, media-owners, retail)
 //   products  → scripts/data/product-translations     (mw-planner, mw-influence, mw-measure, mw-science, mw-studio)
 //   products2 → scripts/data/product-translations-2   (mw-activate, mw-market, mw-inventory, mw-science-lab)
+//   secondary → scripts/data/secondary-translations   (about, our-story, careers, partners, contact, ooh-formats, locations,
+//               and the blog, case-studies, ebooks, events, webinars, press-news list pages)
 // Editors can fix a translation in Studio (Products & Pages → Page Translations).
 // Re-running replaces that set's docs, so Studio edits would be overwritten — update the JSON first if needed.
 //
-//   node scripts/seed-solutions-translations.mjs --dry   [solutions|products|products2]   check only
-//   node scripts/seed-solutions-translations.mjs --write [solutions|products|products2]   create/replace the docs
+//   node scripts/seed-solutions-translations.mjs --dry   [solutions|products|products2|secondary]   check only
+//   node scripts/seed-solutions-translations.mjs --write [solutions|products|products2|secondary]   create/replace the docs
 import fs from 'fs'
 import path from 'path'
 import { createClient } from '@sanity/client'
@@ -19,6 +21,7 @@ const SETS = {
   solutions: { dir: 'solutions-translations', pages: ['agencies', 'brands', 'media-owners', 'retail'] },
   products: { dir: 'product-translations', pages: ['mw-planner', 'mw-influence', 'mw-measure', 'mw-science', 'mw-studio'] },
   products2: { dir: 'product-translations-2', pages: ['mw-activate', 'mw-market', 'mw-inventory', 'mw-science-lab'] },
+  secondary: { dir: 'secondary-translations', pages: ['about', 'our-story', 'careers', 'partners', 'contact', 'ooh-formats', 'locations', 'blog', 'case-studies', 'ebooks', 'events', 'webinars', 'press-news'] },
 }
 const set = SETS[process.argv[3] || 'solutions']
 if (!set) throw new Error('unknown set: ' + process.argv[3])

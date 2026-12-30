@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import LocationsPageClient from '@/components/LocationsPageClient'
-import { getAllLocations, transformLocationForList, getPageSeo, getSanityImageUrl } from '@/sanity/lib/fetch'
+import { getAllLocations, transformLocationForList, getPageSeo, getSanityImageUrl, getPageTranslations } from '@/sanity/lib/fetch'
+import { PageTranslationsProvider } from '@/i18n/PageTranslationsContext'
 
 const defaultMeta = {
   title: 'Global Locations | Moving Walls',
@@ -31,8 +32,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export const revalidate = 3600;
 
 export default async function LocationsPage() {
-  const locations = await getAllLocations()
+  const [locations, translations] = await Promise.all([getAllLocations(), getPageTranslations('locations')])
   const initialLocations = locations?.length ? locations.map(transformLocationForList) : undefined
 
-  return <LocationsPageClient initialLocations={initialLocations} />
+  return (
+    <PageTranslationsProvider translations={translations}>
+      <LocationsPageClient initialLocations={initialLocations} />
+    </PageTranslationsProvider>
+  )
 }

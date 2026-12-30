@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useZohoPopup } from './ZohoPopupProvider'
 import { useLocale } from '@/i18n/LocaleContext'
+import { usePageTr } from '@/i18n/usePageTr'
 
 const ITEMS_PER_PAGE = 12
 
@@ -60,6 +61,7 @@ const EbookCard = ({
   onDownload: (ebook: Ebook) => void 
 }) => {
   const { t } = useLocale()
+  const { tr } = usePageTr()
   return (
   <motion.div
     variants={staggerItem}
@@ -84,7 +86,7 @@ const EbookCard = ({
 
       <div className="absolute top-4 right-4">
         <span className="bg-white/90 backdrop-blur-sm text-gray-700 text-xs font-medium px-3 py-1 rounded-full">
-          {ebook.category}
+          {tr(ebook.category)}
         </span>
       </div>
 
@@ -140,6 +142,7 @@ export default function EbooksPageClient({ ebooks }: EbooksPageClientProps) {
   const [currentPage, setCurrentPage] = useState(1)
   const { openZohoPopup } = useZohoPopup()
   const { t } = useLocale()
+  const { tr } = usePageTr()
 
   const filteredEbooks = activeCategory === "All"
     ? ebooks
@@ -188,10 +191,10 @@ export default function EbooksPageClient({ ebooks }: EbooksPageClientProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <motion.div initial="hidden" animate="visible" variants={fadeUp} className="text-center max-w-3xl mx-auto">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">
-              Mastering the OOH Game
+              {tr('Mastering the OOH Game')}
             </h1>
             <p className="text-xl text-mw-blue-100 mb-8">
-              Download our exclusive e-books and become an expert in Out-of-Home advertising. Learn from industry leaders with comprehensive guides, whitepapers, and playbooks.
+              {tr('Download our exclusive e-books and become an expert in Out-of-Home advertising. Learn from industry leaders with comprehensive guides, whitepapers, and playbooks.')}
             </p>
           </motion.div>
         </div>
@@ -291,7 +294,7 @@ export default function EbooksPageClient({ ebooks }: EbooksPageClientProps) {
                     : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
                 }`}
               >
-                {categoryLabelKeys[category] ? t(categoryLabelKeys[category]) : category}
+                {categoryLabelKeys[category] ? t(categoryLabelKeys[category]) : tr(category)}
                 {category !== "All" && (
                   <span className="ml-2 text-xs opacity-70">
                     ({ebooks.filter(e => e.category === category).length})

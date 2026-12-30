@@ -472,3 +472,7 @@ select {
   0%, 100% { opacity: 0.2; transform: scale(1); }
   50% { opacity: 0.8; transform: scale(1.5); }
 }
+/* Japanese/Chinese headings: break at word boundaries (Chrome/Edge) and balance the lines so one character is never left alone on a line */
+:lang(ja) :is(h1, h2, h3), :lang(zh) :is(h1, h2, h3) { word-break: auto-phrase; text-wrap: balance; }
+/* Korean headings: keep words whole (Korean wraps at spaces) */
+:lang(ko) :is(h1, h2, h3) { word-break: keep-all; text-wrap: balance; }

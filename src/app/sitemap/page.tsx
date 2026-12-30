@@ -51,7 +51,6 @@ export default function SitemapPage() {
       href: null,
       pages: [
         { name: "Our Story", href: "/our-story" },
-        { name: "Our Journey", href: "/our-journey" },
         { name: "Careers", href: "/careers" },
         { name: "Press & News", href: "/press-news" },
       ]

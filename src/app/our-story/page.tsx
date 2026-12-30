@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import OurStoryPageClient from '@/components/OurStoryPageClient'
-import { getPageSeo, getSanityImageUrl, getCompanyPage, transformCompanyPage, getTrustBarContent } from '@/sanity/lib/fetch'
+import { getPageSeo, getSanityImageUrl, getCompanyPage, transformCompanyPage, getTrustBarContent, getPageTranslations } from '@/sanity/lib/fetch'
+import { PageTranslationsProvider } from '@/i18n/PageTranslationsContext'
 
 const defaultMeta = {
   title: 'Our Story | Moving Walls',
@@ -32,12 +33,17 @@ export const revalidate = 3600;
 
 export default async function OurStoryPage() {
   let initialData = null
+  const translationsPromise = getPageTranslations('our-story')
   try {
     const raw = await getCompanyPage('our-story')
     if (raw) initialData = transformCompanyPage(raw)
   } catch {
     // fall through to static data
   }
-  const trustBarContent = await getTrustBarContent()
-  return <OurStoryPageClient initialData={initialData} trustBarStats={trustBarContent?.stats} />
+  const [trustBarContent, translations] = await Promise.all([getTrustBarContent(), translationsPromise])
+  return (
+    <PageTranslationsProvider translations={translations}>
+      <OurStoryPageClient initialData={initialData} trustBarStats={trustBarContent?.stats} />
+    </PageTranslationsProvider>
+  )
 }

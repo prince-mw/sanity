@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useState } from 'react'
 import { useLocale } from '@/i18n/LocaleContext'
+import { usePageTr } from '@/i18n/usePageTr'
 
 export interface WebinarCardSpeaker {
   name: string
@@ -96,6 +97,7 @@ function WebinarSpeakerRow({
 export default function WebinarsPageClient({ upcomingWebinars, pastWebinars }: WebinarsPageClientProps) {
   const [activeTab, setActiveTab] = useState('upcoming')
   const { t } = useLocale()
+  const { tr } = usePageTr()
 
   return (
     <div className="min-h-screen bg-white">
@@ -112,15 +114,14 @@ export default function WebinarsPageClient({ upcomingWebinars, pastWebinars }: W
               <svg className="w-4 h-4 text-mw-blue-600" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zm12.553 1.106A1 1 0 0014 8v4a1 1 0 00.553.894l2 1A1 1 0 0018 13V7a1 1 0 00-1.447-.894l-2 1z" />
               </svg>
-              <span className="text-mw-blue-600 text-sm font-medium">Learning Hub</span>
+              <span className="text-mw-blue-600 text-sm font-medium">{tr('Learning Hub')}</span>
             </div>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-mw-gray-900 mb-6">
-              Webinars &
-              <span className="text-mw-blue-600 block">Live Events</span>
+              {tr('Webinars &')}
+              <span className="text-mw-blue-600 block">{tr('Live Events')}</span>
             </h1>
             <p className="text-xl text-mw-gray-600 max-w-3xl mx-auto mb-12 leading-relaxed">
-              Join live sessions with industry experts or access our library of on-demand webinars 
-              to accelerate your advertising success.
+              {tr('Join live sessions with industry experts or access our library of on-demand webinars to accelerate your advertising success.')}
             </p>
 
             {/* Stats */}
@@ -137,7 +138,7 @@ export default function WebinarsPageClient({ upcomingWebinars, pastWebinars }: W
                   className="text-center"
                 >
                   <div className="text-3xl font-bold text-mw-blue-600 mb-1">{stat.number}</div>
-                  <div className="text-sm text-mw-gray-600">{stat.label}</div>
+                  <div className="text-sm text-mw-gray-600">{tr(stat.label)}</div>
                 </motion.div>
               ))}
             </div>

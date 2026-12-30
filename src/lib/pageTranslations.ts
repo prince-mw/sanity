@@ -20,7 +20,8 @@ type Collector = Set<string> | undefined
 const collector = (): Collector => (typeof window !== 'undefined' ? (window as unknown as { __trCollect?: Set<string> }).__trCollect : undefined)
 
 export function translateString(s: string, map: Record<string, string> | undefined): string {
-  if (!isCopy(s)) return s
+  // An empty Studio field (undefined/null) passes straight through instead of crashing the page
+  if (typeof s !== 'string' || !isCopy(s)) return s
   const c = collector()
   const key = normalizeSource(s)
   if (c) c.add(key)

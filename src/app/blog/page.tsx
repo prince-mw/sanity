@@ -1,7 +1,8 @@
 import { Metadata } from "next";
-import { getAllBlogPosts, getBlogCategories, transformBlogPost, getPageSeo, getSanityImageUrl } from "@/sanity/lib/fetch";
+import { getAllBlogPosts, getBlogCategories, transformBlogPost, getPageSeo, getSanityImageUrl, getPageTranslations } from "@/sanity/lib/fetch";
 import { blogPosts as staticBlogPosts, getAllCategories } from "@/data/blog-posts";
 import BlogListClient from "@/components/BlogListClient";
+import { PageTranslationsProvider } from "@/i18n/PageTranslationsContext";
 
 const defaultMeta = {
   title: "Blog | Moving Walls",
@@ -32,6 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const revalidate = 3600;
 
 export default async function BlogPage() {
+  const translationsPromise = getPageTranslations("blog");
   let posts;
   let categories;
 
@@ -55,5 +57,11 @@ export default async function BlogPage() {
     categories = ["All", ...getAllCategories()];
   }
 
-  return <BlogListClient posts={posts} categories={categories} />;
+  const translations = await translationsPromise;
+
+  return (
+    <PageTranslationsProvider translations={translations}>
+      <BlogListClient posts={posts} categories={categories} />
+    </PageTranslationsProvider>
+  );
 }

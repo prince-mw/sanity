@@ -1,5 +1,6 @@
 import { Metadata } from 'next'
-import { getActiveJobPositions, transformJobPosition, getPageSeo, getSanityImageUrl, getCareersPageContent, CareersPageContent } from '@/sanity/lib/fetch'
+import { getActiveJobPositions, transformJobPosition, getPageSeo, getSanityImageUrl, getCareersPageContent, CareersPageContent, getPageTranslations } from '@/sanity/lib/fetch'
+import { PageTranslationsProvider } from '@/i18n/PageTranslationsContext'
 import CareersPageClient, { JobPosition } from '@/components/CareersPageClient'
 
 const defaultMeta = {
@@ -95,6 +96,7 @@ const fallbackJobs: JobPosition[] = [
 
 export default async function CareersPage() {
   let jobs: JobPosition[] = fallbackJobs
+  const translationsPromise = getPageTranslations('careers')
   
   try {
     const sanityJobs = await getActiveJobPositions()
@@ -130,5 +132,11 @@ export default async function CareersPage() {
     console.error('Error fetching careers page content:', error)
   }
   
-  return <CareersPageClient jobs={jobs} pageContent={pageContent} totalOpenings={jobs.length} />
+  const translations = await translationsPromise
+
+  return (
+    <PageTranslationsProvider translations={translations}>
+      <CareersPageClient jobs={jobs} pageContent={pageContent} totalOpenings={jobs.length} />
+    </PageTranslationsProvider>
+  )
 }

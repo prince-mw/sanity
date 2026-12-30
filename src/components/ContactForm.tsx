@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { useLocale } from "@/i18n/LocaleContext";
+import { usePageTr } from "@/i18n/usePageTr";
 import { useEffect, useState } from "react";
 import { appendReferrerName } from "@/lib/referrerName";
 import { appendUTMsToUrl } from "@/lib/utmCookies";
@@ -25,10 +26,12 @@ export default function ContactForm({
   zohoFormUrl,
 }: ContactFormProps) {
   const { t } = useLocale();
+  const { tr } = usePageTr();
   const pathname = usePathname();
 
-  const title = formSectionTitle || t('landingPage.contactForm.title');
-  const description = formSectionDescription || t('landingPage.contactForm.description');
+  // Studio overrides go through the page's translations (only where a PageTranslationsProvider exists)
+  const title = formSectionTitle ? tr(formSectionTitle) : t('landingPage.contactForm.title');
+  const description = formSectionDescription ? tr(formSectionDescription) : t('landingPage.contactForm.description');
   const name = companyName || 'Moving Walls Pte Ltd';
   const address = companyAddress || '14, Robinson Road #8-02\nFar East Financial Building\nSingapore 048545';
   const email = companyEmail || 'info@movingwalls.com';

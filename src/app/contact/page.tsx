@@ -1,5 +1,6 @@
 import { Metadata } from 'next'
-import { getAllOffices, transformOffice, getPageSeo, getSanityImageUrl, getContactPageContent } from '@/sanity/lib/fetch'
+import { getAllOffices, transformOffice, getPageSeo, getSanityImageUrl, getContactPageContent, getPageTranslations } from '@/sanity/lib/fetch'
+import { PageTranslationsProvider } from '@/i18n/PageTranslationsContext'
 import ContactPageClient, { Office } from '@/components/ContactPageClient'
 
 const defaultMeta = {
@@ -98,6 +99,7 @@ const fallbackOffices: Office[] = [
 
 export default async function ContactPage() {
   let offices: Office[] = fallbackOffices
+  const translationsPromise = getPageTranslations('contact')
 
   try {
     const sanityOffices = await getAllOffices()
@@ -108,7 +110,11 @@ export default async function ContactPage() {
     console.error('Error fetching offices from Sanity:', error)
   }
 
-  const content = await getContactPageContent()
+  const [content, translations] = await Promise.all([getContactPageContent(), translationsPromise])
 
-  return <ContactPageClient offices={offices} content={content} />
+  return (
+    <PageTranslationsProvider translations={translations}>
+      <ContactPageClient offices={offices} content={content} />
+    </PageTranslationsProvider>
+  )
 }
