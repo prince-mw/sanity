@@ -1,8 +1,9 @@
 import { Metadata } from 'next';
-import { getAllPartnerPages } from '@/sanity/lib/fetch';
+import { getAllPartnerPages, getPageTranslations } from '@/sanity/lib/fetch';
 import { draftMode } from 'next/headers';
 import { partnersIndexContent } from '@/data/partners';
 import PartnersListClient from '@/components/PartnersListClient';
+import { PageTranslationsProvider } from '@/i18n/PageTranslationsContext';
 
 export const revalidate = 3600;
 
@@ -27,6 +28,13 @@ export const metadata: Metadata = {
 
 export default async function PartnersPage() {
   const { isEnabled: isPreview } = await draftMode();
-  const partners = await getAllPartnerPages(isPreview);
-  return <PartnersListClient intro={partnersIndexContent} partners={partners} />;
+  const [partners, translations] = await Promise.all([
+    getAllPartnerPages(isPreview),
+    getPageTranslations('partners'),
+  ]);
+  return (
+    <PageTranslationsProvider translations={translations}>
+      <PartnersListClient intro={partnersIndexContent} partners={partners} />
+    </PageTranslationsProvider>
+  );
 }

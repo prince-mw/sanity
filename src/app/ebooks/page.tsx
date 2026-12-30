@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
-import { getAllEbooks, transformEbook, getPageSeo, getSanityImageUrl } from '@/sanity/lib/fetch'
+import { getAllEbooks, transformEbook, getPageSeo, getSanityImageUrl, getPageTranslations } from '@/sanity/lib/fetch'
 import EbooksPageClient, { Ebook } from '@/components/EbooksPageClient'
+import { PageTranslationsProvider } from '@/i18n/PageTranslationsContext'
 
 const defaultMeta = {
   title: 'E-Books & Resources | Moving Walls',
@@ -86,6 +87,7 @@ const fallbackEbooks: Ebook[] = [
 ]
 
 export default async function EbooksPage() {
+  const translationsPromise = getPageTranslations('ebooks')
   let ebooks: Ebook[] = fallbackEbooks
   
   try {
@@ -113,5 +115,11 @@ export default async function EbooksPage() {
     // Using fallback data
   }
   
-  return <EbooksPageClient ebooks={ebooks} />
+  const translations = await translationsPromise
+
+  return (
+    <PageTranslationsProvider translations={translations}>
+      <EbooksPageClient ebooks={ebooks} />
+    </PageTranslationsProvider>
+  )
 }

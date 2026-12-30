@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useState, useMemo } from "react";
 import { CTAButton } from "./CTAButton";
 import { useLocale } from "@/i18n/LocaleContext";
+import { usePageTr } from "@/i18n/usePageTr";
 
 interface CaseStudy {
   slug: string;
@@ -37,8 +38,9 @@ const WARM_BADGES = new Set(["retail-media-data", "partnership"]);
 
 function CategoryBadge({ caseStudy, className = "" }: { caseStudy: CaseStudy; className?: string }) {
   const { t } = useLocale();
+  const { tr } = usePageTr();
   const badgeKey = caseStudy.categoryBadge && BADGE_LABEL_KEYS[caseStudy.categoryBadge];
-  const label = (badgeKey && t(`ui.caseStudies.badges.${badgeKey}`)) || caseStudy.industry;
+  const label = (badgeKey && t(`ui.caseStudies.badges.${badgeKey}`)) || (caseStudy.industry && tr(caseStudy.industry));
   const isWarm = caseStudy.categoryBadge ? WARM_BADGES.has(caseStudy.categoryBadge) : false;
   if (!label) return null;
   return (
@@ -68,6 +70,7 @@ export default function CaseStudiesListClient({
   industries 
 }: CaseStudiesListClientProps) {
   const { t } = useLocale();
+  const { tr } = usePageTr();
   const [selectedCountry, setSelectedCountry] = useState("All");
   const [selectedIndustry, setSelectedIndustry] = useState("All");
   const [sortBy, setSortBy] = useState<SortOption>("newest");
@@ -196,7 +199,7 @@ export default function CaseStudiesListClient({
                   className="px-4 py-2 border border-mw-gray-300 rounded-lg text-sm font-medium text-mw-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-mw-blue-500 cursor-pointer flex-1 sm:flex-none sm:min-w-[140px]"
                 >
                   {countries.map((country) => (
-                    <option key={country} value={country}>{country === "All" ? t("ui.caseStudies.all") : country}</option>
+                    <option key={country} value={country}>{country === "All" ? t("ui.caseStudies.all") : tr(country)}</option>
                   ))}
                 </select>
               </div>
@@ -208,7 +211,7 @@ export default function CaseStudiesListClient({
                   className="px-4 py-2 border border-mw-gray-300 rounded-lg text-sm font-medium text-mw-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-mw-blue-500 cursor-pointer flex-1 sm:flex-none sm:min-w-[160px]"
                 >
                   {industries.map((industry) => (
-                    <option key={industry} value={industry}>{industry === "All" ? t("ui.caseStudies.all") : industry}</option>
+                    <option key={industry} value={industry}>{industry === "All" ? t("ui.caseStudies.all") : tr(industry)}</option>
                   ))}
                 </select>
               </div>
@@ -255,7 +258,7 @@ export default function CaseStudiesListClient({
                         <CategoryBadge caseStudy={featuredCase} />
                         <span>{featuredCase.brand || t("ui.caseStudies.client")}</span>
                         <span>•</span>
-                        <span>{featuredCase.country}</span>
+                        <span>{featuredCase.country && tr(featuredCase.country)}</span>
                       </div>
                     </div>
                     {featuredCase.featuredImage && (
@@ -287,8 +290,8 @@ export default function CaseStudiesListClient({
                 : part === "{total}" ? <span key={i} className="font-semibold">{filteredAndSortedCaseStudies.length}</span>
                 : part
               )}
-              {selectedCountry !== "All" && t("ui.caseStudies.inCountry").replace("{country}", selectedCountry)}
-              {selectedIndustry !== "All" && ` • ${selectedIndustry}`}
+              {selectedCountry !== "All" && t("ui.caseStudies.inCountry").replace("{country}", tr(selectedCountry))}
+              {selectedIndustry !== "All" && ` • ${tr(selectedIndustry)}`}
             </p>
           </div>
 
@@ -344,7 +347,7 @@ export default function CaseStudiesListClient({
                           {caseStudy.challenge || caseStudy.excerpt || getExcerpt(caseStudy.content)}
                         </p>
                         <div className="flex items-center gap-3 text-sm text-mw-gray-500 mt-auto">
-                          <span>{caseStudy.country}</span>
+                          <span>{caseStudy.country && tr(caseStudy.country)}</span>
                           <span>•</span>
                           <span>{formatDate(caseStudy.date)}</span>
                         </div>

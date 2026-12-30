@@ -8,6 +8,7 @@ import ContactForm from "./ContactForm";
 import { CTAButton } from "./CTAButton";
 import { transformCompanyPage } from "@/sanity/lib/fetch";
 import { useLocale } from "@/i18n/LocaleContext";
+import { usePageTr } from "@/i18n/usePageTr";
 
 const staticAssociations = [
   { name: "World Out of Home Organisation", logo: "/assets/images/proudly-associated-logos/world-out-of-home-organisation-member-2024.png" },
@@ -26,8 +27,25 @@ interface AboutPageClientProps {
 }
 
 export default function AboutPageClient({ initialData }: AboutPageClientProps) {
-  const { t } = useLocale()
-  const [pageData] = useState<ReturnType<typeof transformCompanyPage> | null>(initialData)
+  const { t, locale } = useLocale()
+  const { tr, deep } = usePageTr()
+  const [rawPageData] = useState<ReturnType<typeof transformCompanyPage> | null>(initialData)
+  // CMS copy translated for the visitor's language; association/award names and page type left as received
+  const pageData = rawPageData
+    ? {
+        ...rawPageData,
+        ...deep({
+          title: rawPageData.title,
+          subtitle: rawPageData.subtitle,
+          heroDescription: rawPageData.heroDescription,
+          mission: rawPageData.mission,
+          vision: rawPageData.vision,
+          values: rawPageData.values,
+          capabilities: rawPageData.capabilities,
+          stats: rawPageData.stats,
+        }),
+      }
+    : null
   const [associations] = useState(
     initialData?.associations && initialData.associations.length > 0
       ? initialData.associations
@@ -41,8 +59,8 @@ export default function AboutPageClient({ initialData }: AboutPageClientProps) {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
       ),
-      title: "Multi-Signal Measurement",
-      description: "Our patented multi-sensor technology captures real-world movement patterns to deliver verified reach, frequency, and audience insights. This replaces outdated traffic multipliers with real behavioural data."
+      title: tr("Multi-Signal Measurement"),
+      description: tr("Our patented multi-sensor technology captures real-world movement patterns to deliver verified reach, frequency, and audience insights. This replaces outdated traffic multipliers with real behavioural data.")
     },
     {
       icon: (
@@ -50,8 +68,8 @@ export default function AboutPageClient({ initialData }: AboutPageClientProps) {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
         </svg>
       ),
-      title: "Programmatic Automation",
-      description: "We bring addressability and automation to out of home. Campaigns can be activated, optimised, and scaled across digital billboards, transit, digital signage, and in-store retail media from a unified platform."
+      title: tr("Programmatic Automation"),
+      description: tr("We bring addressability and automation to out of home. Campaigns can be activated, optimised, and scaled across digital billboards, transit, digital signage, and in-store retail media from a unified platform.")
     },
     {
       icon: (
@@ -60,8 +78,8 @@ export default function AboutPageClient({ initialData }: AboutPageClientProps) {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
       ),
-      title: "Location Intelligence",
-      description: "We turn physical spaces into data-rich environments. By understanding how people move, dwell, and convert, brands can align creative, timing, and placement with actual behaviour."
+      title: tr("Location Intelligence"),
+      description: tr("We turn physical spaces into data-rich environments. By understanding how people move, dwell, and convert, brands can align creative, timing, and placement with actual behaviour.")
     },
     {
       icon: (
@@ -69,8 +87,8 @@ export default function AboutPageClient({ initialData }: AboutPageClientProps) {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
         </svg>
       ),
-      title: "Full-Funnel OOH Measurement",
-      description: "Our Global Multi-Signal OOH Measurement Framework connects exposure to action. From verified impressions to store visits and business outcomes, we make performance visible."
+      title: tr("Full-Funnel OOH Measurement"),
+      description: tr("Our Global Multi-Signal OOH Measurement Framework connects exposure to action. From verified impressions to store visits and business outcomes, we make performance visible.")
     }
   ];
 
@@ -119,14 +137,14 @@ export default function AboutPageClient({ initialData }: AboutPageClientProps) {
               <span className="text-mw-blue-600 text-sm font-medium">{t("ui.company.about.eyebrow")}</span>
             </div>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-mw-gray-900 mb-6">
-              {pageData?.title || <>Transforming How Brands
-              <span className="text-mw-blue-600 block">Reach Real People</span></>}
+              {pageData?.title || <>{tr('Transforming How Brands')}
+              <span className="text-mw-blue-600 block">{tr('Reach Real People')}</span></>}
             </h1>
             <p className="text-xl text-mw-gray-600 max-w-4xl mx-auto mb-12 leading-relaxed">
-              {pageData?.heroDescription || 'Moving Walls is a global connected media and programmatic out of home company powered by US patented measurement technology. We help brands reach real people in real places with precision, accountability, and confidence.'}
+              {pageData?.heroDescription || tr('Moving Walls is a global connected media and programmatic out of home company powered by US patented measurement technology. We help brands reach real people in real places with precision, accountability, and confidence.')}
             </p>
             <p className="text-xl text-mw-gray-600 max-w-4xl mx-auto mb-12 leading-relaxed">
-              Across four continents and seven markets, we process more than 10 billion data points and measure over 100,000 OOH and retail media locations. Our scale is global. Our intelligence is local. Our focus is simple. Make outdoor media measurable, transparent, and performance driven.
+              {tr('Across four continents and seven markets, we process more than 10 billion data points and measure over 100,000 OOH and retail media locations. Our scale is global. Our intelligence is local. Our focus is simple. Make outdoor media measurable, transparent, and performance driven.')}
             </p>
           </motion.div>
         </div>
@@ -146,7 +164,7 @@ export default function AboutPageClient({ initialData }: AboutPageClientProps) {
               {t("ui.company.about.whoWeAre")}
             </h2>
             <p className="text-lg text-mw-gray-600 max-w-3xl mx-auto leading-relaxed">
-              Out of home advertising has always been powerful. But for decades it lacked one thing marketers demand today.
+              {tr('Out of home advertising has always been powerful. But for decades it lacked one thing marketers demand today.')}
             </p>
           </motion.div>
 
@@ -165,7 +183,7 @@ export default function AboutPageClient({ initialData }: AboutPageClientProps) {
               transition={{ duration: 3, repeat: Infinity, repeatDelay: 2, ease: "easeInOut" }}
             />
             <p className="text-4xl md:text-5xl font-bold text-mw-blue-600 tracking-tight relative z-10">
-              Proof.
+              {tr('Proof.')}
             </p>
           </motion.div>
 
@@ -178,13 +196,13 @@ export default function AboutPageClient({ initialData }: AboutPageClientProps) {
             className="max-w-3xl mx-auto text-center mb-14"
           >
             <p className="text-lg text-mw-gray-600 mb-5 leading-relaxed">
-              We built Moving Walls to change that.
+              {tr('We built Moving Walls to change that.')}
             </p>
             <p className="text-lg text-mw-gray-600 mb-5 leading-relaxed">
-              At the heart of our platform is <strong className="text-mw-blue-600">Moving Audiences®</strong>, our US patented multi-sensor measurement technology. By tracking real-world movement and behavioural signals, we transform physical locations into intelligent, measurable media assets.
+              {tr('At the heart of our platform is')}{locale === 'ja' || locale === 'zh' ? '' : ' '}<strong className="text-mw-blue-600">Moving Audiences®</strong>{tr(', our US patented multi-sensor measurement technology. By tracking real-world movement and behavioural signals, we transform physical locations into intelligent, measurable media assets.')}
             </p>
             <p className="text-lg text-mw-gray-600 leading-relaxed">
-              This is not just measurement. It is a fundamental shift in how outdoor media is planned, bought, verified, and optimised.
+              {tr('This is not just measurement. It is a fundamental shift in how outdoor media is planned, bought, verified, and optimised.')}
             </p>
           </motion.div>
 
@@ -197,8 +215,8 @@ export default function AboutPageClient({ initialData }: AboutPageClientProps) {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                   </svg>
                 ),
-                before: "Estimated impressions",
-                after: "Real audience intelligence",
+                before: tr("Estimated impressions"),
+                after: tr("Real audience intelligence"),
               },
               {
                 icon: (
@@ -206,8 +224,8 @@ export default function AboutPageClient({ initialData }: AboutPageClientProps) {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
                 ),
-                before: "Static placements",
-                after: "Dynamic, data-driven campaigns",
+                before: tr("Static placements"),
+                after: tr("Dynamic, data-driven campaigns"),
               },
               {
                 icon: (
@@ -215,8 +233,8 @@ export default function AboutPageClient({ initialData }: AboutPageClientProps) {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                   </svg>
                 ),
-                before: "Guesswork",
-                after: "Accountability",
+                before: tr("Guesswork"),
+                after: tr("Accountability"),
               },
             ].map((item, index) => (
               <motion.div
@@ -284,7 +302,7 @@ export default function AboutPageClient({ initialData }: AboutPageClientProps) {
               {t("ui.company.about.coreCapabilities")}
             </h2>
             <p className="text-lg text-mw-gray-600 max-w-3xl mx-auto">
-              Powered by Moving Audiences®, our technology stack transforms how outdoor media is planned, activated, and measured.
+              {tr('Powered by Moving Audiences®, our technology stack transforms how outdoor media is planned, activated, and measured.')}
             </p>
           </motion.div>
 
@@ -335,28 +353,28 @@ export default function AboutPageClient({ initialData }: AboutPageClientProps) {
                     {t("ui.company.about.industryImpact")}
                   </span>
                   <h3 className="text-2xl font-bold">
-                    Why This Changes the Industry
+                    {tr('Why This Changes the Industry')}
                   </h3>
                 </div>
 
                 <p className="text-mw-gray-300 leading-relaxed">
-                  For years, out of home was treated as a top-of-funnel awareness channel. Powerful but difficult to measure. Important but hard to optimise.
+                  {tr('For years, out of home was treated as a top-of-funnel awareness channel. Powerful but difficult to measure. Important but hard to optimise.')}
                 </p>
 
                 {/* Highlighted callout */}
                 <div className="bg-gradient-to-r from-mw-blue-600/20 to-mw-blue-500/10 border border-mw-blue-500/30 rounded-xl p-5">
                   <p className="text-lg font-bold text-white">
-                    Moving Audiences® changes that reality.
+                    {tr('Moving Audiences® changes that reality.')}
                   </p>
                 </div>
 
                 <p className="text-mw-gray-300 leading-relaxed">
-                  By grounding outdoor media in real-world behavioural data, we enable OOH to compete on the same performance metrics as digital channels. Campaigns become accountable. Media owners become data partners. Brands gain clarity instead of assumptions.
+                  {tr('By grounding outdoor media in real-world behavioural data, we enable OOH to compete on the same performance metrics as digital channels. Campaigns become accountable. Media owners become data partners. Brands gain clarity instead of assumptions.')}
                 </p>
 
                 <div className="border-t border-white/10 pt-5">
                   <p className="text-mw-blue-300 font-medium italic">
-                    This is how out of home evolves from traditional visibility to connected media intelligence.
+                    {tr('This is how out of home evolves from traditional visibility to connected media intelligence.')}
                   </p>
                 </div>
               </div>
@@ -424,7 +442,7 @@ export default function AboutPageClient({ initialData }: AboutPageClientProps) {
               {t("ui.company.about.associationsTitle")}
             </h2>
             <p className="text-mw-gray-600 max-w-2xl mx-auto text-lg">
-              Partnering with leading industry organizations to drive innovation and excellence in out-of-home advertising.
+              {tr('Partnering with leading industry organizations to drive innovation and excellence in out-of-home advertising.')}
             </p>
           </motion.div>
 
@@ -484,7 +502,7 @@ export default function AboutPageClient({ initialData }: AboutPageClientProps) {
               {t("ui.company.about.mission")}
             </h2>
             <p className="text-xl text-mw-blue-100 mb-8 max-w-4xl mx-auto leading-relaxed">
-              {pageData?.mission || 'We are on a mission to reimagine out-of-home media and turn every screen into a connected opportunity. By combining global reach with local expertise, we\'re transforming how brands connect with audiences in the physical world.'}
+              {pageData?.mission || tr('We are on a mission to reimagine out-of-home media and turn every screen into a connected opportunity. By combining global reach with local expertise, we\'re transforming how brands connect with audiences in the physical world.')}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <CTAButton

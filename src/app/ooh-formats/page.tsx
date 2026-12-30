@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
-import { getAllOohFormats, transformOohFormat, getPageSeo, getPageFaqs, getSanityImageUrl } from '@/sanity/lib/fetch'
+import { getAllOohFormats, transformOohFormat, getPageSeo, getPageFaqs, getSanityImageUrl, getPageTranslations } from '@/sanity/lib/fetch'
 import OOHFormatsPageClient, { OOHFormat, OOHFaq } from '@/components/OOHFormatsPageClient'
+import { PageTranslationsProvider } from '@/i18n/PageTranslationsContext'
 
 const defaultMeta = {
   title: 'OOH Formats | Moving Walls',
@@ -185,7 +186,7 @@ async function getFaqs(): Promise<OOHFaq[]> {
 }
 
 export default async function OOHFormatsPage() {
-  const [oohFormats, faqs] = await Promise.all([getOohFormats(), getFaqs()])
+  const [oohFormats, faqs, translations] = await Promise.all([getOohFormats(), getFaqs(), getPageTranslations('ooh-formats')])
 
   const faqJsonLd = {
     "@context": "https://schema.org",
@@ -206,7 +207,9 @@ export default async function OOHFormatsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      <OOHFormatsPageClient oohFormats={oohFormats} faqs={faqs} />
+      <PageTranslationsProvider translations={translations}>
+        <OOHFormatsPageClient oohFormats={oohFormats} faqs={faqs} />
+      </PageTranslationsProvider>
     </>
   )
 }

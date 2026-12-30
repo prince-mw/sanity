@@ -6,6 +6,7 @@ import Link from "next/link";
 import ContactForm from "./ContactForm";
 import { transformCompanyPage, type TrustBarStat } from "@/sanity/lib/fetch";
 import { useLocale } from "@/i18n/LocaleContext";
+import { usePageTr } from "@/i18n/usePageTr";
 
 // Static fallback stats (matches TrustBar component's own defaults)
 const staticStats = [
@@ -45,9 +46,26 @@ interface OurStoryPageClientProps {
 
 export default function OurStoryPageClient({ initialData, trustBarStats }: OurStoryPageClientProps) {
   const { t } = useLocale()
-  const [pageData] = useState<ReturnType<typeof transformCompanyPage> | null>(initialData)
+  const { tr, deep } = usePageTr()
+  const [rawPageData] = useState<ReturnType<typeof transformCompanyPage> | null>(initialData)
+  // CMS copy translated for the visitor's language; association/award names and page type left as received
+  const pageData = rawPageData
+    ? {
+        ...rawPageData,
+        ...deep({
+          title: rawPageData.title,
+          subtitle: rawPageData.subtitle,
+          heroDescription: rawPageData.heroDescription,
+          mission: rawPageData.mission,
+          vision: rawPageData.vision,
+          values: rawPageData.values,
+          capabilities: rawPageData.capabilities,
+          stats: rawPageData.stats,
+        }),
+      }
+    : null
 
-  const displayStats = trustBarStats && trustBarStats.length > 0 ? trustBarStats : staticStats
+  const displayStats = deep(trustBarStats && trustBarStats.length > 0 ? trustBarStats : staticStats)
 
   const values = pageData?.values && pageData.values.length > 0 ? pageData.values : staticValues.map(v => ({
     icon: <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>,
@@ -75,8 +93,8 @@ export default function OurStoryPageClient({ initialData, trustBarStats }: OurSt
       }))
     : staticValues.map(v => ({
         icon: getValueIcon(v.icon),
-        title: v.title,
-        description: v.description,
+        title: tr(v.title),
+        description: tr(v.description),
       }))
   );
 
@@ -95,11 +113,11 @@ export default function OurStoryPageClient({ initialData, trustBarStats }: OurSt
               <span className="text-mw-blue-600 text-sm font-medium">{t("ui.company.about.eyebrow")}</span>
             </div>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-mw-gray-900 mb-6">
-              {pageData?.title || <>Our Story
-              <span className="text-mw-blue-600 block">Innovation & Growth</span></>}
+              {pageData?.title || <>{tr('Our Story')}
+              <span className="text-mw-blue-600 block">{tr('Innovation & Growth')}</span></>}
             </h1>
             <p className="text-xl text-mw-gray-600 max-w-3xl mx-auto mb-12 leading-relaxed">
-              {pageData?.heroDescription || 'Moving Walls is a global connected media and programmatic out-of-home (pDOOH) company transforming how brands reach real people in real places. Operating across four continents and seven markets, we combine behavioural intelligence, audience research, and automation to turn physical locations into measurable, actionable media opportunities.'}
+              {pageData?.heroDescription || tr('Moving Walls is a global connected media and programmatic out-of-home (pDOOH) company transforming how brands reach real people in real places. Operating across four continents and seven markets, we combine behavioural intelligence, audience research, and automation to turn physical locations into measurable, actionable media opportunities.')}
             </p>
           </motion.div>
         </div>
@@ -119,10 +137,10 @@ export default function OurStoryPageClient({ initialData, trustBarStats }: OurSt
                 {t("ui.company.about.mission")}
               </h2>
               <p className="text-lg text-mw-gray-600 mb-6 leading-relaxed">
-                {pageData?.mission || 'Powered by Moving Audiences®, our US patented multi-sensor measurement technology, we process more than 10 billion data points and measure over 100,000 OOH and retail media sites globally. By tracking real-world movement, we enable smarter planning, buying, verification, and content delivery across billboards, digital signage, transit, and now in-store retail media.'}
+                {pageData?.mission || tr('Powered by Moving Audiences®, our US patented multi-sensor measurement technology, we process more than 10 billion data points and measure over 100,000 OOH and retail media sites globally. By tracking real-world movement, we enable smarter planning, buying, verification, and content delivery across billboards, digital signage, transit, and now in-store retail media.')}
               </p>
               <p className="text-lg text-mw-gray-600 leading-relaxed">
-                {pageData?.vision || 'Our unified connected media platform brings addressability and automation to OOH, connecting advertisers to all media channels. Built on a Global Multi-Signal OOH Measurement Framework with full-funnel measurement, we deliver outcomes from exposure to action, helping brands activate programmatic DOOH, improve traditional OOH efficiency, and execute data driven outdoor campaigns at scale. Moving Walls provides independent solutions for both buyers and sellers, making location-based advertising measurable, transparent, and optimised.'}
+                {pageData?.vision || tr('Our unified connected media platform brings addressability and automation to OOH, connecting advertisers to all media channels. Built on a Global Multi-Signal OOH Measurement Framework with full-funnel measurement, we deliver outcomes from exposure to action, helping brands activate programmatic DOOH, improve traditional OOH efficiency, and execute data driven outdoor campaigns at scale. Moving Walls provides independent solutions for both buyers and sellers, making location-based advertising measurable, transparent, and optimised.')}
               </p>
             </motion.div>
             
@@ -164,7 +182,7 @@ export default function OurStoryPageClient({ initialData, trustBarStats }: OurSt
               {t("ui.company.story.coreValues")}
             </h2>
             <p className="text-lg text-mw-gray-600 max-w-3xl mx-auto">
-              The principles that guide our decisions, shape our culture, and drive our commitment to excellence.
+              {tr('The principles that guide our decisions, shape our culture, and drive our commitment to excellence.')}
             </p>
           </motion.div>
 
@@ -203,9 +221,7 @@ export default function OurStoryPageClient({ initialData, trustBarStats }: OurSt
               {t("ui.company.story.lookingForward")}
             </h2>
             <p className="text-xl text-mw-blue-100 mb-8 max-w-3xl mx-auto leading-relaxed">
-              As we continue to grow, our commitment remains unchanged: delivering innovative advertising 
-              solutions that help brands connect with their audiences in meaningful ways. The future of 
-              advertising is here, and we're excited to build it together.
+              {tr("As we continue to grow, our commitment remains unchanged: delivering innovative advertising solutions that help brands connect with their audiences in meaningful ways. The future of advertising is here, and we're excited to build it together.")}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link

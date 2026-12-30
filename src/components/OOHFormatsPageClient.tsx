@@ -6,6 +6,7 @@ import Image from 'next/image'
 import React from 'react'
 import { motion } from 'framer-motion'
 import { useLocale } from '@/i18n/LocaleContext'
+import { usePageTr } from '@/i18n/usePageTr'
 
 // Animation variants
 const fadeUp = {
@@ -67,9 +68,13 @@ interface OOHFormatsPageClientProps {
   faqs: OOHFaq[]
 }
 
-export default function OOHFormatsPageClient({ oohFormats, faqs }: OOHFormatsPageClientProps) {
+export default function OOHFormatsPageClient({ oohFormats, faqs: rawFaqs }: OOHFormatsPageClientProps) {
   const [openFAQ, setOpenFAQ] = React.useState<number | null>(0)
   const { t } = useLocale()
+  const { tr, deep } = usePageTr()
+  // Visible copy translated; keys and section ids keep using the English name/category
+  const translatedFormats = deep(oohFormats)
+  const faqs = deep(rawFaqs)
 
   return (
     <div className="min-h-screen bg-white">
@@ -82,12 +87,12 @@ export default function OOHFormatsPageClient({ oohFormats, faqs }: OOHFormatsPag
           <div className="max-w-4xl mx-auto text-center">
             <motion.div initial="hidden" animate="visible" variants={fadeUp} className="mb-6">
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
-                Out-of-Home Advertising Demystified
+                {tr('Out-of-Home Advertising Demystified')}
               </h1>
-              <p className="text-mw-blue-200 text-lg">Learn the basics of outdoor advertising and become an expert</p>
+              <p className="text-mw-blue-200 text-lg">{tr('Learn the basics of outdoor advertising and become an expert')}</p>
             </motion.div>
             <motion.p initial="hidden" animate="visible" variants={fadeUp} className="text-xl text-mw-blue-100 mb-10">
-              Unlock the basics of outdoor advertising with our comprehensive guide. Discover the most effective OOH formats to reach your target audience.
+              {tr('Unlock the basics of outdoor advertising with our comprehensive guide. Discover the most effective OOH formats to reach your target audience.')}
             </motion.p>
             <motion.div initial="hidden" animate="visible" variants={fadeUp} className="flex flex-wrap gap-4 justify-center">
               <CTAButton href="/contact" className="inline-flex items-center gap-2 bg-white text-mw-blue-900 px-6 py-3 rounded-lg font-semibold hover:bg-mw-blue-50 transition-colors">
@@ -103,14 +108,15 @@ export default function OOHFormatsPageClient({ oohFormats, faqs }: OOHFormatsPag
       </section>
 
       {/* Format Sections - Alternating Layout */}
-      {oohFormats.map((format, index) => {
+      {oohFormats.map((rawFormat, index) => {
         const isEven = index % 2 === 0
+        const format = translatedFormats[index]
         
         return (
           <section
-            key={format.name}
-            id={index === 0 || oohFormats[index - 1]?.category !== format.category 
-              ? format.category.toLowerCase().replace(/[^a-z0-9]/g, '-') 
+            key={rawFormat.name}
+            id={index === 0 || oohFormats[index - 1]?.category !== rawFormat.category 
+              ? rawFormat.category.toLowerCase().replace(/[^a-z0-9]/g, '-') 
               : undefined}
             className={`py-10 md:py-14 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}
           >
@@ -276,7 +282,7 @@ export default function OOHFormatsPageClient({ oohFormats, faqs }: OOHFormatsPag
             </div>
 
             {/* Separator line between formats in same category */}
-            {index < oohFormats.length - 1 && oohFormats[index + 1]?.category === format.category && (
+            {index < oohFormats.length - 1 && oohFormats[index + 1]?.category === rawFormat.category && (
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
                 <div className="border-t border-gray-200"></div>
               </div>

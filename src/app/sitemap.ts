@@ -121,7 +121,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { route: '/press-news', priority: 0.8, changeFreq: 'weekly' as const },
     // About
     { route: '/our-story', priority: 0.7, changeFreq: 'monthly' as const },
-    { route: '/our-journey', priority: 0.7, changeFreq: 'monthly' as const },
     // Leadership page temporarily hidden — under construction. Re-add once published.
     { route: '/careers', priority: 0.8, changeFreq: 'weekly' as const },
     // Other

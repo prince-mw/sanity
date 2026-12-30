@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import AboutPageClient from '@/components/AboutPageClient'
-import { getPageSeo, getSanityImageUrl, getCompanyPage, transformCompanyPage } from '@/sanity/lib/fetch'
+import { getPageSeo, getSanityImageUrl, getCompanyPage, transformCompanyPage, getPageTranslations } from '@/sanity/lib/fetch'
+import { PageTranslationsProvider } from '@/i18n/PageTranslationsContext'
 
 const defaultMeta = {
   title: 'About Us | Moving Walls',
@@ -32,11 +33,17 @@ export const revalidate = 3600;
 
 export default async function AboutPage() {
   let initialData = null
+  const translationsPromise = getPageTranslations('about')
   try {
     const raw = await getCompanyPage('about')
     if (raw) initialData = transformCompanyPage(raw)
   } catch {
     // fall through to static data
   }
-  return <AboutPageClient initialData={initialData} />
+  const translations = await translationsPromise
+  return (
+    <PageTranslationsProvider translations={translations}>
+      <AboutPageClient initialData={initialData} />
+    </PageTranslationsProvider>
+  )
 }

@@ -5,6 +5,7 @@ import ContactForm from "./ContactForm";
 import { CTAButton } from "./CTAButton";
 import type { ContactPageContent } from "@/sanity/lib/fetch";
 import { useLocale } from "@/i18n/LocaleContext";
+import { usePageTr } from "@/i18n/usePageTr";
 
 export interface Office {
   city: string
@@ -23,13 +24,14 @@ interface ContactPageClientProps {
 
 export default function ContactPageClient({ offices, content }: ContactPageClientProps) {
   const { t } = useLocale();
-  const heroTitle = content?.heroTitle || "Let's Build Something";
-  const heroTitleHighlight = content?.heroTitleHighlight || "Extraordinary Together";
-  const heroDescription = content?.heroDescription || "Every great campaign starts with a conversation. Whether you're launching your first digital campaign or scaling a global advertising strategy, our team of experts is ready to turn your vision into measurable results.";
-  const heroCtaText = content?.heroCtaText || "Book a Free Demo";
+  const { tr } = usePageTr();
+  const heroTitle = tr(content?.heroTitle || "Let's Build Something");
+  const heroTitleHighlight = tr(content?.heroTitleHighlight || "Extraordinary Together");
+  const heroDescription = tr(content?.heroDescription || "Every great campaign starts with a conversation. Whether you're launching your first digital campaign or scaling a global advertising strategy, our team of experts is ready to turn your vision into measurable results.");
+  const heroCtaText = tr(content?.heroCtaText || "Book a Free Demo");
   const heroCtaLink = content?.heroCtaLink || "/contact";
-  const officesSectionTitle = content?.officesSectionTitle || "Our Global Presence";
-  const officesSectionDescription = content?.officesSectionDescription || "With offices strategically located across Asia, we're always close to our clients.";
+  const officesSectionTitle = tr(content?.officesSectionTitle || "Our Global Presence");
+  const officesSectionDescription = tr(content?.officesSectionDescription || "With offices strategically located across Asia, we're always close to our clients.");
 
   const contactMethods = [
     {
@@ -194,7 +196,7 @@ export default function ContactPageClient({ offices, content }: ContactPageClien
               >
                 <div className="flex items-start justify-between mb-3">
                   <h3 className="text-lg font-bold text-mw-gray-900 group-hover:text-mw-blue-600 transition-colors">
-                    {office.city}
+                    {tr(office.city || '')}
                   </h3>
                   {office.isHeadquarters && (
                     <span className="bg-mw-blue-600 text-white text-xs px-2 py-1 rounded-full font-medium">
@@ -202,7 +204,7 @@ export default function ContactPageClient({ offices, content }: ContactPageClien
                     </span>
                   )}
                 </div>
-                <p className="text-mw-gray-600 text-sm mb-2">{office.country}</p>
+                <p className="text-mw-gray-600 text-sm mb-2">{tr(office.country || '')}</p>
                 <div className="space-y-1 text-sm text-left">
                   <p className="text-mw-gray-600">{office.address}</p>
                   <p className="text-mw-gray-600">

@@ -5,6 +5,7 @@ import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { CareersPageContent } from '@/sanity/lib/fetch'
 import { useLocale } from '@/i18n/LocaleContext'
+import { usePageTr } from '@/i18n/usePageTr'
 
 export interface JobPosition {
   title: string
@@ -63,6 +64,7 @@ const defaultStats = [
 
 export default function CareersPageClient({ jobs, pageContent, totalOpenings }: CareersPageClientProps) {
   const { t } = useLocale()
+  const { tr } = usePageTr()
   const [applicationModal, setApplicationModal] = useState<{ isOpen: boolean; formUrl: string; jobTitle: string }>({ isOpen: false, formUrl: '', jobTitle: '' })
   const [expandedJob, setExpandedJob] = useState<number | null>(null)
 
@@ -70,10 +72,10 @@ export default function CareersPageClient({ jobs, pageContent, totalOpenings }: 
     setExpandedJob(expandedJob === index ? null : index)
   }
 
-  const heroTitle = pageContent?.heroTitle || 'Build Your Career'
-  const heroTitleHighlight = pageContent?.heroTitleHighlight || 'Shape the Future'
-  const heroDescription = pageContent?.heroDescription || "Join Moving Walls and help revolutionize the advertising industry. We're looking for passionate innovators who want to make a real impact while growing their careers in a dynamic, supportive environment."
-  const heroCtaText = pageContent?.heroCtaText || 'View Open Roles'
+  const heroTitle = tr(pageContent?.heroTitle || 'Build Your Career')
+  const heroTitleHighlight = tr(pageContent?.heroTitleHighlight || 'Shape the Future')
+  const heroDescription = tr(pageContent?.heroDescription || "Join Moving Walls and help revolutionize the advertising industry. We're looking for passionate innovators who want to make a real impact while growing their careers in a dynamic, supportive environment.")
+  const heroCtaText = tr(pageContent?.heroCtaText || 'View Open Roles')
   
   // Create dynamic stats with actual open positions count, and filter out Glassdoor Rating
   const dynamicStats = (pageContent?.stats?.length ? pageContent.stats : defaultStats)
@@ -84,15 +86,15 @@ export default function CareersPageClient({ jobs, pageContent, totalOpenings }: 
     }
     return stat
   })
-  const statsData = dynamicStats
-  const benefitsTitle = pageContent?.benefitsTitle || 'Why Choose Moving Walls?'
-  const benefitsDescription = pageContent?.benefitsDescription || 'We believe in empowering our people to do their best work while building the future of advertising technology.'
+  const statsData = dynamicStats.map(stat => ({ ...stat, label: tr(stat.label || '') }))
+  const benefitsTitle = tr(pageContent?.benefitsTitle || 'Why Choose Moving Walls?')
+  const benefitsDescription = tr(pageContent?.benefitsDescription || 'We believe in empowering our people to do their best work while building the future of advertising technology.')
   const benefitsData = pageContent?.benefits?.length ? pageContent.benefits : defaultBenefits
-  const departmentsTitle = pageContent?.departmentsTitle || 'Teams & Departments'
-  const departmentsDescription = pageContent?.departmentsDescription || 'Explore opportunities across our diverse teams and find where your skills can make the biggest impact.'
+  const departmentsTitle = tr(pageContent?.departmentsTitle || 'Teams & Departments')
+  const departmentsDescription = tr(pageContent?.departmentsDescription || 'Explore opportunities across our diverse teams and find where your skills can make the biggest impact.')
   const departmentsData = pageContent?.departments?.length ? pageContent.departments : defaultDepartments
-  const openPositionsTitle = pageContent?.openPositionsTitle || 'Open Positions'
-  const openPositionsDescription = pageContent?.openPositionsDescription || 'Ready to make an impact? Explore our current openings and find your next opportunity.'
+  const openPositionsTitle = tr(pageContent?.openPositionsTitle || 'Open Positions')
+  const openPositionsDescription = tr(pageContent?.openPositionsDescription || 'Ready to make an impact? Explore our current openings and find your next opportunity.')
 
   return (
     <div className="min-h-screen bg-white">
@@ -173,8 +175,8 @@ export default function CareersPageClient({ jobs, pageContent, totalOpenings }: 
                 <div className="inline-flex items-center justify-center w-12 h-12 bg-mw-blue-100 rounded-lg text-mw-blue-600 mb-4">
                   {iconMap[benefit.iconName] || iconMap.lightning}
                 </div>
-                <h3 className="text-xl font-bold text-mw-gray-900 mb-3">{benefit.title}</h3>
-                <p className="text-mw-gray-600 leading-relaxed">{benefit.description}</p>
+                <h3 className="text-xl font-bold text-mw-gray-900 mb-3">{tr(benefit.title || '')}</h3>
+                <p className="text-mw-gray-600 leading-relaxed">{tr(benefit.description || '')}</p>
               </motion.div>
             ))}
           </div>
@@ -210,7 +212,7 @@ export default function CareersPageClient({ jobs, pageContent, totalOpenings }: 
                 className="bg-white rounded-lg p-6 shadow-mw-md border border-mw-gray-100 hover:shadow-mw-lg transition-shadow cursor-pointer"
               >
                 <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-semibold text-mw-gray-900">{dept.name}</h3>
+                  <h3 className="text-lg font-semibold text-mw-gray-900">{tr(dept.name || '')}</h3>
                   <span className={`px-3 py-1 rounded-full text-sm font-medium ${dept.color}`}>
                     {dept.roleCount === 1 ? t('ui.company.careers.oneRole') : t('ui.company.careers.nRoles').replace('{n}', String(dept.roleCount))}
                   </span>

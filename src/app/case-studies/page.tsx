@@ -1,7 +1,8 @@
 import { Metadata } from "next";
-import { getAllCaseStudies, transformCaseStudy, getPageSeo, getSanityImageUrl } from "@/sanity/lib/fetch";
+import { getAllCaseStudies, transformCaseStudy, getPageSeo, getSanityImageUrl, getPageTranslations } from "@/sanity/lib/fetch";
 import { caseStudies as staticCaseStudies } from "@/data/case-studies";
 import CaseStudiesListClient from "@/components/CaseStudiesListClient";
+import { PageTranslationsProvider } from "@/i18n/PageTranslationsContext";
 
 const defaultMeta = {
   title: "Case Studies | Moving Walls",
@@ -32,6 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const revalidate = 3600;
 
 export default async function CaseStudiesPage() {
+  const translationsPromise = getPageTranslations("case-studies");
   let caseStudies;
 
   try {
@@ -50,11 +52,15 @@ export default async function CaseStudiesPage() {
   const countries = ["All", ...Array.from(new Set(caseStudies.map((cs) => cs.country).filter(Boolean))).sort()];
   const industries = ["All", ...Array.from(new Set(caseStudies.map((cs) => cs.industry).filter(Boolean))).sort()];
 
+  const translations = await translationsPromise;
+
   return (
-    <CaseStudiesListClient
-      caseStudies={caseStudies}
-      countries={countries}
-      industries={industries}
-    />
+    <PageTranslationsProvider translations={translations}>
+      <CaseStudiesListClient
+        caseStudies={caseStudies}
+        countries={countries}
+        industries={industries}
+      />
+    </PageTranslationsProvider>
   );
 }
